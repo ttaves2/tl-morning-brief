@@ -1,0 +1,10 @@
+{
+  "name": "morning-brief",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "dev": "npx --yes serve public",
+    "deploy": "node scripts/check.mjs && npx --yes wrangler pages deploy public --project-name=morning-brief --commit-dirty=true"
+  }
+}

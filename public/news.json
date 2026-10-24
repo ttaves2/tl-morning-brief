@@ -1,0 +1,125 @@
+{
+  "updated": "2026-10-24T12:00:00Z",
+  "stories": [
+    {
+      "category": "security",
+      "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
+      "url": "https://thehackernews.com/2026/10/critical-gitlab-flaw-cvss-100-could.html",
+      "source": "The Hacker News",
+      "summary": "CVE-2026-110264 affects every self-managed GitLab back to 7.0 (2014). No in-the-wild exploitation reported yet — patch self-hosted runners first.",
+      "published": "2026-10-22"
+    },
+    {
+      "category": "security",
+      "title": "PHP2Shell: critical PHP vulnerabilities patched, exploitation attempts seen before disclosure",
+      "url": "https://www.helpnetsecurity.com/2026/10/21/php2shell-php-vulnerabilities-patched-cve-2026-109618-cve-2026-109619/",
+      "source": "Help Net Security",
+      "summary": "CVE-2026-109618 / CVE-2026-109619. A honeypot logged an exploit attempt four days before the public advisory; Cloudflare WAF rules cover the known paths.",
+      "published": "2026-10-21"
+    },
+    {
+      "category": "security",
+      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
+      "url": "https://cybersecuritynews.com/emergency-java-update/",
+      "source": "Cybersecurity News",
+      "summary": "CVE-2026-91403 covers Java SE and GraalVM, blocking affected eMudhra intermediate CA certificates. Same root cause touches Node.js and the pip trust store.",
+      "published": "2026-10-20"
+    },
+    {
+      "category": "security",
+      "title": "Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution",
+      "url": "https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026",
+      "source": "Rescana",
+      "summary": "Rated High. Fixed in 22.23.4, 24.22.1 and 26.12.1. No confirmed exploitation as of 23 Oct 2026.",
+      "published": "2026-10-23"
+    },
+    {
+      "category": "security",
+      "title": "October 2026 supply-chain incidents: compromised LiteLLM release pipeline, CA breaches",
+      "url": "https://dev.to/coldcasetech/october-2026-security-incidents-supply-chain-cas-and-cloud-breaches-remediated-3k32",
+      "source": "DEV Community",
+      "summary": "A malicious PyPI package shipped from a hijacked LiteLLM pipeline; artifacts pulled after ~2 hours. Roundup of the month's cloud and CA incidents.",
+      "published": "2026-10-19"
+    },
+    {
+      "category": "security",
+      "title": "Weekly cybersecurity news and analysis",
+      "url": "https://www.securityweek.com/",
+      "source": "SecurityWeek",
+      "summary": "Running coverage: Oracle's October CPU (1,200+ fixes), Cisco's 34 patches, Chrome's 353 flaws, and ransomware crews hitting Palo Alto / Fortinet / Citrix VPNs.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET 10.0.13 released with fixes for 44 CVEs",
+      "url": "https://dotnetbrief.com/news/dotnet-10-0-13-released-with-fixes-for-44-cves/",
+      "source": "dotnetbrief",
+      "summary": "SDK 10.0.402 / 10.0.113, C# 14.0. The largest single-release CVE batch for .NET 10 so far — worth a patch window this week.",
+      "published": "2026-10-14"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET and .NET Framework October 2026 servicing releases",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/",
+      "source": ".NET Blog",
+      "summary": "Official notes for the 13 Oct servicing update covering .NET 10, 9 and 8, including ASP.NET Core Runtime 10.0.13.",
+      "published": "2026-10-13"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET 9 and .NET 8 reach end of support on 10 November 2026",
+      "url": "https://endoflife.date/dotnet",
+      "source": "endoflife.date",
+      "summary": "Under three weeks left. .NET 10 is the current LTS, supported to 14 November 2028.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "dotnet",
+      "title": "Announcing .NET 10 — what actually shipped",
+      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/",
+      "source": ".NET Blog",
+      "summary": "C# 14, OpenAPI 3.1 by default in Web API projects, built-in WebAuthn/FIDO2 passkeys, Blazor's 76% smaller JS bundle, EF Core 10 vector search.",
+      "published": "2025-11-11"
+    },
+    {
+      "category": "dotnet",
+      "title": "State of .NET 2026",
+      "url": "https://devnewsletter.com/p/state-of-dot-net-2026/",
+      "source": "devnewsletter",
+      "summary": "Ecosystem survey of where the platform and its tooling landed this year.",
+      "published": "2026-10-10"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.2.3 is the current release",
+      "url": "https://eosl.date/eol/product/angular/",
+      "source": "eosl.date",
+      "summary": "Shipped 14 October 2026 on the v22 line (June 2026), supported through 2028. Angular 20 support ends 28 November 2026.",
+      "published": "2026-10-14"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22 release guide: Signal Forms, async signals and Angular Aria go stable",
+      "url": "https://www.cmarix.com/blog/latest-angular-version/",
+      "source": "CMARIX",
+      "summary": "What changed in v22 and what it means for existing apps. Verify specifics against angular.dev release notes.",
+      "published": "2026-10-06"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 21 zoneless: dropping zone.js",
+      "url": "https://www.pkgpulse.com/guides/angular-21-zoneless-zone-js-performance-2026",
+      "source": "PkgPulse",
+      "summary": "Zoneless is the default for new projects and zone.js is no longer bundled. Existing apps keep working, but mixing signals with zone-triggered CD causes subtle bugs.",
+      "published": "2026-09-30"
+    },
+    {
+      "category": "angular",
+      "title": "Angular v21: zoneless, Signal Forms, and an AI MCP server",
+      "url": "https://ecorpit.com/angular-21-zoneless-signal-forms-mcp-2026/",
+      "source": "ecorpIT",
+      "summary": "Background on the release that set up v22 — useful if you are planning a migration path off zone.js.",
+      "published": "2026-08-18"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+# Morning run — refresh the news
+
+You are updating the Morning Brief site in `D:\repos\morningWebsite`.
+Read `CLAUDE.md`, then `todo.md`, before anything else.
+
+## Do this
+
+1. **Search** the web for stories from the **last 7 days** in three categories:
+   - `security` — IT/infosec: notable CVEs, breaches, patch Tuesdays, supply-chain incidents.
+   - `dotnet` — .NET / C# / ASP.NET Core / EF Core / Blazor releases, tooling, deprecations.
+   - `angular` — Angular releases, RFCs, migrations, ecosystem (signals, zoneless, Signal Forms).
+
+   Run the searches in parallel. Prefer primary sources (vendor blogs, advisories,
+   release notes) over SEO blogspam. Reuse of a source already in `news.json` is fine
+   only if the story itself is new.
+
+2. **Rebuild `public/news.json`.** Target 12–18 stories, at least 4 per category.
+   - Drop anything older than 14 days unless it is still the single most important
+     item in its category (an unpatched critical CVE, an imminent end-of-support date).
+   - Keep the shape exactly: `{ "updated": <ISO 8601 now>, "stories": [...] }`, each story
+     `{ category, title, url, source, summary, published }`.
+   - `summary` is 1–2 sentences, written for someone with coffee and five minutes:
+     what happened and whether they need to act. No marketing voice, no hype.
+   - `published` is `YYYY-MM-DD`. `url` must be `https` and must be a URL you actually
+     saw in search results — never guess or construct one.
+   - If a search result's claim looks shaky (aggregator pages, inconsistent dates),
+     either verify it against the primary source or leave it out.
+
+3. **Validate**: `npm run check`. It must pass before you deploy.
+
+4. **Deploy**: `npm run deploy`, then load https://mb.taveslabs.com and confirm the story
+   count and timestamp are the ones you just wrote — a successful upload is not proof the
+   site updated. If either step fails, fix it or write the failure into `todo.md`.
+
+5. **Log**: append an entry to `devlog.md` (newest at the top of the log section) —
+   date, story count per category, anything notable you dropped or could not verify.
+
+6. **Update `todo.md`** if this run discovered something a future run needs to know
+   (a dead feed, a category that is consistently thin, a deploy problem).
+
+## Content files
+
+You refresh every file listed here. Today that is one file; night runs add more as the
+site grows, and a night run that adds a content file must add it to this list with
+instructions for refreshing it.
+
+| File | What it holds | How to refresh |
+|---|---|---|
+| `public/news.json` | The home page stories | Steps 1–2 above |
+
+## Rules
+
+- Do not change site code during the morning run. Content only. Code belongs to the
+  night run — if you spot a bug or think of a feature, write it in `todo.md`.
+- Never invent a story, a URL, or a date.

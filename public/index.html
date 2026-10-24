@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning Brief</title>
+<meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --fg:#14181d; --muted:#5d6672; --line:#e3e6ea;
+  --accent:#2563eb; --sec:#dc2626; --net:#7c3aed; --ng:#db2777;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --card:#171a21; --fg:#e7eaee; --muted:#99a1ad; --line:#272c35;
+  --accent:#60a5fa; --sec:#f87171; --net:#c4b5fd; --ng:#f9a8d4;
+}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --card:#171a21; --fg:#e7eaee; --muted:#99a1ad; --line:#272c35;
+  --accent:#60a5fa; --sec:#f87171; --net:#c4b5fd; --ng:#f9a8d4;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:.85rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+button.pill{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+button.pill[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+input[type=search]{flex:1;min-width:180px;background:var(--card);color:var(--fg);border:1px solid var(--line);
+  border-radius:8px;padding:7px 12px;font:inherit;font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:8px}
+article.read{opacity:.45}
+.tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.tag.security{color:var(--sec)} .tag.dotnet{color:var(--net)} .tag.angular{color:var(--ng)}
+article h2{margin:0;font-size:1rem;line-height:1.35}
+article h2 a{color:inherit;text-decoration:none}
+article h2 a:hover{color:var(--accent);text-decoration:underline}
+p.sum{margin:0;color:var(--muted);font-size:.88rem}
+.meta{margin-top:auto;display:flex;gap:10px;align-items:center;font-size:.75rem;color:var(--muted)}
+.meta button{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:.75rem;
+  text-decoration:underline;padding:0}
+footer{margin-top:40px;color:var(--muted);font-size:.8rem;text-align:center}
+footer a{color:var(--muted)}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="greet">Morning Brief</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Filters">
+    <button class="pill" data-cat="all" aria-pressed="true">All</button>
+    <button class="pill" data-cat="security" aria-pressed="false">Security</button>
+    <button class="pill" data-cat="dotnet" aria-pressed="false">.NET</button>
+    <button class="pill" data-cat="angular" aria-pressed="false">Angular</button>
+    <input type="search" id="q" placeholder="Filter&hellip;  (press /)" aria-label="Filter stories">
+    <button class="pill" id="hideread" aria-pressed="false">Hide read</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Nothing matches.</p>
+
+  <footer>
+    Updated each morning. Links open in a new tab and mark themselves read.
+  </footer>
+</div>
+
+<script>
+const LABEL = {security:"Security", dotnet:".NET", angular:"Angular"};
+const read = new Set(JSON.parse(localStorage.getItem("read") || "[]"));
+let stories = [], cat = "all", query = "", hideRead = false;
+
+const saveRead = () => localStorage.setItem("read", JSON.stringify([...read].slice(-500)));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render() {
+  const term = query.trim().toLowerCase();
+  const list = stories.filter(s =>
+    (cat === "all" || s.category === cat) &&
+    (!hideRead || !read.has(s.url)) &&
+    (!term || (s.title + " " + s.summary + " " + s.source).toLowerCase().includes(term)));
+
+  grid.innerHTML = list.map(s => `
+    <article class="${read.has(s.url) ? "read" : ""}" data-url="${esc(s.url)}">
+      <span class="tag ${esc(s.category)}">${esc(LABEL[s.category] || s.category)}</span>
+      <h2><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h2>
+      <p class="sum">${esc(s.summary)}</p>
+      <div class="meta"><span>${esc(s.source)}</span><span>${esc(s.published)}</span>
+        <button>${read.has(s.url) ? "unread" : "mark read"}</button></div>
+    </article>`).join("");
+  empty.hidden = list.length > 0;
+}
+
+grid.addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  const url = e.target.closest("article").dataset.url;
+  read.has(url) ? read.delete(url) : read.add(url);
+  saveRead(); render();
+});
+grid.addEventListener("auxclick", markOnOpen);
+grid.addEventListener("click", markOnOpen);
+function markOnOpen(e) {
+  const a = e.target.closest("a"); if (!a) return;
+  read.add(a.closest("article").dataset.url); saveRead();
+  setTimeout(render, 100);
+}
+
+document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+  cat = b.dataset.cat;
+  document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+q.oninput = e => { query = e.target.value; render(); };
+hideread.onclick = () => { hideRead = !hideRead; hideread.setAttribute("aria-pressed", hideRead); render(); };
+theme.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
+};
+document.onkeydown = e => {
+  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+};
+
+if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+const h = new Date().getHours();
+greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+
+fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
+  stories = d.stories || [];
+  stamp.textContent = `${stories.length} stories · updated ${new Date(d.updated).toLocaleString()}`;
+  render();
+}).catch(() => { stamp.textContent = "Could not load news.json"; });
+</script>
+</body>
+</html>
