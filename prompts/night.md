@@ -70,6 +70,15 @@ your own ideas are welcome and preferred when they are better.
    bug or idea you found but did not act on. Ideas you thought of and rejected are worth
    one line too, with the reason — it stops a future run re-deriving them.
 
+7. **Commit**, once the live site is verified and the logs are written:
+
+       git add -A && git commit -m "night: <what you built>"
+
+   One commit per run, last. It marks a known-good state — the owner reverts a bad night
+   with `git revert <sha>` followed by `npm run deploy`. If you deployed something you then
+   found broken and could not fix, say so loudly at the top of the devlog entry and name
+   the last good commit sha.
+
 ## Rules
 
 - Do not rewrite news content — the stories in `public/news.json` belong to the morning run.

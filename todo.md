@@ -4,8 +4,8 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 ## Blocking
 
-- [ ] **Not a git repository.** No version history, so a bad night run cannot be reverted.
-      Run `git init && git add -A && git commit -m "initial"` before the first night run.
+- Nothing blocking. First morning and night runs can go ahead.
+
 
 ## Ideas
 

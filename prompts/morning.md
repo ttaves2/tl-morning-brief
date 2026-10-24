@@ -38,6 +38,10 @@ Read `CLAUDE.md`, then `todo.md`, before anything else.
 6. **Update `todo.md`** if this run discovered something a future run needs to know
    (a dead feed, a category that is consistently thin, a deploy problem).
 
+7. **Commit**: `git add -A && git commit -m "morning: news refresh"`. One commit per run,
+   after the live site is verified. The commit history doubles as the archive of what was
+   on the front page on any given day.
+
 ## Content files
 
 You refresh every file listed here. Today that is one file; night runs add more as the

@@ -73,3 +73,24 @@ confirm the change is actually there. A clean `wrangler` exit is not proof the s
 updated, and an unattended run has nobody watching.
 
 `todo.md` — Cloudflare blocker removed. Git init is still outstanding.
+
+---
+
+## 2026-10-24 — git, and making the runs use it
+
+Owner ran `git init` and committed: 13 files on `main`, clean tree, `0aa68e6`.
+
+A repo nobody commits to is not a safety net, so both prompts now end in one commit per
+run, taken *after* the live site is verified — so every commit marks a state that was
+actually working in production. Revert path is `git revert <sha> && npm run deploy`;
+git is local-only here, so the deploy is what makes a revert real.
+
+Night prompt also now starts with `git status`. A dirty tree means a previous run died
+part-way through, and the run is told to finish or discard that work before starting
+anything new, rather than building on top of a half-finished change.
+
+Side effect worth having: the morning commit history is a free archive of what was on the
+front page on any given day, which makes the "archive page" idea in `todo.md` cheaper than
+it looked — the data is already there.
+
+`todo.md` — blocking section is now empty. Both runs are clear to go.

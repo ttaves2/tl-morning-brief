@@ -26,6 +26,9 @@ fair game, as long as it stays static.
 - No framework, no bundler, no build step, no runtime npm dependencies.
 - Static files only. If a feature needs a server, it does not go here.
 - `npm run check` must pass before any deploy. `npm run deploy` enforces it.
+- Every run ends in one commit on `main`, after the live site is verified. Reverting a bad
+  run is `git revert <sha> && npm run deploy` — git is local only, so the deploy is what
+  makes a revert real.
 - Light and dark both work: CSS variables, `prefers-color-scheme`, manual toggle.
 - Never invent a news story, URL or date.
 
