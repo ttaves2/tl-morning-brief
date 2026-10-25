@@ -3,7 +3,7 @@
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it; `public/releases.html` does the same with
-`public/releases.json` for end-of-support dates. `public/json-tools.html` formats,
+`public/releases.json` for end-of-support dates, with stack and date filters. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 
     npm run dev      # local preview

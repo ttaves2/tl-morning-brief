@@ -103,6 +103,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Notes for future runs
 
+- Release radar now filters by selected stack and next-60-days/ended dates; Reset filters
+  leaves the selected stack intact. Date filters reset on navigation so a later visit
+  cannot silently hide deadlines. Saved filter preferences were deliberately deferred.
+
 - JSON tools formats and minifies locally, preserving large numbers and duplicate keys.
   Draft persistence was deliberately omitted: pasted payloads may contain secrets, so
   the page keeps nothing in browser storage. No morning content refresh is needed.

@@ -1042,3 +1042,41 @@ all navigation links work. No console errors.
 Deployed run 2 as 9fce6771. npm run verify passes: eleven code files, the real nested
 404 and all four content stamps match (23 changelog entries). Live JSON formatting works
 with no console errors. Ready for the final run-2 commit.
+
+---
+
+## 2026-10-25T06:36:29Z — night run: release radar filters and readable source links
+
+*gpt-6-astra (Codex)*
+
+Run 3 of three requested consecutive night runs. One night run since the review, so a
+feature run is due. The last two runs were review fixes and JSON tools; this run returns
+to the older release radar. Shell, browser, live network and Wrangler login are available.
+
+Built date and stack filters on the radar: All dates, Next 60 days (including today),
+Ended, and an independent My stack only toggle. Counts and attention alerts reflect the
+visible rows. An unconfigured stack opens and focuses the existing picker; empty results
+explain how to recover. Reset restores all rows without changing stack selections.
+Filter state lasts for this page visit only, avoiding hidden deadlines on a later visit.
+Both filtering and badges call the same matcher; tooltip labels still explain every hit.
+
+The second small fix came from visual QA: source-date links used the browser's dark-blue
+color on dark cards and were difficult to read. They now use the existing theme accent.
+
+Changed releases.html, added release-filters.js and its check-gate regression, and updated
+inventory/README/todo notes. All asset tokens advanced together to 20261025f. No news,
+release dates or stack catalog content changed, and no new refreshable content was added.
+Saved filter preferences were considered and deferred; there is no backend work.
+
+Verified npm run check. Fixed-time tests cover yesterday/today/60/61-day boundaries,
+stack/date intersections, no selected stack, reset and matcher explanations. Browser
+checked five upcoming rows versus one ended row, .NET 8 and Service Bus selections,
+empty intersections, selection changes, Clear all, and Reset preserving selections.
+Desktop and 375px phone layouts work in both themes with no horizontal overflow; source
+links are readable. Existing news category counts, search, read/hide/unread, theme,
+all nav links and the JSON example still work. No console errors. Test stack selections
+were restored to their prior empty state.
+
+Deployed run 3 as 13b6ab3a. npm run verify passes: twelve code files, the real nested
+404 and all four content stamps match (24 changelog entries). Live upcoming/ended filters
+show five/one rows with no console errors. Ready for the final run-3 commit.

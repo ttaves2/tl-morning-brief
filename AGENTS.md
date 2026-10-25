@@ -35,6 +35,7 @@ fair game, as long as it stays static.
     public/stack.js       shared "my stack" matcher (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import
     public/deadlines.js   shared support-deadline arithmetic
+    public/release-filters.js radar date/stack intersections, using the badge matcher
     public/theme.js       shared theme preference and toggle
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content
