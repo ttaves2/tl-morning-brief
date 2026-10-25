@@ -28,7 +28,7 @@ thought of itself. This list is a floor, not a ceiling.
   more code for the same outcome. Reopen only if there is evidence that people want read
   stories gone *by default*.
 - The biggest remaining cost above the news on a phone is the three rows of filter controls
-  (measured 2026-10-25: first headline at y=548 on a 375×667 screen). A horizontal scroller
+  (measured 2026-10-25: first headline at y=548 on a 375×667 screen, about y=483 after the banner change below). A horizontal scroller
   for the category pills was rejected the same day: the six pills are about 420px wide, so
   one row hides Azure and AI. A fixed share bar was also rejected: it covers the only
   summary visible on a 667px screen. The deadline banner was the larger block (116px); on

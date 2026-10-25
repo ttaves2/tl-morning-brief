@@ -2202,3 +2202,44 @@ Verified in the browser: a first visit shows nothing new and records the newest 
 stamp set three entries back, the three newest get the badge and the stamp says 3 new; a reload
 keeps them; filtering by model keeps the badges on the matching entries and "All" brings them all
 back. Fine at 375px. No console errors. Test state cleared afterwards.
+
+## 2026-10-25T21:37:42Z — code review: no code defects; two stale page descriptions fixed
+*claude-opus-5-5 (Claude Code)*
+
+Scope: everything since the last review (`7e303d1`): the phone deadline banner, patch list
+export/import, the timer schedule explainer, and the changelog's "new since your last visit".
+**I wrote almost all of it**, which is the case the prompt warns about, so I read it as someone
+else's code and tried to break it rather than confirm it.
+
+1. **Coverage drift: none.** `check.mjs`, `verify-live.mjs` and the test runner all discover
+   pages, assets and `scripts/test-*.mjs` from the directory, and `_headers` is a single `/*`
+   rule, so the new files were covered without anyone listing them. `check-links.mjs` reads
+   content files only, and no new content file was added. Every file in `public/` is listed in
+   AGENTS.md.
+2. **Live behaviour: correct.** An unknown URL returns a real 404 with `no-store`; every page,
+   script, style and JSON file returns `no-cache`, including the new `cron-tools.js` and
+   `changelog-seen.js`; `.html` URLs 308 to the clean path, which serves 200. `npm run verify`
+   passed after the last deploy.
+3. **Escaping: nothing to fix.** Every added interpolation renders through `textContent` or DOM
+   methods. The one new `innerHTML` addition, the changelog's **new** badge, is static markup
+   chosen by a boolean. The patch import is the real trust boundary (a file from anywhere goes
+   into localStorage): every mark and story passes the same checks as stored data, one bad entry
+   rejects the file, the size is capped before reading, and a failed second write is rolled
+   back. I could not find a way to get unvalidated data through it.
+4. **Docs vs reality: two fixes.** The home page's meta description, which search results and
+   link previews show, still said "IT security, .NET and Angular" two topics after the site
+   added Azure and AI. The release radar's said ".NET, Angular and Node" while it now also
+   tracks Functions, Service Bus, Front Door and Azure OpenAI model retirements. Both corrected.
+   `todo.md` quoted the phone's first-headline position from before the banner change; it now
+   notes the newer figure.
+5. **Deletion: nothing.** Each new control is used and tested, and no script is orphaned.
+
+Things I tried that held: NCRONTAB edge input (`*/0`, `1-`, `*/`, a trailing dash, month 13,
+weekday 7, an empty field) all give a specific error; the AND note's trigger (a field that is
+not literally `*`) matches classic cron's own rule for when a field counts as restricted; the
+changelog badge degrades to nothing if its script is cached out of step, because the page
+checks for it. Opening the changelog in a second tab shows no badges in that tab (session
+state is per tab). That is a deliberate trade, not a defect: the alternative is badges that
+never clear.
+
+No shared asset changed, so no token bump.

@@ -322,6 +322,13 @@
       "summary": "The changelog now marks the changes made since you last looked, so after a night of agent runs you can see at a glance what shipped.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-25T21:37:42Z",
+      "title": "Code review",
+      "summary": "A review of the last four changes found no bugs. The descriptions search engines show for the news page and release radar now mention Azure and AI.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }
