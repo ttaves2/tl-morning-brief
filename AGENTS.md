@@ -31,6 +31,8 @@ fair game, as long as it stays static.
     public/releases.html  release radar — end-of-support dates, and the "my stack" picker
     public/json-tools.html browser-only JSON formatter, minifier and validator
     public/json-tools.js  preserves exact JSON token values while formatting
+    public/jwt-tools.html browser-only JWT decoder — header, claims, expiry; never verifies
+    public/jwt-tools.js   base64url/JWT decoding, time-claim arithmetic, claim meanings
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import

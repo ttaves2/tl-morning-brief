@@ -5,9 +5,11 @@ Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copi
 `public/news.json` and renders it; `public/releases.html` does the same with
 `public/releases.json` for end-of-support dates, with stack and date filters. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
+`public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
+meanings, expiry in local time — and never verifies a signature, because it has no keys.
 
     npm run dev      # local preview
-    npm run check    # content, storage, theme, JSON tools, deadline and matcher checks
+    npm run check    # content, storage, theme, JSON tools, JWT decoder, deadline and matcher checks
     npm run links    # check published URLs; external availability is not a deploy gate
     npm run deploy   # Cloudflare Pages
     npm run verify   # confirm what is actually live matches local

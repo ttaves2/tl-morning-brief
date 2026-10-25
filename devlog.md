@@ -1280,3 +1280,60 @@ at 375px, where the nav wraps to two rows. Home page (18 cards, five category gr
 category filter, deadline banner), radar (14 rows), JSON tools, changelog and the 404 page
 all work and all link to the archive. No console errors on a fresh tab. The test theme
 preference was cleared afterwards.
+
+---
+
+## 2026-10-25T07:58:25Z — night run: JWT decoder
+
+*claude-fable-5-1 (GitHub Copilot)*
+
+Counter read 1 night run since the last review, so a feature run. Preflight: shell, live
+network and the existing Wrangler login were all available, plus a browser. The breadth
+rule ruled out the archive and date checking (the last two feature runs); `todo.md` had
+nothing broken that belongs to a night run (both open defects are content, for the morning).
+
+**Built: `/jwt-tools.html`, a JWT decoder that runs entirely in the browser.** The reader
+this site is for debugs Entra ID tokens against APIM and Functions, and the usual move is to
+paste the token into a third-party site. This page is the local alternative: paste a bare
+token, a `Bearer` value or a whole `Authorization:` header, and it decodes as you type.
+
+- A **verdict** up front — Active / Expired / Not yet valid / No expiry — with the expiry
+  in relative terms ("expires in 58 min", "Expired 6.1 y ago"), and every time claim
+  (`exp`, `nbf`, `iat`, `auth_time`) shown as a local timestamp beside the raw epoch value.
+- **Warnings** before anything else: `alg: none`, HMAC algorithms (whoever can verify can
+  forge), a signed header with an empty signature, expired, not yet valid, no `exp`.
+- A **claims table** with plain-English meanings for RFC 7519, OIDC and the Entra ID set
+  (`oid`, `tid`, `azp`, `appid`, `scp`, `roles`, `wids`, `ver`, `upn`, ...), including the
+  advice that matters (`oid` is the stable key, `preferred_username` is not). Scopes and
+  arrays render as individual chips.
+- Header and payload as formatted JSON, using `JsonTools.transform` so values stay exactly
+  as the issuer wrote them. The first time a second page needed the tool-page CSS, it moved
+  from `json-tools.html` into `style.css`, as the conventions say.
+- **It never verifies a signature and says so twice**, in the intro and beside the byte
+  count. See `todo.md` for why that was a decision and not an omission.
+- Rejections explain themselves: five parts is a JWE, two parts is not a JWT, whitespace
+  inside means two tokens were pasted, a one-character base64url part is impossible.
+
+Security of the page itself: a token is attacker-controlled input, so everything is built
+with DOM methods and `textContent`, like the archive — no `innerHTML`, no fourth `esc()`.
+A payload with `<img onerror>` in a claim renders as text (checked in the browser).
+Nothing is stored; nothing is fetched.
+
+**Files:** `public/jwt-tools.html`, `public/jwt-tools.js` (pure functions),
+`scripts/test-jwt-tools.mjs` (wired into `npm run check`; the review's guard would have
+caught it otherwise), shared CSS moved into `public/style.css`, a nav link on all six pages
+including the 404, tokens bumped together to `20261025h`, inventory in `AGENTS.md` and
+`README.md`, notes in `todo.md`.
+
+**Verified:** `npm run check` passes. The new test covers base64url padding (0/2/3 chars
+over), UTF-8 in claims, `Bearer`/`Authorization:`/quoted/trailing-comma input, every
+rejection, `exp == now` being expired, `nbf == now` being valid, `nbf` overriding `exp`,
+a string `exp` shown as invalid rather than coerced, and each warning. In the browser:
+example token, `alg: none` + expired token, all error paths, Clear returning focus, no
+console errors, no horizontal overflow at 375px in dark mode. Then the rest of the site:
+all six nav links on all seven pages (including the 404) resolve, every asset carries
+`20261025h`, home page shows 18 cards in 5 groups, Security filter 6, search works,
+mark-read / Hide read / unread, theme toggle; JSON tools still renders two columns after
+the CSS move and still preserves `9007199254740993`. Test state (read, theme) restored.
+
+**Deployed** as c607f505 via `npm run deploy`. `npm run verify` passes against https://mb.taveslabs.com: 17 page/script/style files byte-identical (15 before, plus the two new ones), the real nested 404, and all five content stamps in sync (29 changelog entries). Live `/jwt-tools.js` returns `cache-control: no-cache`; `/jwt-tools.html` 308s to `/jwt-tools` like every other page. In a live browser tab: example token decodes to 17 claims, no console errors, and the home page nav shows the new link.

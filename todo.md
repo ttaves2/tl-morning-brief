@@ -71,6 +71,21 @@ thought of itself. This list is a floor, not a ceiling.
 - Sites that block automated requests (cybersecuritynews.com, redmondmag.com) cannot be
   date-checked. Do not make the checker impersonate a browser to get past that.
 
+### Follow-ups to the browser tools (JSON tools, JWT decoder)
+
+- **Signature verification was deliberately left out of the JWT decoder.** HS256 would
+  need the shared secret pasted into a web page, which is exactly the habit the page exists
+  to break; RS256 against the issuer's JWKS needs a network fetch to a third party, and
+  for Entra ID that reveals the tenant to anyone watching the request. If it is ever
+  wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
+  offline. Decide that on purpose; do not add it as a convenience.
+- The nav is at six links. A third browser tool should prompt grouping them under one
+  "Tools" entry rather than a seventh pill; two is not enough to justify that yet.
+- Claim meanings are a hand-kept dictionary of RFC 7519, OIDC and Entra ID claims. Add
+  entries as real tokens show gaps rather than trying to cover every issuer.
+- **Idea, not built:** an `.ics` download of "my stack" deadlines from the release radar,
+  so end-of-support dates land in Outlook. Pure client-side, no content refresh needed.
+
 ### Candidate pages
 
 Each of these is useful to someone who came for the news and has ten minutes.
@@ -141,6 +156,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - JSON tools formats and minifies locally, preserving large numbers and duplicate keys.
   Draft persistence was deliberately omitted: pasted payloads may contain secrets, so
   the page keeps nothing in browser storage. No morning content refresh is needed.
+- The JWT decoder (2026-10-25) follows the same rules: nothing stored, nothing sent, no
+  content file. It renders with DOM methods and `textContent` like the archive, so it adds
+  no fourth copy of `esc()`. The tool-page CSS (`.editors`, `.editor`, `.tool-status`,
+  `.tool-note`) moved from `json-tools.html` into `style.css` when the second page needed it.
 
 - The first scheduled code review fixed theme initialization and malformed visit snapshots,
   and made live verification discover all pages/scripts/styles plus test a nested 404.
