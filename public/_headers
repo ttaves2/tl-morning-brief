@@ -1,4 +1,10 @@
-/news.json
+# This site is redeployed every night, and its pages, scripts, styles and data all change
+# together. Anything cached without revalidation can be served against a newer sibling —
+# yesterday's stack.js with today's index.html — so nothing here is cached blind.
+#
+# "no-cache" does not mean "do not store": the browser keeps the file and revalidates with
+# its ETag, so an unchanged file costs a 304 and no body. Every file is a few KB and the
+# site is read once a day, which makes correctness the cheap option. Do not add long
+# max-age values here without a content-hashed filename scheme to go with them.
+/*
   Cache-Control: no-cache
-/
-  Cache-Control: public, max-age=300

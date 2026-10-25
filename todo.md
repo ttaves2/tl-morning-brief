@@ -4,7 +4,15 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 ## Blocking
 
-- Nothing blocking. First morning and night runs can go ahead.
+- **Needs the owner, one dashboard setting.** The `taveslabs.com` zone has Browser Cache
+  TTL set to 4 hours, which rewrites `Cache-Control` for `.css` and `.js` on
+  `mb.taveslabs.com` and overrides `public/_headers`. Effect: a style or script change can
+  take up to 4 hours to reach a returning visitor, while HTML and JSON update immediately.
+  Fix: Cloudflare dashboard > taveslabs.com > Caching > Configuration > **Browser Cache TTL
+  = "Respect Existing Headers"**. Proof it is the zone and not the repo:
+  `morning-brief-25w.pages.dev` serves the same files with `no-cache`.
+  Until it is changed, do not conclude a deploy failed just because a CSS or JS change is
+  not visible on the custom domain — check `.pages.dev` or a cache-busted URL first.
 
 
 ## Ideas
@@ -15,7 +23,6 @@ thought of itself. This list is a floor, not a ceiling.
 ### Home page polish
 
 - Group cards by category on wide screens instead of one mixed grid.
-- "New since your last visit" marker, using a `localStorage` timestamp.
 - Keyboard navigation: `j`/`k` between cards, `o`/Enter to open, already have `/`.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 - Star/save a story, with the saved set surviving the next morning's refresh.
@@ -102,6 +109,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   last day of the month. If angular.dev ever publishes exact days, take them.
 
 ## Notes for future runs
+
+- The preview pane's console buffer is per preview session, not per tab: errors from an
+  earlier broken load keep showing up after the fix and make working pages look broken.
+  Open a fresh tab to read a clean console. This has fooled two runs now.
+- `public/_headers` is deliberately one `/*  no-cache` rule. Do not add long `max-age`
+  values without content-hashed filenames; the site redeploys nightly and every file
+  changes together.
 
 - Deployed and live since 2026-10-24: https://mb.taveslabs.com, Pages project
   `morning-brief`, direct upload (no git integration — pushing a commit deploys nothing,

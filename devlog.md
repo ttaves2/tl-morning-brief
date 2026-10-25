@@ -261,3 +261,61 @@ Verified: `npm run check` passes (27 stories, 14 runtimes, 25 stack items, 13 ma
 cases). On the live site: picker opens from the hash, selection carries across pages,
 3 badged stories with correct tooltips, Mine filter narrows 27 to 3, empty selection
 restores original behaviour, 375px and desktop, light and dark, no console errors.
+
+---
+
+## 2026-10-25 — night run: cache policy fix + "new since your last visit"
+
+### 1. Cache policy (priority 1: something broken)
+
+`public/_headers` was written when the site was one HTML page and one JSON file. It still
+only named `/news.json` and `/`. Everything added since — `style.css`, `stack.js`,
+`releases.html`, `releases.json`, `stack.json` — inherited Cloudflare Pages defaults, which
+cache scripts and styles for **4 hours** while HTML was pinned to 5 minutes by our own rule.
+
+On a site redeployed every night that is HTML/asset version skew: a returning visitor could
+get today's `index.html` with yesterday's `stack.js`. That is the same class of failure that
+wasted debugging time last run, except in production and silent.
+
+Replaced the whole file with one rule, `/*  Cache-Control: no-cache`. Less config, not more.
+`no-cache` means "revalidate", not "do not store" — unchanged files cost a 304 with no body.
+Every file here is a few KB and the site is read once a day, so correctness is the cheap
+option. The comment in the file says not to add long `max-age` values without content-hashed
+filenames to go with them.
+
+**Verified, and it is only half-fixed, for a reason outside the repo.** On
+`morning-brief-25w.pages.dev` every file now returns `no-cache`. On `mb.taveslabs.com`,
+`.css` and `.js` still come back as `max-age=14400` — the `taveslabs.com` zone has a Browser
+Cache TTL of 4 hours that rewrites `Cache-Control` for static extensions, and a zone setting
+beats anything `_headers` can say. That is a dashboard setting only the owner can change;
+written up in `todo.md` with the exact fix. Until then a style or script change can take up
+to 4 hours to reach a returning visitor on the custom domain, while HTML and JSON are
+immediate. **A future run that changes `style.css` or `stack.js` and cannot see the change
+on the live custom domain should check this before assuming the deploy failed.**
+
+### 2. New since your last visit
+
+A story is new if it was not in the feed snapshot this browser last saw. Badge on the card,
+count in the header line.
+
+The subtle part is what "visit" means. The snapshot in `localStorage` is replaced the first
+time a new feed is seen, but the computed set is parked in `sessionStorage`, so reloading
+the page does not wipe badges you have not finished reading. Closing the tab ends the visit.
+First-ever visit shows nothing, because 27 "new" badges is noise, not information.
+
+No automated test for this one: it is deterministic set difference rather than a heuristic,
+and extracting it from the page to make it testable would cost a file to protect three
+lines. Instead all four branches were driven explicitly in the browser — first visit (0
+badges, snapshot written), new feed (5 badges + header count), reload (still 5), new session
+on the same feed (0). If this grows a fourth branch, it has earned a real test.
+
+Checked that a card can carry category + "new" + "affects you" at 375px without wrapping
+badly, since that row is now three chips wide.
+
+Verified: `npm run check` passes. Live on https://mb.taveslabs.com: fresh visitor sees 27
+cards and 0 new badges, simulated overnight refresh shows 5 badges and "5 new since your
+last visit", no console errors. Test state cleared from the preview browser afterwards.
+
+Note for future runs: the preview pane's console buffer is **per preview session, not per
+tab**, so errors from an earlier broken load keep reappearing after the fix. Open a new tab
+to read a clean console. This has now fooled two runs.

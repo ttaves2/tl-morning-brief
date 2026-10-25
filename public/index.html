@@ -48,6 +48,29 @@
 const LABEL = {security:"Security", dotnet:".NET", angular:"Angular", azure:"Azure", ai:"AI"};
 const read = new Set(JSON.parse(localStorage.getItem("read") || "[]"));
 let stories = [], cat = "all", query = "", hideRead = false, mineOnly = false;
+let fresh = new Set();
+
+// "New since your last visit": a story is new if it was not in the feed this browser last
+// saw. The snapshot is replaced the first time a new feed is seen, and the resulting set
+// is parked in sessionStorage so reloading the page does not wipe badges you have not
+// finished reading. Closing the tab ends the visit, which is what "since last visit" means.
+function freshFor(feed, urls) {
+  const grab = (store, key) => {
+    try { return JSON.parse(store.getItem(key) || "null"); } catch { return null; }
+  };
+  const held = grab(sessionStorage, "newset");
+  if (held && held.feed === feed) return new Set(held.urls);
+
+  const seen = grab(localStorage, "seen");
+  // First ever visit: everything would be "new", which is noise. Record and show nothing.
+  const prev = seen ? new Set(seen.urls) : null;
+  const out = prev ? urls.filter(u => !prev.has(u)) : [];
+  try {
+    sessionStorage.setItem("newset", JSON.stringify({ feed, urls: out }));
+    localStorage.setItem("seen", JSON.stringify({ feed, urls }));
+  } catch {}
+  return new Set(out);
+}
 
 const saveRead = () => localStorage.setItem("read", JSON.stringify([...read].slice(-500)));
 const hits = s => Stack.hits(`${s.title} ${s.summary} ${s.source}`);
@@ -77,6 +100,7 @@ function render() {
     <article class="${read.has(s.url) ? "read" : ""}" data-url="${esc(s.url)}">
       <div class="tagrow">
         <span class="tag ${esc(s.category)}">${esc(LABEL[s.category] || s.category)}</span>
+        ${fresh.has(s.url) ? `<span class="fresh">new</span>` : ""}
         ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
       </div>
       <h2><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h2>
@@ -130,7 +154,9 @@ Stack.load().then(render).catch(() => {});
 
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];
-  stamp.textContent = `${stories.length} stories · updated ${new Date(d.updated).toLocaleString()}`;
+  fresh = freshFor(d.updated, stories.map(s => s.url));
+  stamp.textContent = `${stories.length} stories · updated ${new Date(d.updated).toLocaleString()}`
+    + (fresh.size ? ` · ${fresh.size} new since your last visit` : "");
   render();
 }).catch(() => { stamp.textContent = "Could not load news.json"; });
 </script>
