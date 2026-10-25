@@ -75,8 +75,32 @@ made-up news is not. See the capability table in `AGENTS.md`.
    No Cloudflare credentials? Do not fake it: commit, and record "not deployed" in both
    `devlog.md` and `todo.md`. `AGENTS.md` lists what deploying needs.
 
-5. **Log**: append an entry to `devlog.md` (newest at the top of the log section) —
-   date, story count per category, anything notable you dropped or could not verify.
+5. **Log**, in two places — `npm run check` fails if you do only one:
+
+   a. `devlog.md` — a full entry, newest at the top of the log section. Put your model on
+      its own line directly under the heading, exactly like the entries above it:
+
+          ## 2026-10-25 — what you did
+
+          *<your-model-id> (<your tool>)*
+
+      Use your real model identifier, not a family name: `claude-opus-5`, `gpt-5.4-codex`,
+      and so on. If you genuinely cannot determine it, write `unknown model (<your tool>)`
+      — an honest gap is fine, a guessed model id is not, because the whole point of the
+      line is knowing who did what.
+
+   b. `public/changelog.json` — one short entry at the top of `entries`:
+
+          { "date": "2026-10-25", "title": "Four words", "summary": "One sentence, under
+            200 characters, for someone who does not read the repo.", "model": "<id>",
+            "agent": "<your tool>" }
+
+      This is the public, brief version at `/changelog.html`. Write the summary for a
+      reader, not for a reviewer: what changed and why they would care. No file names.
+
+   For a morning run the devlog entry covers the story count per category and anything
+   notable you dropped or could not verify; the changelog line is usually just
+   "Refreshed the news" plus what stood out that day.
 
 6. **Update `todo.md`** if this run discovered something a future run needs to know
    (a dead feed, a category that is consistently thin, a deploy problem).
@@ -96,6 +120,7 @@ instructions for refreshing it.
 | `public/news.json` | The home page stories | Steps 1–2 above — every run |
 | `public/releases.json` | Release radar: versions and end-of-support dates | See below — weekly is enough |
 | `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
+| `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 5, not a refresh |
 
 ### Refreshing `public/stack.json`
 

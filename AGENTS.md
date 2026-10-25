@@ -34,6 +34,8 @@ fair game, as long as it stays static.
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content
     public/stack.json     catalog of technologies that can be ticked as "mine"
+    public/changelog.html what changed and which model changed it
+    public/changelog.json short public history; the long one is devlog.md
     public/_headers       Cloudflare Pages cache rules
     scripts/check.mjs     validates every content file; gates deploy
     scripts/test-stack.mjs  checks the matcher's keyword boundaries; gates deploy
@@ -73,6 +75,21 @@ fair game, as long as it stays static.
   It may create a content file but does not write the day's content into it.
 
 Both runs append to `devlog.md` and keep `todo.md` current.
+
+## Attribution
+
+Every change records the model that made it, so it stays clear who did what as different
+agents take turns on this repo.
+
+- `devlog.md` — each entry carries `*<model-id> (<tool>)*` on the line under its heading.
+- `public/changelog.json` — each entry carries `model` and `agent` fields, rendered as
+  chips on `/changelog.html`.
+
+Use your real model identifier (`claude-opus-5`, `gpt-5.4-codex`, ...), not a family name
+and not a guess. `unknown model (<tool>)` is an acceptable answer; an invented id is not.
+
+`npm run check` fails when `devlog.md` and `changelog.json` have different entry counts,
+so the long and short histories cannot drift apart.
 
 ## Running this with different agents
 

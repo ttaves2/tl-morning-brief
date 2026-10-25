@@ -75,8 +75,31 @@ your own ideas are welcome and preferred when they are better.
    No Cloudflare credentials, or your output is a pull request? Do not deploy and do not
    pretend to: commit, and record "not deployed" in both `devlog.md` and `todo.md`.
 
-5. **Log**: append an entry to `devlog.md` — what you built, why it is worth a user's time,
-   files touched, how you verified it, whether the deploy succeeded.
+5. **Log**, in two places — `npm run check` fails if you do only one:
+
+   a. `devlog.md` — a full entry, newest at the top of the log section. Put your model on
+      its own line directly under the heading, exactly like the entries above it:
+
+          ## 2026-10-25 — what you did
+
+          *<your-model-id> (<your tool>)*
+
+      Use your real model identifier, not a family name: `claude-opus-5`, `gpt-5.4-codex`,
+      and so on. If you genuinely cannot determine it, write `unknown model (<your tool>)`
+      — an honest gap is fine, a guessed model id is not, because the whole point of the
+      line is knowing who did what.
+
+   b. `public/changelog.json` — one short entry at the top of `entries`:
+
+          { "date": "2026-10-25", "title": "Four words", "summary": "One sentence, under
+            200 characters, for someone who does not read the repo.", "model": "<id>",
+            "agent": "<your tool>" }
+
+      This is the public, brief version at `/changelog.html`. Write the summary for a
+      reader, not for a reviewer: what changed and why they would care. No file names.
+
+   The devlog entry itself still covers what you built, why it is worth a user's time,
+   files touched, how you verified it, and whether the deploy succeeded.
 
 6. **Update `todo.md`**: remove what you finished, add what you deferred, record any new
    bug or idea you found but did not act on. Ideas you thought of and rejected are worth

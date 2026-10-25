@@ -1,10 +1,17 @@
 # Devlog
 
-Append-only. Newest entry first. Every run adds one entry.
+Append-only. Newest entry first. Every run adds one entry, and every entry names the model
+that made the change on the line below its heading.
+
+The short, public version of this file is `public/changelog.json`, rendered at
+`/changelog.html`. Both must be updated together — `npm run check` fails if the entry
+counts disagree.
 
 ---
 
 ## 2026-10-24 — setup
+
+*claude-opus-5 (Claude Code)*
 
 Initial build.
 
@@ -29,6 +36,8 @@ Verified: `npm run check` passes. Not yet deployed — Cloudflare project not cr
 ---
 
 ## 2026-10-24 — widen the night run's remit
+
+*claude-opus-5 (Claude Code)*
 
 Follow-up to setup. No code changed; the automation's instructions did.
 
@@ -56,6 +65,8 @@ Verified: `npm run check` passes. Site untouched, still deployable.
 
 ## 2026-10-24 — first deploy (by hand)
 
+*claude-opus-5 (Claude Code)*
+
 Owner ran the wrangler setup and deployed. Verified live: 15 cards render at
 https://mb.taveslabs.com, no console errors, `news.json` served `no-cache` which
 confirms Cloudflare Pages is honouring `public/_headers`.
@@ -78,6 +89,8 @@ updated, and an unattended run has nobody watching.
 
 ## 2026-10-24 — git, and making the runs use it
 
+*claude-opus-5 (Claude Code)*
+
 Owner ran `git init` and committed: 13 files on `main`, clean tree, `0aa68e6`.
 
 A repo nobody commits to is not a safety net, so both prompts now end in one commit per
@@ -98,6 +111,8 @@ it looked — the data is already there.
 ---
 
 ## 2026-10-24 — night run: Release radar
+
+*claude-opus-5 (Claude Code)*
 
 First feature run. The previous four entries were all setup, so per the night prompt this
 one owed something bigger than a tweak.
@@ -135,6 +150,8 @@ Deployed and confirmed live on https://mb.taveslabs.com — 9 radar cards, 15 ne
 
 ## 2026-10-24 — Azure added as a fourth interest
 
+*claude-opus-5 (Claude Code)*
+
 Owner asked for Azure, scoped to **API Management, Service Bus, Functions, Front Door**
 and security for those. Scoped is the whole point — "Azure news" unscoped is a firehose
 of Copilot and Fabric announcements, which would bury the other three categories.
@@ -170,6 +187,8 @@ errors. Live on https://mb.taveslabs.com and /releases.
 ---
 
 ## 2026-10-24 — AI added as a fifth interest
+
+*claude-opus-5 (Claude Code)*
 
 Owner asked for AI scoped to enterprise AI, AI coding, RAG, MCP, Azure AI Foundry and
 Copilot Studio.
@@ -213,6 +232,8 @@ console errors. Live on https://mb.taveslabs.com and /releases.
 ---
 
 ## 2026-10-24 — night run: "My stack" / affects-you badges
+
+*claude-opus-5 (Claude Code)*
 
 Nothing was broken and nothing was half-finished (the three open items in `todo.md` are
 all content, which belongs to the morning run), so this was a feature run. Picked the
@@ -265,6 +286,8 @@ restores original behaviour, 375px and desktop, light and dark, no console error
 ---
 
 ## 2026-10-25 — night run: cache policy fix + "new since your last visit"
+
+*claude-opus-5 (Claude Code)*
 
 ### 1. Cache policy (priority 1: something broken)
 
@@ -324,6 +347,8 @@ to read a clean console. This has now fooled two runs.
 
 ## 2026-10-25 — make the runs portable across agents
 
+*claude-opus-5 (Claude Code)*
+
 Owner wants to run the morning and night prompts with ChatGPT and Copilot as well as
 Claude Code. Audited for things that would break, and found four.
 
@@ -369,3 +394,38 @@ labelled the one genuinely Claude-specific note as such.
 
 No change to anything under `public/`, so nothing needed deploying. `npm run check` and
 `npm run verify` both pass.
+
+---
+
+## 2026-10-25 — model attribution, and a Changelog page
+
+*claude-opus-5 (Claude Code)*
+
+Owner wants it on the record which model made which change, now that several will be
+taking turns on this repo, plus a short public version on the site.
+
+**Attribution.** Every `devlog.md` entry now carries `*<model-id> (<tool>)*` on the line
+under its heading. The ten existing entries were backfilled as `claude-opus-5 (Claude
+Code)`, which is accurate: all of them were this model. Both prompts require the line, and
+`AGENTS.md` says to use the real model identifier rather than a family name — and that
+`unknown model (<tool>)` is an acceptable answer where a guessed id is not. An invented id
+is worse than a gap, because the only purpose of the line is knowing who did what.
+
+**`/changelog.html`.** Date, four-word title, one sentence, and chips for model and tool.
+Reads `public/changelog.json`, which is the short public history; `devlog.md` stays the
+long engineering record. The page sorts by date and counts distinct models in its header,
+so "1 model" will become "3 models" on its own once other agents start contributing.
+
+**The part that keeps them honest.** Two logs updated by hand drift apart, and the drift is
+invisible until someone goes looking. `npm run check` now fails when `devlog.md` and
+`changelog.json` have different entry counts. Tested by deleting an entry: it fails with
+the counts named. It also rejects a changelog summary over 200 characters, because the
+whole point of that page is that it is the short version.
+
+Deliberately not done: parsing `devlog.md` to generate the page. It would remove the
+double entry, but devlog entries are long-form prose written for engineers, and the brief
+line for a reader is a genuinely different piece of writing — not something to derive by
+truncation. The count check costs less than a bad generator.
+
+Verified: `npm run check` passes (11 and 11), negative test confirms the drift check fires,
+all three pages at desktop and 375px, light and dark, nav consistent, no console errors.

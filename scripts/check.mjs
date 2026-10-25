@@ -71,6 +71,26 @@ for (const [i, it] of (stack.items ?? []).entries()) {
   }
 }
 
+// --- changelog.json --------------------------------------------------------
+const log = load("changelog.json");
+
+if (!Array.isArray(log.entries) || !log.entries.length) errs.push("changelog.entries: empty");
+
+for (const [i, e] of (log.entries ?? []).entries()) {
+  const at = `changelog.entries[${i}] ${e.title ?? "?"}`;
+  req(e, at, ["date", "title", "summary", "model"]);
+  if (!isDate(e.date)) errs.push(`${at}: date must be a real YYYY-MM-DD`);
+  if (e.summary && e.summary.length > 200) errs.push(`${at}: summary is ${e.summary.length} chars; this page is the SHORT version, keep it under 200`);
+}
+
+// The changelog is the public face of devlog.md. If a run writes one and not the other
+// they drift apart silently, and the drift is invisible until someone goes looking.
+const devlog = readFileSync(new URL("../devlog.md", import.meta.url), "utf8");
+const headings = (devlog.match(/^## /gm) ?? []).length;
+if (headings !== (log.entries?.length ?? 0)) {
+  errs.push(`devlog.md has ${headings} entries but changelog.json has ${log.entries?.length ?? 0} — every devlog entry needs a one-line changelog entry (and vice versa)`);
+}
+
 // ---------------------------------------------------------------------------
 if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
-console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items`);
+console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items, changelog: ${log.entries.length} entries`);

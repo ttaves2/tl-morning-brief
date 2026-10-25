@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changelog — Morning Brief</title>
+<meta name="description" content="What changed on this site, and which model changed it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+.log{display:flex;flex-direction:column;gap:10px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;
+  display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
+.entry .when{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.entry .what{font-weight:600;font-size:.98rem}
+.entry .why{grid-column:2;margin:0;color:var(--muted);font-size:.88rem}
+.entry .who{grid-column:2;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.chip.model{color:var(--ai);border-color:var(--ai)}
+@media (max-width:520px){
+  .entry{grid-template-columns:1fr}
+  .entry .why,.entry .who{grid-column:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Changelog</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav>
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="changelog.html" aria-current="page">Changelog</a>
+  </nav>
+
+  <div class="log" id="log"></div>
+
+  <footer>
+    This site rebuilds itself nightly. Each line says which model made the change.
+    The long version lives in <code>devlog.md</code> in the repository.
+  </footer>
+</div>
+
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
+  const entries = (d.entries || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const models = new Set(entries.map(e => e.model));
+  stamp.textContent = `${entries.length} changes · ${models.size} model${models.size === 1 ? "" : "s"}`;
+
+  log.innerHTML = entries.map(e => `
+    <article class="entry">
+      <span class="when">${esc(e.date)}</span>
+      <span class="what">${esc(e.title)}</span>
+      <p class="why">${esc(e.summary)}</p>
+      <div class="who">
+        <span class="chip model">${esc(e.model)}</span>
+        ${e.agent ? `<span class="chip">${esc(e.agent)}</span>` : ""}
+      </div>
+    </article>`).join("");
+}).catch(() => { stamp.textContent = "Could not load changelog.json"; });
+
+if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+theme.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
+};
+</script>
+</body>
+</html>

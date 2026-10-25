@@ -19,7 +19,7 @@ async function get(path) {
   return res;
 }
 
-for (const path of ["/", "/releases.html", "/style.css", "/stack.js"]) {
+for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/stack.js"]) {
   const res = await get(path);
   if (!res) continue;
   const body = await res.text();
@@ -27,7 +27,8 @@ for (const path of ["/", "/releases.html", "/style.css", "/stack.js"]) {
   if (path === "/" && !body.includes('id="grid"')) problems.push("/: home page markup missing");
 }
 
-for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1], ["stack.json", "items", 1]]) {
+for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1],
+                                ["stack.json", "items", 1], ["changelog.json", "entries", 1]]) {
   const res = await get(`/${file}`);
   if (!res) continue;
   let live;
