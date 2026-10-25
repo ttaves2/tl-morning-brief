@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T06:25:02Z",
+  "updated": "2026-10-25T06:32:59Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -152,6 +152,13 @@
       "at": "2026-10-25T06:25:02Z",
       "title": "Code review and reliability fixes",
       "summary": "Theme switching now responds on the first click, damaged visit history no longer hides the news, and deployment checks cover every page and script.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T06:32:59Z",
+      "title": "JSON tools",
+      "summary": "Format, minify and validate JSON locally, preserving large IDs and duplicate keys. Copy or download the result; nothing is uploaded or saved.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

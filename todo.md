@@ -103,6 +103,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Notes for future runs
 
+- JSON tools formats and minifies locally, preserving large numbers and duplicate keys.
+  Draft persistence was deliberately omitted: pasted payloads may contain secrets, so
+  the page keeps nothing in browser storage. No morning content refresh is needed.
+
 - The first scheduled code review fixed theme initialization and malformed visit snapshots,
   and made live verification discover all pages/scripts/styles plus test a nested 404.
   `node scripts/test-verify.mjs` exercises the verifier against a loopback fixture; it may

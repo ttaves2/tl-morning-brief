@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const context = {window:{}};
+vm.runInNewContext(readFileSync('public/json-tools.js', 'utf8'), context);
+const {transform} = context.window.JsonTools;
+const exact = '{"id":9007199254740993,"tiny":-0.00000000000000000001,"huge":1e400,"same":1,"same":2,"escaped":"\\u0061 \\\" [{]"}';
+assert.equal(transform(transform(exact), false), exact, 'Lexical values and duplicate keys must survive formatting');
+assert.equal(transform('{"a":[{},[],1],"b":true}'), '{\n  "a": [\n    {},\n    [],\n    1\n  ],\n  "b": true\n}');
+for (const scalar of ['null', 'false', '123', '"hi there"', '[]', '{}']) assert.equal(transform(` ${scalar}\n`), scalar);
+assert.equal(transform(' { "a" : "  spaced  " } ', false), '{"a":"  spaced  "}');
+for (const bad of ['', '{"a":1,}', '// comment\n{}', '{"a":01}', '{', 'NaN']) assert.throws(() => transform(bad));
+console.log('JSON tools: exact numbers, escapes, duplicate keys, formatting and invalid-input checks passed.');

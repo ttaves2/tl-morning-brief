@@ -21,7 +21,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content
 h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
 .sub{color:var(--muted);font-size:.85rem}
 
-nav{display:flex;gap:6px;margin:14px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 nav a{color:var(--muted);text-decoration:none;font-size:.9rem;padding:4px 12px;border-radius:999px;
   border:1px solid transparent}
 nav a:hover{color:var(--fg);border-color:var(--line)}

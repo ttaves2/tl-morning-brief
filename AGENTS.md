@@ -29,7 +29,9 @@ fair game, as long as it stays static.
 
     public/index.html     home page — news
     public/releases.html  release radar — end-of-support dates, and the "my stack" picker
-    public/style.css      shared styles for both pages
+    public/json-tools.html browser-only JSON formatter, minifier and validator
+    public/json-tools.js  preserves exact JSON token values while formatting
+    public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import
     public/deadlines.js   shared support-deadline arithmetic

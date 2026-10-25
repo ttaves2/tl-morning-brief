@@ -1009,3 +1009,36 @@ sandbox; the same loopback fixture passed with network permission. News content 
 Deployed run 1 as `3b2606ca`. `npm run verify` passes on mb.taveslabs.com: nine code files,
 the real nested 404 response and all four content stamps match. Live browser theme toggles
 and all 18 news cards work with no console errors. Ready for the final run-1 commit.
+
+---
+
+## 2026-10-25T06:32:59Z — night run: exact-value JSON tools
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three requested consecutive night runs. The review reset the counter to zero.
+Shell, browser, live network and the existing Wrangler login remain available.
+
+Built one new page: JSON tools. It validates pasted JSON and formats or minifies it,
+with copy and download actions. JSON.parse checks syntax, but output is assembled from
+the original tokens, so Int64-style IDs, exponent notation, duplicate keys and escapes
+are not silently rewritten. Empty containers and top-level scalars work. Editing the
+input invalidates old output; invalid input cannot be copied as if it were current.
+Nothing is uploaded or stored. Draft persistence was rejected because API payloads can
+contain secrets. This page needs no morning content file.
+
+Added json-tools.html/js, a regression test in the check gate, navigation links on every
+page, wrapping navigation for phones, and updated the project inventory and todo notes.
+All shared asset references advanced to 20261025e. News content is unchanged.
+
+Verified npm run check, including exact-number/escape/duplicate-key and invalid syntax
+cases. Browser checked formatting, minification, input invalidation, invalid JSON,
+clipboard content and a downloaded JSON file with the 9007199254740993 literal intact.
+A malformed favicon attribute initially swallowed the stylesheet link; visual QA caught
+it and it was fixed before deployment. Final desktop dark and 375px light layouts have
+no horizontal overflow. Existing category counts, search, read/hide/unread, theme and
+all navigation links work. No console errors.
+
+Deployed run 2 as 9fce6771. npm run verify passes: eleven code files, the real nested
+404 and all four content stamps match (23 changelog entries). Live JSON formatting works
+with no console errors. Ready for the final run-2 commit.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON tools — Morning Brief</title>
+<meta name="description" content="Format, minify and validate JSON locally, preserving large numbers exactly.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025e">
+<script src="theme.js?v=20261025e"></script>
+<script src="json-tools.js?v=20261025e"></script>
+<style>
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.editor{min-width:0}
+.editor label{display:block;font-weight:600;margin-bottom:8px}
+.editor textarea{display:block;width:100%;min-height:350px;resize:vertical;background:var(--card);
+  color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px;
+  font: .85rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.editor textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tool-status{min-height:1.5em;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.tool-status[data-error="true"]{color:var(--sec)}
+.tool-note{color:var(--muted);font-size:.85rem}
+@media(max-width:760px){.editors{grid-template-columns:1fr}.editor textarea{min-height:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>JSON tools</h1><div class="sub">Readable payloads. Exact values.</div></div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+  <nav>
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="json-tools.html" aria-current="page">JSON tools</a>
+    <a href="changelog.html">Changelog</a>
+  </nav>
+  <p class="tool-note">Your JSON stays in this tab. Nothing is uploaded or saved. Large numbers, duplicate keys and string escapes are preserved exactly.</p>
+  <div class="bar">
+    <button class="pill" id="format">Format · 2 spaces</button>
+    <button class="pill" id="minify">Minify</button>
+    <button class="pill" id="example">Load example</button>
+    <button class="pill" id="clear">Clear</button>
+  </div>
+  <div class="editors">
+    <div class="editor"><label for="source">Input JSON</label><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"hello": "world"}'></textarea></div>
+    <div class="editor"><label for="output">Output</label><textarea id="output" spellcheck="false" readonly placeholder="Formatted JSON appears here"></textarea></div>
+  </div>
+  <p id="status" class="tool-status" role="status">Paste JSON, then choose Format or Minify to validate it.</p>
+  <div class="bar">
+    <button class="pill" id="copy" disabled>Copy output</button>
+    <button class="pill" id="download" disabled>Download .json</button>
+  </div>
+  <p class="tool-note">Checks JSON syntax. Duplicate keys are kept, but APIs may interpret them differently.</p>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const source = document.getElementById('source'), output = document.getElementById('output');
+const status = document.getElementById('status'), copy = document.getElementById('copy');
+const download = document.getElementById('download');
+function report(message, error = false) {
+  status.textContent = message;
+  status.dataset.error = String(error);
+}
+function invalidate() {
+  output.value = '';
+  copy.disabled = download.disabled = true;
+  report('Choose Format or Minify to validate the input.');
+}
+function convert(pretty) {
+  invalidate();
+  try {
+    output.value = JsonTools.transform(source.value, pretty);
+    copy.disabled = download.disabled = false;
+    report(`Valid JSON · ${source.value.length.toLocaleString()} input characters → ${output.value.length.toLocaleString()} output characters.`);
+  } catch (error) { report(error.message, true); }
+}
+source.addEventListener('input', invalidate);
+document.getElementById('format').onclick = () => convert(true);
+document.getElementById('minify').onclick = () => convert(false);
+document.getElementById('example').onclick = () => {
+  source.value = '{"service":"orders","enabled":true,"retryDelays":[1,5,30],"correlationId":9007199254740993}';
+  convert(true);
+};
+document.getElementById('clear').onclick = () => { source.value = ''; invalidate(); source.focus(); };
+copy.onclick = async () => {
+  try { await navigator.clipboard.writeText(output.value); report('Output copied.'); }
+  catch { output.focus(); output.select(); report('Copy unavailable. Output selected — use your device’s copy command.'); }
+};
+download.onclick = () => {
+  const url = URL.createObjectURL(new Blob([output.value], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = 'formatted.json'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  report('JSON download started.');
+};
+</script>
+</body>
+</html>

@@ -3,10 +3,11 @@
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it; `public/releases.html` does the same with
-`public/releases.json` for end-of-support dates.
+`public/releases.json` for end-of-support dates. `public/json-tools.html` formats,
+minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 
     npm run dev      # local preview
-    npm run check    # content, storage, theme, deadline and matcher checks (gates deploy)
+    npm run check    # content, storage, theme, JSON tools, deadline and matcher checks
     npm run links    # check published URLs; external availability is not a deploy gate
     npm run deploy   # Cloudflare Pages
     npm run verify   # confirm what is actually live matches local
