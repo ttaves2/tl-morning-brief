@@ -17,19 +17,17 @@ thought of itself. This list is a floor, not a ceiling.
 - Group cards by category on wide screens instead of one mixed grid.
 - "New since your last visit" marker, using a `localStorage` timestamp.
 - Keyboard navigation: `j`/`k` between cards, `o`/Enter to open, already have `/`.
-- Relative age ("2d ago") next to the date.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 - Star/save a story, with the saved set surviving the next morning's refresh.
 
 ### Candidate pages
 
 Each of these is useful to someone who came for the news and has ten minutes.
+Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
+morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Release radar** — one table: current version, latest patch, and end-of-support date
-  for .NET, Angular, Node, and anything else in the owner's stack, with a countdown on
-  the ones expiring soon. Content file + morning refresh. Answers "am I about to be
-  unsupported?" without going to five sites.
-- **Affects me?** — the owner records their stack once (localStorage: .NET 10, Angular 22,
+- **Affects me?** — *best next pick.* Release radar already knows the owner's stack
+  implicitly; this closes the loop. The owner records their stack once (localStorage: .NET 10, Angular 22,
   Node 24, GitLab self-managed, …) and security stories get flagged against it, on this
   page and on the home cards. The single highest-value idea here if it can be done without
   turning into a guessing game; needs a `stack` or `affects` field on security stories,
@@ -54,8 +52,12 @@ Each of these is useful to someone who came for the news and has ten minutes.
 - `index.html` renders cards with `innerHTML` and a hand-rolled `esc()`. It is correct
   today, but it is the most likely place for a future run to introduce an XSS hole —
   anything interpolated into markup must go through `esc()`, including new fields.
-- There is no nav yet, because there is only one page. The first run that adds a second
-  page adds the nav too.
+- Cloudflare Pages serves `/releases.html` as `/releases` and redirects. The nav links
+  to `releases.html` because the local `python -m http.server` preview does not do
+  extensionless URLs. Costs one redirect per click in production. Harmless; do not
+  "fix" it by switching to `/releases` without checking the local preview still works.
+- `releases.json` dates for Angular v21 and v22 are month-only upstream, stored as the
+  last day of the month. If angular.dev ever publishes exact days, take them.
 
 ## Notes for future runs
 

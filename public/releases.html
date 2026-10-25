@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release radar — Morning Brief</title>
+<meta name="description" content="Current versions and end-of-support dates for .NET, Angular and Node.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+.alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
+  border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
+.alert strong{color:var(--warn)}
+.alert ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--muted)}
+.rt{display:flex;flex-direction:column;gap:6px}
+.rt .top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rt .name{font-weight:600;font-size:1rem}
+.rt .ver{font-size:.8rem;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.rt .track{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);
+  border-radius:999px;padding:1px 8px;color:var(--muted)}
+.left{margin-left:auto;font-size:.8rem;font-weight:600;white-space:nowrap}
+.left.soon{color:var(--warn)} .left.gone{color:var(--sec)} .left.ok{color:var(--ok)}
+.rt .when{font-size:.78rem;color:var(--muted)}
+.rt .note{font-size:.85rem;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Release radar</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav>
+    <a href="index.html">News</a>
+    <a href="releases.html" aria-current="page">Release radar</a>
+  </nav>
+
+  <div id="banner"></div>
+  <div id="out"></div>
+
+  <footer>Am I about to be unsupported? Dates from vendor release schedules.</footer>
+</div>
+
+<script>
+const STACKS = [["dotnet", ".NET"], ["angular", "Angular"], ["node", "Node.js"]];
+const DAY = 864e5;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const daysLeft = eol => Math.round((Date.parse(eol + "T12:00:00Z") - Date.now()) / DAY);
+
+function left(d) {
+  if (d < 0) return { cls: "gone", text: "ended " + -d + "d ago" };
+  if (d === 0) return { cls: "gone", text: "ends today" };
+  if (d <= 60) return { cls: "soon", text: d + " days left" };
+  if (d <= 365) return { cls: "", text: Math.round(d / 30) + " months left" };
+  return { cls: "ok", text: (d / 365).toFixed(1) + " years left" };
+}
+
+function card(r) {
+  const l = left(daysLeft(r.eol));
+  return `<article class="rt">
+    <div class="top">
+      <span class="name">${esc(r.name)}</span>
+      <span class="ver">${esc(r.version)}</span>
+      <span class="track">${esc(r.track)}</span>
+      <span class="left ${l.cls}">${esc(l.text)}</span>
+    </div>
+    <div class="when">Support ends <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a></div>
+    <p class="note">${esc(r.note || "")}</p>
+  </article>`;
+}
+
+fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
+  const rt = (d.runtimes || []).slice().sort((a, b) => a.eol.localeCompare(b.eol));
+  stamp.textContent = `${rt.length} runtimes · updated ${new Date(d.updated).toLocaleDateString()}`;
+
+  const urgent = rt.filter(r => daysLeft(r.eol) <= 60);
+  banner.innerHTML = urgent.length ? `<div class="alert">
+      <strong>${urgent.length} need${urgent.length === 1 ? "s" : ""} attention within 60 days.</strong>
+      <ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(left(daysLeft(r.eol)).text)}, ends ${esc(r.eol)}</li>`).join("")}</ul>
+    </div>` : `<div class="alert" style="border-left-color:var(--ok)">
+      <strong>Nothing expiring in the next 60 days.</strong></div>`;
+
+  out.innerHTML = STACKS.map(([id, label]) => {
+    const rows = rt.filter(r => r.stack === id);
+    return rows.length ? `<h2 class="stack">${esc(label)}</h2>
+      <div class="grid">${rows.map(card).join("")}</div>` : "";
+  }).join("");
+}).catch(() => { stamp.textContent = "Could not load releases.json"; });
+
+if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+theme.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
+};
+</script>
+</body>
+</html>

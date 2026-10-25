@@ -50,7 +50,27 @@ instructions for refreshing it.
 
 | File | What it holds | How to refresh |
 |---|---|---|
-| `public/news.json` | The home page stories | Steps 1–2 above |
+| `public/news.json` | The home page stories | Steps 1–2 above — every run |
+| `public/releases.json` | Release radar: versions and end-of-support dates | See below — weekly is enough |
+
+### Refreshing `public/releases.json`
+
+Versions and EOL dates move slowly, so do this **about once a week**, or immediately when
+a story in that day's news announces a release or a support-date change. Otherwise leave
+the file alone and say so in the devlog.
+
+When you do refresh it, check each runtime against its **vendor schedule**, not a blog:
+
+- .NET — https://endoflife.date/dotnet or https://dotnet.microsoft.com/platform/support/policy
+- Angular — https://angular.dev/reference/releases
+- Node.js — https://nodejs.org/en/about/previous-releases
+
+Update `version` to the newest patch and `eol` to the published end-of-support date, and
+set `updated`. Drop a runtime once it has been out of support for a while and nobody
+could still reasonably be on it; add one when the owner's stack picks it up. Angular
+publishes month-only dates for future LTS ends — use the last day of that month and keep
+the "day approximate" wording in the note. Never guess a date: if a vendor page does not
+state it, leave the existing value and note it in `todo.md`.
 
 ## Rules
 

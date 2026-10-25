@@ -94,3 +94,39 @@ front page on any given day, which makes the "archive page" idea in `todo.md` ch
 it looked — the data is already there.
 
 `todo.md` — blocking section is now empty. Both runs are clear to go.
+
+---
+
+## 2026-10-24 — night run: Release radar
+
+First feature run. The previous four entries were all setup, so per the night prompt this
+one owed something bigger than a tweak.
+
+**Built: `public/releases.html` — Release radar.** Current version, support track and
+end-of-support date for .NET, Angular and Node, sorted soonest-expiring first, with a
+banner at the top for anything inside 60 days. Right now that banner is doing real work:
+.NET 9 and .NET 8 both end in 16 days, Angular 20 in 34. That is the question the page
+exists to answer — "am I about to be unsupported?" — without visiting three vendor sites.
+
+- `public/releases.json` — 9 runtimes. Dates taken from vendor schedules via search,
+  not from memory. Angular publishes month-only dates for future LTS ends; those use the
+  last day of the month and say so in the note.
+- Status is derived from `eol` at render time rather than stored, so the page cannot
+  disagree with itself as dates pass.
+- `scripts/check.mjs` — now validates both content files, and fails if a runtime expired
+  over six months ago, which is the actual failure mode here: nobody refreshed the file.
+- `prompts/morning.md` — added the content-file table entry plus refresh instructions:
+  weekly, from vendor schedules only, never guess a date.
+
+**Built: relative dates on the home page.** "2d ago" instead of "2026-10-22", exact date
+on hover. Small, but it is the thing you actually want when skimming at 7am.
+
+**Also:** extracted `public/style.css`. Two pages share it, which is the "extract on
+second use" trigger from `CLAUDE.md`, and added the nav both pages needed. Renamed the
+radar's banner element from `alert` to `banner` — an element with `id="alert"` shadows
+`window.alert`, which is a trap for a later run.
+
+Verified: `npm run check` passes; both pages at desktop and 375px, light and dark, no
+console errors; home page filters, search, mark-read and theme toggle all still work.
+Deployed and confirmed live on https://mb.taveslabs.com — 9 radar cards, 15 news cards,
+`style.css` and `releases.json` both 200.

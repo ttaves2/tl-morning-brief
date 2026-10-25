@@ -1,25 +1,56 @@
-// Validates public/news.json. Run: node scripts/check.mjs
+// Validates the content files in public/. Run: node scripts/check.mjs
 import { readFileSync } from "node:fs";
 
+const load = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
+const errs = [];
+const req = (o, at, fields) => fields.forEach(f =>
+  o[f]?.trim?.() || errs.push(`${at}: missing ${f}`));
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "") && !isNaN(Date.parse(s));
+const isUrl = s => /^https:\/\/\S+$/.test(s ?? "");
+
+// --- news.json -------------------------------------------------------------
 const CATS = ["security", "dotnet", "angular"];
-const d = JSON.parse(readFileSync(new URL("../public/news.json", import.meta.url)));
-const errs = [], seen = new Set();
+const news = load("news.json");
+const seen = new Set();
 
-if (!Date.parse(d.updated)) errs.push("updated: not a parseable date");
-if (!Array.isArray(d.stories) || d.stories.length < 6) errs.push("stories: need at least 6");
+if (!Date.parse(news.updated)) errs.push("news.updated: not a parseable date");
+if (!Array.isArray(news.stories) || news.stories.length < 6) errs.push("news.stories: need at least 6");
 
-for (const [i, s] of (d.stories ?? []).entries()) {
-  const at = `stories[${i}] ${s.title?.slice(0, 40) ?? "?"}`;
-  for (const f of ["category", "title", "url", "source", "summary", "published"])
-    if (!s[f]?.trim?.()) errs.push(`${at}: missing ${f}`);
+for (const [i, s] of (news.stories ?? []).entries()) {
+  const at = `news.stories[${i}] ${s.title?.slice(0, 40) ?? "?"}`;
+  req(s, at, ["category", "title", "url", "source", "summary", "published"]);
   if (!CATS.includes(s.category)) errs.push(`${at}: bad category "${s.category}"`);
-  if (!/^https:\/\/\S+$/.test(s.url ?? "")) errs.push(`${at}: url must be https`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.published ?? "")) errs.push(`${at}: published must be YYYY-MM-DD`);
+  if (!isUrl(s.url)) errs.push(`${at}: url must be https`);
+  if (!isDate(s.published)) errs.push(`${at}: published must be a real YYYY-MM-DD`);
   if (seen.has(s.url)) errs.push(`${at}: duplicate url`);
   seen.add(s.url);
 }
 for (const c of CATS)
-  if (!d.stories?.some(s => s.category === c)) errs.push(`no stories in category "${c}"`);
+  if (!news.stories?.some(s => s.category === c)) errs.push(`news: no stories in category "${c}"`);
 
-if (errs.length) { console.error("news.json FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
-console.log(`news.json OK — ${d.stories.length} stories, updated ${d.updated}`);
+// --- releases.json ---------------------------------------------------------
+const STACKS = ["dotnet", "angular", "node"];
+const rel = load("releases.json");
+
+if (!Date.parse(rel.updated)) errs.push("releases.updated: not a parseable date");
+if (!Array.isArray(rel.runtimes) || !rel.runtimes.length) errs.push("releases.runtimes: empty");
+
+for (const [i, r] of (rel.runtimes ?? []).entries()) {
+  const at = `releases.runtimes[${i}] ${r.name ?? "?"}`;
+  req(r, at, ["stack", "name", "track", "version", "eol", "url"]);
+  if (!STACKS.includes(r.stack)) errs.push(`${at}: bad stack "${r.stack}"`);
+  if (!isUrl(r.url)) errs.push(`${at}: url must be https`);
+  if (!isDate(r.eol)) errs.push(`${at}: eol must be a real YYYY-MM-DD`);
+}
+for (const s of STACKS)
+  if (!rel.runtimes?.some(r => r.stack === s)) errs.push(`releases: no runtimes for stack "${s}"`);
+
+// Stale data is the failure mode this page actually has: an eol that passed long ago
+// means nobody refreshed it, not that the runtime is interesting.
+const veryOld = (rel.runtimes ?? []).filter(r => Date.parse(r.eol) < Date.now() - 180 * 864e5);
+if (veryOld.length)
+  errs.push(`releases: ${veryOld.map(r => r.name).join(", ")} expired over 6 months ago — drop or refresh`);
+
+// ---------------------------------------------------------------------------
+if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
+console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes`);
