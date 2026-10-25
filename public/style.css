@@ -48,6 +48,10 @@ p.sum{margin:0;color:var(--muted);font-size:.88rem}
 .meta{margin-top:auto;display:flex;gap:10px;align-items:center;font-size:.75rem;color:var(--muted)}
 .meta button{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;
   font-size:.75rem;text-decoration:underline;padding:0}
+.story-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+article.read:has([data-action="save"][aria-pressed="true"]){opacity:1}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#savestatus:empty{display:none}
 
 footer{margin-top:40px;color:var(--muted);font-size:.8rem;text-align:center}
 footer a{color:var(--muted)}

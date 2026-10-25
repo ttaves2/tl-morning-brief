@@ -1,0 +1,69 @@
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+
+const context = vm.createContext({});
+vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), context);
+const open = vm.runInContext("SavedStories.open", context);
+let raw = null;
+const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
+const story = { category: "security", title: "Test story", url: "https://example.com/story",
+  source: "Example", summary: "A saved snapshot", published: "2026-10-24" };
+let saved = open(storage);
+assert.equal(saved.size, 0);
+assert.equal(saved.toggle(story), true);
+// Reload with no feed available: metadata and URL remain, not just a bookmark ID.
+saved = open(storage);
+assert.equal(saved.list()[0].summary, story.summary);
+assert.equal(saved.has(story.url), true);
+assert.equal(saved.toggle(story), true);
+assert.equal(open(storage).size, 0);
+raw = "invalid JSON";
+assert.equal(open(storage).size, 0);
+raw = JSON.stringify([story, story, { ...story, url: "javascript:alert(1)" }, null]);
+assert.equal(open(storage).size, 1);
+saved = open({ getItem: () => raw, setItem: () => { throw Error("Quota exceeded"); } });
+assert.equal(saved.toggle(story), false);
+assert.equal(saved.has(story.url), true, "failed writes preserve the last saved state");
+assert.equal(open({ getItem: () => { throw Error("Blocked"); } }).size, 0);
+console.log("saved stories OK — persistence, removal, corrupt storage, safe URLs, failed writes");
+
+// Exercise the real home script with a refreshed or unavailable feed. No DOM library
+// is needed: these checks inspect its rendered markup and filter results.
+const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+const homeScript = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const storeData = new Map([["saved-stories", JSON.stringify([story])]]);
+const browserStorage = { getItem: k => storeData.get(k) || null,
+  setItem: (k, v) => storeData.set(k, v) };
+async function home(feed, blocked = false) {
+  const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savestatus",
+    "q", "hideread", "mineonly", "theme", "greet", "stamp"].map(id => [id,
+    { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
+  const page = { ...elements, document: { querySelectorAll: () => [],
+    documentElement: { dataset: {} } }, location: {},
+    Stack: { load: async () => {}, hits: () => [] }, sessionStorage: browserStorage,
+    fetch: async () => { if (!feed) throw Error("offline"); return { json: async () => feed }; }
+  };
+  Object.defineProperty(page, "localStorage", { get() {
+    if (blocked) throw Error("Storage blocked");
+    return browserStorage;
+  }});
+  page.window = page;
+  const ctx = vm.createContext(page);
+  vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(homeScript, ctx);
+  await new Promise(resolve => setImmediate(resolve));
+  vm.runInContext("savedOnly = true; render()", ctx);
+  return { elements, ctx };
+}
+const refreshed = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
+assert.match(refreshed.elements.grid.innerHTML, /Test story/);
+vm.runInContext('query = "does not match"; render()', refreshed.ctx);
+assert.equal(refreshed.elements.grid.innerHTML, "");
+const offline = await home(null);
+assert.match(offline.elements.grid.innerHTML, /Test story/);
+assert.match(offline.elements.stamp.textContent, /Saved stories are still available/);
+const blocked = await home({ updated: "2026-10-25T00:00:00Z", stories: [story] }, true);
+vm.runInContext("savedOnly = false; render()", blocked.ctx);
+assert.match(blocked.elements.grid.innerHTML, /Test story/);
+console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage");

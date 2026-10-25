@@ -19,12 +19,16 @@ async function get(path) {
   return res;
 }
 
-for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/stack.js"]) {
-  const res = await get(path);
+for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/stack.js", "/saved.js"]) {
+  const res = await get(`${path}?verify=${Date.now()}`);
   if (!res) continue;
   const body = await res.text();
   if (!body.trim()) problems.push(`${path}: empty body`);
   if (path === "/" && !body.includes('id="grid"')) problems.push("/: home page markup missing");
+  const file = path === "/" ? "index.html" : path.slice(1);
+  if (body !== readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8")) {
+    problems.push(`${path}: live code differs from the local file`);
+  }
 }
 
 for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1],

@@ -25,7 +25,8 @@ thought of itself. This list is a floor, not a ceiling.
 - Group cards by category on wide screens instead of one mixed grid.
 - Keyboard navigation: `j`/`k` between cards, `o`/Enter to open, already have `/`.
 - Collapse read stories into a count at the bottom rather than dimming in place.
-- Star/save a story, with the saved set surviving the next morning's refresh.
+- Saved stories now survive feed refreshes in this browser. Consider export/import if
+  the owner needs a backup or wants to move the saved list to another browser.
 
 ### Follow-ups to "my stack"
 
@@ -49,20 +50,8 @@ Each of these is useful to someone who came for the news and has ten minutes.
 Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
 morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Affects me?** — *best next pick, and better now.* With Azure scoped to four named
-  services, the owner's stack is nearly explicit already — matching security stories
-  against APIM / Service Bus / Functions / Front Door is a much smaller guessing problem
-  than matching against "Azure". Release radar already knows the owner's stack
-  implicitly; this closes the loop. The owner records their stack once (localStorage: .NET 10, Angular 22,
-  Node 24, GitLab self-managed, …) and security stories get flagged against it, on this
-  page and on the home cards. The single highest-value idea here if it can be done without
-  turning into a guessing game; needs a `stack` or `affects` field on security stories,
-  which means a schema change coordinated with `prompts/morning.md`.
 - **Archive / weekly digest** — stories rolling off `news.json` land in an archive file,
   browsable by week. "What did I miss while I was on holiday."
-- **Changelog** — render `devlog.md` as a page so the owner can see what the nightly runs
-  have been doing without opening the repo. Needs the markdown copied into `public/` at
-  deploy time, or rendered from a generated JSON.
 - **Patch Tuesday / CVE board** — just the actionable security items, severity-sorted,
   with a "patched / not my problem / todo" state per item in localStorage.
 - **Daily one-thing** — a single .NET or Angular pattern, API or gotcha per day. Short.
@@ -110,6 +99,16 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   last day of the month. If angular.dev ever publishes exact days, take them.
 
 ## Notes for future runs
+
+- Saved stories shipped in the 2026-10-24 Codex night run. Snapshots use the
+  `saved-stories` localStorage key, do not need morning refreshes, and are only on that
+  browser/origin. Clearing site data removes them. A backend archive was not needed for
+  this slice; a public weekly archive remains a separate candidate.
+- Codex on Windows needed network escalation for `npm run dev`, `deploy`, and `verify`,
+  plus filesystem escalation for Git metadata. The existing Wrangler OAuth login works;
+  absent API-token environment variables alone do not mean credentials are unavailable.
+- `npm run verify` now compares deployed HTML, CSS and JS bytes to local files with
+  cache-busting requests, so code changes are verified even when news stamps are unchanged.
 
 - Prompts are agent-neutral as of 2026-10-25 (Claude Code / ChatGPT-Codex / Copilot).
   `AGENTS.md` is the only real instruction file; `CLAUDE.md` and

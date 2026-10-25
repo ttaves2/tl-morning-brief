@@ -1,6 +1,13 @@
 {
-  "updated": "2026-10-25T13:00:00Z",
+  "updated": "2026-10-25T02:50:03Z",
   "entries": [
+    {
+      "date": "2026-10-24",
+      "title": "Save stories for later",
+      "summary": "Save a story in this browser and find it in Saved, even after it leaves the morning brief. Search and category filters work there too.",
+      "model": "unknown model",
+      "agent": "Codex"
+    },
     {
       "date": "2026-10-25",
       "title": "This page, and model credits",

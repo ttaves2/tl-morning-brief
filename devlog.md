@@ -9,6 +9,47 @@ counts disagree.
 
 ---
 
+## 2026-10-24 — night run: save stories for later
+
+*unknown model (Codex)*
+
+Built one feature: Save on each news card and a Saved filter with a count. Saved
+snapshots retain title, summary, source, date and link after a story leaves the feed.
+Category, search, Hide read and Mine apply to saved stories too. Everything stays in
+this browser; removing a saved story does not change the feed or its read state.
+
+- `public/saved.js` owns snapshot persistence and rejects unsafe URLs. Failed writes
+  preserve the previous state and the home page reports that the save did not succeed.
+- `public/index.html` adds the controls, empty state, storage failure message and keyboard
+  focus handling. Read/theme storage errors no longer stop the home page from loading.
+- `public/style.css` adds card actions and visible keyboard focus in both themes.
+- `scripts/test-saved.mjs` covers persistence, removal, malformed data, failed writes,
+  refreshed feeds, search, unavailable feeds and blocked storage; wired into `npm run check`.
+- `scripts/verify-live.mjs` checks the new script and compares deployed page/script/style
+  contents to local files, in addition to JSON update stamps.
+- `public/changelog.json` and `todo.md` record the feature and follow-ups. News unchanged.
+
+Verified locally: `npm run check`, JavaScript syntax and whitespace checks; browser Save,
+reload, Saved filtering/removal/empty state, mark-read, Hide read, search, all six category
+filters, Mine with an explainable GitLab badge, all navigation links, desktop and 375px,
+light and dark, no console errors. Node integration checks confirm a saved snapshot still
+renders with an empty next feed or a failed feed request.
+
+Deployed with `npm run deploy` using the existing Wrangler OAuth login; deployment
+`a1311f3f` is live at https://mb.taveslabs.com. `npm run verify` passes: all deployed code
+matches local bytes and all four JSON files are in sync (12 changelog entries). Live
+browser checks confirm saving across reload, Saved filtering, removal/empty state and
+the public changelog, with no console errors. Test bookmark removed afterwards.
+The known custom-domain Browser Cache TTL setting still needs the owner: a cached CSS
+copy was visible during the live browser check, while cache-busted verification matched.
+
+Attribution: this runtime does not expose an exact model identifier, so the required
+honest fallback is recorded instead of inferring a model from repository examples.
+The starting branch was `night-chatgpt-1`; main was fast-forwarded to its existing
+instruction commit before finishing this run.
+
+---
+
 ## 2026-10-24 — setup
 
 *claude-opus-5 (Claude Code)*

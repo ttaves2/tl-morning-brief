@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css">
 <script src="stack.js"></script>
+<script src="saved.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -35,8 +36,11 @@
     <input type="search" id="q" placeholder="Filter&hellip;  (press /)" aria-label="Filter stories">
     <button class="pill" id="hideread" aria-pressed="false">Hide read</button>
     <button class="pill" id="mineonly" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
+    <button class="pill" id="savedonly" aria-pressed="false">Saved (0)</button>
   </div>
 
+  <p class="sub" id="savedhint" hidden>Saved in this browser, including stories from earlier briefs. Category, search, Hide read and Mine still apply.</p>
+  <p class="sub" id="savestatus" role="status"></p>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
 
@@ -47,8 +51,19 @@
 
 <script>
 const LABEL = {security:"Security", dotnet:".NET", angular:"Angular", azure:"Azure", ai:"AI"};
-const read = new Set(JSON.parse(localStorage.getItem("read") || "[]"));
+const read = (() => {
+  try {
+    const rows = JSON.parse(localStorage.getItem("read") || "[]");
+    return new Set(Array.isArray(rows) ? rows : []);
+  } catch { return new Set(); }
+})();
+// Defer access to localStorage so the save control can report blocked storage.
+const saved = SavedStories.open({
+  getItem: key => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value)
+});
 let stories = [], cat = "all", query = "", hideRead = false, mineOnly = false;
+let savedOnly = false;
 let fresh = new Set();
 
 // "New since your last visit": a story is new if it was not in the feed this browser last
@@ -57,12 +72,12 @@ let fresh = new Set();
 // finished reading. Closing the tab ends the visit, which is what "since last visit" means.
 function freshFor(feed, urls) {
   const grab = (store, key) => {
-    try { return JSON.parse(store.getItem(key) || "null"); } catch { return null; }
+    try { return JSON.parse(window[store].getItem(key) || "null"); } catch { return null; }
   };
-  const held = grab(sessionStorage, "newset");
+  const held = grab("sessionStorage", "newset");
   if (held && held.feed === feed) return new Set(held.urls);
 
-  const seen = grab(localStorage, "seen");
+  const seen = grab("localStorage", "seen");
   // First ever visit: everything would be "new", which is noise. Record and show nothing.
   const prev = seen ? new Set(seen.urls) : null;
   const out = prev ? urls.filter(u => !prev.has(u)) : [];
@@ -73,7 +88,9 @@ function freshFor(feed, urls) {
   return new Set(out);
 }
 
-const saveRead = () => localStorage.setItem("read", JSON.stringify([...read].slice(-500)));
+const saveRead = () => {
+  try { localStorage.setItem("read", JSON.stringify([...read].slice(-500))); } catch {}
+};
 const hits = s => Stack.hits(`${s.title} ${s.summary} ${s.source}`);
 const ago = d => {
   const days = Math.floor((Date.now() - Date.parse(d + "T12:00:00Z")) / 864e5);
@@ -89,7 +106,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 
 function render() {
   const term = query.trim().toLowerCase();
-  const list = stories.filter(s =>
+  const current = new Map(stories.map(s => [s.url, s]));
+  const source = savedOnly ? saved.list().map(s => current.get(s.url) || s) : stories;
+  const list = source.filter(s =>
     (cat === "all" || s.category === cat) &&
     (!hideRead || !read.has(s.url)) &&
     (!mineOnly || hits(s).length) &&
@@ -107,15 +126,36 @@ function render() {
       <h2><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h2>
       <p class="sum">${esc(s.summary)}</p>
       <div class="meta"><span>${esc(s.source)}</span><span title="${esc(s.published)}">${esc(ago(s.published))}</span>
-        <button>${read.has(s.url) ? "unread" : "mark read"}</button></div>
+      </div>
+      <div class="story-actions">
+        <button class="pill" data-action="save" aria-pressed="${saved.has(s.url)}" aria-label="${esc((saved.has(s.url) ? "Unsave: " : "Save: ") + s.title)}">${saved.has(s.url) ? "Saved" : "Save"}</button>
+        <button class="pill" data-action="read">${read.has(s.url) ? "unread" : "mark read"}</button>
+      </div>
     </article>`;
   }).join("");
+  savedonly.textContent = `Saved (${saved.size})`;
+  savedhint.hidden = !savedOnly;
+  empty.textContent = savedOnly && !saved.size ? "No saved stories yet. Use Save on a news card to keep it for later." : "Nothing matches.";
   empty.hidden = list.length > 0;
 }
 
 grid.addEventListener("click", e => {
-  if (e.target.tagName !== "BUTTON") return;
-  const url = e.target.closest("article").dataset.url;
+  const button = e.target.closest("button[data-action]");
+  if (!button) return;
+  const url = button.closest("article").dataset.url;
+  if (button.dataset.action === "save") {
+    const story = stories.find(s => s.url === url) || saved.list().find(s => s.url === url);
+    const wasSaved = saved.has(url);
+    if (!saved.toggle(story)) {
+      savestatus.textContent = "Could not update saved stories. Your browser storage may be full or unavailable.";
+      return;
+    }
+    savestatus.textContent = wasSaved ? "Story removed from Saved." : "Story saved in this browser for later briefs.";
+    render();
+    const replacement = [...grid.querySelectorAll("article")].find(a => a.dataset.url === url);
+    (replacement?.querySelector('[data-action="save"]') || savedonly).focus();
+    return;
+  }
   read.has(url) ? read.delete(url) : read.add(url);
   saveRead(); render();
 });
@@ -134,6 +174,12 @@ document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
 });
 q.oninput = e => { query = e.target.value; render(); };
 hideread.onclick = () => { hideRead = !hideRead; hideread.setAttribute("aria-pressed", hideRead); render(); };
+savedonly.onclick = () => {
+  savedOnly = !savedOnly;
+  savedonly.setAttribute("aria-pressed", savedOnly);
+  savestatus.textContent = "";
+  render();
+};
 mineonly.onclick = () => {
   // Nothing picked yet? Send them where the picker lives rather than toggling a no-op.
   if (!Stack.active) return void (location.href = "releases.html#stack");
@@ -141,13 +187,16 @@ mineonly.onclick = () => {
 };
 theme.onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch {}
 };
 document.onkeydown = e => {
   if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
 };
 
-if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+try {
+  if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
+} catch {}
 const h = new Date().getHours();
 greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 
@@ -159,7 +208,7 @@ fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stamp.textContent = `${stories.length} stories · updated ${new Date(d.updated).toLocaleString()}`
     + (fresh.size ? ` · ${fresh.size} new since your last visit` : "");
   render();
-}).catch(() => { stamp.textContent = "Could not load news.json"; });
+}).catch(() => { stamp.textContent = "Could not load news.json. Saved stories are still available."; render(); });
 </script>
 </body>
 </html>
