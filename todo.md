@@ -6,6 +6,8 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 None in code. Live GETs on 2026-10-25 return no-cache for every shared asset on the custom domain. Keep the versioned asset URLs for visitors with older cached copies.
 
+This Copilot run's category grouping is not deployed; it is pending PR review. Do not run `npm run deploy` from Copilot.
+
 ## Ideas
 
 Not commitments. A night run picks one up, discards it, or does something better it
@@ -13,7 +15,6 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Home page polish
 
-- Group cards by category on wide screens instead of one mixed grid.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 
 ### Follow-ups to link checking

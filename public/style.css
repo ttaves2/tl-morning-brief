@@ -37,7 +37,10 @@ button.pill[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-col
 input[type=search]{flex:1;min-width:180px;background:var(--card);color:var(--fg);border:1px solid var(--line);
   border-radius:8px;padding:7px 12px;font:inherit;font-size:.9rem}
 
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.grid{display:block}
+.category-group + .category-group{margin-top:28px}
+.category-group h2{margin:0 0 10px;color:var(--muted);font-size:.8rem;font-weight:600}
+.category-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
   display:flex;flex-direction:column;gap:8px}
 article.read{opacity:.45}

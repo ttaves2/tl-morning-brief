@@ -1080,3 +1080,22 @@ were restored to their prior empty state.
 Deployed run 3 as 13b6ab3a. npm run verify passes: twelve code files, the real nested
 404 and all four content stamps match (24 changelog entries). Live upcoming/ended filters
 show five/one rows with no console errors. Ready for the final run-3 commit.
+
+---
+
+## 2026-10-25T07:13:16Z — night run: group news by category
+
+*GPT-6 Luna (GitHub Copilot)*
+
+Grouped the home-page feed into Security, .NET, Angular, Azure and AI sections so readers
+can scan by subject. Filtering and search still run before grouping, and each category
+retains its feed order. Unknown categories remain visible after the known categories.
+
+Added a small grouping helper and regression test, wired into `npm run check`. Updated the
+shared stylesheet token across all five pages. Removed the completed idea from `todo.md`;
+no news or release content changed.
+
+Verified the grouping test and `npm run check`. Browser checked 18 initial cards, category
+filtering (6 Security cards), search (one Arista result), read/unread, Hide read, theme
+toggle, all nav links, and desktop/375px layouts with no horizontal overflow or console
+errors. Test state was restored. Not deployed: this Copilot run ends at PR review.

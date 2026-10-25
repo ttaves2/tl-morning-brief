@@ -73,6 +73,7 @@ async function home(feed, blocked = false) {
   }});
   page.window = page;
   const ctx = vm.createContext(page);
+  vm.runInContext(readFileSync(new URL("../public/story-groups.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(homeScript, ctx);

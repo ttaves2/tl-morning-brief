@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T06:36:29Z",
+  "updated": "2026-10-25T07:13:16Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -168,6 +168,13 @@
       "summary": "Show only your stack, deadlines in the next 60 days, or support that has ended. Counts and alerts follow the view; source links are easier to read in dark mode.",
       "model": "gpt-6-astra",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T07:13:16Z",
+      "title": "News grouped by category",
+      "summary": "News is now grouped by subject, making it easier to scan the topics you follow without losing filters or search.",
+      "model": "GPT-6 Luna",
+      "agent": "GitHub Copilot"
     }
   ]
 }

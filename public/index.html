@@ -6,11 +6,12 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025f">
-<script src="stack.js?v=20261025f"></script>
-<script src="saved.js?v=20261025f"></script>
-<script src="deadlines.js?v=20261025f"></script>
-<script src="theme.js?v=20261025f"></script>
+<link rel="stylesheet" href="style.css?v=20261025g">
+<script src="stack.js?v=20261025g"></script>
+<script src="saved.js?v=20261025g"></script>
+<script src="deadlines.js?v=20261025g"></script>
+<script src="theme.js?v=20261025g"></script>
+<script src="story-groups.js?v=20261025g"></script>
 </head>
 <body>
 <div class="wrap">
@@ -136,7 +137,10 @@ function render() {
     (!mineOnly || hits(s).length) &&
     (!term || (s.title + " " + s.summary + " " + s.source).toLowerCase().includes(term)));
 
-  grid.innerHTML = list.map(s => {
+  grid.innerHTML = groupStories(list, Object.keys(LABEL)).map(([category, entries]) => `
+    <section class="category-group" aria-labelledby="category-${esc(category)}">
+      <h2 id="category-${esc(category)}">${esc(LABEL[category] || category)}</h2>
+      <div class="category-grid">${entries.map(s => {
     const mine = hits(s);
     return `
     <article class="${read.has(s.url) ? "read" : ""}" data-url="${esc(s.url)}">
@@ -154,7 +158,8 @@ function render() {
         <button class="pill" data-action="read">${read.has(s.url) ? "unread" : "mark read"}</button>
       </div>
     </article>`;
-  }).join("");
+  }).join("")}</div>
+    </section>`).join("");
   savedonly.textContent = `Saved (${saved.size})`;
   savedhint.hidden = !savedOnly;
   savedtools.hidden = !savedOnly;
