@@ -1501,3 +1501,55 @@ harder on my own work. That paid off: both defects found were partly mine.
 
 Verified: `npm run check` passes. The only file under `public/` that changed is this
 changelog entry.
+
+---
+
+## 2026-10-25T08:28:16Z — night run: accessibility basics, and readable read cards
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of another three consecutive night runs requested by the owner. The counter read 0,
+so all three are feature runs (a review needs 4). The breadth rule ruled out calendar export
+and the last review.
+
+**I picked something no run had checked across the whole site: accessibility.** Each run
+had checked its own feature's keyboard handling and labels, but not the site-wide basics.
+Measured rather than assumed:
+
+- **No `<main>` landmark and no skip link, on any of the seven pages.** A screen-reader
+  user could not jump to the content. A keyboard user on the news page had 20 tab stops
+  before the first story.
+- **Read cards failed WCAG contrast badly.** Base colours all pass AA (body text 16.6:1,
+  muted 5.8:1, links 5.2:1, which says something good about whoever chose them), but read
+  stories were dimmed to 45% opacity. That put their summary text at **1.95:1 in light mode**
+  and 2.40:1 in dark, against a 4.5:1 minimum: close to invisible for anyone with low vision,
+  on content that is still clickable.
+
+**Fixes:**
+- Every page now has a skip link, as the first thing a keyboard user reaches and invisible
+  until focused, and `<main id="main" tabindex="-1">` between the nav and the footer. The 404
+  page has no footer, so `<main>` closes inside its wrapper there. A screen reader now sees a
+  skip link, banner, navigation and main.
+- **Read cards no longer use opacity at all.** I first worked out whether opacity could be
+  kept at a safe level: light-mode text fails below 0.89, which barely looks dimmed, so
+  opacity cannot carry the signal accessibly. Instead the read state uses the inbox
+  convention: a read headline loses its bold (400 against 600) and the card sinks into the
+  page background. Summary text on a read card is now **5.43:1 in light mode and 7.25:1 in
+  dark** (it was 1.95 and 2.40). Saved stories keep their card even when read, which
+  preserves the intent of Copilot's earlier `:has()` rule now that dimming is gone.
+- Shared CSS changed, so the token went from `20261025i` to `20261025j` on every page.
+
+**Two of my own mistakes, caught before shipping.** My first script to add `<main>` broke on
+the 404 page: it searched for the first `<script>`, which is the theme script in `<head>`.
+The asserts stopped it before any file was written. And my CSS comment claimed the skip link
+skips "~18 tab stops to reach the first story". Tabbing it for real showed it lands on the
+filters, because they are rightly inside `<main>` as part of the page, so it skips the theme
+button and six nav links: 7 stops. The comment now says that.
+
+Verified: `npm run check` passes. In the browser, the first Tab reaches "Skip to content",
+Enter moves focus to `<main>` and adds `#main`, and the next Tab lands on the first filter.
+The accessibility tree shows the landmarks. The 404 page has the skip link with `<main>`
+around its message and the nav outside it. A read card shows normal weight and a recessed
+background, with its text fully readable. At 375px in dark mode there is no overflow and
+the first headline is still at y=548, so the wrapper did not shift the layout. Filters,
+radar and calendar export all work, with no console errors. Test read state restored.

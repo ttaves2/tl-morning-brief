@@ -14,10 +14,11 @@
   single-page app: without a top-level 404.html, every unknown URL returns the home page
   with a 200, so broken links look like they work.
 -->
-<link rel="stylesheet" href="/style.css?v=20261025i">
-<script src="/theme.js?v=20261025i"></script>
+<link rel="stylesheet" href="/style.css?v=20261025j">
+<script src="/theme.js?v=20261025j"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <div>
@@ -36,7 +37,10 @@
     <a href="/archive.html">Archive</a>
   </nav>
 
+  <main id="main" tabindex="-1">
+
   <p class="empty">That page does not exist. It may have been renamed, or the link has a typo.</p>
+</main>
 </div>
 <script>
 where.textContent = location.pathname;

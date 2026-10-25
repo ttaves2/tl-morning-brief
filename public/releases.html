@@ -6,12 +6,12 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular and Node.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025i">
-<script src="stack.js?v=20261025i"></script>
-<script src="deadlines.js?v=20261025i"></script>
-<script src="release-filters.js?v=20261025i"></script>
-<script src="ics.js?v=20261025i"></script>
-<script src="theme.js?v=20261025i"></script>
+<link rel="stylesheet" href="style.css?v=20261025j">
+<script src="stack.js?v=20261025j"></script>
+<script src="deadlines.js?v=20261025j"></script>
+<script src="release-filters.js?v=20261025j"></script>
+<script src="ics.js?v=20261025j"></script>
+<script src="theme.js?v=20261025j"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -32,6 +32,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <div>
@@ -49,6 +50,8 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
     <a href="changelog.html">Changelog</a>
     <a href="archive.html">Archive</a>
   </nav>
+
+  <main id="main" tabindex="-1">
 
   <details class="picker" id="stack">
     <summary id="picksum">My stack</summary>
@@ -72,6 +75,8 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
   <p class="sub" id="radarstatus" role="status"></p>
   <div id="banner"></div>
   <div id="out"></div>
+
+  </main>
 
   <footer>Am I about to be unsupported? Dates from vendor release schedules.</footer>
 </div>

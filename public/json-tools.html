@@ -6,11 +6,12 @@
 <title>JSON tools — Morning Brief</title>
 <meta name="description" content="Format, minify and validate JSON locally, preserving large numbers exactly.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025i">
-<script src="theme.js?v=20261025i"></script>
-<script src="json-tools.js?v=20261025i"></script>
+<link rel="stylesheet" href="style.css?v=20261025j">
+<script src="theme.js?v=20261025j"></script>
+<script src="json-tools.js?v=20261025j"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <div><h1>JSON tools</h1><div class="sub">Readable payloads. Exact values.</div></div>
@@ -24,6 +25,8 @@
     <a href="changelog.html">Changelog</a>
     <a href="archive.html">Archive</a>
   </nav>
+
+  <main id="main" tabindex="-1">
   <p class="tool-note">Your JSON stays in this tab. Nothing is uploaded or saved. Large numbers, duplicate keys and string escapes are preserved exactly.</p>
   <div class="bar">
     <button class="pill" id="format">Format · 2 spaces</button>
@@ -41,6 +44,8 @@
     <button class="pill" id="download" disabled>Download .json</button>
   </div>
   <p class="tool-note">Checks JSON syntax. Duplicate keys are kept, but APIs may interpret them differently.</p>
+  </main>
+
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
 <script>

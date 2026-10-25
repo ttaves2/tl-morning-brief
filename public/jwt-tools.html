@@ -6,10 +6,10 @@
 <title>JWT decoder — Morning Brief</title>
 <meta name="description" content="Decode a JWT in your browser: header, claims and expiry in plain words. Nothing leaves the tab.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025i">
-<script src="theme.js?v=20261025i"></script>
-<script src="json-tools.js?v=20261025i"></script>
-<script src="jwt-tools.js?v=20261025i"></script>
+<link rel="stylesheet" href="style.css?v=20261025j">
+<script src="theme.js?v=20261025j"></script>
+<script src="json-tools.js?v=20261025j"></script>
+<script src="jwt-tools.js?v=20261025j"></script>
 <style>
 #token{min-height:120px}
 .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;
@@ -36,6 +36,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <div><h1>JWT decoder</h1><div class="sub">Header, claims and expiry, read in your browser.</div></div>
@@ -49,6 +50,8 @@
     <a href="changelog.html">Changelog</a>
     <a href="archive.html">Archive</a>
   </nav>
+
+  <main id="main" tabindex="-1">
   <p class="tool-note">Your token stays in this tab. Nothing is uploaded or saved. <b>The signature is not verified</b>: this page has no keys, so every claim shown here is what the token <em>says</em>, not what has been proven.</p>
   <div class="editor"><label for="token">Token</label><textarea id="token" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="eyJhbGciOi... — a bare token or a whole Authorization header"></textarea></div>
   <div class="bar">
@@ -67,6 +70,8 @@
       <div class="editor"><label for="header">Header</label><textarea id="header" spellcheck="false" readonly></textarea></div>
     </div>
   </section>
+  </main>
+
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
 <script>

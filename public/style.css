@@ -23,6 +23,16 @@ body{margin:0;background:var(--bg);color:var(--fg);
 header{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
 header > div{min-width:0;flex:1}
 header > button{flex-shrink:0}
+
+/* The first thing a keyboard user reaches, invisible until focused. It skips the theme button
+   and the six nav links (7 stops) and lands on the page's own content, which on the news page
+   starts with its filters. The filters are deliberately inside <main>: they are part of the
+   page, not site chrome. */
+.skip-link{position:absolute;left:8px;top:-60px;z-index:10;background:var(--fg);color:var(--bg);
+  padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+.skip-link:focus{top:8px}
+/* <main> takes focus from the skip link (tabindex=-1); outlining the whole region adds noise. */
+main:focus{outline:none}
 h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}
 .sub{color:var(--muted);font-size:.85rem}
 
@@ -48,7 +58,12 @@ input[type=search]{flex:1;min-width:180px;background:var(--card);color:var(--fg)
 .category-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
   display:flex;flex-direction:column;gap:8px}
-article.read{opacity:.45}
+/* Read stories recede without losing contrast. They used to drop to 45% opacity, which put
+   their summary text at 1.95:1 in light mode against WCAG's 4.5:1 minimum. Opacity cannot
+   carry this signal accessibly at all: light-mode text fails below 0.89. So it uses the inbox
+   convention instead. A read headline loses its bold, and the card sinks into the page. */
+article.read{background:var(--bg)}
+article.read h2{font-weight:400}
 .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
 .tag.security{color:var(--sec)} .tag.dotnet{color:var(--net)} .tag.angular{color:var(--ng)}
 .tag.node{color:var(--ok)} .tag.azure{color:var(--az)} .tag.ai{color:var(--ai)}
@@ -60,7 +75,8 @@ p.sum{margin:0;color:var(--muted);font-size:.88rem}
 .meta button{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;
   font-size:.75rem;text-decoration:underline;padding:0}
 .story-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
-article.read:has([data-action="save"][aria-pressed="true"]){opacity:1}
+/* A saved story is one you chose to come back to, so it keeps its card even once read. */
+article.read:has([data-action="save"][aria-pressed="true"]){background:var(--card)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #grid article:focus-within{border-color:var(--accent);outline:1px solid var(--accent);opacity:1}
 .keyboard-help{color:var(--muted);font-size:.8rem;margin:-6px 0 18px}
