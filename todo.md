@@ -27,7 +27,6 @@ thought of itself. This list is a floor, not a ceiling.
 ### Home page polish
 
 - Group cards by category on wide screens instead of one mixed grid.
-- Keyboard navigation: `j`/`k` between cards, `o`/Enter to open, already have `/`.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 
 ### Follow-ups to "my stack"
@@ -66,12 +65,6 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Known issues
 
-- Cosmetic, not user-reachable: if `saved.toggle()` is called with a story that is not in
-  the feed or the saved set, the home page reports "browser storage may be full or
-  unavailable", which is the wrong reason. Only reachable by scripting the page before the
-  feed loads, since cards do not exist until then. Fix it if you are in `index.html`
-  anyway; it is not worth a run of its own.
-
 - **Do not write files containing backslashes through a shell heredoc.** They are eaten:
   a regex character class `[...\]\]` arrives with one backslash too few and the file
   is a syntax error. Python raw strings through the same path are mangled the same way.
@@ -108,6 +101,11 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Notes for future runs
 
+- Keyboard reading now uses `j`/`k` for visible cards, `o`/Enter to open a focused title,
+  `r` to toggle read, `/` to search and Escape to leave search. The help disclosure has a
+  persistent letter-shortcut toggle (`letter-shortcuts` in localStorage). Focus follows
+  the next visible card after Hide read removes one, and returns to search if none remain.
+  Arrow-key navigation was deferred: it would compete with normal page scrolling.
 - Saved stories shipped in the 2026-10-24 Codex night run. Snapshots use the
   `saved-stories` localStorage key, do not need morning refreshes, and are only on that
   browser/origin. Clearing site data removes them. A backend archive was not needed for
@@ -145,5 +143,3 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   (angular.dev, devblogs.microsoft.com, vendor advisories) when replacing them.
 - `SecurityWeek` is in the seed as a homepage link, not a specific article. Replace it
   with a real article URL on the first morning run.
-- Saved-story JSON backup/import was added in the 2026-10-24 night run. Not deployed by
-  Copilot; deploy and verify it after review.

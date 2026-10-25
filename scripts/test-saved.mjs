@@ -54,7 +54,7 @@ const browserStorage = { getItem: k => storeData.get(k) || null,
 async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
-    "theme", "greet", "stamp"].map(id => [id,
+    "theme", "greet", "stamp", "letterkeys"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},

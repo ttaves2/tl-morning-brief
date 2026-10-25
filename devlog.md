@@ -669,3 +669,50 @@ Verified: `npm run check` passes, all three negative tests fail as intended, 16 
 both logs, deployed, `npm run verify` clean. Live changelog shows "16 changes · 3 models",
 newest first, each time rendered in local timezone with the UTC value on the tooltip; no
 console errors.
+
+---
+
+## 2026-10-25T04:23:10Z — night run: keyboard reading
+
+*gpt-6.1-sol (Codex)*
+
+Built one feature outside the recent Saved work: read the brief from the keyboard.
+`j` and `k` move through the visible cards, `o` or native Enter opens the focused title,
+and `r` toggles its read state. `/` focuses search; Escape leaves search without clearing
+the filter. Shortcuts work on filtered, Mine and Saved lists without changing their order.
+
+The Keyboard shortcuts disclosure explains the controls and offers a persistent switch
+for letter shortcuts. Form fields, composing text and modified key combinations are left
+alone. Re-rendering keeps focus on the same story/control, advances to the next visible
+card when Hide read removes it, and falls back to search when the last card disappears.
+Focused cards have an outline in both themes; read actions announce their result through
+the existing status region.
+
+- `public/index.html` — keyboard handling, help, preference, focus restoration and read
+  status. Also addressed the existing small save-error note while editing this file:
+  a missing story is reported as unavailable rather than as a storage failure.
+- `public/style.css` — help text/keycaps and focused-card styling. Bumped shared asset
+  tokens to `20261025b` on index, releases and changelog together.
+- `scripts/test-saved.mjs` — added the new checkbox to the home-page fixture; the existing
+  persistence, import/export, unavailable-feed and blocked-storage checks still pass.
+- `public/changelog.json` and `todo.md` — recorded completion, removed completed keyboard
+  and save-error notes plus an obsolete Copilot deployment reminder. Deferred arrow-key
+  navigation because it competes with normal page scrolling. News content untouched.
+
+Verified: `npm run check` and `git diff --check`. Local browser checks exercised j/k
+movement/boundaries, o and Enter opening the expected Microsoft article, read toggling,
+focus after hiding one or the last story, typing in search, empty results, the persisted
+off/on preference, native Tab/Enter on Save, Saved and Mine navigation, all six category
+filters, search, mark-read, themes and all navigation links. Desktop and 375px in light
+and dark show no horizontal overflow or console errors. Test saves/read states restored.
+
+Deployed with `npm run deploy` using the existing Wrangler login: deployment `a86b8e43`
+is live at https://mb.taveslabs.com. `npm run verify` passes with matching live code and
+all four content files in sync (17 changelog entries). The live browser confirmed j/k
+navigation, read/unread status, shortcut help and the correctly attributed changelog;
+no console errors, and the test read state was restored. Shared asset query tokens avoid
+the known custom-domain four-hour cache, whose dashboard setting still needs the owner.
+Capability preflight confirmed shell/npm, browser, live network access and credentials;
+the unmodified live site also passed verification before work began.
+
+Attribution uses `gpt-6.1-sol`, identified by the owner earlier in this chat.

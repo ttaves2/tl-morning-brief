@@ -54,6 +54,15 @@ p.sum{margin:0;color:var(--muted);font-size:.88rem}
 .story-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
 article.read:has([data-action="save"][aria-pressed="true"]){opacity:1}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#grid article:focus-within{border-color:var(--accent);outline:1px solid var(--accent);opacity:1}
+.keyboard-help{color:var(--muted);font-size:.8rem;margin:-6px 0 18px}
+.keyboard-help summary{cursor:pointer;width:fit-content}
+.keyboard-help summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.keyboard-help p{margin:8px 0}
+.keyboard-help label{display:flex;gap:6px;align-items:center}
+.keyboard-help input{accent-color:var(--accent)}
+kbd{font:inherit;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--card)}
 #savestatus:empty{display:none}
 
 footer{margin-top:40px;color:var(--muted);font-size:.8rem;text-align:center}

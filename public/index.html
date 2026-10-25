@@ -6,9 +6,9 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025a">
-<script src="stack.js?v=20261025a"></script>
-<script src="saved.js?v=20261025a"></script>
+<link rel="stylesheet" href="style.css?v=20261025b">
+<script src="stack.js?v=20261025b"></script>
+<script src="saved.js?v=20261025b"></script>
 </head>
 <body>
 <div class="wrap">
@@ -38,6 +38,13 @@
     <button class="pill" id="mineonly" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
     <button class="pill" id="savedonly" aria-pressed="false">Saved (0)</button>
   </div>
+
+  <details class="keyboard-help">
+    <summary>Keyboard shortcuts</summary>
+    <p><kbd>j</kbd> next story · <kbd>k</kbd> previous story · <kbd>o</kbd> or <kbd>Enter</kbd> open the focused title · <kbd>r</kbd> toggle read · <kbd>/</kbd> search · <kbd>Esc</kbd> leave search.</p>
+    <label><input type="checkbox" id="letterkeys" checked> Enable letter shortcuts</label>
+    <p>Shortcuts follow the visible stories, including filtered and saved lists. Letters work outside form fields; Tab and Enter always work.</p>
+  </details>
 
   <p class="sub" id="savedhint" hidden>Saved in this browser, including stories from earlier briefs. Export a JSON backup to move them to another browser.</p>
   <div class="saved-tools" id="savedtools" role="toolbar" aria-label="Saved story tools" hidden>
@@ -110,6 +117,12 @@ const ago = d => {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function render() {
+  // Replacing cards must not strand a keyboard reader on the page body. If the
+  // focused story disappears (Hide read, for example), continue at its neighbour.
+  const focused = document.activeElement;
+  const focusedCard = focused?.closest?.("#grid article");
+  const focusIndex = focusedCard ? [...grid.querySelectorAll("article")].indexOf(focusedCard) : -1;
+  const focusAction = focused?.dataset?.action;
   const term = query.trim().toLowerCase();
   const current = new Map(stories.map(s => [s.url, s]));
   const source = savedOnly ? saved.list().map(s => current.get(s.url) || s) : stories;
@@ -144,6 +157,12 @@ function render() {
   exportSaved.disabled = saved.size === 0;
   empty.textContent = savedOnly && !saved.size ? "No saved stories yet. Use Save on a news card to keep it for later." : "Nothing matches.";
   empty.hidden = list.length > 0;
+  if (focusedCard) {
+    const cards = [...grid.querySelectorAll("article")];
+    const next = cards.find(a => a.dataset.url === focusedCard.dataset.url) || cards[Math.min(focusIndex, cards.length - 1)];
+    const control = next?.querySelector(focusAction ? `[data-action="${focusAction}"]` : "h2 a");
+    (control || q).focus();
+  }
 }
 
 grid.addEventListener("click", e => {
@@ -152,6 +171,10 @@ grid.addEventListener("click", e => {
   const url = button.closest("article").dataset.url;
   if (button.dataset.action === "save") {
     const story = stories.find(s => s.url === url) || saved.list().find(s => s.url === url);
+    if (!story) {
+      savestatus.textContent = "That story is no longer available. Refresh the page and try again.";
+      return;
+    }
     const wasSaved = saved.has(url);
     if (!saved.toggle(story)) {
       savestatus.textContent = "Could not update saved stories. Your browser storage may be full or unavailable.";
@@ -164,6 +187,7 @@ grid.addEventListener("click", e => {
     return;
   }
   read.has(url) ? read.delete(url) : read.add(url);
+  savestatus.textContent = read.has(url) ? "Story marked read." : "Story marked unread.";
   saveRead(); render();
 });
 grid.addEventListener("auxclick", markOnOpen);
@@ -219,8 +243,31 @@ theme.onclick = () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem("theme", next); } catch {}
 };
+try { letterkeys.checked = localStorage.getItem("letter-shortcuts") !== "off"; } catch {}
+letterkeys.onchange = () => {
+  try { localStorage.setItem("letter-shortcuts", letterkeys.checked ? "on" : "off"); } catch {}
+};
 document.onkeydown = e => {
-  if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+  const active = document.activeElement;
+  if (active === q && e.key === "Escape") {
+    e.preventDefault(); q.blur(); return;
+  }
+  if (active?.isContentEditable || active?.closest?.("input,textarea,select,[role='textbox']")) return;
+  if (e.key === "/") { e.preventDefault(); q.focus(); return; }
+  if (!letterkeys.checked || !["j", "k", "o", "r"].includes(e.key)) return;
+  const cards = [...grid.querySelectorAll("article")];
+  const index = cards.indexOf(active?.closest?.("#grid article"));
+  if (e.key === "j" || e.key === "k") {
+    if (!cards.length) return;
+    e.preventDefault();
+    const next = index < 0 ? (e.key === "j" ? 0 : cards.length - 1)
+      : Math.max(0, Math.min(cards.length - 1, index + (e.key === "j" ? 1 : -1)));
+    cards[next].querySelector("h2 a").focus();
+  } else if (index >= 0 && !e.repeat) {
+    e.preventDefault();
+    cards[index].querySelector(e.key === "o" ? "h2 a" : '[data-action="read"]').click();
+  }
 };
 
 try {
