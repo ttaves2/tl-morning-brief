@@ -182,8 +182,13 @@ once. Non-interactively (a cloud agent, CI) it needs environment variables:
 
 If neither is present, **do not try to deploy and do not pretend you did**. Commit, and
 record in `devlog.md` and `todo.md` that a deploy is outstanding so the next run or the
-owner can push it. An agent whose output is a pull request (Copilot's coding agent) should
-never deploy — opening the PR is where its job ends.
+owner can push it. An agent whose work ends as a pull request (Copilot's cloud
+coding agent) should never deploy: opening the PR is where its job ends. **That depends on
+how a run works, not on which agent it is.** Copilot working directly in the owner's checkout,
+in editor agent mode with a shell and the Wrangler login, deploys and verifies like any other
+run. On 2026-10-25 two Copilot runs read the old, product-named wording in opposite ways. The
+one that did not deploy left the live site behind the repository until the owner noticed and
+deployed it by hand.
 
 ### Verifying
 

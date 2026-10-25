@@ -3,14 +3,17 @@
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it; `public/releases.html` does the same with
-`public/releases.json` for end-of-support dates, with stack and date filters. `public/json-tools.html` formats,
+`public/releases.json` for end-of-support dates, with stack and date filters and an
+"Add to calendar" `.ics` export. `public/archive.html` keeps stories that rolled off the
+front page for eight weeks, grouped by week. `public/changelog.html` lists every change
+and which model made it. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
 meanings, expiry in local time — and never verifies a signature, because it has no keys.
 
     npm run dev      # local preview
-    npm run check    # content, storage, theme, JSON tools, JWT decoder, deadline and matcher checks
-    npm run links    # check published URLs; external availability is not a deploy gate
+    npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
+    npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate
     npm run deploy   # Cloudflare Pages
     npm run verify   # confirm what is actually live matches local
 

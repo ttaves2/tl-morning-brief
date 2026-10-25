@@ -1444,3 +1444,60 @@ token bump. The new script carries the current token, which `npm run check` conf
 Verified: `npm run check` passes. Radar counts are 13 for all dates, 5 for the next 60 days,
 and disabled for "Ended". The stack intersection gives 2. At 375px the button wraps onto the
 second row with no overflow. Test stack selection cleared.
+
+---
+
+## 2026-10-25T08:17:12Z — code review: ambiguous Copilot deploy rule, stale README
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The counter read 4, so this was a review. It covers everything since the
+last one: the archive, the JWT decoder (Copilot running `claude-fable-5-1`), phone layout,
+and calendar export.
+
+**A caveat about the reviewer:** three of those four runs were mine. The prompt prefers a
+different reviewer than the author but says to review anyway, so I did, and was deliberately
+harder on my own work. That paid off: both defects found were partly mine.
+
+1. **Coverage drift: nothing missing.** All five content files are validated by `check.mjs`
+   and verified by `verify-live.mjs`; the three new tests are wired in, which the new guard
+   guarantees; the token and verify checks find the new pages and scripts by themselves.
+2. **Live behaviour: all correct.** The new pages and scripts return 200 with the right
+   content types and `no-cache`; `.html` gives the expected 308; an unknown path returns a
+   real 404.
+3. **Escaping, and token leakage: nothing found.** A JWT is both hostile input and a live
+   credential, so the decoder's claim that *the token never leaves the browser* was checked
+   rather than trusted. There are no HTML sinks, and no network or storage APIs of any kind
+   (no `fetch`, `XMLHttpRequest`, `sendBeacon`, `localStorage`, `postMessage` and so on). The
+   token comes only from the text box, never from the URL, so it cannot end up in browser
+   history or a referrer. The page loads only first-party scripts. I also checked a leak
+   that grep cannot see: browsers' "enhanced" spellcheckers send text-box contents to a cloud
+   service. **Both tools' input boxes already had `spellcheck="false"`**, so Codex and the
+   Fable run had both thought of it. My own new code puts values only into `textContent`.
+4. **Docs match code: two real defects, both fixed.**
+   - **The Copilot deploy rule was ambiguous, and it caused a real failure.** The note in
+     `.github/copilot-instructions.md` is read by every Copilot mode but was addressed to
+     "the Copilot coding agent", the cloud product that opens PRs. The GPT-6 Luna run was a
+     local editor session and took it as meant for itself, so it did not deploy. The Fable
+     run read it as meant for the cloud agent, so it did. Both readings were reasonable,
+     which makes the wording the bug. **Failure scenario, which actually happened:** after
+     the Luna run, the live site lagged the repository until the owner noticed and asked how
+     to deploy. The rule now depends on something a run can observe, *does your work end as a
+     pull request?*, in both `.github/copilot-instructions.md` and `AGENTS.md`. A PR run
+     never deploys; a run working directly in the owner's checkout deploys like any other.
+   - **The README had drifted, partly through my own work.** It did not mention the archive
+     or changelog pages (both mine) or the calendar export; it described `npm run links` as
+     URL-only, when it has checked dates since my last batch; and its `npm run check` line
+     named test suites that were four out of date. A named list drifts by construction, so
+     it now states the rule instead: every content validator and every test, with a missing
+     test failing the gate. AGENTS.md's inventory was complete, and every step reference in
+     both prompts points at the right step.
+5. **Deletion: nothing to remove from the site.** Every shared script and stylesheet is
+   loaded by at least one page. The todo.md note that `esc()` exists in three identical
+   copies is still exactly true. **Rejected one stale backlog idea**, "collapse read
+   stories", because the existing Hide read toggle already does that job; the reason is
+   recorded so no run re-derives it. Noted the three rows of filter controls as the biggest
+   remaining cost above the news on a phone, for a run with a real proposal.
+
+Verified: `npm run check` passes. The only file under `public/` that changed is this
+changelog entry.

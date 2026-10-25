@@ -23,7 +23,13 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Home page polish
 
-- Collapse read stories into a count at the bottom rather than dimming in place.
+- ~~Collapse read stories into a count~~: rejected on 2026-10-25 (code review). The existing
+  **Hide read** toggle already removes read stories, and a second way to do it would be
+  more code for the same outcome. Reopen only if there is evidence that people want read
+  stories gone *by default*.
+- The biggest remaining cost above the news on a phone is the three rows of filter controls
+  (measured 2026-10-25: first headline at y=548 on a 375×667 screen). Worth a deliberate
+  look by a run with a real proposal, not a reshuffle for its own sake.
 
 ### Follow-ups to link checking
 
