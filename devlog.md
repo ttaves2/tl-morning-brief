@@ -1099,3 +1099,68 @@ Verified the grouping test and `npm run check`. Browser checked 18 initial cards
 filtering (6 Security cards), search (one Arista result), read/unread, Hide read, theme
 toggle, all nav links, and desktop/375px layouts with no horizontal overflow or console
 errors. Test state was restored. Not deployed: this Copilot run ends at PR review.
+
+---
+
+## 2026-10-25T07:24:10Z — night run: check story dates against their sources
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three consecutive night runs requested by the owner. The review counter read 3,
+so this was a feature run. Checking the counter up front also showed the order the three
+would take: this run makes it 4, run 2 is therefore a code review, and that resets it for
+run 3.
+
+**I planned to build the Archive page and changed course after finding a priority-1 problem
+in the data it would depend on.** To seed the archive I recovered the 17 stories this
+morning's run had dropped from git. Several of them had dates that were my own day-one
+estimates, made before "never invent a date" was a rule. I checked five against their pages:
+
+| Story | Recorded | Page says |
+|---|---|---|
+| Oracle Java emergency update (**live**) | 20 Oct | 23 Oct (wrong) |
+| LiteLLM supply-chain roundup | 19 Oct | 22 Oct (wrong) |
+| Azure gateway outage | 1 Oct | 30 Sep 23:54 UTC (timezone) |
+| GitLab CVSS 10 (**live**) | 22 Oct | 22 Oct in +05:30 (match) |
+| Node Brotli (**live**) | 23 Oct | 23 Oct (match) |
+
+Wrong dates on live stories are priority 1. An archive grouped by week would also have made
+them permanent, so the tool to catch them comes first and the archive moves to run 3.
+
+**Built:** `npm run links` now also compares each news story's `published` date with the date
+the page states.
+
+- The date is read **as the publisher wrote it**, not converted to UTC, and a one-day
+  difference is "near", not wrong. The two cases above prove both are needed: THN stamps in
+  +05:30, and The Register's 1 October story is 30 September in UTC.
+- Sources, in order: JSON-LD `datePublished`, then `<meta>` tags with a known date key, in
+  any attribute order and either quote style. THN writes `content` before `itemprop`, with
+  single quotes, which my first pattern missed.
+- **Deliberately not read:** `<time>` elements and Microsoft Learn's `ms.date`. The live run
+  shows why. A Tech Community page carries an unrelated 2017 timestamp, and `ms.date` is a
+  revision date. Reading either would have reported a correct story as wrong, and a false
+  "wrong" teaches runs to ignore the check.
+- A "wrong" date now makes the command exit non-zero, the same as a dead link.
+- Both functions are pure and part of the self-test in `npm run check`: 27 cases, including
+  markup copied from the real pages.
+
+**Result on today's feed:** 7 dates found, all matching or within a day; 11 pages state no
+machine-readable date. Two limits, recorded honestly:
+- It cannot read sites that block it. cybersecuritynews.com blocks the checker, so the wrong
+  Oracle date goes undetected by the tool. I did not make it pretend to be a browser to get
+  past the block.
+- It cannot tell an article from an index page that loads fine. Looking at the unknowns found
+  that **the Foundry browser-automation story links the blog's index page**, the same defect
+  as the old SecurityWeek homepage link.
+
+**Left for the morning run**, because news content is its job and the night prompt says not
+to rewrite it: the Oracle date correction and the Foundry URL. Both are in `todo.md` with the
+exact fix. `prompts/morning.md` step 3 now says what to do with a wrong date, that the check
+covers carried-over stories, and that a URL must be the article rather than an index page.
+
+Also removed two stale `todo.md` notes: Copilot's grouping is deployed, and the home page is
+no longer one flat grid.
+
+Verified: `npm run check` passes, `--self-test` passes 27 cases, and the live run behaves as
+described above. No files under `public/` changed, so the site is untouched apart from this
+changelog entry.

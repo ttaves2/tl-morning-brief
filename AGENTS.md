@@ -45,8 +45,9 @@ fair game, as long as it stays static.
     public/_headers       Cloudflare Pages cache rules
     scripts/check.mjs     validates every content file; gates deploy
     scripts/test-stack.mjs  checks the matcher's keyword boundaries; gates deploy
-    scripts/check-links.mjs `npm run links`: does every published URL resolve? Not a gate
-                          (other people's servers); its classifier self-test is
+    scripts/check-links.mjs `npm run links`: does every published URL resolve, and does each
+                          story's date match the page's? Not a gate (other people's
+                          servers); its classifier self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page
                           with a 200 for every unknown URL
     prompts/            the morning and night run prompts

@@ -75,8 +75,21 @@ made-up news is not. See the capability table in `AGENTS.md`.
      URL that looks plausible — that is the same as inventing it.
    - **Unverified** (403, 429, timeouts): usually the site blocking automated requests,
      not a broken page. Fine to publish if you saw the page in your search results.
+   - **Wrong date**: the page states a publication date more than a day away from the
+     story's `published`. Use the page's date. It checks *every* story, including ones you
+     carried over from yesterday, which is the point: on 2026-10-25 three of five
+     carried-over dates turned out to be wrong by up to three days. "Within a day" is the
+     publisher's timezone and is fine. "Not stated" means the page has no machine-readable
+     date. That is common and not a failure, but it also means the date is on you, so get
+     it from the article itself.
+   - It cannot read pages that block it, so a blocked site's date goes unchecked. That is
+     a limit, not a pass.
    It is not part of `npm run check` on purpose: it depends on other people's servers,
    and a gate that fails on someone else's bad morning trains runs to ignore gates.
+
+   Also make sure each `url` is the **article itself**, not a site or blog homepage. Twice
+   now a story has shipped linking to an index page (`securityweek.com/`, then
+   `devblogs.microsoft.com/foundry/`), and a link checker cannot tell: the page loads fine.
 
 4. **Log before you deploy**, in two places — `npm run check` fails if you do only one.
    **Order matters: `public/changelog.json` is deployed content.** Writing it after

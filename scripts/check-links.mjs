@@ -1,6 +1,7 @@
-// Checks that every link the site publishes actually resolves.
+// Checks that every link the site publishes actually resolves, and that each news story's
+// `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check public/news.json and public/releases.json
-//   node scripts/check-links.mjs --self-test  check the classifier only, no network
+//   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
 // they lead anywhere, and the morning run writes ~25 of them a day. This is the check for
@@ -29,6 +30,42 @@ export function classify(outcome) {
   return "unverified";
 }
 
+// Dates. On 2026-10-25, three of five seed-story dates checked against their pages were
+// wrong by up to three days. They were estimates, made before "never invent a date" was a
+// rule, and nothing ever compared them with the source. This does.
+//
+// The date is taken AS THE PUBLISHER WROTE IT, not converted to UTC: The Hacker News stamps
+// stories in +05:30, so a story dated the 22nd there is the 21st in UTC. The Register uses
+// UTC, so a story out at 00:54 London time on 1 October says 30 September. Hence a one-day
+// difference counts as "near", not wrong.
+//
+// <time> elements are deliberately ignored. They are as often a comment, a sidebar or an
+// "updated" stamp as the publication date, and a false "wrong" is worse than "unknown".
+const DATE_KEYS = ["article:published_time", "datepublished", "pubdate", "publishdate",
+                   "publish-date", "parsely-pub-date", "dc.date.issued"];
+
+export function publishedOn(html) {
+  // JSON-LD first: the most deliberate statement a page makes about itself.
+  const ld = String(html).match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/);
+  if (ld) return ld[1];
+  // Then <meta> tags, in any attribute order and with either quote style.
+  for (const tag of String(html).match(/<meta\b[^>]*>/gi) ?? []) {
+    const attr = name => (tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i")) || [])[1];
+    const key = (attr("property") || attr("itemprop") || attr("name") || "").toLowerCase();
+    const day = DATE_KEYS.includes(key) && (attr("content") || "").match(/^(\d{4}-\d{2}-\d{2})/);
+    if (day) return day[1];
+  }
+  return null;
+}
+
+export function compareDate(claimed, found) {
+  if (!found) return "unknown";
+  const days = Math.round(Math.abs(Date.parse(`${claimed}T12:00:00Z`) - Date.parse(`${found}T12:00:00Z`)) / 864e5);
+  if (days === 0) return "match";
+  if (days === 1) return "near";
+  return "wrong";
+}
+
 // Only act when run as a script. Importing this file for `classify` must not fire off
 // thirty network requests and then exit the importing process.
 const runDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -46,35 +83,64 @@ async function main() {
     ];
     const bad = cases.filter(([input, want]) => classify(input) !== want);
     for (const [input, want] of bad) console.error(`FAIL classify(${input}) = ${classify(input)}, want ${want}`);
+
+    // Date extraction, using markup copied from the real pages that motivated it.
+    const pages = [
+      [`<meta content='2026-10-22T00:27:00+05:30' itemprop='datePublished'/>`, "2026-10-22", "THN: content first, single quotes"],
+      [`<script type="application/ld+json">{"datePublished": "2026-09-30T23:54:57.000Z"}</script>`, "2026-09-30", "JSON-LD"],
+      [`<meta property="article:published_time" content="2026-10-23T08:00:00Z">`, "2026-10-23", "Open Graph article"],
+      [`<meta name="description" content="2026-01-01 is when it began">`, null, "a date in a non-date meta"],
+      [`<time datetime="2026-01-01">January</time>`, null, "<time> is ignored on purpose"],
+      [`<html><body>no dates here</body></html>`, null, "no date at all"],
+    ];
+    for (const [html, want, label] of pages) {
+      const got = publishedOn(html);
+      if (got !== want) { bad.push(label); console.error(`FAIL publishedOn (${label}) = ${got}, want ${want}`); }
+    }
+    const dates = [
+      ["2026-10-22", "2026-10-22", "match"], ["2026-10-01", "2026-09-30", "near"],
+      ["2026-10-31", "2026-11-01", "near"],  ["2026-10-20", "2026-10-23", "wrong"],
+      ["2026-10-22", null, "unknown"],
+    ];
+    for (const [claimed, found, want] of dates) {
+      const got = compareDate(claimed, found);
+      if (got !== want) { bad.push(claimed); console.error(`FAIL compareDate(${claimed}, ${found}) = ${got}, want ${want}`); }
+    }
+
     if (bad.length) process.exit(1);
-    console.log(`link classifier OK — ${cases.length} cases, blocked is never reported as dead`);
+    console.log(`link and date classifiers OK — ${cases.length + pages.length + dates.length} cases, ` +
+                `blocked is never dead and a timezone day is never wrong`);
     process.exit(0);
   }
 
   const load = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
   const links = new Map();
-  for (const s of load("news.json").stories ?? []) links.set(s.url, `news: ${s.title}`);
-  for (const r of load("releases.json").runtimes ?? []) if (!links.has(r.url)) links.set(r.url, `radar: ${r.name}`);
+  for (const s of load("news.json").stories ?? [])
+    links.set(s.url, { where: `news: ${s.title}`, claimed: s.published });
+  for (const r of load("releases.json").runtimes ?? [])
+    if (!links.has(r.url)) links.set(r.url, { where: `radar: ${r.name}` });
 
-  async function probe(url) {
+  async function probe(url, wantBody) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 15000);
     try {
       // GET, not HEAD: plenty of servers answer HEAD with 405 or 404 for pages that exist.
       const res = await fetch(url, { redirect: "follow", signal: ctl.signal,
         headers: { "user-agent": "Mozilla/5.0 (compatible; morning-brief link check)" } });
-      res.body?.cancel();
-      return res.status;
+      const html = wantBody && res.ok ? await res.text() : (res.body?.cancel(), null);
+      return { outcome: res.status, html };
     } catch (e) {
-      return e.name === "AbortError" ? "TIMEOUT" : (e.cause?.code || "ERROR");
+      return { outcome: e.name === "AbortError" ? "TIMEOUT" : (e.cause?.code || "ERROR"), html: null };
     } finally {
       clearTimeout(timer);
     }
   }
 
-  const results = await Promise.all([...links].map(async ([url, where]) => {
-    const outcome = await probe(url);
-    return { url, where, outcome, verdict: classify(outcome) };
+  const results = await Promise.all([...links].map(async ([url, { where, claimed }]) => {
+    const { outcome, html } = await probe(url, Boolean(claimed));
+    const found = html ? publishedOn(html) : null;
+    return { url, where, outcome, verdict: classify(outcome), claimed, found,
+             date: claimed ? compareDate(claimed, found) : null };
   }));
 
   const dead = results.filter(r => r.verdict === "dead");
@@ -86,5 +152,14 @@ async function main() {
   if (unverified.length) console.log("  Unverified means blocked or slow, not broken. Open it in a browser if in doubt.");
   for (const r of dead) console.error(`  ✗ ${String(r.outcome).padEnd(12)} ${r.where.slice(0, 50)}\n      ${r.url}`);
 
-  process.exit(dead.length ? 1 : 0);
+  const dated = results.filter(r => r.date);
+  const count = v => dated.filter(r => r.date === v).length;
+  const wrong = dated.filter(r => r.date === "wrong");
+  console.log(`\nDates on ${dated.length} stories: ${count("match")} match, ${count("near")} within a day ` +
+              `(publisher's timezone), ${count("unknown")} not stated by the page, ${wrong.length} wrong`);
+  for (const r of wrong)
+    console.error(`  ✗ ${r.where.slice(0, 56)}\n      recorded ${r.claimed}, page says ${r.found} — ${r.url}`);
+  if (wrong.length) console.error("  Use the page's date. Never keep a date because it looks about right.");
+
+  process.exit(dead.length || wrong.length ? 1 : 0);
 }

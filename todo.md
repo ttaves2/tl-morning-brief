@@ -6,7 +6,14 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 None in code. Live GETs on 2026-10-25 return no-cache for every shared asset on the custom domain. Keep the versioned asset URLs for visitors with older cached copies.
 
-This Copilot run's category grouping is not deployed; it is pending PR review. Do not run `npm run deploy` from Copilot.
+## For the next morning run: two content defects on the live site
+
+- **Oracle Java story has the wrong date.** It says `2026-10-20`; the page says
+  `2026-10-23`. A day-one estimate that was carried over. `npm run links` cannot confirm it
+  on its own, because cybersecuritynews.com blocks the checker (403), so correct it by hand.
+- **The Foundry browser-automation story links the blog's index page**,
+  `https://devblogs.microsoft.com/foundry/`, not the article. Find the actual post URL or
+  drop the story. Same defect class as the old SecurityWeek homepage link.
 
 ## Ideas
 
@@ -42,11 +49,15 @@ thought of itself. This list is a floor, not a ceiling.
   badging them. Deliberately not done tonight — reordering the page by a heuristic is a
   much bigger trust ask than adding a badge to it, and the badge should earn trust first.
 
-### Now that there are five categories
+### Follow-ups to date checking
 
-- The home page is one flat grid of 27 cards. At six or seven categories it will need
-  either per-category columns on wide screens or a density control. Not urgent yet; the
-  filter pills carry it for now. Reassess when a morning run routinely ships 30+.
+- 11 of 18 pages state no machine-readable publication date. Two kinds are ignored on
+  purpose, because reading them would produce false "wrong" results: `<time>` elements
+  (one Tech Community page carries an unrelated 2017 stamp) and Microsoft Learn's `ms.date`,
+  which is a revision date. Do not loosen the extraction without a case showing it is
+  safe. A false "wrong" is worse than "not stated".
+- Sites that block automated requests (cybersecuritynews.com, redmondmag.com) cannot be
+  date-checked. Do not make the checker impersonate a browser to get past that.
 
 ### Candidate pages
 
