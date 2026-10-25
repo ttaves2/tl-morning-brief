@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-24T18:00:00Z",
+  "updated": "2026-10-24T19:00:00Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -108,6 +108,24 @@
       "eol": "2027-03-31",
       "url": "https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq",
       "note": "Already blocks new profiles and managed certs. Standard or Premium is the move."
+    },
+    {
+      "stack": "ai",
+      "name": "Azure gpt-4o (2024-05-13)",
+      "track": "Deprecated",
+      "version": "2024-05-13",
+      "eol": "2026-12-09",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+      "note": "Microsoft names gpt-5.6-sol as the replacement. Earliest of the gpt-4o retirements."
+    },
+    {
+      "stack": "ai",
+      "name": "Azure gpt-4o (2024-08-06, 2024-11-20)",
+      "track": "Deprecated / Legacy",
+      "version": "2024-08-06, 2024-11-20",
+      "eol": "2027-04-14",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+      "note": "Replacement gpt-5.1. OpenAI's own API drops 4o and 4.1 earlier, on 14 Jan 2027 — different schedule from Azure's."
     }
   ]
 }

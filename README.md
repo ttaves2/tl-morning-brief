@@ -1,7 +1,7 @@
 # Morning Brief
 
-Static news site: IT security, .NET, Angular, and Azure (API Management, Service Bus,
-Functions, Front Door). No framework, no build step. `public/index.html` fetches
+Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
+Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it; `public/releases.html` does the same with
 `public/releases.json` for end-of-support dates.
 

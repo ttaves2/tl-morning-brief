@@ -15,17 +15,37 @@ Read `CLAUDE.md`, then `todo.md`, before anything else.
      services. Networking and identity count when they are about reaching or protecting
      these four (Private Link to origins, managed identity on a gateway, WAF rule sets).
 
-     Not in scope, however loudly Microsoft announces it: Copilot, AI/Foundry, Fabric,
-     Synapse, VMs, AKS, cost management, Power Platform, general "Azure is great" posts.
+     Not in scope, however loudly Microsoft announces it: Fabric, Synapse, VMs, AKS, cost
+     management, Power Platform, general "Azure is great" posts. **Foundry and Copilot
+     Studio are not excluded — they belong in `ai` below.** File by subject, not by
+     vendor: a Foundry announcement is `ai`, an APIM retirement is `azure`, an APIM auth
+     bypass CVE is `security`. Never file the same story twice.
      If a week is quiet on these four, ship fewer Azure stories — do not pad the category
      with cloud news the owner did not ask for. Azure Updates and the service-specific
      "What's new" pages beat roundup blogs.
+   - `ai` — **scoped, and the hardest category to keep honest.** In scope: enterprise AI
+     (governance, data boundaries, what is actually allowed into production), AI coding
+     (tools, agents, and evidence about whether they work), RAG (retrieval patterns,
+     grounding, evaluation), MCP (spec, SDKs, security, server and client practice),
+     **Azure AI Foundry** and **Copilot Studio**.
 
-   Run the searches in parallel — four categories, four searches. Prefer primary sources (vendor blogs, advisories,
+     Out of scope: model-release hype and benchmark leapfrogging with no engineering
+     consequence, funding rounds, valuations, executive drama, AGI discourse, and
+     consumer AI features. The test is "does this change how the owner would build or
+     secure something next week?" If not, leave it out.
+
+     This category has the worst signal-to-noise on the web — most of it is aggregator
+     sites restating each other. **Prefer primary sources**: modelcontextprotocol.io and
+     the SDK repos, devblogs.microsoft.com/foundry, Microsoft Learn, vendor engineering
+     blogs. If the only source for a claim is an aggregator, either verify it elsewhere
+     or say so in the summary and put the uncertainty in `source` — do not launder a
+     single blog post into a fact. Three solid AI stories beat eight recycled ones.
+
+   Run the searches in parallel — one per category, five at a time. Prefer primary sources (vendor blogs, advisories,
    release notes) over SEO blogspam. Reuse of a source already in `news.json` is fine
    only if the story itself is new.
 
-2. **Rebuild `public/news.json`.** Target 12–18 stories, at least 4 per category.
+2. **Rebuild `public/news.json`.** Target 18–26 stories, at least 3 per category and no more than 7.
    - Drop anything older than 14 days unless it is still the single most important
      item in its category (an unpatched critical CVE, an imminent end-of-support date).
      Azure retirement notices are the common exception — a breaking change that already
@@ -77,6 +97,11 @@ When you do refresh it, check each runtime against its **vendor schedule**, not 
 - .NET — https://endoflife.date/dotnet or https://dotnet.microsoft.com/platform/support/policy
 - Angular — https://angular.dev/reference/releases
 - Node.js — https://nodejs.org/en/about/previous-releases
+- Azure service retirements — the per-service "breaking changes" pages on Microsoft Learn
+- AI models — https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule
+
+  The AI model rows move faster than the language runtimes and Microsoft revises them, so
+  re-read that schedule rather than assuming last week's dates still hold.
 
 Update `version` to the newest patch and `eol` to the published end-of-support date, and
 set `updated`. Drop a runtime once it has been out of support for a while and nobody

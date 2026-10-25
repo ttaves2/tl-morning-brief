@@ -3,10 +3,19 @@
 A static site of news for one developer's stack, read before work. Owner browses it each
 morning on desktop and phone.
 
-Interests, in the site's own category order: **IT security**, **.NET**, **Angular**, and
-**Azure**. Azure is scoped to API Management, Service Bus, Functions and Front Door, plus
-security for those — not Azure at large. `prompts/morning.md` holds the full scope rule;
-keep the two in step if the owner's interests change.
+Interests, in the site's own category order: **IT security**, **.NET**, **Angular**,
+**Azure**, **AI**.
+
+Two of those are deliberately scoped, because unscoped they would swamp the rest:
+
+- **Azure** — API Management, Service Bus, Functions, Front Door, and security for those.
+  Not Azure at large.
+- **AI** — enterprise AI, AI coding, RAG, MCP, Azure AI Foundry, Copilot Studio. Not
+  model-release hype.
+
+Stories are filed by subject, not vendor: a Foundry release is `ai`, an APIM retirement is
+`azure`, an APIM auth bypass is `security`. `prompts/morning.md` holds the full scope rules
+— keep the two in step if the owner's interests change.
 
 Live at **https://mb.taveslabs.com** (also https://morning-brief-25w.pages.dev).
 Cloudflare Pages project `morning-brief`, direct upload via wrangler, no git integration —

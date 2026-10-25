@@ -20,6 +20,12 @@ thought of itself. This list is a floor, not a ceiling.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 - Star/save a story, with the saved set surviving the next morning's refresh.
 
+### Now that there are five categories
+
+- The home page is one flat grid of 27 cards. At six or seven categories it will need
+  either per-category columns on wide screens or a density control. Not urgent yet; the
+  filter pills carry it for now. Reassess when a morning run routinely ships 30+.
+
 ### Candidate pages
 
 Each of these is useful to someone who came for the news and has ten minutes.
@@ -52,6 +58,11 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Known issues
 
+- Two AI seed stories are single-source and marked "(unverified)" in their `source`
+  field: the MCP SDK OAuth advisories and the "30% more code" study. The first morning
+  run should confirm the MCP advisories against the TypeScript and Python SDK repos and
+  either promote the story with a real source or drop it. It is a real security item if
+  true, which is why it was not simply binned.
 - Azure seed stories are thinner than they look: four of six are undated Microsoft Learn
   pages carrying 2026-10-24 as `published` because the pages publish no date. The first
   morning run should replace them with dated announcements where any exist. The deadlines

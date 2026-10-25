@@ -166,3 +166,46 @@ nicely.
 Verified: `npm run check` passes (21 stories, 12 runtimes). Azure filter shows 6, radar
 shows the Azure group and 5 banner items, desktop and 375px, light and dark, no console
 errors. Live on https://mb.taveslabs.com and /releases.
+
+---
+
+## 2026-10-24 — AI added as a fifth interest
+
+Owner asked for AI scoped to enterprise AI, AI coding, RAG, MCP, Azure AI Foundry and
+Copilot Studio.
+
+**Fixed a contradiction this created.** The Azure category, added earlier today, listed
+"Copilot, AI/Foundry" as out of scope. Those are now in scope under `ai`, so that rule
+would have told the morning run to bin the exact stories it is meant to collect. The
+exclusion list now hands them to `ai` instead of dropping them, and both prompts and
+`CLAUDE.md` state the filing rule explicitly: **file by subject, not by vendor** — a
+Foundry release is `ai`, an APIM retirement is `azure`, an APIM auth bypass is `security`,
+and nothing is filed twice.
+
+- `prompts/morning.md` — `ai` gets the strictest scope rule on the site, because it has
+  the worst signal-to-noise. Out: model-release hype, benchmarks with no engineering
+  consequence, funding, valuations, exec drama, AGI discourse, consumer features. The
+  test written into the prompt is "does this change how the owner would build or secure
+  something next week?" It also requires primary sources and says, in as many words, not
+  to launder a single aggregator post into a fact. Three solid AI stories beat eight
+  recycled ones.
+- Story target raised to 18–26 with a per-category floor of 3 and a **ceiling of 7**, so
+  one noisy category cannot crowd the others out.
+- `public/news.json` — 6 AI stories. Two of them are single-source claims (the MCP SDK
+  OAuth advisories, the "30% more code" study); both carry the uncertainty in the summary
+  *and* in the `source` field, which now reads "(unverified)". Better than silently
+  dropping a real security item or silently promoting a blog post to fact.
+- `public/releases.json` — AI model retirements from Microsoft's own Foundry schedule.
+  **gpt-4o 2024-05-13 retires 9 Dec 2026 (45 days)**, replacement gpt-5.6-sol; the
+  2024-08-06 and 2024-11-20 versions go 14 Apr 2027. Noted on the card that OpenAI's own
+  API drops 4o and 4.1 on 14 Jan 2027 — a different schedule from Azure's, which is
+  exactly the kind of thing that gets assumed and then breaks something.
+- Morning prompt now points at the model retirement schedule as a refresh source and
+  warns that AI rows move faster than language runtimes, so re-read rather than assume.
+
+Six categories' worth of filter pills still wrap cleanly at 375px with no horizontal
+overflow — checked, since this was the change most likely to break the mobile layout.
+
+Verified: `npm run check` passes (27 stories, 14 runtimes). Category counts 6/5/4/6/6.
+Radar shows 5 groups, 14 rows, 6 banner items. Desktop and 375px, light and dark, no
+console errors. Live on https://mb.taveslabs.com and /releases.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-24T18:00:00Z",
+  "updated": "2026-10-24T19:00:00Z",
   "stories": [
     {
       "category": "security",
@@ -167,6 +167,54 @@
       "url": "https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door",
       "source": "Microsoft Learn",
       "summary": "Reference for WAF policy placement, origin lockdown via Private Link, and where Front Door's layer 3/4 protection stops and Azure DDoS Protection starts.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry IQ is generally available in Copilot Studio",
+      "url": "https://redmondmag.com/blogs/redmond-dispatch/2026/10/microsoft-makes-foundry-iq-available.aspx",
+      "source": "Redmond Magazine",
+      "summary": "Copilot Studio agents can now use reusable knowledge bases built in Azure AI Foundry. GA adds the things that decide whether RAG is allowed in production: enterprise auth, Private Link, VNet support and retrieval tracing.",
+      "published": "2026-10-03"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry's browser automation tool reaches GA",
+      "url": "https://devblogs.microsoft.com/foundry/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "Agents can drive public and private websites through managed browsers, with Live View and a human-in-the-loop control. The obvious use is the internal app with no API.",
+      "published": "2026-10-19"
+    },
+    {
+      "category": "ai",
+      "title": "The new MCP roadmap: agent identity and enterprise-ready security",
+      "url": "https://blog.modelcontextprotocol.io/posts/mcp-roadmap/",
+      "source": "MCP Blog",
+      "summary": "Five priority areas. The honest line is the one about today's model: authorization is still built around a person approving access in a browser, which does not survive contact with unattended agents.",
+      "published": "2026-08-22"
+    },
+    {
+      "category": "ai",
+      "title": "The 2026-07-28 MCP spec went stateless — and moved security work onto developers",
+      "url": "https://www.securityweek.com/new-enterprise-ready-mcp-specification-brings-new-security-challenges/",
+      "source": "SecurityWeek",
+      "summary": "Sessions and the initialize handshake are gone; Roots, Sampling and Logging are deprecated. It removes protocol-level session hijacking but makes the trust boundaries your problem to build.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "ai",
+      "title": "Both official MCP SDKs issued high-severity OAuth advisories",
+      "url": "https://fabwaseem.hashnode.dev/mcp-security-in-2026-the-oauth-sdk-cves-tested-and-how-to-lock-down-your-server",
+      "source": "fabwaseem (unverified)",
+      "summary": "Reported: a malicious server could make a client send its OAuth credentials to an attacker-controlled authorization server; TypeScript and Python patched within two days of each other. Single-source — confirm against the SDK repo advisories before acting, then upgrade and pin the expected issuer.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "ai",
+      "title": "Study: AI coding agents produce ~30% more code, not more shipped software",
+      "url": "https://tech-insider.org/ai-coding-agents-30-percent-more-code-not-software-2026/",
+      "source": "tech-insider (unverified)",
+      "summary": "A reported 700-firm study found more code written but no statistically significant rise in finished issues. Secondary source, original not located — treat as a prompt to measure your own throughput rather than a finding.",
       "published": "2026-10-24"
     }
   ]
