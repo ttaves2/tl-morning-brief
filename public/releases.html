@@ -6,9 +6,10 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular and Node.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025c">
-<script src="stack.js?v=20261025c"></script>
-<script src="deadlines.js?v=20261025c"></script>
+<link rel="stylesheet" href="style.css?v=20261025d">
+<script src="stack.js?v=20261025d"></script>
+<script src="deadlines.js?v=20261025d"></script>
+<script src="theme.js?v=20261025d"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -137,11 +138,6 @@ Stack.load().then(() => { drawPicker(); draw(); }).catch(() => {
   pickbody.innerHTML = "<p class=\"sub\">Could not load stack.json</p>";
 });
 
-if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
-theme.onclick = () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
-};
 </script>
 </body>
 </html>

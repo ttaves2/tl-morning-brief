@@ -6,10 +6,11 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025c">
-<script src="stack.js?v=20261025c"></script>
-<script src="saved.js?v=20261025c"></script>
-<script src="deadlines.js?v=20261025c"></script>
+<link rel="stylesheet" href="style.css?v=20261025d">
+<script src="stack.js?v=20261025d"></script>
+<script src="saved.js?v=20261025d"></script>
+<script src="deadlines.js?v=20261025d"></script>
+<script src="theme.js?v=20261025d"></script>
 </head>
 <body>
 <div class="wrap">
@@ -89,11 +90,11 @@ function freshFor(feed, urls) {
     try { return JSON.parse(window[store].getItem(key) || "null"); } catch { return null; }
   };
   const held = grab("sessionStorage", "newset");
-  if (held && held.feed === feed) return new Set(held.urls);
+  if (held && held.feed === feed && Array.isArray(held.urls)) return new Set(held.urls.filter(u => typeof u === "string"));
 
   const seen = grab("localStorage", "seen");
   // First ever visit: everything would be "new", which is noise. Record and show nothing.
-  const prev = seen ? new Set(seen.urls) : null;
+  const prev = Array.isArray(seen?.urls) ? new Set(seen.urls.filter(u => typeof u === "string")) : null;
   const out = prev ? urls.filter(u => !prev.has(u)) : [];
   try {
     sessionStorage.setItem("newset", JSON.stringify({ feed, urls: out }));
@@ -240,11 +241,6 @@ mineonly.onclick = () => {
   if (!Stack.active) return void (location.href = "releases.html#stack");
   mineOnly = !mineOnly; mineonly.setAttribute("aria-pressed", mineOnly); render();
 };
-theme.onclick = () => {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("theme", next); } catch {}
-};
 try { letterkeys.checked = localStorage.getItem("letter-shortcuts") !== "off"; } catch {}
 letterkeys.onchange = () => {
   try { localStorage.setItem("letter-shortcuts", letterkeys.checked ? "on" : "off"); } catch {}
@@ -272,9 +268,6 @@ document.onkeydown = e => {
   }
 };
 
-try {
-  if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
-} catch {}
 const h = new Date().getHours();
 greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 

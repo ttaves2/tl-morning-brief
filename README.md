@@ -6,7 +6,8 @@ Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copi
 `public/releases.json` for end-of-support dates.
 
     npm run dev      # local preview
-    npm run check    # validate content + matcher tests (gates deploy)
+    npm run check    # content, storage, theme, deadline and matcher checks (gates deploy)
+    npm run links    # check published URLs; external availability is not a deploy gate
     npm run deploy   # Cloudflare Pages
     npm run verify   # confirm what is actually live matches local
 
@@ -21,12 +22,12 @@ Cloudflare Pages project `morning-brief`, direct upload, no git integration.
 ## Daily prompts
 
 - [prompts/morning.md](prompts/morning.md) — refresh the news, deploy.
-- [prompts/night.md](prompts/night.md) — build 1–2 improvements, deploy.
+- [prompts/night.md](prompts/night.md) — build 1–2 improvements, or review every fifth run; deploy.
 
 Both prompts append to [devlog.md](devlog.md) and maintain [todo.md](todo.md).
 
 They are agent-neutral: Claude Code, ChatGPT/Codex and GitHub Copilot can all run them.
 Project context lives in [AGENTS.md](AGENTS.md) (`CLAUDE.md` and
 `.github/copilot-instructions.md` just point at it), including a capability table saying
-what each run needs and what to do when a tool is missing. Deploying needs
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` when it is not interactive.
+what each run needs and what to do when a tool is missing. Deploying uses an existing
+Wrangler login, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for token-based access.

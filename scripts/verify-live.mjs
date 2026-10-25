@@ -5,7 +5,7 @@
 // exit is not proof the site updated, and not every agent has a browser to go and look.
 // The important check is the last one: the `updated` stamp live must match the local
 // file, which is the only way to know the deploy carried your changes and not a cache.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const BASE = (process.argv[2] || process.env.SITE_URL || "https://mb.taveslabs.com").replace(/\/+$/, "");
 const local = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
@@ -32,22 +32,33 @@ async function settled(check) {
   }
 }
 
-for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/stack.js", "/saved.js"]) {
-  const res = await get(`${path}?verify=${Date.now()}`);
-  if (!res) continue;
-  const body = await res.text();
-  if (!body.trim()) problems.push(`${path}: empty body`);
-  if (path === "/" && !body.includes('id="grid"')) problems.push("/: home page markup missing");
-  const file = path === "/" ? "index.html" : path.slice(1);
-  // Normalise line endings before comparing. The deployed bytes come from whichever
-  // machine ran the deploy, and a Windows checkout has CRLF where a Linux one has LF —
-  // without this, verifying from a different machine than deployed reports every file
-  // as changed. Compare content, not the platform that wrote it.
-  const lf = t => t.replace(/\r\n/g, "\n");
-  if (lf(body) !== lf(readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8"))) {
-    problems.push(`${path}: live code differs from the local file`);
-  }
+function files(dir, prefix = "") {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? files(new URL(`${entry.name}/`, dir), `${prefix}${entry.name}/`)
+      : entry.isFile() ? [`${prefix}${entry.name}`] : []);
 }
+const codeFiles = files(new URL("../public/", import.meta.url)).filter(f => /\.(html|css|js)$/.test(f));
+const lf = t => t.replace(/\r\n/g, "\n");
+async function verifyCode(path, file, status = 200) {
+  const expected = lf(readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8"));
+  let failure;
+  const ok = await settled(async () => {
+    try {
+      const res = await fetch(`${BASE}${path}?verify=${Date.now()}`, { signal: AbortSignal.timeout(15000) });
+      const body = lf(await res.text());
+      failure = res.status !== status ? `HTTP ${res.status}, expected ${status}`
+        : body !== expected ? "live code differs from the local file" : null;
+    } catch (e) { failure = e.message; }
+    return !failure;
+  });
+  if (!ok) problems.push(`${path}: ${failure}`);
+}
+for (const file of codeFiles.filter(f => f !== "404.html")) {
+  await verifyCode(file === "index.html" ? "/" : `/${file}`, file);
+}
+// This catches Pages' SPA fallback: a missing URL must serve our real 404, not index.html.
+await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
+note.push(`${codeFiles.length} page/script/style files checked, including the real 404 response`);
 
 for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1],
                                 ["stack.json", "items", 1], ["changelog.json", "entries", 1]]) {
@@ -80,7 +91,7 @@ for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "
   if (/max-age=[1-9]/.test(cc)) note.push(`${file}: cached by the edge (${cc})`);
 }
 
-for (const path of ["/style.css", "/stack.js"]) {
+for (const path of codeFiles.filter(f => /\.(css|js)$/.test(f)).map(f => `/${f}`)) {
   const res = await fetch(`${BASE}${path}`);
   const cc = res.headers.get("cache-control") || "";
   if (/max-age=[1-9]/.test(cc)) {

@@ -4,20 +4,7 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 ## Blocking
 
-- **Needs the owner, one dashboard setting.** The `taveslabs.com` zone has Browser Cache
-  TTL set to 4 hours, which rewrites `Cache-Control` for `.css` and `.js` on
-  `mb.taveslabs.com` and overrides `public/_headers`. Effect: a style or script change can
-  take up to 4 hours to reach a returning visitor, while HTML and JSON update immediately.
-  Fix: Cloudflare dashboard > taveslabs.com > Caching > Configuration > **Browser Cache TTL
-  = "Respect Existing Headers"**. Proof it is the zone and not the repo:
-  `morning-brief-25w.pages.dev` serves the same files with `no-cache`.
-  **This stopped being theoretical on 2026-10-25:** the Saved export/import feature shipped
-  and returning visitors got the new HTML with a 4-hour-old `saved.js`, so the Export
-  button threw. Worked around with a `?v=` token on every shared asset reference, which
-  `npm run check` now enforces. Change the setting and the workaround can be deleted.
-  Until it is changed, do not conclude a deploy failed just because a CSS or JS change is
-  not visible on the custom domain — check `.pages.dev` or a cache-busted URL first.
-
+None in code. Live GETs on 2026-10-25 return no-cache for every shared asset on the custom domain. Keep the versioned asset URLs for visitors with older cached copies.
 
 ## Ideas
 
@@ -116,6 +103,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Notes for future runs
 
+- The first scheduled code review fixed theme initialization and malformed visit snapshots,
+  and made live verification discover all pages/scripts/styles plus test a nested 404.
+  `node scripts/test-verify.mjs` exercises the verifier against a loopback fixture; it may
+  require network permission in a sandbox. It is separate from the content/deploy gate.
 - Keyboard reading now uses `j`/`k` for visible cards, `o`/Enter to open a focused title,
   `r` to toggle read, `/` to search and Escape to leave search. The help disclosure has a
   persistent letter-shortcut toggle (`letter-shortcuts` in localStorage). Focus follows
@@ -137,9 +128,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   **Codex/GPT-6.1 Sol ran the night prompt successfully on 2026-10-24** (`db34967`): one
   feature, a real test, correct scope, deployed and verified. Four scaffolding bugs it
   exposed are fixed — see the 2026-10-25 review entry in `devlog.md`. The one worth
-  remembering: **Codex cannot report its own model id**, so if you are running there, say
-  which model you are in the prompt and the run will record it instead of "unknown model".
-  Copilot is still untested; write down whatever its first run trips on.
+  remembering: use an exact model id supplied by the runtime when available; otherwise
+  ask the owner. The current Codex run explicitly reports `gpt-6-astra`.
+  Copilot was subsequently reviewed and deployed; see the 2026-10-25 review entry.
 
 - (Claude Code specific) The preview pane's console buffer is per preview session, not per tab: errors from an
   earlier broken load keep showing up after the fix and make working pages look broken.
@@ -162,14 +153,3 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   the angular/angular GitHub releases, and NgRx and other ecosystem releases.
 - `eosl.date` is still the source for the Angular version story. It is an aggregator;
   swap it for the angular/angular GitHub release page when a run has the URL to hand.
-
-## For a night run: prompt text out of date
-
-(The next night run is a **code review**: the counter in `prompts/night.md` reads 8. These
-belong under its "docs match code" check.)
-
-- `prompts/morning.md` step 1 says "stories in **three** categories" and then lists five.
-- Its "Content files" section says "Today that is one file" above a four-row table.
-- That table's changelog row says "step 5", but logging is step 4 since the log-before-
-  deploy reorder.
-  All three are wording only. Morning runs do not edit prompts, so they wait for a night run.

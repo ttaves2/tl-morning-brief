@@ -14,7 +14,8 @@
   single-page app: without a top-level 404.html, every unknown URL returns the home page
   with a 200, so broken links look like they work.
 -->
-<link rel="stylesheet" href="/style.css?v=20261025c">
+<link rel="stylesheet" href="/style.css?v=20261025d">
+<script src="/theme.js?v=20261025d"></script>
 </head>
 <body>
 <div class="wrap">
@@ -23,6 +24,7 @@
       <h1>Nothing here</h1>
       <div class="sub" id="where"></div>
     </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
   </header>
 
   <nav>
@@ -34,10 +36,6 @@
   <p class="empty">That page does not exist. It may have been renamed, or the link has a typo.</p>
 </div>
 <script>
-try {
-  const t = localStorage.getItem("theme");
-  if (t) document.documentElement.dataset.theme = t;
-} catch {}
 where.textContent = location.pathname;
 </script>
 </body>

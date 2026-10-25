@@ -31,6 +31,9 @@ fair game, as long as it stays static.
     public/releases.html  release radar — end-of-support dates, and the "my stack" picker
     public/style.css      shared styles for both pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
+    public/saved.js       saved-story snapshots and backup/import
+    public/deadlines.js   shared support-deadline arithmetic
+    public/theme.js       shared theme preference and toggle
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content
     public/stack.json     catalog of technologies that can be ticked as "mine"
@@ -76,8 +79,8 @@ fair game, as long as it stays static.
 
 Every shared `.css` and `.js` file in `public/` is referenced with a `?v=<token>` query on
 every page. The `404.html` page uses absolute paths (`/style.css?v=...`) because it is served
-at whatever URL was mistyped. This is a **workaround**, not a design choice: the custom domain's zone rewrites
-`Cache-Control` for `.css` and `.js` to a 4-hour `max-age` and overrides `public/_headers`,
+at whatever URL was mistyped. This **workaround** was introduced when the custom domain's zone rewrote
+`Cache-Control` for `.css` and `.js` to a 4-hour `max-age`, overriding `public/_headers`,
 so without it a returning visitor runs yesterday's script against today's HTML. That is not
 theoretical — it shipped a broken Export button on 2026-10-25.
 
@@ -86,8 +89,8 @@ commit.** Use the date plus a letter, e.g. `20261026a`. `npm run check` finds ev
 asset by itself (it does not keep a list) and fails if the pages disagree or a reference has
 no token.
 
-Once the owner sets Browser Cache TTL to "Respect Existing Headers" (see `todo.md`), this
-can be deleted — `_headers` already says `no-cache` and `pages.dev` honours it.
+Live GETs on 2026-10-25 now return `no-cache` for all shared assets. Keep tokens for older
+browser caches until a later run deliberately removes the workaround across all pages.
 
 ### Code reviews
 
@@ -122,7 +125,7 @@ finished at 02:00 that same night.
 
 Use the identifier **your own runtime reports for you** (`claude-opus-5`, `gpt-6.1-sol`,
 ...), not a family name
-and not a guess. If your runtime does not expose one — Codex, for instance, does not — **ask the person
+and not a guess. If your runtime does not expose one, **ask the person
 running you**: they picked the model and know its name. `unknown model (<tool>)` is the
 last resort, not the first; an invented id is never acceptable.
 

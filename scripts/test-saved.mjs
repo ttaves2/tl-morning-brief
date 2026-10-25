@@ -106,4 +106,9 @@ const noBanner = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
 assert.notEqual(noBanner.elements.deadlines.hidden, false, "nothing near means no banner");
 
 releases = { runtimes: [] };
+storeData.set("seen", JSON.stringify({ urls: {} }));
+storeData.set("newset", JSON.stringify({ feed: "2026-10-25T00:00:00Z", urls: {} }));
+const damagedVisit = await home({ updated: "2026-10-25T00:00:00Z", stories: [story] });
+assert.match(damagedVisit.elements.stamp.textContent, /1 stories/);
+assert.doesNotMatch(damagedVisit.elements.stamp.textContent, /Could not load/);
 console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage, deadline banner");

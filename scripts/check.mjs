@@ -5,11 +5,11 @@ const load = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.
 const errs = [];
 const req = (o, at, fields) => fields.forEach(f =>
   o[f]?.trim?.() || errs.push(`${at}: missing ${f}`));
-const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "") && !isNaN(Date.parse(s));
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "") && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 const isUrl = s => /^https:\/\/\S+$/.test(s ?? "");
 // UTC only. Several agents run on one night from different machines, and local dates
 // disagree about which day that was.
-const isStamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s ?? "") && !isNaN(Date.parse(s));
+const isStamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s ?? "") && !isNaN(Date.parse(s)) && new Date(s).toISOString().replace(".000Z", "Z") === s;
 const ordered = (list, label) => {
   for (let i = 1; i < list.length; i++)
     if (list[i] < list[i - 1])

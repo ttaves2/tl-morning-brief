@@ -12,7 +12,7 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
 ## Do this
 
-1. **Search** the web for stories from the **last 7 days** in three categories:
+1. **Search** the web for stories from the **last 7 days** in five categories:
    - `security` — IT/infosec: notable CVEs, breaches, patch Tuesdays, supply-chain incidents.
    - `dotnet` — .NET / C# / ASP.NET Core / EF Core / Blazor releases, tooling, deprecations.
    - `angular` — Angular releases, RFCs, migrations, ecosystem (signals, zoneless, Signal Forms).
@@ -140,7 +140,7 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
 ## Content files
 
-You refresh every file listed here. Today that is one file; night runs add more as the
+Refresh the files below at the stated cadence. Night runs add more as the
 site grows, and a night run that adds a content file must add it to this list with
 instructions for refreshing it.
 
@@ -149,7 +149,7 @@ instructions for refreshing it.
 | `public/news.json` | The home page stories | Steps 1–2 above — every run |
 | `public/releases.json` | Release radar: versions and end-of-support dates | See below — weekly is enough |
 | `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
-| `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 5, not a refresh |
+| `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 4, not a refresh |
 
 ### Refreshing `public/stack.json`
 

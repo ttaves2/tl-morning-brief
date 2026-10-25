@@ -963,3 +963,49 @@ are already filed in `todo.md`; the first review will pick them up under "docs m
 wording it depends on.
 
 Verified: `npm run check` passes. The counter prints 8, so the next night run is a review.
+
+---
+
+## 2026-10-25T06:25:02Z — code review: theme, visit recovery and verification coverage
+
+*gpt-6-astra (Codex)*
+
+Run 1 of three requested consecutive night runs. The counter was eight, so this run
+reviewed existing code rather than adding a feature. Attribution comes from the runtime's
+explicit `gpt-6-astra` identifier.
+
+Findings and fixes:
+
+- Coverage drift: `verify-live.mjs` omitted `deadlines.js` and the new 404 page. It now
+  discovers HTML/CSS/JS recursively, compares all of them, and requests a nested unknown
+  URL that must return the local 404 markup with status 404. Code comparisons now retry
+  propagation mismatches too. The four JSON validators and URL collector cover all current
+  content; no missing content file was found.
+- Theme buttons used the explicit preference rather than the effective system theme:
+  a new visitor using a dark system got dark again on the first click. Shared `theme.js`
+  fixes that on every page, handles blocked storage, and adds the toggle to the 404 page.
+  All asset tokens advanced together to `20261025d`.
+- Valid JSON with a malformed `seen.urls` or `newset.urls` could throw during news loading
+  and leave the news empty. Invalid visit snapshots are now ignored and rebuilt.
+- Date validation accepted impossible calendar days because Date.parse normalizes them.
+  Dates and log timestamps now round-trip exactly; leap days still work.
+- Docs: fixed the morning prompt's category count, content-file wording and logging step;
+  updated the shared-file inventory, README commands and stale Copilot/model notes.
+  Removed the obsolete dashboard blocker: live GETs now return no-cache on every shared
+  asset. Tokens remain to protect visitors with older cached copies.
+
+Live review found real nested 404s, the expected releases.html redirect, no-cache JSON
+and shared assets, and matching deployed content before work began. Escaping review found
+no unescaped user-controlled interpolation: story, imported saved, stack and changelog
+text is escaped; the 404 path uses textContent. Computed classes/counts are internal.
+
+Verified locally: npm run check; theme tests for dark/light systems, overrides, invalid
+preferences and blocked storage; malformed-visit regression; calendar rollover checks.
+Browser exercised every category, search, read/hide/unread, themes, all nav links and the
+404 at 375px; no console errors. The verifier fixture passes a complete deployment and
+rejects stale deadlines.js and a soft-404 response. Its first run timed out inside the
+sandbox; the same loopback fixture passed with network permission. News content unchanged.
+
+Deployed run 1 as `3b2606ca`. `npm run verify` passes on mb.taveslabs.com: nine code files,
+the real nested 404 response and all four content stamps match. Live browser theme toggles
+and all 18 news cards work with no console errors. Ready for the final run-1 commit.
