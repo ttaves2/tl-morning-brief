@@ -80,9 +80,15 @@ made-up news is not. See the capability table in `AGENTS.md`.
    a. `devlog.md` — a full entry **appended at the end of the file**. Put your model on
       its own line directly under the heading, exactly like the entries above it:
 
-          ## 2026-10-25 — what you did
+          ## 2026-10-25T03:29:06Z — what you did
 
           *<your-model-id> (<your tool>)*
+
+      The heading timestamp is **UTC, to the second** — `date -u +%Y-%m-%dT%H:%M:%SZ`.
+      Not local time: several agents run on the same night from different machines, and
+      local dates disagree about which day that was. `npm run check` fails if the
+      timestamps in the file are not in increasing order, so appending in the wrong
+      place is caught instead of silently scrambling the history.
 
       Use the identifier **your own runtime reports for you** — ask your tooling, do not
       copy an example from this file, and do not use a family name. Examples of the shape:
@@ -97,9 +103,13 @@ made-up news is not. See the capability table in `AGENTS.md`.
    b. `public/changelog.json` — one short entry **appended at the end of `entries`**
       (the page reverses them, so last in the file is first on the page):
 
-          { "date": "2026-10-25", "title": "Four words", "summary": "One sentence, under
-            200 characters, for someone who does not read the repo.", "model": "<id>",
-            "agent": "<your tool>" }
+          { "at": "2026-10-25T03:29:06Z", "title": "Four words", "summary": "One sentence,
+            under 200 characters, for someone who does not read the repo.",
+            "model": "<id>", "agent": "<your tool>" }
+
+      Same UTC timestamp as the devlog heading, and the same ordering rule. Sentence
+      case for the title, like the entries already there. The page shows it in the
+      reader's own timezone and keeps the exact UTC value on the tooltip.
 
       This is the public, brief version at `/changelog.html`. Write the summary for a
       reader, not for a reviewer: what changed and why they would care. No file names.

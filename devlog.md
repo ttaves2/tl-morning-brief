@@ -1,11 +1,18 @@
 # Devlog
 
-Append-only, oldest first: **add your entry at the end of this file.** Every run adds one
-entry, and every entry names the model that made the change on the line below its heading.
+Append-only, oldest first: **add your entry at the end of this file.** Every entry is
+headed with a **UTC timestamp** and names the model that made the change on the line below.
 
-Dates here are local to whoever ran, so they can go slightly backwards between entries.
-Position in the file, not the date, is the record of what happened when — which is why
-`/changelog.html` renders by position too.
+    ## 2026-10-25T03:29:06Z — what you did
+
+UTC, not local time, because several agents run on the same night from different machines
+and local dates disagree about which day that was. `npm run check` fails if timestamps are
+not in order, so appending in the wrong place is caught rather than silently reordering
+history.
+
+Timestamps before 2026-10-25T03:29Z were recovered from the git commit that introduced
+each entry — real recorded times, though they mark when the work was committed rather
+than when it began. The three sharing 19:33:34Z were all written before the first commit.
 
 The short, public version of this file is `public/changelog.json`, rendered at
 `/changelog.html`. Both must be updated together — `npm run check` fails if the entry
@@ -13,50 +20,7 @@ counts disagree.
 
 ---
 
-## 2026-10-24 — night run: save stories for later
-
-*gpt-6.1-sol (Codex)* — recorded by that run as "unknown model (Codex)", which was the
-correct call with the information it had; corrected afterwards once the owner confirmed
-which model they had selected.
-
-Built one feature: Save on each news card and a Saved filter with a count. Saved
-snapshots retain title, summary, source, date and link after a story leaves the feed.
-Category, search, Hide read and Mine apply to saved stories too. Everything stays in
-this browser; removing a saved story does not change the feed or its read state.
-
-- `public/saved.js` owns snapshot persistence and rejects unsafe URLs. Failed writes
-  preserve the previous state and the home page reports that the save did not succeed.
-- `public/index.html` adds the controls, empty state, storage failure message and keyboard
-  focus handling. Read/theme storage errors no longer stop the home page from loading.
-- `public/style.css` adds card actions and visible keyboard focus in both themes.
-- `scripts/test-saved.mjs` covers persistence, removal, malformed data, failed writes,
-  refreshed feeds, search, unavailable feeds and blocked storage; wired into `npm run check`.
-- `scripts/verify-live.mjs` checks the new script and compares deployed page/script/style
-  contents to local files, in addition to JSON update stamps.
-- `public/changelog.json` and `todo.md` record the feature and follow-ups. News unchanged.
-
-Verified locally: `npm run check`, JavaScript syntax and whitespace checks; browser Save,
-reload, Saved filtering/removal/empty state, mark-read, Hide read, search, all six category
-filters, Mine with an explainable GitLab badge, all navigation links, desktop and 375px,
-light and dark, no console errors. Node integration checks confirm a saved snapshot still
-renders with an empty next feed or a failed feed request.
-
-Deployed with `npm run deploy` using the existing Wrangler OAuth login; deployment
-`a1311f3f` is live at https://mb.taveslabs.com. `npm run verify` passes: all deployed code
-matches local bytes and all four JSON files are in sync (12 changelog entries). Live
-browser checks confirm saving across reload, Saved filtering, removal/empty state and
-the public changelog, with no console errors. Test bookmark removed afterwards.
-The known custom-domain Browser Cache TTL setting still needs the owner: a cached CSS
-copy was visible during the live browser check, while cache-busted verification matched.
-
-Attribution: this runtime does not expose an exact model identifier, so the required
-honest fallback is recorded instead of inferring a model from repository examples.
-The starting branch was `night-chatgpt-1`; main was fast-forwarded to its existing
-instruction commit before finishing this run.
-
----
-
-## 2026-10-24 — setup
+## 2026-10-24T19:33:34Z — setup
 
 *claude-opus-5 (Claude Code)*
 
@@ -82,7 +46,7 @@ Verified: `npm run check` passes. Not yet deployed — Cloudflare project not cr
 
 ---
 
-## 2026-10-24 — widen the night run's remit
+## 2026-10-24T19:33:34Z — widen the night run's remit
 
 *claude-opus-5 (Claude Code)*
 
@@ -110,7 +74,7 @@ Verified: `npm run check` passes. Site untouched, still deployable.
 
 ---
 
-## 2026-10-24 — first deploy (by hand)
+## 2026-10-24T19:33:34Z — first deploy (by hand)
 
 *claude-opus-5 (Claude Code)*
 
@@ -134,7 +98,7 @@ updated, and an unattended run has nobody watching.
 
 ---
 
-## 2026-10-24 — git, and making the runs use it
+## 2026-10-24T19:35:44Z — git, and making the runs use it
 
 *claude-opus-5 (Claude Code)*
 
@@ -157,7 +121,7 @@ it looked — the data is already there.
 
 ---
 
-## 2026-10-24 — night run: Release radar
+## 2026-10-25T01:17:20Z — night run: Release radar
 
 *claude-opus-5 (Claude Code)*
 
@@ -195,7 +159,7 @@ Deployed and confirmed live on https://mb.taveslabs.com — 9 radar cards, 15 ne
 
 ---
 
-## 2026-10-24 — Azure added as a fourth interest
+## 2026-10-25T01:38:50Z — Azure added as a fourth interest
 
 *claude-opus-5 (Claude Code)*
 
@@ -233,7 +197,7 @@ errors. Live on https://mb.taveslabs.com and /releases.
 
 ---
 
-## 2026-10-24 — AI added as a fifth interest
+## 2026-10-25T01:50:09Z — AI added as a fifth interest
 
 *claude-opus-5 (Claude Code)*
 
@@ -278,7 +242,7 @@ console errors. Live on https://mb.taveslabs.com and /releases.
 
 ---
 
-## 2026-10-24 — night run: "My stack" / affects-you badges
+## 2026-10-25T02:07:46Z — night run: "My stack" / affects-you badges
 
 *claude-opus-5 (Claude Code)*
 
@@ -332,7 +296,7 @@ restores original behaviour, 375px and desktop, light and dark, no console error
 
 ---
 
-## 2026-10-25 — night run: cache policy fix + "new since your last visit"
+## 2026-10-25T02:15:18Z — night run: cache policy fix + "new since your last visit"
 
 *claude-opus-5 (Claude Code)*
 
@@ -392,7 +356,7 @@ to read a clean console. This has now fooled two runs.
 
 ---
 
-## 2026-10-25 — make the runs portable across agents
+## 2026-10-25T02:22:01Z — make the runs portable across agents
 
 *claude-opus-5 (Claude Code)*
 
@@ -444,7 +408,7 @@ No change to anything under `public/`, so nothing needed deploying. `npm run che
 
 ---
 
-## 2026-10-25 — model attribution, and a Changelog page
+## 2026-10-25T02:37:51Z — model attribution, and a Changelog page
 
 *claude-opus-5 (Claude Code)*
 
@@ -479,7 +443,50 @@ all three pages at desktop and 375px, light and dark, nav consistent, no console
 
 ---
 
-## 2026-10-25 — review of the first non-Claude run
+## 2026-10-25T02:53:09Z — night run: save stories for later
+
+*gpt-6.1-sol (Codex)* — recorded by that run as "unknown model (Codex)", which was the
+correct call with the information it had; corrected afterwards once the owner confirmed
+which model they had selected.
+
+Built one feature: Save on each news card and a Saved filter with a count. Saved
+snapshots retain title, summary, source, date and link after a story leaves the feed.
+Category, search, Hide read and Mine apply to saved stories too. Everything stays in
+this browser; removing a saved story does not change the feed or its read state.
+
+- `public/saved.js` owns snapshot persistence and rejects unsafe URLs. Failed writes
+  preserve the previous state and the home page reports that the save did not succeed.
+- `public/index.html` adds the controls, empty state, storage failure message and keyboard
+  focus handling. Read/theme storage errors no longer stop the home page from loading.
+- `public/style.css` adds card actions and visible keyboard focus in both themes.
+- `scripts/test-saved.mjs` covers persistence, removal, malformed data, failed writes,
+  refreshed feeds, search, unavailable feeds and blocked storage; wired into `npm run check`.
+- `scripts/verify-live.mjs` checks the new script and compares deployed page/script/style
+  contents to local files, in addition to JSON update stamps.
+- `public/changelog.json` and `todo.md` record the feature and follow-ups. News unchanged.
+
+Verified locally: `npm run check`, JavaScript syntax and whitespace checks; browser Save,
+reload, Saved filtering/removal/empty state, mark-read, Hide read, search, all six category
+filters, Mine with an explainable GitLab badge, all navigation links, desktop and 375px,
+light and dark, no console errors. Node integration checks confirm a saved snapshot still
+renders with an empty next feed or a failed feed request.
+
+Deployed with `npm run deploy` using the existing Wrangler OAuth login; deployment
+`a1311f3f` is live at https://mb.taveslabs.com. `npm run verify` passes: all deployed code
+matches local bytes and all four JSON files are in sync (12 changelog entries). Live
+browser checks confirm saving across reload, Saved filtering, removal/empty state and
+the public changelog, with no console errors. Test bookmark removed afterwards.
+The known custom-domain Browser Cache TTL setting still needs the owner: a cached CSS
+copy was visible during the live browser check, while cache-busted verification matched.
+
+Attribution: this runtime does not expose an exact model identifier, so the required
+honest fallback is recorded instead of inferring a model from repository examples.
+The starting branch was `night-chatgpt-1`; main was fast-forwarded to its existing
+instruction commit before finishing this run.
+
+---
+
+## 2026-10-25T03:03:13Z — review of the first non-Claude run
 
 *claude-opus-5 (Claude Code)*
 
@@ -526,7 +533,7 @@ site, no console errors. Test bookmark removed.
 
 ---
 
-## 2026-10-24 — night run: portable saved stories
+## 2026-10-25T03:23:26Z — night run: portable saved stories
 
 *GPT-6 Luna (GitHub Copilot)*
 
@@ -554,7 +561,7 @@ change, not after it; deployment and live verification remain outstanding after 
 
 ---
 
-## 2026-10-25 — review of the Copilot run, and deployment
+## 2026-10-25T03:29:06Z — review of the Copilot run, and deployment
 
 *claude-opus-5 (Claude Code)*
 
@@ -609,3 +616,56 @@ Verified: `npm run check` passes (15 entries both logs), deployed, `npm run veri
 with all four JSON files in sync and live code matching local. Export, import, merge and
 rejection paths confirmed on the live site against a freshly loaded page; 375px and light
 mode checked; no console errors.
+
+---
+
+## 2026-10-25T03:41:00Z — UTC timestamps on both logs
+
+*claude-opus-5 (Claude Code)*
+
+Owner pointed out that with three agents running the night prompt on the same night, a
+bare date cannot tell their runs apart or put them in order. Correct, and it is the proper
+fix for something I had only worked around: two runs ago the changelog page was sorting by
+date and putting the newest entry fourth, and I patched it by rendering in file position
+instead. Position was truthful but it was a proxy for a timestamp I should have been
+recording.
+
+Both logs now carry **UTC to the second**. `devlog.md` headings read
+`## 2026-10-25T03:29:06Z — title`; `changelog.json` entries replace `date` with `at`.
+UTC specifically, because the three agents run from different machines and local dates
+disagree about which day a 21:50 run belonged to — which is exactly how the ordering bug
+arose in the first place.
+
+**Backfilled from git, not invented.** Every existing entry took the author timestamp of
+the commit that introduced it, recovered by walking the history and finding the first
+commit whose `devlog.md` contained that heading. Those are real recorded times, marking
+when work was committed rather than when it began; the three entries sharing 19:33:34Z
+were all written before the repository's first commit. The devlog header says so.
+
+**A misordered entry turned up during the backfill.** The Codex run's entry was sitting at
+the *top* of `devlog.md`, not the bottom — it had correctly followed the "newest entry
+first" instruction that was in force when it ran, and I changed that rule to "append at
+the end" afterwards without moving its entry. I reviewed that run and missed it. Both logs
+are now sorted chronologically, which puts it twelfth where it belongs.
+
+**Guards, because the format is only worth having if it holds.** `npm run check` now fails
+if a timestamp is not UTC-to-the-second, if a devlog heading has none, or if either file's
+timestamps are out of order. Tested all three by breaking them: swapped two changelog
+entries, downgraded one to a bare date, and stripped a devlog heading's time. Each fails
+and names what is wrong. Ordering is non-decreasing rather than strictly increasing, since
+entries committed together legitimately share a timestamp.
+
+The page now shows each entry in the reader's own timezone with the exact UTC value on the
+tooltip — UTC is the right storage format and the wrong reading format.
+
+**One more trap, found by hitting it.** `npm run verify` straight after `npm run deploy`
+reported "this deploy did not land" — Cloudflare propagation, clean seconds later. A
+single false failure on the only check that proves anything would teach an unattended run
+to distrust it, so `verify-live.mjs` now retries a stamp mismatch three times with
+increasing backoff before believing it. Confirmed it still fails a genuine mismatch by
+pointing it at a stamp that will never be live.
+
+Verified: `npm run check` passes, all three negative tests fail as intended, 16 entries in
+both logs, deployed, `npm run verify` clean. Live changelog shows "16 changes · 3 models",
+newest first, each time rendered in local timezone with the UTC value on the tooltip; no
+console errors.

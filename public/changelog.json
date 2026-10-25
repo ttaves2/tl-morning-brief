@@ -1,108 +1,115 @@
 {
-  "updated": "2026-10-25T15:00:00Z",
+  "updated": "2026-10-25T03:41:00Z",
   "entries": [
     {
-      "date": "2026-10-24",
+      "at": "2026-10-24T19:33:34Z",
       "title": "First build",
       "summary": "News page with five categories, filters, mark-read and dark mode, plus the validator and the two daily prompts.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-24T19:33:34Z",
       "title": "Wider remit for night runs",
       "summary": "Rewrote the night prompt so a run owns the whole site, not just the home page.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-24T19:33:34Z",
       "title": "First deploy",
       "summary": "Went live on Cloudflare Pages and corrected the recorded URLs.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-24T19:35:44Z",
       "title": "Runs now commit",
       "summary": "Every run ends in one commit after a verified deploy, so a bad night can be reverted.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T01:17:20Z",
       "title": "Release radar",
       "summary": "New page listing current versions and end-of-support dates, warning about anything expiring within 60 days.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T01:38:50Z",
       "title": "Azure added as a fourth interest",
       "summary": "Scoped to API Management, Service Bus, Functions and Front Door, with their retirement dates on the radar.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T01:50:09Z",
       "title": "AI added as a fifth interest",
       "summary": "Enterprise AI, AI coding, RAG, MCP, Foundry and Copilot Studio, plus Azure model retirement dates on the radar.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T02:07:46Z",
       "title": "My stack",
       "summary": "Tick what you run and matching stories and radar rows get an affects-you badge that says which item matched.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-25",
+      "at": "2026-10-25T02:15:18Z",
       "title": "Cache fix and new-story badges",
       "summary": "Fixed nightly HTML/script cache skew, and added a badge and count for stories new since your last visit.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-25",
+      "at": "2026-10-25T02:22:01Z",
       "title": "Portable across agents",
       "summary": "Made the morning and night prompts runnable by ChatGPT and Copilot, and added npm run verify to prove a deploy landed without a browser.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-25",
+      "at": "2026-10-25T02:37:51Z",
       "title": "This page, and model credits",
       "summary": "Every change now records the model that made it, and this page shows the short version of what has changed.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T02:53:09Z",
       "title": "Save stories for later",
       "summary": "Save a story in this browser and find it in Saved, even after it leaves the morning brief. Search and category filters work there too.",
       "model": "gpt-6.1-sol",
       "agent": "Codex"
     },
     {
-      "date": "2026-10-25",
+      "at": "2026-10-25T03:03:13Z",
       "title": "Credit where it is due",
       "summary": "Changelog now lists changes in the order they happened, and each one names the model that made it even when its own tooling cannot say.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     },
     {
-      "date": "2026-10-24",
+      "at": "2026-10-25T03:23:26Z",
       "title": "Move saved stories between browsers",
       "summary": "Export saved stories as a backup or merge them into another browser, so your reading list survives a device change.",
       "model": "GPT-6 Luna",
       "agent": "GitHub Copilot"
     },
     {
-      "date": "2026-10-25",
+      "at": "2026-10-25T03:29:06Z",
       "title": "Reviewed and shipped",
       "summary": "Checked the backup feature against hostile input and published it.",
+      "model": "claude-opus-5",
+      "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-25T03:41:00Z",
+      "title": "Timestamps, not just dates",
+      "summary": "Each change now records the exact UTC time it happened, so runs on the same night stay in order and tell themselves apart.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
     }

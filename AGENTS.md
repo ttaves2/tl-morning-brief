@@ -96,9 +96,15 @@ Both runs append to `devlog.md` and keep `todo.md` current.
 Every change records the model that made it, so it stays clear who did what as different
 agents take turns on this repo.
 
-- `devlog.md` — each entry carries `*<model-id> (<tool>)*` on the line under its heading.
-- `public/changelog.json` — each entry carries `model` and `agent` fields, rendered as
-  chips on `/changelog.html`.
+- `devlog.md` — each entry is headed `## <UTC timestamp> — <title>` and carries
+  `*<model-id> (<tool>)*` on the line below.
+- `public/changelog.json` — each entry carries `at` (the same UTC timestamp), `model` and
+  `agent`, rendered as chips on `/changelog.html`.
+
+**Timestamps are UTC to the second** (`date -u +%Y-%m-%dT%H:%M:%SZ`), never local. Three
+agents can run on one night from three machines, and local dates disagree about which day
+that was — a run finishing at 21:50 one evening would otherwise sort before one that
+finished at 02:00 that same night.
 
 Use the identifier **your own runtime reports for you** (`claude-opus-5`, `gpt-6.1-sol`,
 ...), not a family name
@@ -106,9 +112,9 @@ and not a guess. If your runtime does not expose one — Codex, for instance, do
 running you**: they picked the model and know its name. `unknown model (<tool>)` is the
 last resort, not the first; an invented id is never acceptable.
 
-Entries go at the **end** of `devlog.md` and the **end** of `changelog.json`. The page
-reverses them. Do not sort by date: dates are local to whoever ran and can move backwards
-between consecutive entries.
+Entries go at the **end** of `devlog.md` and the **end** of `changelog.json`; the page
+reverses them so newest shows first. `npm run check` fails if either file's timestamps
+are out of order, so a misplaced entry is caught rather than quietly scrambling history.
 
 `npm run check` fails when `devlog.md` and `changelog.json` have different entry counts,
 so the long and short histories cannot drift apart.

@@ -19,6 +19,19 @@ async function get(path) {
   return res;
 }
 
+// A deploy takes a few seconds to propagate, so running this straight after `npm run
+// deploy` can report the previous version. One false "did not land" would teach an
+// unattended run to distrust the only check that proves anything, so wait and retry
+// before believing it.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function settled(check) {
+  for (let attempt = 1; ; attempt++) {
+    if (await check()) return true;
+    if (attempt === 4) return false;
+    await sleep(2000 * attempt);
+  }
+}
+
 for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/stack.js", "/saved.js"]) {
   const res = await get(`${path}?verify=${Date.now()}`);
   if (!res) continue;
@@ -49,7 +62,15 @@ for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "
   // The deploy actually landed only if the live stamp matches what is on disk.
   const mine = local(file);
   if (live.updated !== mine.updated) {
-    problems.push(`${file}: live says updated=${live.updated}, local file says ${mine.updated} — this deploy did not land`);
+    let last = live.updated;
+    const ok = await settled(async () => {
+      const again = await get(`/${file}?settle=${Date.now()}`);
+      if (!again) return false;
+      last = (await again.json()).updated;
+      return last === mine.updated;
+    });
+    if (!ok) problems.push(`${file}: live says updated=${last}, local file says ${mine.updated} — this deploy did not land`);
+    else note.push(`${file}: ${rows.length} ${key}, in sync (after waiting for propagation)`);
   } else {
     note.push(`${file}: ${rows.length} ${key}, in sync`);
   }

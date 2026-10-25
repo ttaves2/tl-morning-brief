@@ -7,6 +7,14 @@ const req = (o, at, fields) => fields.forEach(f =>
   o[f]?.trim?.() || errs.push(`${at}: missing ${f}`));
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "") && !isNaN(Date.parse(s));
 const isUrl = s => /^https:\/\/\S+$/.test(s ?? "");
+// UTC only. Several agents run on one night from different machines, and local dates
+// disagree about which day that was.
+const isStamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s ?? "") && !isNaN(Date.parse(s));
+const ordered = (list, label) => {
+  for (let i = 1; i < list.length; i++)
+    if (list[i] < list[i - 1])
+      errs.push(`${label}: ${list[i]} comes after ${list[i - 1]} in the file — entries must be appended in time order`);
+};
 
 // --- news.json -------------------------------------------------------------
 const CATS = ["security", "dotnet", "angular", "azure", "ai"];
@@ -78,18 +86,24 @@ if (!Array.isArray(log.entries) || !log.entries.length) errs.push("changelog.ent
 
 for (const [i, e] of (log.entries ?? []).entries()) {
   const at = `changelog.entries[${i}] ${e.title ?? "?"}`;
-  req(e, at, ["date", "title", "summary", "model"]);
-  if (!isDate(e.date)) errs.push(`${at}: date must be a real YYYY-MM-DD`);
+  req(e, at, ["at", "title", "summary", "model"]);
+  if (!isStamp(e.at)) errs.push(`${at}: "at" must be a UTC timestamp like 2026-10-25T03:29:06Z`);
   if (e.summary && e.summary.length > 200) errs.push(`${at}: summary is ${e.summary.length} chars; this page is the SHORT version, keep it under 200`);
 }
+
+ordered((log.entries ?? []).map(e => e.at), "changelog.json");
 
 // The changelog is the public face of devlog.md. If a run writes one and not the other
 // they drift apart silently, and the drift is invisible until someone goes looking.
 const devlog = readFileSync(new URL("../devlog.md", import.meta.url), "utf8");
+const stamps = [...devlog.matchAll(/^## (\S+) — /gm)].map(m => m[1]);
 const headings = (devlog.match(/^## /gm) ?? []).length;
 if (headings !== (log.entries?.length ?? 0)) {
   errs.push(`devlog.md has ${headings} entries but changelog.json has ${log.entries?.length ?? 0} — every devlog entry needs a one-line changelog entry (and vice versa)`);
 }
+if (stamps.length !== headings) errs.push(`devlog.md: ${headings - stamps.length} heading(s) without a UTC timestamp`);
+for (const st of stamps) if (!isStamp(st)) errs.push(`devlog.md: heading timestamp "${st}" is not UTC like 2026-10-25T03:29:06Z`);
+ordered(stamps, "devlog.md");
 
 // --- cache-busting token ---------------------------------------------------
 // The custom domain's zone rewrites Cache-Control for .css and .js to a 4-hour
