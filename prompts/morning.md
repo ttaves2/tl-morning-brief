@@ -68,6 +68,16 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
+   Then **`npm run links`**, which fetches every URL you are about to publish. `check`
+   only proves a URL is well-formed; this proves it leads somewhere.
+   - **Dead** (404, 410, a host that does not exist): replace it with the real article
+     URL, or drop the story. Never ship a dead link, and never "fix" one by guessing a
+     URL that looks plausible — that is the same as inventing it.
+   - **Unverified** (403, 429, timeouts): usually the site blocking automated requests,
+     not a broken page. Fine to publish if you saw the page in your search results.
+   It is not part of `npm run check` on purpose: it depends on other people's servers,
+   and a gate that fails on someone else's bad morning trains runs to ignore gates.
+
 4. **Log before you deploy**, in two places — `npm run check` fails if you do only one.
    **Order matters: `public/changelog.json` is deployed content.** Writing it after
    `npm run deploy` publishes a changelog that is one run out of date, and the site then

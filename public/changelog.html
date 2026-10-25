@@ -40,6 +40,7 @@
     <a href="changelog.html" aria-current="page">Changelog</a>
   </nav>
 
+  <div class="bar" id="models" role="toolbar" aria-label="Filter by model"></div>
   <div class="log" id="log"></div>
 
   <footer>
@@ -61,10 +62,27 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
   // Newest last in the file, newest first on the page. Entries carry UTC timestamps and
   // check.mjs enforces that the file is in time order, so position and time agree.
   const entries = (d.entries || []).slice().reverse();
-  const models = new Set(entries.map(e => e.model));
-  stamp.textContent = `${entries.length} changes · ${models.size} model${models.size === 1 ? "" : "s"}`;
 
-  log.innerHTML = entries.map(e => `
+  // Agents write their model in different styles ("GPT-6 Luna", "gpt-6.1-sol"), so group
+  // on a normalised key or one model splits into two buckets the moment its next run
+  // spells itself differently. The label shown is whatever was recorded first.
+  const key = m => String(m).trim().toLowerCase().replace(/\s+/g, "-");
+  const groups = new Map();
+  for (const e of entries) {
+    const k = key(e.model);
+    if (!groups.has(k)) groups.set(k, { label: e.model, count: 0 });
+    groups.get(k).count++;
+  }
+  const ranked = [...groups].sort((a, b) => b[1].count - a[1].count);
+  stamp.textContent = `${entries.length} changes · ${groups.size} model${groups.size === 1 ? "" : "s"}`;
+
+  let only = null;
+  const draw = () => {
+    models.innerHTML = [["", { label: "All", count: entries.length }], ...ranked].map(([k, g]) =>
+      `<button class="pill" data-model="${esc(k)}" aria-pressed="${(only || "") === k}">` +
+      `${esc(g.label)} (${g.count})</button>`).join("");
+
+    log.innerHTML = entries.filter(e => !only || key(e.model) === only).map(e => `
     <article class="entry">
       <span class="when" title="${esc(e.at)}">${esc(when(e.at))}</span>
       <span class="what">${esc(e.title)}</span>
@@ -74,6 +92,16 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
         ${e.agent ? `<span class="chip">${esc(e.agent)}</span>` : ""}
       </div>
     </article>`).join("");
+  };
+
+  models.addEventListener("click", e => {
+    const b = e.target.closest("button[data-model]");
+    if (!b) return;
+    only = b.dataset.model || null;
+    draw();
+    models.querySelector(`[data-model="${CSS.escape(b.dataset.model)}"]`)?.focus();
+  });
+  draw();
 }).catch(() => { stamp.textContent = "Could not load changelog.json"; });
 
 if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");

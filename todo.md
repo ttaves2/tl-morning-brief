@@ -29,6 +29,14 @@ thought of itself. This list is a floor, not a ceiling.
 - Group cards by category on wide screens instead of one mixed grid.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 
+### Follow-ups to link checking
+
+- `npm run links` currently covers `news.json` and `releases.json`. If a new content file
+  carries URLs, add it to the collector in `scripts/check-links.mjs`.
+- "Unverified" is honest but unactionable at scale. If the same domain is unverified on
+  every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
+  Not worth building until it is actually noisy.
+
 ### Follow-ups to the deadline banner
 
 - It shows three items. If `releases.json` ever carries a lot more, consider a threshold

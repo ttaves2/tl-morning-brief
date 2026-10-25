@@ -1,5 +1,5 @@
 // Validates the content files in public/. Run: node scripts/check.mjs
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const load = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
 const errs = [];
@@ -111,15 +111,22 @@ ordered(stamps, "devlog.md");
 // script against today's HTML. The ?v= token on every shared asset is the workaround.
 // It only works if every page carries the SAME token, so a page missed during a bump
 // is exactly the silent breakage this guards against. See todo.md ("Browser Cache TTL").
-const pages = ["index.html", "releases.html", "changelog.html"];
+//
+// Every page and every local .css/.js, discovered rather than listed. A hand-kept list
+// is how deadlines.js shipped unguarded on 2026-10-25: added to two pages, never added
+// here, so a stale token on it would have passed.
+const pages = readdirSync(new URL("../public/", import.meta.url)).filter(f => f.endsWith(".html"));
 const tokens = new Set();
+let assetRefs = 0;
 for (const page of pages) {
   const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
-  for (const m of html.matchAll(/(?:src|href)="(style\.css|stack\.js|saved\.js)(\?v=([^"]*))?"/g)) {
+  for (const m of html.matchAll(/(?:src|href)="(\/?[\w.-]+\.(?:css|js))(\?v=([^"]*))?"/g)) {
+    assetRefs++;
     if (!m[2]) errs.push(`${page}: ${m[1]} is referenced without a ?v= token`);
     else tokens.add(m[3]);
   }
 }
+if (!assetRefs) errs.push("found no local .css/.js references at all — the token check is not looking at anything");
 if (tokens.size > 1) errs.push(`pages disagree on the cache-busting token: ${[...tokens].join(", ")} — bump them together`);
 
 // ---------------------------------------------------------------------------

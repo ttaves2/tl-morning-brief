@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found — Morning Brief</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<!--
+  Absolute paths throughout. This page is served at whatever URL was mistyped, so a
+  relative "style.css" under /old/link/foo would resolve to /old/link/style.css and miss.
+
+  Its existence is also what stops Cloudflare Pages treating the whole site as a
+  single-page app: without a top-level 404.html, every unknown URL returns the home page
+  with a 200, so broken links look like they work.
+-->
+<link rel="stylesheet" href="/style.css?v=20261025c">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Nothing here</h1>
+      <div class="sub" id="where"></div>
+    </div>
+  </header>
+
+  <nav>
+    <a href="/">News</a>
+    <a href="/releases.html">Release radar</a>
+    <a href="/changelog.html">Changelog</a>
+  </nav>
+
+  <p class="empty">That page does not exist. It may have been renamed, or the link has a typo.</p>
+</div>
+<script>
+try {
+  const t = localStorage.getItem("theme");
+  if (t) document.documentElement.dataset.theme = t;
+} catch {}
+where.textContent = location.pathname;
+</script>
+</body>
+</html>

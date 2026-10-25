@@ -775,3 +775,78 @@ Verified: `npm run check` passes (four suites), radar unchanged after the refact
 rows, same banner, "16 days left" from the shared maths — keyboard navigation unaffected,
 banner correct with and without a stack, 375px with no overflow, light and dark, no console
 errors. Deployed and verified live, 18 entries in sync.
+
+---
+
+## 2026-10-25T05:52:03Z — night run: real 404s, link checking, changelog by model
+
+*claude-opus-5-5 (Claude Code)*
+
+First run on this model; earlier Claude entries are `claude-opus-5`, and the changelog
+counts them separately because they are different models.
+
+The breadth rule ruled out keyboard reading and the deadline banner (the last two runs,
+both home-page work), so this run stayed off the home page entirely.
+
+### 1. Every unknown URL returned the home page with a 200 (priority 1: broken)
+
+Found while testing the link checker below, not by looking for it. A request for
+`/no-such-page`, `/releases.htm` or `/old-link/2026/foo` all came back **200 with the news
+page**. Cloudflare Pages treats a project with no top-level `404.html` as a single-page app
+and serves `index.html` for every unmatched route. So a typo'd link looked like it worked,
+crawlers saw soft 404s, and any check judging a page by its status code got a false "ok".
+
+Fix is the platform's own: `public/404.html` exists, so Pages now serves it with a real 404.
+It uses **absolute** paths throughout, because it is served at whatever URL was mistyped —
+a relative `style.css` under `/old-link/2026/foo` would resolve to
+`/old-link/2026/style.css` and itself miss. `noindex`, nav back to all three pages, and the
+mistyped path shown so the reader can see what went wrong.
+
+### 2. `npm run links`
+
+`check.mjs` proves a URL is well-formed; nothing proved it leads anywhere, and the morning
+run publishes ~25 a day. `scripts/check-links.mjs` fetches every URL in `news.json` and
+`releases.json`.
+
+The whole design problem is not crying wolf. Before writing it I probed all 30 live links:
+29 returned 200, and `redmondmag.com` returned **403** — but loaded the full article in a
+real browser. Bot-blocking, not a dead page. A second run then got a 403 from
+`cybersecuritynews.com`, which had returned 200 minutes earlier. So: only 404, 410, an
+unresolvable host, a refused connection or a malformed URL count as **dead**; 401/403/405/
+429/5xx/timeouts are **unverified**. It uses GET, not HEAD, since plenty of servers answer
+HEAD with 405 or 404 for pages that exist.
+
+Deliberately **not** a deploy gate — it depends on other people's servers, and a gate that
+fails on someone else's bad morning trains runs to ignore gates. Its classifier is pure, so
+`--self-test` (16 cases, no network) *is* in `npm run check`. Proven end to end against
+real failures: an unresolvable `.invalid` host is dead, a real page is ok. The morning
+prompt now runs it after rebuilding the news, with the rule that a dead link is replaced
+or dropped and never "fixed" by guessing a plausible URL.
+
+Two mistakes of my own caught before they shipped: I wrote `EAI_AGAIN_PERMANENT` into the
+dead list, which is not a real error code — and the real `EAI_AGAIN` is a *temporary* DNS
+failure that belongs in unverified. And the module ran its whole network check on import
+and called `process.exit`, so `classify` was exported but unusable; it now only acts when
+run directly.
+
+### 3. Changelog: filter by model
+
+Pills across the top of `/changelog.html` — All, then each model with its count, most
+active first. With three agents running nightly this answers "what has Copilot actually
+shipped?" without scrolling. Groups on a normalised key, because agents spell their model
+differently: Copilot recorded `GPT-6 Luna`, and a future run writing `gpt-6-luna` would
+otherwise split into a second bucket. The label shown is what was first recorded; nothing
+another agent wrote is rewritten. `claude-opus-5` and `claude-opus-5-5` stay distinct.
+
+### Also: the cache-token guard had a hole I made
+
+It hard-coded `style.css|stack.js|saved.js`. I added `deadlines.js` to two pages last run
+and never added it there, so a stale token on it would have passed. It now discovers every
+page in `public/` and every local `.css`/`.js` reference, and fails if it finds none at all
+so it cannot silently check nothing. Proven against both holes: a stale token on
+`deadlines.js` alone now fails, as does `404.html` without one.
+
+Verified: `npm run check` passes (six suites), changelog filter correct for every model
+with focus kept on the pressed pill, normalisation merges spellings without merging
+distinct models, 404 page renders with the shared stylesheet, 375px with no overflow in
+light and dark, no console errors.
