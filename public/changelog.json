@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T19:02:37Z",
+  "updated": "2026-10-25T19:14:57Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -273,6 +273,13 @@
       "summary": "Copy or share the stories on screen as a markdown note. A filtered view stays in the link, so you can bookmark it for the next morning.",
       "model": "grok-4.7",
       "agent": "GitHub Copilot"
+    },
+    {
+      "at": "2026-10-25T19:14:57Z",
+      "title": "URL inspector",
+      "summary": "Inspect hosts, paths and duplicate query parameters with encoded and decoded values. Malformed escapes stay visible, and pasted URLs are never opened or saved.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
     }
   ]
 }

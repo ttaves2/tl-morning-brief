@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URL inspector — Morning Brief</title>
+<meta name="description" content="Inspect URL components and duplicate query parameters locally, with raw and decoded values side by side.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025s">
+<script src="theme.js?v=20261025s"></script>
+<script src="url-tools.js?v=20261025s"></script>
+<style>
+.url-editor textarea{min-height:110px}
+.url-output[hidden]{display:none}
+.url-output h2{font-size:1rem;margin:24px 0 10px}
+.url-output h3{font-size:.9rem;margin:0}
+.url-output code{font: .85rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.url-parsed{display:block;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.url-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+.url-fields div{min-width:0}
+.url-fields dt{color:var(--muted);font-size:.78rem;margin-bottom:4px}
+.url-fields dd{margin:0;overflow-wrap:anywhere}
+.url-components{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.url-empty{color:var(--muted);font-style:italic}
+.url-issue{color:var(--sec);font-size:.78rem;margin:4px 0 0}
+.url-query{list-style:none;padding:0;display:grid;gap:12px}
+.url-query li{min-width:0}
+.url-query article{gap:12px}
+.url-query .tool-note{margin:0}
+@media(max-width:520px){.url-fields{grid-template-columns:1fr}.url-editor textarea{min-height:130px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>URL inspector</h1><div class="sub">Untangle an API URL or callback, one parameter at a time.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html" aria-current="page">URL inspector</a></nav>
+    <p class="tool-note">Your input stays in this tab. Nothing is fetched, opened or saved. Paste an absolute HTTP or HTTPS URL.</p>
+    <form id="urlform">
+      <div class="editor url-editor"><label for="urlinput">URL to inspect</label><textarea id="urlinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="https://api.example.com/items?tag=azure&amp;tag=dotnet"></textarea></div>
+      <div class="bar"><button class="pill" type="submit">Inspect URL</button><button class="pill" type="button" id="urlexample">Load example</button><button class="pill" type="button" id="urlclear">Clear</button></div>
+    </form>
+    <p class="tool-status" id="urlstatus" role="status">Paste a URL, then choose Inspect URL.</p>
+    <div class="url-output" id="urloutput" hidden>
+      <h2>Browser-parsed URL</h2>
+      <code class="url-parsed" id="urlparsed"></code>
+      <p class="tool-note" id="urlnormalization"></p>
+      <h2>Components</h2>
+      <dl class="url-fields url-components" id="urlcomponents"></dl>
+      <h2 id="urlqueryheading">Query parameters</h2>
+      <p class="tool-note">Order and duplicate names are preserved. Query decoding treats + as a space; %2B is a literal plus. Path and fragment keep +. Values are decoded once.</p>
+      <ol class="url-query" id="urlquery"></ol>
+      <p class="tool-note" id="urlnoquery" hidden>No query parameters.</p>
+    </div>
+    <p class="tool-note">Up to 20,000 characters. This shows how the browser parses a URL, not whether the destination is safe or reachable. Decoded separators are for reading; keep the original spelling for signed URLs.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const urlInput = document.getElementById('urlinput');
+const urlOutput = document.getElementById('urloutput');
+const urlStatus = document.getElementById('urlstatus');
+const urlComponents = document.getElementById('urlcomponents');
+const urlQuery = document.getElementById('urlquery');
+function urlMessage(text, error = false) {
+  urlStatus.textContent = text; urlStatus.dataset.error = String(error);
+}
+function resetUrlOutput() {
+  urlOutput.hidden = true;
+  urlComponents.replaceChildren(); urlQuery.replaceChildren();
+  document.getElementById('urlparsed').textContent = '';
+  document.getElementById('urlnormalization').textContent = '';
+}
+function urlField(list, label, text, ok = true) {
+  const group = document.createElement('div'), term = document.createElement('dt');
+  const detail = document.createElement('dd'), value = document.createElement('code');
+  term.textContent = label;
+  value.textContent = text === '' ? '(empty)' : text;
+  if (text === '') value.className = 'url-empty';
+  detail.append(value); group.append(term, detail); list.append(group);
+  if (!ok) {
+    const issue = document.createElement('p'); issue.className = 'url-issue';
+    issue.textContent = 'Invalid percent encoding or UTF-8 — raw text retained.'; detail.append(issue);
+  }
+}
+function inspectUrl() {
+  resetUrlOutput();
+  try {
+    const result = UrlTools.inspect(urlInput.value);
+    document.getElementById('urlparsed').textContent = result.href;
+    document.getElementById('urlnormalization').textContent = result.normalized
+      ? 'Browser parsing changed the spelling, such as host case, default ports or dot segments. Your original input is unchanged above.'
+      : 'The browser-parsed spelling matches your input after trimming outer whitespace.';
+    urlField(urlComponents, 'Scheme', result.protocol);
+    urlField(urlComponents, 'Hostname · ASCII', result.hostname);
+    urlField(urlComponents, 'Port', result.port || (result.protocol === 'https:' ? '443 (HTTPS default)' : '80 (HTTP default)'));
+    urlField(urlComponents, 'Origin', result.origin);
+    if (result.username || result.password) {
+      urlField(urlComponents, 'Username · encoded', result.username);
+      urlField(urlComponents, 'Password · encoded', result.password);
+    }
+    urlField(urlComponents, 'Path · encoded', result.pathname);
+    urlField(urlComponents, 'Path · decoded', result.path.value, result.path.ok);
+    urlField(urlComponents, 'Fragment · encoded, without #', result.hash.slice(1));
+    urlField(urlComponents, 'Fragment · decoded', result.fragment.value, result.fragment.ok);
+    const counts = new Map();
+    const keyOf = row => `${row.name.ok ? 'decoded' : 'raw'}:${row.name.value}`;
+    result.query.forEach(row => counts.set(keyOf(row), (counts.get(keyOf(row)) || 0) + 1));
+    result.query.forEach((row, i) => {
+      const item = document.createElement('li'), card = document.createElement('article');
+      const heading = document.createElement('h3'), fields = document.createElement('dl');
+      heading.textContent = `Parameter ${i + 1}${counts.get(keyOf(row)) > 1 ? ' · duplicate name' : ''}`;
+      fields.className = 'url-fields';
+      urlField(fields, 'Name · encoded', row.rawName);
+      urlField(fields, 'Name · decoded', row.name.value, row.name.ok);
+      urlField(fields, 'Value · encoded', row.rawValue);
+      urlField(fields, 'Value · decoded', row.value.value, row.value.ok);
+      card.append(heading, fields);
+      if (!row.hasEquals) {
+        const note = document.createElement('p'); note.className = 'tool-note';
+        note.textContent = 'No equals sign in this parameter.'; card.append(note);
+      }
+      item.append(card); urlQuery.append(item);
+    });
+    document.getElementById('urlqueryheading').textContent = `Query parameters · ${result.query.length}`;
+    document.getElementById('urlnoquery').hidden = result.query.length !== 0;
+    const issues = Number(!result.path.ok) + Number(!result.fragment.ok) + result.query.reduce((n, row) => n + Number(!row.name.ok) + Number(!row.value.ok), 0);
+    urlOutput.hidden = false;
+    urlMessage(`Inspected. ${result.query.length} query parameter${result.query.length === 1 ? '' : 's'}.${issues ? ` ${issues} decoding issue${issues === 1 ? '' : 's'} marked below.` : ''}`);
+  } catch (error) { urlMessage(error.message, true); }
+}
+document.getElementById('urlform').onsubmit = event => { event.preventDefault(); inspectUrl(); };
+urlInput.addEventListener('input', () => { resetUrlOutput(); urlMessage('Choose Inspect URL to update the results.'); });
+document.getElementById('urlexample').onclick = () => {
+  urlInput.value = 'https://api.example.com/v1/items?tag=azure&tag=dotnet&return=%2Fdashboard%3Ftab%3Dalerts&q=C%2B%2B+SDK&preview#details';
+  inspectUrl();
+};
+document.getElementById('urlclear').onclick = () => {
+  urlInput.value = ''; resetUrlOutput(); urlMessage('Cleared. Paste a URL, then choose Inspect URL.'); urlInput.focus();
+};
+</script>
+</body>
+</html>

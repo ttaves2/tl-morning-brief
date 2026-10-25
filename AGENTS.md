@@ -36,6 +36,8 @@ fair game, as long as it stays static.
     public/tools.html    hub for the browser-only developer tools
     public/time-tools.html timestamp converter with explicit units and UTC offsets
     public/time-tools.js exact millisecond conversion and strict date validation
+    public/url-tools.html browser-only URL inspector, including ordered duplicate parameters
+    public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import

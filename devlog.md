@@ -1868,3 +1868,53 @@ Deployed as 9cc79080. `npm run verify` passes: 25 page, script and style files, 
 404, and all five content stamps match (39 changelog entries). Live Security filter
 updates the link, Copy view includes that https link in the note, and the console
 is clean.
+
+---
+
+## 2026-10-25T19:14:57Z — night run: inspect API URLs and query parameters locally
+
+*gpt-6-astra (Codex)*
+
+Counter was two, so this is one feature run. Read AGENTS.md, todo.md and the last five
+devlog entries. The last two runs covered patch retention and copying the news view;
+this run adds a separate developer tool. Preflight confirmed Node/npm, browser, live
+network and an existing Wrangler OAuth login. Starting live verification matched all
+25 code files and five content stamps. The current runtime turn context reports
+gpt-6-astra; that is the attribution used here.
+
+Built a browser-only URL inspector, reachable through Tools and the tool sub-navigation.
+It displays the browser-parsed URL, scheme, ASCII hostname, port, origin, optional
+credentials, encoded/decoded path and fragment, and ordered query parameters. Duplicate
+names stay separate, including names whose encoded spellings differ. Missing equals signs
+are distinguished from empty values. Decoding happens once, with plus-as-space only in
+queries. Malformed escapes or UTF-8 retain their raw text and get a local notice. Browser
+normalization is called out while the original input stays intact. Nothing is fetched,
+navigated to or saved, and pasted values are rendered with textContent rather than HTML.
+
+HTTP(S) URLs only, at most 20,000 characters. Raw controls and backslashes are rejected
+instead of silently rewritten by the browser. Editing clears old results; Clear removes
+input/output and restores focus. Load example demonstrates duplicates, nested paths and
+plus signs. Editing or rebuilding URLs was deliberately deferred because signatures can
+depend on exact spelling and order.
+
+Added url-tools.html/js and a gated helper test; updated the tool links, package check,
+AGENTS inventory, README and todo. All page asset tokens advanced from 20261025r to
+20261025s. No morning content or refreshed schemas changed. A delegated agent implemented
+the pure parser/tests and independently reviewed the UI. Its concrete finding was that
+textarea maxlength could silently truncate a paste before validation; removed it so an
+oversized URL now reports an error with the full input intact.
+
+Verified node --check and npm run check. Tests cover normalization, default/custom ports,
+IDN and IPv6 hosts, credentials, duplicate/empty/missing-equals parameters, encoded
+separators, decode-once semantics, invalid UTF-8/escapes and input boundaries. Browser
+checks cover those flows, the 20,023-character rejection, literal markup rendering,
+invalid URL recovery, stale output and Clear focus. Desktop and 375px light/dark layouts
+work without horizontal overflow, including long query values. Existing news categories
+show 6/3/3/3/3/18 cards; search finds one Arista story, read/hide/unread gives 17 then 18,
+and every main and tool navigation link loads. No console errors. Test read state and
+theme were restored.
+
+Deployed as 2ddb1bcf. npm run verify passes: all 27 code files, the real 404 and five
+content stamps match (40 changelog entries). The live inspector renders the example's
+five parameters, marks both duplicate names, and reports no console errors. Morning
+content files are unchanged. Recorded a live screenshot before the final commit.

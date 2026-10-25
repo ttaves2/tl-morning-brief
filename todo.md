@@ -111,8 +111,13 @@ thought of itself. This list is a floor, not a ceiling.
   for Entra ID that reveals the tenant to anyone watching the request. If it is ever
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
-- Browser tools now live under one Tools link: JSON, JWT and timestamps. Tool pages have
+- Browser tools now live under one Tools link: JSON, JWT, timestamps and URL inspection. Tool pages have
   their own small sub-navigation. Keep new tools in this hub instead of adding main-nav pills.
+- URL inspection preserves the input and shows browser-normalized components, ordered
+  duplicate query parameters, and one-pass decoding. It never navigates or fetches the URL.
+  Editing/rebuilding URLs was deliberately left out: signed URLs may depend on exact
+  spelling and parameter order. It rejects raw controls and backslashes instead of letting
+  the browser silently rewrite them; malformed percent encodings remain visible.
 - Timestamp input uses explicit units and requires an offset for ISO dates. Local wall-time
   input was deliberately omitted: daylight-saving transitions can make it ambiguous or nonexistent.
 - Claim meanings are a hand-kept dictionary of RFC 7519, OIDC and Entra ID claims. Add

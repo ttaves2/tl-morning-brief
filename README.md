@@ -17,7 +17,9 @@ minifies and validates pasted JSON in the browser, preserving exact numeric lite
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
 meanings, expiry in local time — and never verifies a signature, because it has no keys.
 `public/time-tools.html` converts Unix seconds, milliseconds and ISO timestamps to UTC
-and local time. All three are linked from `public/tools.html`, the Tools navigation entry.
+and local time. `public/url-tools.html` inspects HTTP(S) URL components and ordered query
+parameters, showing encoded and decoded values without opening the URL. All four are
+linked from `public/tools.html`, the Tools navigation entry.
 
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
