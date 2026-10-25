@@ -84,8 +84,11 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
           *<your-model-id> (<your tool>)*
 
-      Use your real model identifier, not a family name: `claude-opus-5`, `gpt-5.4-codex`,
-      and so on. If you genuinely cannot determine it, write `unknown model (<your tool>)`
+      Use the identifier **your own runtime reports for you** — ask your tooling, do not
+      copy an example from this file, and do not use a family name. Examples of the shape:
+      `claude-opus-5`, `gpt-6.1-sol`. Model names here go stale fast, so an id you read in
+      this repo is not evidence of anything.
+      If you genuinely cannot determine yours, write `unknown model (<your tool>)`
       — an honest gap is fine, a guessed model id is not, because the whole point of the
       line is knowing who did what.
 

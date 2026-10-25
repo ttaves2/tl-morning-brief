@@ -85,7 +85,8 @@ agents take turns on this repo.
 - `public/changelog.json` — each entry carries `model` and `agent` fields, rendered as
   chips on `/changelog.html`.
 
-Use your real model identifier (`claude-opus-5`, `gpt-5.4-codex`, ...), not a family name
+Use the identifier **your own runtime reports for you** (`claude-opus-5`, `gpt-6.1-sol`,
+...), not a family name
 and not a guess. `unknown model (<tool>)` is an acceptable answer; an invented id is not.
 
 `npm run check` fails when `devlog.md` and `changelog.json` have different entry counts,
