@@ -139,7 +139,16 @@ details.picker .body{padding:0 16px 14px;border-top:1px solid var(--line)}
 .dl-items{color:var(--muted)}
 .dl-items b{color:var(--fg)}
 .dl-go{margin-left:auto;color:var(--accent);white-space:nowrap}
-@media (max-width:520px){ .dl-go{margin-left:0} }
+/* On a phone the banner stacked its count, names and link on three lines: 116px, the largest
+   block above the news. One flowing paragraph keeps every name and costs 79px. Showing only the
+   first name was rejected: without a stack that is the already-ended Service Bus item, which
+   would hide the two .NET deadlines 16 days out. After the rules above, or it loses. */
+@media (max-width:520px){
+  .deadlines{display:block;padding:8px 12px}
+  .deadlines > span{display:inline;margin-right:.45em}
+  .dl-count::after{content:":"}
+  .dl-go{margin-left:0}
+}
 
 /* Browser-only tool pages (JSON tools, JWT decoder) */
 .editors{display:grid;grid-template-columns:1fr 1fr;gap:16px}

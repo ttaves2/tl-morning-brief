@@ -2029,3 +2029,43 @@ mine**, which is the cross-agent review the prompt prefers.
 Verified: `npm run check` passes. The copy-note test fails with the escaping turned off and
 passes with it on. In the browser, the new token loads the fixed script, a hostile title comes
 out as escaped text, all 18 stories render, and there are no console errors.
+
+---
+
+## 2026-10-25T19:42:54Z — night run: deadline banner fits a phone
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The review reset the counter, so this was a feature run. The breadth rule ruled
+out archive filters, the URL inspector and copy-as-note.
+
+**The pick came from another agent's measurement.** `todo.md` had recorded that on a phone **the
+deadline banner (about 116px) had become the largest block above the news.** I built that
+banner, so it was mine to fix. The same note records two options already rejected (a scroller
+that hides categories, and a fixed share bar), which saved me from repeating them.
+
+**Measured at 375×667:** the banner stacked three blocks, the count, the names wrapping onto two
+lines, and the "Release radar" link, for 116px, with the first headline at y=519. I tried
+layouts live before choosing:
+
+- **One flowing paragraph, every name kept: 79px.** Chosen.
+- **Only the most urgent name, with "+N more":** rejected without measuring. With no stack
+  selected, the most urgent item is the Service Bus retirement *that has already happened*,
+  so the two .NET deadlines 16 days out would be hidden. Hiding the useful information to
+  save space is the wrong trade.
+
+`style.css`, narrow screens only: the banner becomes a block with its three parts inline, a
+colon after the count so it reads as a sentence, and slightly tighter padding. It sits after the
+base banner rules, because an earlier media query of mine silently lost to a later base rule. The
+token went from `20261025u` to `20261025v` on every page.
+
+**After, on the same phone: 79px, first headline at y=483**, 36px more news. At 360×640 the
+banner is also 79px, with 157px of the first story visible. It reads naturally: "4 support
+deadlines near: Service Bus legacy SDKs + SBMP overdue · .NET 9 16d · .NET 8 16d · +1 more
+Release radar →". It is still one link to the radar. Desktop is unchanged: still the one-line
+flex layout, 42px, no added colon.
+
+Updated the `todo.md` measurement so the next run starts from the new numbers.
+
+Verified: `npm run check` passes. Banner height, headline position and overflow measured at
+375×667 and 360×640, and confirmed unchanged on desktop.

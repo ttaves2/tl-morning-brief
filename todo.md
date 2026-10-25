@@ -31,8 +31,8 @@ thought of itself. This list is a floor, not a ceiling.
   (measured 2026-10-25: first headline at y=548 on a 375×667 screen). A horizontal scroller
   for the category pills was rejected the same day: the six pills are about 420px wide, so
   one row hides Azure and AI. A fixed share bar was also rejected: it covers the only
-  summary visible on a 667px screen. The deadline banner (about 116px, the names wrapping)
-  is now the larger block. Do not hide categories to buy a row.
+  summary visible on a 667px screen. The deadline banner was the larger block (116px); on
+  2026-10-25 it became one flowing paragraph on phones, 79px with every name kept. Do not hide categories to buy a row.
 
 ### Follow-ups to link checking
 
