@@ -68,14 +68,10 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
-4. **Deploy**: `npm run deploy`, then `npm run verify`. Verify is what proves the deploy
-   landed — it compares the live `updated` stamp with your local one. A clean `wrangler`
-   exit does not. If you also have a browser, look at the page too.
-
-   No Cloudflare credentials? Do not fake it: commit, and record "not deployed" in both
-   `devlog.md` and `todo.md`. `AGENTS.md` lists what deploying needs.
-
-5. **Log**, in two places — `npm run check` fails if you do only one:
+4. **Log before you deploy**, in two places — `npm run check` fails if you do only one.
+   **Order matters: `public/changelog.json` is deployed content.** Writing it after
+   `npm run deploy` publishes a changelog that is one run out of date, and the site then
+   disagrees with the repository until the next run happens to fix it.
 
    a. `devlog.md` — a full entry **appended at the end of the file**. Put your model on
       its own line directly under the heading, exactly like the entries above it:
@@ -118,8 +114,15 @@ made-up news is not. See the capability table in `AGENTS.md`.
    notable you dropped or could not verify; the changelog line is usually just
    "Refreshed the news" plus what stood out that day.
 
-6. **Update `todo.md`** if this run discovered something a future run needs to know
+5. **Update `todo.md`** if this run discovered something a future run needs to know
    (a dead feed, a category that is consistently thin, a deploy problem).
+
+6. **Deploy**: `npm run deploy`, then `npm run verify`. Verify is what proves the deploy
+   landed — it compares the live `updated` stamp with your local one. A clean `wrangler`
+   exit does not. If you also have a browser, look at the page too.
+
+   No Cloudflare credentials? Do not fake it: commit, and record "not deployed" in both
+   `devlog.md` and `todo.md`. `AGENTS.md` lists what deploying needs.
 
 7. **Commit**: `git add -A && git commit -m "morning: news refresh"`. One commit per run,
    after the live site is verified. The commit history doubles as the archive of what was

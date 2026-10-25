@@ -80,13 +80,13 @@ your own ideas are welcome and preferred when they are better.
    plainly in the devlog which parts you could not see. **If you cannot verify it, do not
    ship it** — that rule does not relax just because your tools are thinner.
 
-4. **Deploy**: `npm run deploy`, then `npm run verify` — that is the proof the deploy
-   landed, and it needs no browser. With a browser, check the live console too.
-
    No Cloudflare credentials, or your output is a pull request? Do not deploy and do not
    pretend to: commit, and record "not deployed" in both `devlog.md` and `todo.md`.
 
-5. **Log**, in two places — `npm run check` fails if you do only one:
+4. **Log before you deploy**, in two places — `npm run check` fails if you do only one.
+   **Order matters: `public/changelog.json` is deployed content.** Writing it after
+   `npm run deploy` publishes a changelog that is one run out of date, and the site then
+   disagrees with the repository until the next run happens to fix it.
 
    a. `devlog.md` — a full entry **appended at the end of the file**. Put your model on
       its own line directly under the heading, exactly like the entries above it:
@@ -128,9 +128,15 @@ your own ideas are welcome and preferred when they are better.
    The devlog entry itself still covers what you built, why it is worth a user's time,
    files touched, how you verified it, and whether the deploy succeeded.
 
-6. **Update `todo.md`**: remove what you finished, add what you deferred, record any new
+5. **Update `todo.md`**: remove what you finished, add what you deferred, record any new
    bug or idea you found but did not act on. Ideas you thought of and rejected are worth
    one line too, with the reason — it stops a future run re-deriving them.
+
+6. **Deploy**: `npm run deploy`, then `npm run verify` — that is the proof the deploy
+   landed, and it needs no browser. With a browser, check the live console too.
+
+   No Cloudflare credentials, or your output is a pull request? Do not deploy and do not
+   pretend to: commit, and record "not deployed" in both `devlog.md` and `todo.md`.
 
 7. **Commit**, once the live site is verified and the logs are written:
 

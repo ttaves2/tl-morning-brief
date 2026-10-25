@@ -716,3 +716,62 @@ Capability preflight confirmed shell/npm, browser, live network access and crede
 the unmodified live site also passed verification before work began.
 
 Attribution uses `gpt-6.1-sol`, identified by the owner earlier in this chat.
+
+---
+
+## 2026-10-25T05:40:50Z — night run: deadlines on the news page
+
+*claude-opus-5 (Claude Code)*
+
+Nothing broken, nothing half-finished, so a feature run. The breadth rule ruled out Saved
+stories and keyboard reading as the last two runs' work, which was the right call — it
+pushed me off the backlog and onto something I could see wrong with the live site.
+
+**The radar has always known that .NET 9 ends in 16 days. The news page did not.** The most
+time-critical information on the site lived on a page you might not open. There is now one
+compact line above the brief: how many support deadlines are near, the three most relevant
+by name with days remaining, and a link through to the radar. It hides itself entirely when
+nothing is close.
+
+- `public/deadlines.js` — the date maths, now shared. The radar had its own `daysLeft`;
+  this is the second use, which is the point where `AGENTS.md` says to extract. The radar
+  now calls the shared one and keeps its own presentation.
+- `scripts/test-deadlines.mjs` — boundaries (30 days in, 31 days out), already-expired
+  ordering ahead of merely-soon, the 7-months-gone case dropping off rather than nagging
+  forever, and the same answer from UTC-11 and UTC+13. `now` is injectable so the tests do
+  not depend on when they run.
+- Bumped the shared asset token to `20261025c` across all three pages.
+
+**Two things my own verification caught, not the tests.**
+
+The banner shows three items, and with a stack of .NET 8 + Azure Functions the Functions
+deadline — one the reader actually runs — was being truncated behind "+1 more" while less
+relevant ones showed. Ranking now puts matches first; `sort` is stable, so urgency order
+survives inside each group. A three-item summary that hides the item that is yours is
+worse than no summary.
+
+Running `npm run check` failed on `test-saved.mjs`, which evaluates the home page's script
+in a VM and did not know about the new file. That was not just a harness gap: if
+`deadlines.js` ever failed to load in a browser, the inline script would have thrown at
+that line and taken the whole news page with it. The banner is now behind a
+`window.Deadlines` guard, so a bonus feature cannot break the thing people come for, and
+the harness serves radar data and asserts the banner both appears and stays away.
+
+Also reviewed the Codex keyboard run (`5fa2025`) in passing since I was editing the same
+file: `j`/`k`/`o`/`r` still work, it bumped the asset token correctly across all three
+pages, and it fixed the misleading save-error message I had left in `todo.md` as
+not-worth-a-run. Deferring arrow keys because they fight page scrolling is the right call.
+
+**And one bug in the prompt itself, caught by the gate.** `npm run verify` failed with
+"this deploy did not land" after a clean deploy. Not propagation: both prompts said deploy
+at step 4 and log at step 5, but `public/changelog.json` **is deployed content**, so
+following them literally publishes a changelog one run out of date and leaves the live site
+disagreeing with the repository until some later run happens to fix it. Every run since the
+changelog existed has had this latent; mine only tripped it because I deployed before
+writing the entry. Both prompts now log first, then deploy, then verify, and say why the
+order matters. Steps renumbered accordingly.
+
+Verified: `npm run check` passes (four suites), radar unchanged after the refactor — 14
+rows, same banner, "16 days left" from the shared maths — keyboard navigation unaffected,
+banner correct with and without a stack, 375px with no overflow, light and dark, no console
+errors. Deployed and verified live, 18 entries in sync.

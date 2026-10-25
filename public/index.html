@@ -6,9 +6,10 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025b">
-<script src="stack.js?v=20261025b"></script>
-<script src="saved.js?v=20261025b"></script>
+<link rel="stylesheet" href="style.css?v=20261025c">
+<script src="stack.js?v=20261025c"></script>
+<script src="saved.js?v=20261025c"></script>
+<script src="deadlines.js?v=20261025c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -53,6 +54,7 @@
     <input id="savedfile" type="file" accept=".json,application/json" hidden>
   </div>
   <p class="sub" id="savestatus" role="status"></p>
+  <a class="deadlines" id="deadlines" href="releases.html" hidden></a>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
 
@@ -277,6 +279,33 @@ const h = new Date().getHours();
 greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 
 Stack.load().then(render).catch(() => {});
+
+// The radar knows what is about to go out of support; the news page is what gets opened.
+// Surface the urgent end of it here, with a way through to the detail. The banner is a
+// bonus, so if deadlines.js did not load the news still does.
+if (window.Deadlines) Promise.all([Stack.load().catch(() => null), Deadlines.load()]).then(([, rel]) => {
+  const soon = Deadlines.pressing(rel.runtimes);
+  if (!soon.length) return;
+
+  const mine = r => Stack.hits(`${r.name} ${r.version} ${r.note || ""}`).length > 0;
+  // Only three fit on one line, so a deadline the reader actually runs must not be the
+  // one that gets truncated away. Sort is stable, so urgency order survives inside each
+  // group: yours soonest-first, then everyone else's.
+  const ranked = Stack.active ? [...soon].sort((a, b) => mine(b) - mine(a)) : soon;
+  const shown = ranked.slice(0, 3);
+  const items = shown.map(r => {
+    const d = Deadlines.daysLeft(r.eol);
+    const label = `${esc(r.name)} ${esc(Deadlines.short(d))}`;
+    return mine(r) ? `<b title="Matches your stack">${label}</b>` : label;
+  }).join(" · ");
+
+  const more = soon.length - shown.length;
+  deadlines.innerHTML =
+    `<span class="dl-count">${soon.length} support deadline${soon.length === 1 ? "" : "s"} near</span>` +
+    `<span class="dl-items">${items}${more ? ` · +${more} more` : ""}</span>` +
+    `<span class="dl-go">Release radar →</span>`;
+  deadlines.hidden = false;
+}).catch(() => {});   // No radar data is not a reason to fail the news page.
 
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];

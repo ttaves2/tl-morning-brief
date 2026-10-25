@@ -29,6 +29,13 @@ thought of itself. This list is a floor, not a ceiling.
 - Group cards by category on wide screens instead of one mixed grid.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 
+### Follow-ups to the deadline banner
+
+- It shows three items. If `releases.json` ever carries a lot more, consider a threshold
+  other than 30 days rather than a longer line.
+- `deadlines.js` is loaded by both pages but only the news page uses `pressing()`. If a
+  third consumer appears, that is the moment to think about what else belongs in it.
+
 ### Follow-ups to "my stack"
 
 - The picker lives on the radar page only. If it starts feeling buried, give it its own

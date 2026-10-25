@@ -84,3 +84,14 @@ details.picker .body{padding:0 16px 14px;border-top:1px solid var(--line)}
   border-radius:999px;padding:4px 12px;font-size:.84rem;cursor:pointer;user-select:none}
 .pickgroup label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .pickgroup input{accent-color:var(--accent);margin:0}
+
+.deadlines{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 16px;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
+  border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--fg);font-size:.85rem}
+.deadlines:hover{border-color:var(--warn)}
+.deadlines[hidden]{display:none}
+.dl-count{font-weight:600;color:var(--warn)}
+.dl-items{color:var(--muted)}
+.dl-items b{color:var(--fg)}
+.dl-go{margin-left:auto;color:var(--accent);white-space:nowrap}
+@media (max-width:520px){ .dl-go{margin-left:0} }

@@ -51,15 +51,21 @@ const homeScript = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const storeData = new Map([["saved-stories", JSON.stringify([story])]]);
 const browserStorage = { getItem: k => storeData.get(k) || null,
   setItem: (k, v) => storeData.set(k, v) };
+// The deadline banner reads the radar's data, so the home fixture serves that too.
+let releases = { runtimes: [] };
 async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
-    "theme", "greet", "stamp", "letterkeys"].map(id => [id,
+    "theme", "greet", "stamp", "letterkeys", "deadlines"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},
     Stack: { load: async () => {}, hits: () => [] }, sessionStorage: browserStorage,
-    fetch: async () => { if (!feed) throw Error("offline"); return { json: async () => feed }; }
+    fetch: async url => {
+      if (String(url).startsWith("releases.json")) return { json: async () => releases };
+      if (!feed) throw Error("offline");
+      return { json: async () => feed };
+    }
   };
   Object.defineProperty(page, "localStorage", { get() {
     if (blocked) throw Error("Storage blocked");
@@ -68,6 +74,7 @@ async function home(feed, blocked = false) {
   page.window = page;
   const ctx = vm.createContext(page);
   vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(homeScript, ctx);
   await new Promise(resolve => setImmediate(resolve));
   vm.runInContext("savedOnly = true; render()", ctx);
@@ -83,4 +90,20 @@ assert.match(offline.elements.stamp.textContent, /Saved stories are still availa
 const blocked = await home({ updated: "2026-10-25T00:00:00Z", stories: [story] }, true);
 vm.runInContext("savedOnly = false; render()", blocked.ctx);
 assert.match(blocked.elements.grid.innerHTML, /Test story/);
-console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage");
+// The deadline banner is wired into this page but its data comes from the radar, so the
+// maths lives in test-deadlines.mjs and only the wiring is checked here.
+const soon = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+releases = { runtimes: [{ stack: "dotnet", name: "Fixture Runtime", version: "1.0",
+  track: "LTS", eol: soon, url: "https://example.com/eol" }] };
+const withBanner = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
+assert.equal(withBanner.elements.deadlines.hidden, false, "a deadline 5 days out is shown");
+assert.match(withBanner.elements.deadlines.innerHTML, /Fixture Runtime 5d/);
+assert.match(withBanner.elements.deadlines.innerHTML, /1 support deadline near/);
+
+releases = { runtimes: [{ stack: "dotnet", name: "Far Future", version: "1.0",
+  track: "LTS", eol: "2099-01-01", url: "https://example.com/eol" }] };
+const noBanner = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
+assert.notEqual(noBanner.elements.deadlines.hidden, false, "nothing near means no banner");
+
+releases = { runtimes: [] };
+console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage, deadline banner");

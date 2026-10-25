@@ -6,8 +6,9 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular and Node.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025b">
-<script src="stack.js?v=20261025b"></script>
+<link rel="stylesheet" href="style.css?v=20261025c">
+<script src="stack.js?v=20261025c"></script>
+<script src="deadlines.js?v=20261025c"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -61,9 +62,9 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 
 <script>
 const STACKS = [["dotnet", ".NET"], ["azure", "Azure"], ["ai", "AI models"], ["angular", "Angular"], ["node", "Node.js"]];
-const DAY = 864e5;
+
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const daysLeft = eol => Math.round((Date.parse(eol + "T12:00:00Z") - Date.now()) / DAY);
+const daysLeft = Deadlines.daysLeft;   // shared with the news page
 
 function left(d) {
   if (d < 0) return { cls: "gone", text: "ended " + -d + "d ago" };
