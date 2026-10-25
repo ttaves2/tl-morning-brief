@@ -1,0 +1,105 @@
+// A markdown note of the stories on screen, plus the news page's link format.
+// Story text is untrusted — the morning file, or a story imported from a backup — so it is
+// flattened onto indented list lines. A title must not be able to become a heading, a new
+// item, or a markdown link. URLs sit on their own line for the same reason: link syntax
+// would let a title's "]" close the label and point somewhere else.
+window.BriefCopy = (() => {
+  const oneLine = value => String(value ?? "").replace(/\s+/g, " ").trim();
+
+  function httpsUrl(value) {
+    const url = oneLine(value);
+    if (!/^https:\/\/\S+$/.test(url)) return "";
+    try {
+      const parsed = new URL(url);
+      // Credentials in a note are a leak, not a link. Reject them rather than strip them:
+      // a stripped URL is a different address than the one the story named.
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) return "";
+      return url;
+    } catch {
+      return "";
+    }
+  }
+
+  // What the reader is looking at, in words. Empty means the whole brief — the note must
+  // not imply a filter that is not on.
+  function scopeText(view = {}, labels = {}) {
+    const parts = [];
+    if (view.cat && view.cat !== "all") parts.push(oneLine(labels[view.cat] || view.cat));
+    if (view.query) parts.push(`matching "${oneLine(view.query)}"`);
+    if (view.hideRead) parts.push("unread only");
+    if (view.mineOnly) parts.push("matching your stack");
+    if (view.savedOnly) parts.push("saved only");
+    return parts.join(", ");
+  }
+
+  function markdown({ updated, stories, labels, scope, href } = {}) {
+    const rows = (Array.isArray(stories) ? stories : []).filter(story => story && typeof story === "object");
+    const bits = [`${rows.length} ${rows.length === 1 ? "story" : "stories"}`];
+    const when = oneLine(updated);
+    if (when) bits.push(`updated ${when}`);
+    const scopeLine = oneLine(scope);
+    if (scopeLine) bits.push(scopeLine);
+    const lines = ["# Morning brief", bits.join(" · ")];
+    const page = httpsUrl(href);
+    if (page) lines.push(page);
+    lines.push("");
+    if (!rows.length) {
+      lines.push("Nothing in this view.");
+      return lines.join("\n") + "\n";
+    }
+    let category = null;
+    for (const story of rows) {
+      const cat = oneLine(story.category) || "other";
+      if (cat !== category) {
+        category = cat;
+        lines.push(`## ${oneLine(labels?.[cat] || cat)}`, "");
+      }
+      lines.push(`- ${oneLine(story.title) || "Untitled"}`);
+      const url = httpsUrl(story.url);
+      if (url) lines.push(`  ${url}`);
+      const summary = oneLine(story.summary);
+      if (summary) lines.push(`  ${summary}`);
+      const meta = [oneLine(story.source), oneLine(story.published)].filter(Boolean).join(" · ");
+      if (meta) lines.push(`  ${meta}`);
+      const stack = Array.isArray(story.stack) ? story.stack.map(oneLine).filter(Boolean) : [];
+      if (stack.length) lines.push(`  Matches your stack: ${stack.join(", ")}`);
+      lines.push("");
+    }
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
+  // The link is the only memory of a filtered view. It is not written to localStorage:
+  // a later visit to the plain page must not silently hide stories.
+  function readView(search, options = {}) {
+    const allowed = new Set(options.categories || ["security", "dotnet", "angular", "azure", "ai"]);
+    const raw = typeof search === "string" ? search.replace(/^\?/, "") : "";
+    const params = new URLSearchParams(raw);
+    const cat = params.get("cat");
+    return {
+      cat: allowed.has(cat) ? cat : "all",
+      query: oneLine(params.get("q") || "").slice(0, 200),
+      hideRead: params.get("hide") === "read",
+      mineOnly: params.get("mine") === "1",
+      savedOnly: params.get("saved") === "1"
+    };
+  }
+
+  function writeView(view = {}) {
+    const params = new URLSearchParams();
+    if (view.cat && view.cat !== "all") params.set("cat", view.cat);
+    const query = oneLine(view.query || "").slice(0, 200);
+    if (query) params.set("q", query);
+    if (view.hideRead) params.set("hide", "read");
+    if (view.mineOnly) params.set("mine", "1");
+    if (view.savedOnly) params.set("saved", "1");
+    const q = params.toString();
+    return q ? `?${q}` : "";
+  }
+
+  function filename(updated) {
+    const day = oneLine(updated).slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `morning-brief-${day}.md` : "morning-brief.md";
+  }
+
+  return { markdown, readView, writeView, scopeText, filename, httpsUrl };
+})();

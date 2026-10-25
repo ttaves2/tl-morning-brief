@@ -28,8 +28,11 @@ thought of itself. This list is a floor, not a ceiling.
   more code for the same outcome. Reopen only if there is evidence that people want read
   stories gone *by default*.
 - The biggest remaining cost above the news on a phone is the three rows of filter controls
-  (measured 2026-10-25: first headline at y=548 on a 375×667 screen). Worth a deliberate
-  look by a run with a real proposal, not a reshuffle for its own sake.
+  (measured 2026-10-25: first headline at y=548 on a 375×667 screen). A horizontal scroller
+  for the category pills was rejected the same day: the six pills are about 420px wide, so
+  one row hides Azure and AI. A fixed share bar was also rejected: it covers the only
+  summary visible on a 667px screen. The deadline banner (about 116px, the names wrapping)
+  is now the larger block. Do not hide categories to buy a row.
 
 ### Follow-ups to link checking
 
@@ -182,6 +185,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   leaves the selected stack intact. Date filters reset on navigation so a later visit
   cannot silently hide deadlines. Saved filter preferences were deliberately deferred.
 
+- News filters live in the page link (`?cat=&q=&hide=read&mine=1&saved=1`), not in
+  localStorage. A plain visit shows every story. Do not persist filters silently — a later
+  visit must not hide stories the reader did not ask to hide. Mine in the link applies only
+  after a stack is selected; do not strip that parameter on the way to the picker.
+- Copy view is a markdown note of the stories on screen, not a backup. Saved export remains
+  the backup. Do not merge them. The note flattens story text so a title cannot become a
+  heading or a link. Phone uses the button under the list, not a fixed bar.
 - JSON tools formats and minifies locally, preserving large numbers and duplicate keys.
   Draft persistence was deliberately omitted: pasted payloads may contain secrets, so
   the page keeps nothing in browser storage. No morning content refresh is needed.
@@ -195,7 +205,7 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   `node scripts/test-verify.mjs` exercises the verifier against a loopback fixture; it may
   require network permission in a sandbox. It is separate from the content/deploy gate.
 - Keyboard reading now uses `j`/`k` for visible cards, `o`/Enter to open a focused title,
-  `r` to toggle read, `/` to search and Escape to leave search. The help disclosure has a
+  `r` to toggle read, `c` to copy the view, `/` to search and Escape to leave search. The help disclosure has a
   persistent letter-shortcut toggle (`letter-shortcuts` in localStorage). Focus follows
   the next visible card after Hide read removes one, and returns to search if none remain.
   Arrow-key navigation was deferred: it would compete with normal page scrolling.

@@ -56,10 +56,12 @@ let releases = { runtimes: [] };
 async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
-    "theme", "greet", "stamp", "letterkeys", "deadlines", "stalenote"].map(id => [id,
+    "theme", "greet", "stamp", "letterkeys", "deadlines", "stalenote",
+    "copyview", "shareview", "sharestatus"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},
+    URL, URLSearchParams,
     Stack: { load: async () => {}, hits: () => [] }, sessionStorage: browserStorage,
     fetch: async url => {
       if (String(url).startsWith("releases.json")) return { json: async () => releases };
@@ -77,6 +79,7 @@ async function home(feed, blocked = false) {
   vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/freshness.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(readFileSync(new URL("../public/brief-copy.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(homeScript, ctx);
   await new Promise(resolve => setImmediate(resolve));
   vm.runInContext("savedOnly = true; render()", ctx);
@@ -84,8 +87,21 @@ async function home(feed, blocked = false) {
 }
 const refreshed = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
 assert.match(refreshed.elements.grid.innerHTML, /Test story/);
+assert.equal(typeof refreshed.elements.copyview.onclick, "function");
+assert.equal(typeof refreshed.elements.shareview.onclick, "function");
+let copied = "";
+refreshed.ctx.navigator = { clipboard: { writeText: async text => { copied = text; } } };
+await vm.runInContext("copyCurrentView()", refreshed.ctx);
+assert.match(copied, /Test story/);
+assert.match(copied, /https:\/\/example\.com\/story/);
+assert.doesNotMatch(copied, /javascript:/);
+assert.match(refreshed.elements.savestatus.textContent, /Copied 1 story/);
 vm.runInContext('query = "does not match"; render()', refreshed.ctx);
 assert.equal(refreshed.elements.grid.innerHTML, "");
+copied = "";
+await vm.runInContext("copyCurrentView()", refreshed.ctx);
+assert.equal(copied, "");
+assert.match(refreshed.elements.savestatus.textContent, /Nothing on screen to copy/);
 const offline = await home(null);
 assert.match(offline.elements.grid.innerHTML, /Test story/);
 assert.match(offline.elements.stamp.textContent, /Saved stories are still available/);

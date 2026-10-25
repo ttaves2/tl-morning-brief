@@ -48,6 +48,15 @@ nav a[aria-current="page"],nav a[aria-current="location"]{color:var(--fg);backgr
 @media (max-width:520px){ nav{gap:2px} nav a{padding:4px 8px;font-size:.87rem} }
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+/* Phone copy control sits after the stories, in normal flow. Not fixed: on a 667px screen
+   a bottom bar covers the only summary the reader can see without scrolling. */
+.view-tools{display:none;margin:18px 0 0}
+.view-tools span{color:var(--muted);font-size:.85rem}
+.view-tools span:empty{display:none}
+@media (max-width:520px){
+  #copyview{display:none}
+  .view-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+}
 .saved-tools{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 18px}
 .saved-tools[hidden]{display:none}
 button.pill{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;

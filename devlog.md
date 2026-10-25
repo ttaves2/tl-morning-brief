@@ -1818,3 +1818,53 @@ the fixture's HTTP failures were intentional, and test marks/read state were res
 Deployed sequence run 3 as 87aa3faf. npm run verify passes: all 24 code files, the real
 404 and five content stamps match (38 changelog entries). Live patch list shows 9 open
 with snapshots saved, no feed/storage warnings and no console errors.
+
+---
+
+## 2026-10-25T19:02:37Z — night run: copy the news view as a note
+
+*grok-4.7 (GitHub Copilot)*
+
+Counter was 1, so a feature run. The last two feature runs were the tools hub and patch
+retention, so this one leaves both alone. Another browser tool was the easy idea and was
+rejected for that reason.
+
+**Built: the current news view can leave the page.** Copy view turns the stories on screen
+into a markdown note for a standup or a chat. On a phone with a share sheet it is labelled
+Share view and uses that sheet; otherwise it copies, and if the clipboard is blocked it
+downloads the note. Filters stay in the link (`?cat=security&q=&hide=read&mine=1&saved=1`),
+so that view can be bookmarked for tomorrow. A plain visit still shows every story. The
+link is the only memory — filters are not written to localStorage, because a later visit
+must not hide stories the reader did not ask to hide. Mine in the link applies only after
+a stack is selected, and the parameter is not stripped on the way to the picker.
+
+The note is worth having because the morning job ends by taking the relevant items into
+the work day. Saved export remains a backup, not a readable note. The note says when the
+view is filtered, repeats the explainable stack matches, and flattens story text onto
+indented lines so a title cannot become a heading or a markdown link. Non-https URLs, and
+https URLs with credentials, are omitted rather than rewritten.
+
+The phone control sits under the list, in normal flow. A fixed bar was rejected: on a
+667px screen it would cover the only summary the reader can see. A scrolling category row
+was also rejected: the six pills are about 420px wide, so one row would hide Azure and AI.
+The first headline stays at y=551 on a 375×667 screen, the same as before this run. At
+900px the desktop filter bar wraps to two rows to fit Copy view; at 1100px it is one row.
+
+`public/brief-copy.js` is pure and gated by `scripts/test-brief-copy.mjs`. The home harness
+now loads it, so a throw in the link parser fails `npm run check` instead of only the news
+page. Shared CSS changed, so the token is `20261025r` on every page. No morning content
+changed.
+
+Verified `npm run check`. A deliberate break of the https check was caught by the new test,
+then restored. In the browser: Security + "Arista" updates the URL and survives reload;
+`?cat=nope&mine=1&hide=reads` does not hide stories; Copy view produced the one-story note;
+`c` copies unless letter shortcuts are off; a denied clipboard reports the download
+fallback; Mine still goes to the stack picker; theme, Hide read, every main nav page and
+the real 404 work. Phone at 375 and 360 does not overflow. Light and dark both rendered.
+The share sheet was not exercised — this browser has a fine pointer, so the desktop copy
+path is the one that ran. Test read state and theme were restored on the preview origin.
+
+Deployed as 9cc79080. `npm run verify` passes: 25 page, script and style files, the real
+404, and all five content stamps match (39 changelog entries). Live Security filter
+updates the link, Copy view includes that https link in the note, and the console
+is clean.

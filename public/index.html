@@ -6,13 +6,14 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025q">
-<script src="stack.js?v=20261025q"></script>
-<script src="saved.js?v=20261025q"></script>
-<script src="deadlines.js?v=20261025q"></script>
-<script src="theme.js?v=20261025q"></script>
-<script src="story-groups.js?v=20261025q"></script>
-<script src="freshness.js?v=20261025q"></script>
+<link rel="stylesheet" href="style.css?v=20261025r">
+<script src="stack.js?v=20261025r"></script>
+<script src="saved.js?v=20261025r"></script>
+<script src="deadlines.js?v=20261025r"></script>
+<script src="theme.js?v=20261025r"></script>
+<script src="story-groups.js?v=20261025r"></script>
+<script src="freshness.js?v=20261025r"></script>
+<script src="brief-copy.js?v=20261025r"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -48,13 +49,14 @@
     <button class="pill" id="hideread" aria-pressed="false">Hide read</button>
     <button class="pill" id="mineonly" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
     <button class="pill" id="savedonly" aria-pressed="false">Saved (0)</button>
+    <button class="pill" id="copyview" type="button" title="Copy the stories on screen as a markdown note">Copy view</button>
   </div>
 
   <details class="keyboard-help">
     <summary>Keyboard shortcuts</summary>
-    <p><kbd>j</kbd> next story · <kbd>k</kbd> previous story · <kbd>o</kbd> or <kbd>Enter</kbd> open the focused title · <kbd>r</kbd> toggle read · <kbd>/</kbd> search · <kbd>Esc</kbd> leave search.</p>
+    <p><kbd>j</kbd> next story · <kbd>k</kbd> previous story · <kbd>o</kbd> or <kbd>Enter</kbd> open the focused title · <kbd>r</kbd> toggle read · <kbd>c</kbd> copy this view · <kbd>/</kbd> search · <kbd>Esc</kbd> leave search.</p>
     <label><input type="checkbox" id="letterkeys" checked> Enable letter shortcuts</label>
-    <p>Shortcuts follow the visible stories, including filtered and saved lists. Letters work outside form fields; Tab and Enter always work.</p>
+    <p>Shortcuts follow the visible stories, including filtered and saved lists. Copy includes only those stories. Letters work outside form fields; Tab and Enter always work.</p>
   </details>
 
   <p class="sub" id="savedhint" hidden>Saved in this browser, including stories from earlier briefs. Export a JSON backup to move them to another browser.</p>
@@ -67,6 +69,7 @@
   <a class="deadlines" id="deadlines" href="releases.html" hidden></a>
   <div class="story-groups" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
+  <p class="view-tools"><button class="pill" id="shareview" type="button" title="Copy or share the stories on screen as a markdown note">Copy view</button> <span id="sharestatus"></span></p>
 
   </main>
 
@@ -91,6 +94,9 @@ const saved = SavedStories.open({
 let stories = [], cat = "all", query = "", hideRead = false, mineOnly = false;
 let savedOnly = false;
 let fresh = new Set();
+let briefUpdated = "";
+// Set once the reader changes a filter, so a late stack load cannot wipe what they typed.
+let viewTouched = false;
 
 // "New since your last visit": a story is new if it was not in the feed this browser last
 // saw. The snapshot is replaced the first time a new feed is seen, and the resulting set
@@ -130,6 +136,118 @@ const ago = d => {
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+function visibleStories() {
+  const term = query.trim().toLowerCase();
+  const current = new Map(stories.map(s => [s.url, s]));
+  const source = savedOnly ? saved.list().map(s => current.get(s.url) || s) : stories;
+  return source.filter(s =>
+    (cat === "all" || s.category === cat) &&
+    (!hideRead || !read.has(s.url)) &&
+    (!mineOnly || hits(s).length) &&
+    (!term || (s.title + " " + s.summary + " " + s.source).toLowerCase().includes(term)));
+}
+
+// Filters live in the link, not in localStorage. A bookmarked view is a choice; a plain
+// visit must still show every story. Mine is applied only once a stack exists — otherwise
+// the link would hide the whole page, and stripping it would forget the bookmark on the
+// way to the picker.
+function applyLinkedView() {
+  if (!window.BriefCopy || viewTouched) return;
+  const view = BriefCopy.readView(location.search || "", { categories: Object.keys(LABEL) });
+  cat = view.cat;
+  query = view.query;
+  hideRead = view.hideRead;
+  savedOnly = view.savedOnly;
+  mineOnly = view.mineOnly && !!Stack.active;
+  q.value = query;
+  hideread.setAttribute("aria-pressed", String(hideRead));
+  savedonly.setAttribute("aria-pressed", String(savedOnly));
+  mineonly.setAttribute("aria-pressed", String(mineOnly));
+  document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === cat)));
+}
+
+function syncViewUrl() {
+  if (!window.BriefCopy || !window.history?.replaceState) return;
+  const next = BriefCopy.writeView({ cat, query, hideRead, mineOnly, savedOnly });
+  if (next === (location.search || "")) return;
+  window.history.replaceState(null, "", (location.pathname || "") + next + (location.hash || ""));
+}
+
+function prefersShare() {
+  try {
+    return !!(navigator.share && matchMedia("(hover: none) and (pointer: coarse)").matches);
+  } catch {
+    return false;
+  }
+}
+
+function downloadNote(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function sayCopy(message) {
+  savestatus.textContent = message;
+  sharestatus.textContent = message;
+}
+
+function showView() {
+  viewTouched = true;
+  syncViewUrl();
+  render();
+}
+
+async function copyCurrentView() {
+  if (!window.BriefCopy) {
+    sayCopy("Could not prepare that note.");
+    return;
+  }
+  const list = groupStories(visibleStories(), Object.keys(LABEL)).flatMap(([, entries]) => entries);
+  if (!list.length) {
+    sayCopy("Nothing on screen to copy.");
+    return;
+  }
+  let note;
+  try {
+    note = BriefCopy.markdown({
+      updated: briefUpdated,
+      labels: LABEL,
+      scope: BriefCopy.scopeText({ cat, query, hideRead, mineOnly, savedOnly }, LABEL),
+      href: location.origin + (location.pathname || "") + BriefCopy.writeView({ cat, query, hideRead, mineOnly, savedOnly }),
+      stories: list.map(s => ({ ...s, stack: hits(s) }))
+    });
+  } catch {
+    sayCopy("Could not prepare that note.");
+    return;
+  }
+  const name = BriefCopy.filename(briefUpdated);
+  const count = `${list.length} ${list.length === 1 ? "story" : "stories"}`;
+  if (prefersShare()) {
+    try {
+      await navigator.share({ title: "Morning brief", text: note });
+      sayCopy(`Shared ${count}.`);
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(note);
+    sayCopy(`Copied ${count}.`);
+    return;
+  } catch {}
+  try {
+    downloadNote(note, name);
+    sayCopy(`Clipboard unavailable — downloaded ${name} instead.`);
+  } catch {
+    sayCopy("Could not copy that note.");
+  }
+}
+
 function render() {
   // Replacing cards must not strand a keyboard reader on the page body. If the
   // focused story disappears (Hide read, for example), continue at its neighbour.
@@ -137,16 +255,10 @@ function render() {
   const focusedCard = focused?.closest?.("#grid article");
   const focusIndex = focusedCard ? [...grid.querySelectorAll("article")].indexOf(focusedCard) : -1;
   const focusAction = focused?.dataset?.action;
-  const term = query.trim().toLowerCase();
-  const current = new Map(stories.map(s => [s.url, s]));
-  const source = savedOnly ? saved.list().map(s => current.get(s.url) || s) : stories;
-  const list = source.filter(s =>
-    (cat === "all" || s.category === cat) &&
-    (!hideRead || !read.has(s.url)) &&
-    (!mineOnly || hits(s).length) &&
-    (!term || (s.title + " " + s.summary + " " + s.source).toLowerCase().includes(term)));
+  const groups = groupStories(visibleStories(), Object.keys(LABEL));
+  const list = groups.flatMap(([, entries]) => entries);
 
-  grid.innerHTML = groupStories(list, Object.keys(LABEL)).map(([category, entries]) => `
+  grid.innerHTML = groups.map(([category, entries]) => `
     <section class="category-group" aria-labelledby="category-${esc(category)}">
       <h2 id="category-${esc(category)}">${esc(LABEL[category] || category)}</h2>
       <div class="category-grid">${entries.map(s => {
@@ -169,6 +281,9 @@ function render() {
     </article>`;
   }).join("")}</div>
     </section>`).join("");
+  copyview.disabled = list.length === 0;
+  shareview.disabled = list.length === 0;
+  sharestatus.textContent = "";
   savedonly.textContent = `Saved (${saved.size})`;
   savedhint.hidden = !savedOnly;
   savedtools.hidden = !savedOnly;
@@ -219,16 +334,19 @@ function markOnOpen(e) {
 document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
   cat = b.dataset.cat;
   document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  render();
+  showView();
 });
-q.oninput = e => { query = e.target.value; render(); };
-hideread.onclick = () => { hideRead = !hideRead; hideread.setAttribute("aria-pressed", hideRead); render(); };
+q.oninput = e => { query = e.target.value; showView(); };
+hideread.onclick = () => { hideRead = !hideRead; hideread.setAttribute("aria-pressed", hideRead); showView(); };
 savedonly.onclick = () => {
   savedOnly = !savedOnly;
   savedonly.setAttribute("aria-pressed", savedOnly);
   savestatus.textContent = "";
-  render();
+  showView();
 };
+copyview.onclick = () => { copyCurrentView(); };
+shareview.onclick = () => { copyCurrentView(); };
+if (prefersShare()) shareview.textContent = "Share view";
 exportSaved.onclick = () => {
   const url = URL.createObjectURL(new Blob([saved.exportJSON()], { type: "application/json" }));
   const link = document.createElement("a");
@@ -254,7 +372,7 @@ savedfile.onchange = async () => {
 mineonly.onclick = () => {
   // Nothing picked yet? Send them where the picker lives rather than toggling a no-op.
   if (!Stack.active) return void (location.href = "releases.html#stack");
-  mineOnly = !mineOnly; mineonly.setAttribute("aria-pressed", mineOnly); render();
+  mineOnly = !mineOnly; mineonly.setAttribute("aria-pressed", mineOnly); showView();
 };
 try { letterkeys.checked = localStorage.getItem("letter-shortcuts") !== "off"; } catch {}
 letterkeys.onchange = () => {
@@ -268,7 +386,9 @@ document.onkeydown = e => {
   }
   if (active?.isContentEditable || active?.closest?.("input,textarea,select,[role='textbox']")) return;
   if (e.key === "/") { e.preventDefault(); q.focus(); return; }
-  if (!letterkeys.checked || !["j", "k", "o", "r"].includes(e.key)) return;
+  if (!letterkeys.checked) return;
+  if (e.key === "c" && !e.repeat) { e.preventDefault(); copyCurrentView(); return; }
+  if (!["j", "k", "o", "r"].includes(e.key)) return;
   const cards = [...grid.querySelectorAll("article")];
   const index = cards.indexOf(active?.closest?.("#grid article"));
   if (e.key === "j" || e.key === "k") {
@@ -286,7 +406,8 @@ document.onkeydown = e => {
 const h = new Date().getHours();
 greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 
-Stack.load().then(render).catch(() => {});
+applyLinkedView();
+Stack.load().then(() => { applyLinkedView(); render(); }).catch(() => {});
 
 // The radar knows what is about to go out of support; the news page is what gets opened.
 // Surface the urgent end of it here, with a way through to the detail. The banner is a
@@ -317,6 +438,7 @@ if (window.Deadlines) Promise.all([Stack.load().catch(() => null), Deadlines.loa
 
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];
+  briefUpdated = typeof d.updated === "string" ? d.updated : "";
   fresh = freshFor(d.updated, stories.map(s => s.url));
   // Say plainly when the daily refresh has stopped, instead of leaving it to a grey stamp.
   // Named briefAge, not `fresh`: that name is already the "new since your last visit" set,

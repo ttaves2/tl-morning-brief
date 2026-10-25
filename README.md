@@ -2,7 +2,9 @@
 
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
-`public/news.json` and renders it; `public/releases.html` does the same with
+`public/news.json` and renders it. Filters stay in the page link, so that view can be
+bookmarked, and Copy view turns the stories on screen into a markdown note.
+`public/releases.html` does the same with
 `public/releases.json` for end-of-support dates, with stack and date filters and an
 "Add to calendar" `.ics` export. `public/patches.html` lists every CVE the brief has mentioned and lets you mark each patched
 or not affected. Visiting it saves validated story snapshots locally, so open work stays

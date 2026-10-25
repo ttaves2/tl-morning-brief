@@ -47,6 +47,7 @@ fair game, as long as it stays static.
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
+    public/brief-copy.js  markdown note of the stories on screen, and the news view's link format
     public/archive.html   stories retired from the front page, grouped by week
     public/archive-weeks.js Monday-start, UTC week grouping for the archive
     public/archive.json   archive content; the morning run moves retirees in and prunes
