@@ -1,6 +1,30 @@
 {
-  "updated": "2026-10-24T19:00:00Z",
+  "updated": "2026-10-25T05:58:32Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "Arista VeloCloud flaw exploited before a patch existed, now on CISA's KEV list",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "source": "CISA",
+      "published": "2026-10-23",
+      "summary": "CVE-2026-114625 (CVSS 9.9) lets any authenticated VeloCloud Orchestrator user, even read-only, become a superuser operator. Fixed in 5.2.3.18, 6.1.3.10 and 6.4.2.12; Arista-hosted instances are already patched."
+    },
+    {
+      "category": "security",
+      "title": "Cisco Secure Email Gateway zero-day gives root through a malicious attachment",
+      "url": "https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042",
+      "source": "Canadian Centre for Cyber Security",
+      "published": "2026-10-14",
+      "summary": "CVE-2026-76519 (CVSS 9.8) is exploited in the wild when File Reputation is enabled. Update Content Scanner Tools to 25.3.0.5525 or later; it needs no AsyncOS upgrade or reboot."
+    },
+    {
+      "category": "security",
+      "title": "PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix",
+      "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities",
+      "source": "Qualys",
+      "published": "2026-10-20",
+      "summary": "CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch."
+    },
     {
       "category": "security",
       "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
@@ -11,11 +35,11 @@
     },
     {
       "category": "security",
-      "title": "PHP2Shell: critical PHP vulnerabilities patched, exploitation attempts seen before disclosure",
-      "url": "https://www.helpnetsecurity.com/2026/10/21/php2shell-php-vulnerabilities-patched-cve-2026-109618-cve-2026-109619/",
-      "source": "Help Net Security",
-      "summary": "CVE-2026-109618 / CVE-2026-109619. A honeypot logged an exploit attempt four days before the public advisory; Cloudflare WAF rules cover the known paths.",
-      "published": "2026-10-21"
+      "title": "Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution",
+      "url": "https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026",
+      "source": "Rescana",
+      "summary": "Public proof-of-concept code now exists, though no attacks are confirmed. Fixed in 22.23.4, 24.22.1 and 26.12.1; Azure WAF users have an interim rule (see Azure).",
+      "published": "2026-10-23"
     },
     {
       "category": "security",
@@ -26,43 +50,19 @@
       "published": "2026-10-20"
     },
     {
-      "category": "security",
-      "title": "Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution",
-      "url": "https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026",
-      "source": "Rescana",
-      "summary": "Rated High. Fixed in 22.23.4, 24.22.1 and 26.12.1. No confirmed exploitation as of 23 Oct 2026.",
-      "published": "2026-10-23"
-    },
-    {
-      "category": "security",
-      "title": "October 2026 supply-chain incidents: compromised LiteLLM release pipeline, CA breaches",
-      "url": "https://dev.to/coldcasetech/october-2026-security-incidents-supply-chain-cas-and-cloud-breaches-remediated-3k32",
-      "source": "DEV Community",
-      "summary": "A malicious PyPI package shipped from a hijacked LiteLLM pipeline; artifacts pulled after ~2 hours. Roundup of the month's cloud and CA incidents.",
-      "published": "2026-10-19"
-    },
-    {
-      "category": "security",
-      "title": "Weekly cybersecurity news and analysis",
-      "url": "https://www.securityweek.com/",
-      "source": "SecurityWeek",
-      "summary": "Running coverage: Oracle's October CPU (1,200+ fixes), Cisco's 34 patches, Chrome's 353 flaws, and ransomware crews hitting Palo Alto / Fortinet / Citrix VPNs.",
-      "published": "2026-10-24"
-    },
-    {
       "category": "dotnet",
-      "title": ".NET 10.0.13 released with fixes for 44 CVEs",
-      "url": "https://dotnetbrief.com/news/dotnet-10-0-13-released-with-fixes-for-44-cves/",
-      "source": "dotnetbrief",
-      "summary": "SDK 10.0.402 / 10.0.113, C# 14.0. The largest single-release CVE batch for .NET 10 so far — worth a patch window this week.",
-      "published": "2026-10-14"
+      "title": ".NET 11 RC2 ships with a go-live licence",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-11-rc-2/",
+      "source": ".NET Blog",
+      "published": "2026-10-13",
+      "summary": "The last release candidate before GA is supported in production. Notable additions: incremental CBOR reading, experimental ML-KEM and HPKE APIs, and HTTP/2 concurrency settings."
     },
     {
       "category": "dotnet",
       "title": ".NET and .NET Framework October 2026 servicing releases",
       "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/",
       "source": ".NET Blog",
-      "summary": "Official notes for the 13 Oct servicing update covering .NET 10, 9 and 8, including ASP.NET Core Runtime 10.0.13.",
+      "summary": "10.0.13, 9.0.21 and 8.0.32 are out, and the release metadata lists 44 CVEs. Worth a patch window this week, especially on anything internet-facing.",
       "published": "2026-10-13"
     },
     {
@@ -70,63 +70,47 @@
       "title": ".NET 9 and .NET 8 reach end of support on 10 November 2026",
       "url": "https://endoflife.date/dotnet",
       "source": "endoflife.date",
-      "summary": "Under three weeks left. .NET 10 is the current LTS, supported to 14 November 2028.",
+      "summary": "16 days left, both on the same day. .NET 10 is the current LTS, supported to 14 November 2028. Azure Functions' in-process model goes the same day (see Azure).",
       "published": "2026-10-24"
     },
     {
-      "category": "dotnet",
-      "title": "Announcing .NET 10 — what actually shipped",
-      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-10/",
-      "source": ".NET Blog",
-      "summary": "C# 14, OpenAPI 3.1 by default in Web API projects, built-in WebAuthn/FIDO2 passkeys, Blazor's 76% smaller JS bundle, EF Core 10 vector search.",
-      "published": "2025-11-11"
+      "category": "angular",
+      "title": "NgRx 22 adds resource extensions and dynamic deep signals",
+      "url": "https://www.infoq.com/news/2026/10/ngrx-22-angular/",
+      "source": "InfoQ",
+      "published": "2026-10-23",
+      "summary": "Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations."
     },
     {
-      "category": "dotnet",
-      "title": "State of .NET 2026",
-      "url": "https://devnewsletter.com/p/state-of-dot-net-2026/",
-      "source": "devnewsletter",
-      "summary": "Ecosystem survey of where the platform and its tooling landed this year.",
-      "published": "2026-10-10"
+      "category": "angular",
+      "title": "Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch",
+      "url": "https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19",
+      "source": "HeroDevs (sells extended support)",
+      "published": "2026-10-23",
+      "summary": "Fixes landed in 20.3.x, 21.2.x and 22.1.x; the worst is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). On 19 or older the fix is an upgrade. The framing comes from a vendor selling extended support."
     },
     {
       "category": "angular",
       "title": "Angular 22.2.3 is the current release",
       "url": "https://eosl.date/eol/product/angular/",
       "source": "eosl.date",
-      "summary": "Shipped 14 October 2026 on the v22 line (June 2026), supported through 2028. Angular 20 support ends 28 November 2026.",
+      "summary": "22.2.3 (14 October) is the latest patch. Angular 20 support ends 28 November, 34 days away, so it is two majors behind if you are still on it.",
       "published": "2026-10-14"
     },
     {
-      "category": "angular",
-      "title": "Angular 22 release guide: Signal Forms, async signals and Angular Aria go stable",
-      "url": "https://www.cmarix.com/blog/latest-angular-version/",
-      "source": "CMARIX",
-      "summary": "What changed in v22 and what it means for existing apps. Verify specifics against angular.dev release notes.",
-      "published": "2026-10-06"
-    },
-    {
-      "category": "angular",
-      "title": "Angular 21 zoneless: dropping zone.js",
-      "url": "https://www.pkgpulse.com/guides/angular-21-zoneless-zone-js-performance-2026",
-      "source": "PkgPulse",
-      "summary": "Zoneless is the default for new projects and zone.js is no longer bundled. Existing apps keep working, but mixing signals with zone-triggered CD causes subtle bugs.",
-      "published": "2026-09-30"
-    },
-    {
-      "category": "angular",
-      "title": "Angular v21: zoneless, Signal Forms, and an AI MCP server",
-      "url": "https://ecorpit.com/angular-21-zoneless-signal-forms-mcp-2026/",
-      "source": "ecorpIT",
-      "summary": "Background on the release that set up v22 — useful if you are planning a migration path off zone.js.",
-      "published": "2026-08-18"
+      "category": "azure",
+      "title": "Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288",
+      "source": "Microsoft Tech Community",
+      "published": "2026-10-23",
+      "summary": "If a Front Door WAF policy is on an older managed rule set, Microsoft's custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix."
     },
     {
       "category": "azure",
       "title": "Azure Functions .NET in-process model reaches end of support on 10 November 2026",
       "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",
       "source": "Microsoft Learn",
-      "summary": "17 days out, and it lands the same day as .NET 8 and 9. Migration is FUNCTIONS_WORKER_RUNTIME=dotnet-isolated plus a swap to Microsoft.Azure.Functions.Worker packages. Linux Consumption apps have to change plan first.",
+      "summary": "16 days out, the same day as .NET 8 and 9. Migration is FUNCTIONS_WORKER_RUNTIME=dotnet-isolated plus Microsoft.Azure.Functions.Worker packages; Linux Consumption apps must change plan first.",
       "published": "2026-10-24"
     },
     {
@@ -138,44 +122,12 @@
       "published": "2026-09-30"
     },
     {
-      "category": "azure",
-      "title": "API Management retired trusted service connectivity to Storage, Key Vault and Service Bus",
-      "url": "https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026",
-      "source": "Microsoft Learn",
-      "summary": "Took effect 15 March 2026: gateway calls to Storage, Key Vault, Managed HSM, Service Bus, Event Hubs and ACR that relied on it now fail. Check Azure Advisor for the “Disable trusted service connectivity” recommendation if you have not already.",
-      "published": "2026-03-15"
-    },
-    {
-      "category": "azure",
-      "title": "Azure Front Door (classic) retires 31 March 2027 — no new profiles or managed certificates",
-      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq",
-      "source": "Microsoft Learn",
-      "summary": "Classic already refuses new profiles, domain onboarding and managed certs. Standard carries custom WAF rules; the Microsoft-managed rule set, bot protection and Private Link to origins need Premium.",
-      "published": "2026-10-24"
-    },
-    {
-      "category": "azure",
-      "title": "Azure gateway maintenance broke ExpressRoute, VPN Gateway and Azure VMware across regions",
-      "url": "https://www.theregister.com/off-prem/2026/10/01/azure-maintenance-mess-disrupted-hybrid-clouds-vpns-cloudy-vmware-services/5300333",
-      "source": "The Register",
-      "summary": "A platform-triggered gateway update resumed across multiple regions and took hybrid connectivity with it. Microsoft ran Incident Retrospective livestreams on 22 and 23 October.",
-      "published": "2026-10-01"
-    },
-    {
-      "category": "azure",
-      "title": "Securing an Azure Front Door deployment",
-      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door",
-      "source": "Microsoft Learn",
-      "summary": "Reference for WAF policy placement, origin lockdown via Private Link, and where Front Door's layer 3/4 protection stops and Azure DDoS Protection starts.",
-      "published": "2026-10-24"
-    },
-    {
       "category": "ai",
-      "title": "Foundry IQ is generally available in Copilot Studio",
-      "url": "https://redmondmag.com/blogs/redmond-dispatch/2026/10/microsoft-makes-foundry-iq-available.aspx",
-      "source": "Redmond Magazine",
-      "summary": "Copilot Studio agents can now use reusable knowledge bases built in Azure AI Foundry. GA adds the things that decide whether RAG is allowed in production: enterprise auth, Private Link, VNet support and retrieval tracing.",
-      "published": "2026-10-03"
+      "title": "MCP TypeScript SDK 2.3.0 fixes three high-severity advisories, including cross-client response leaks",
+      "url": "https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp",
+      "source": "OSV (GitHub Advisory Database)",
+      "published": "2026-10-20",
+      "summary": "CVE-2026-111770: a server sharing one transport or instance could deliver one client's replies to another, because responses were matched by JSON-RPC id alone. Upgrade @modelcontextprotocol/server to 2.3.0 or later."
     },
     {
       "category": "ai",
@@ -187,35 +139,11 @@
     },
     {
       "category": "ai",
-      "title": "The new MCP roadmap: agent identity and enterprise-ready security",
-      "url": "https://blog.modelcontextprotocol.io/posts/mcp-roadmap/",
-      "source": "MCP Blog",
-      "summary": "Five priority areas. The honest line is the one about today's model: authorization is still built around a person approving access in a browser, which does not survive contact with unattended agents.",
-      "published": "2026-08-22"
-    },
-    {
-      "category": "ai",
-      "title": "The 2026-07-28 MCP spec went stateless — and moved security work onto developers",
-      "url": "https://www.securityweek.com/new-enterprise-ready-mcp-specification-brings-new-security-challenges/",
-      "source": "SecurityWeek",
-      "summary": "Sessions and the initialize handshake are gone; Roots, Sampling and Logging are deprecated. It removes protocol-level session hijacking but makes the trust boundaries your problem to build.",
-      "published": "2026-10-24"
-    },
-    {
-      "category": "ai",
-      "title": "Both official MCP SDKs issued high-severity OAuth advisories",
-      "url": "https://fabwaseem.hashnode.dev/mcp-security-in-2026-the-oauth-sdk-cves-tested-and-how-to-lock-down-your-server",
-      "source": "fabwaseem (unverified)",
-      "summary": "Reported: a malicious server could make a client send its OAuth credentials to an attacker-controlled authorization server; TypeScript and Python patched within two days of each other. Single-source — confirm against the SDK repo advisories before acting, then upgrade and pin the expected issuer.",
-      "published": "2026-10-24"
-    },
-    {
-      "category": "ai",
-      "title": "Study: AI coding agents produce ~30% more code, not more shipped software",
-      "url": "https://tech-insider.org/ai-coding-agents-30-percent-more-code-not-software-2026/",
-      "source": "tech-insider (unverified)",
-      "summary": "A reported 700-firm study found more code written but no statistically significant rise in finished issues. Secondary source, original not located — treat as a prompt to measure your own throughput rather than a finding.",
-      "published": "2026-10-24"
+      "title": "Foundry IQ is generally available in Copilot Studio",
+      "url": "https://redmondmag.com/blogs/redmond-dispatch/2026/10/microsoft-makes-foundry-iq-available.aspx",
+      "source": "Redmond Magazine",
+      "summary": "Copilot Studio agents can now use reusable knowledge bases built in Azure AI Foundry. GA adds the things that decide whether RAG is allowed in production: enterprise auth, Private Link, VNet support and retrieval tracing.",
+      "published": "2026-10-03"
     }
   ]
 }

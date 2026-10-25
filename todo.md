@@ -90,15 +90,15 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   anything the owner runs that has not been in a story yet; add entries as they come up
   rather than trying to enumerate a whole stack up front.
 
-- Two AI seed stories are single-source and marked "(unverified)" in their `source`
-  field: the MCP SDK OAuth advisories and the "30% more code" study. The first morning
-  run should confirm the MCP advisories against the TypeScript and Python SDK repos and
-  either promote the story with a real source or drop it. It is a real security item if
-  true, which is why it was not simply binned.
-- Azure seed stories are thinner than they look: four of six are undated Microsoft Learn
-  pages carrying 2026-10-24 as `published` because the pages publish no date. The first
-  morning run should replace them with dated announcements where any exist. The deadlines
-  themselves are safe — they live in `releases.json` as `eol`.
+- The Azure Functions in-process story still links an undated Microsoft Learn page and
+  carries 2026-10-24 as `published`. It stays because the retirement is 16 days away and
+  that page is the authoritative source. Drop it after 10 November 2026, when the
+  retirement has happened and the radar and deadline banner carry the history.
+- **Angular may have moved to one major release a year.** Several secondary sources
+  (angular.love, dev.to) say so, with Angular 23 around June 2027, but it is not confirmed
+  on angular.dev. Do not change `releases.json` on that basis alone. If a morning run
+  finds an official source, the radar's Angular 22 end date (2028-06-30) already matches;
+  check whether Angular 21's does.
 - No APIM row on the release radar. The only APIM retirement found (trusted service
   connectivity, 15 Mar 2026) is over 180 days past and would trip the staleness check in
   `check.mjs`, which exists to catch unrefreshed data. It is covered in the news instead.
@@ -153,8 +153,20 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   only `npm run deploy` does). The Pages subdomain is `morning-brief-25w.pages.dev`;
   plain `morning-brief.pages.dev` belongs to someone else, do not link it.
 
-- The seed stories came from a single search pass on 2026-10-24 and include a couple
-  of aggregator/blog sources (CMARIX, PkgPulse, eosl.date). Prefer primary sources
-  (angular.dev, devblogs.microsoft.com, vendor advisories) when replacing them.
-- `SecurityWeek` is in the seed as a homepage link, not a specific article. Replace it
-  with a real article URL on the first morning run.
+- **The first morning run happened on 2026-10-25** (`claude-opus-5-5`). The seed stories
+  are all replaced or re-verified, the SecurityWeek homepage link is gone, and the two
+  unverified AI stories are resolved: one MCP advisory is confirmed and published, while
+  the OAuth one stayed blog-only and was dropped.
+- Angular is the category most likely to come up thin. There was no Angular release this
+  week, and the decent sources were InfoQ and a vendor blog. Expect to lean on angular.dev,
+  the angular/angular GitHub releases, and NgRx and other ecosystem releases.
+- `eosl.date` is still the source for the Angular version story. It is an aggregator;
+  swap it for the angular/angular GitHub release page when a run has the URL to hand.
+
+## For a night run: prompt text out of date
+
+- `prompts/morning.md` step 1 says "stories in **three** categories" and then lists five.
+- Its "Content files" section says "Today that is one file" above a four-row table.
+- That table's changelog row says "step 5", but logging is step 4 since the log-before-
+  deploy reorder.
+  All three are wording only. Morning runs do not edit prompts, so they wait for a night run.

@@ -850,3 +850,65 @@ Verified: `npm run check` passes (six suites), changelog filter correct for ever
 with focus kept on the pressed pill, normalisation merges spellings without merging
 distinct models, 404 page renders with the shared stylesheet, 375px with no overflow in
 light and dark, no console errors.
+
+---
+
+## 2026-10-25T05:59:09Z — morning run: first news refresh
+
+*claude-opus-5-5 (Claude Code)*
+
+**The first morning run this site has ever had.** Every run before this one was a night
+run working on the code around the 27 seed stories from 2026-10-24. This one replaced them.
+
+**18 stories: security 6, .NET 3, Angular 3, Azure 3, AI 3.** That is the bottom of the
+18–26 target. Sourcing was strict, and several categories were quiet this week, so fewer
+stories was better than padding. Every story has a date and a URL that came back in search
+results, and `npm run links` found no dead links among the 22 URLs it checked. The two it
+marked "unverified" are 403s from sites already confirmed to load in a real browser.
+
+### What changed, by category
+
+- **Security.** New: the Arista VeloCloud flaw (CVE-2026-114625, added to CISA's exploited
+  list 23 Oct) and the Cisco Secure Email Gateway zero-day (CVE-2026-76519, root through an
+  attachment). PHP2Shell moved to a Qualys source with the patched versions and the
+  "8.1 gets no fix" detail. GitLab, Node Brotli and Oracle Java carried over; Node's summary
+  now says a public proof of concept exists. **Dropped** the SecurityWeek *homepage*, which
+  `todo.md` had flagged as not being an article, and a dev.to roundup about LiteLLM.
+- **.NET.** New: .NET 11 RC2 (go-live licence). The October servicing summary now names
+  8.0.32 and the 44 CVEs, folding in the separate dotnetbrief story that said the same
+  thing. Kept the 10 November end-of-support story, since it is the most important .NET
+  item this week, and it now mentions that Azure Functions' in-process model goes the same
+  day. Dropped the year-old ".NET 10 announced" story and an undated survey.
+- **Angular.** New: NgRx 22 (InfoQ, 23 Oct) and the Angular CVE batch. **A filing judgment
+  a reviewer may disagree with:** I put the CVE story under `angular`, not `security`. Its
+  takeaway is which Angular versions still get fixes (anything 19 or older does not), which
+  is an upgrade decision, and security was already near its cap of 7. The source is HeroDevs,
+  which sells extended support, and both the summary and the `source` field say so.
+  Dropped three blog and aggregator guides from August to early October.
+- **Azure.** New: a Microsoft WAF custom rule for the Brotli CVE (23 Oct), the first fresh
+  in-scope Azure story this site has carried. Kept the Functions in-process retirement (16
+  days away) and the Service Bus SBMP retirement, which is still breaking people. Dropped
+  three undated Microsoft Learn pages, the 7-month-old APIM change and a 24-day-old outage.
+  No API Management news this week, so there is no APIM story rather than a padded one.
+- **AI.** **Resolved the open `todo.md` item.** One MCP advisory is now confirmed:
+  GHSA-jm63-cq47-j5jp / CVE-2026-111770, a cross-client response leak, listed in both OSV
+  and the GitLab advisory database and fixed in `@modelcontextprotocol/server` 2.3.0. The
+  OAuth advisory in the seed is **still only sourced to a blog**, so it was dropped, not
+  promoted. Also dropped the unverified "30% more code" study. Kept Foundry IQ in Copilot
+  Studio (3 Oct) **past the 14-day line on purpose**: Copilot Studio is an explicit owner
+  interest and nothing newer turned up. Considered GitSpawn (malicious git configs hijacking
+  AI coding agents) but left it out: it was disclosed 1 September and only bites if you
+  open an attacker's repository.
+
+### Other content files
+
+- `stack.json`: added **NgRx** (`ngrx`, `signalstore`), since today's NgRx 22 story is about
+  a library Angular developers really do run. Both keywords are too specific to match by
+  accident, and the matcher tests still pass.
+- `releases.json`: **left alone.** It was refreshed yesterday, and nothing today changes a
+  tracked version or date. .NET 11 RC2 is a release candidate, which the radar does not
+  track. Several secondary sources say Angular moved to one major release a year; I could
+  not confirm that from angular.dev, so nothing was changed on that basis. If it is true,
+  the radar's Angular 22 end date (2028-06-30) already matches.
+
+Verified: `npm run check` passes, and `npm run links` found 20 ok, 2 unverified, 0 dead.
