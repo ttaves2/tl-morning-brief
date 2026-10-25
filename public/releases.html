@@ -10,6 +10,7 @@
 <script src="stack.js?v=20261025i"></script>
 <script src="deadlines.js?v=20261025i"></script>
 <script src="release-filters.js?v=20261025i"></script>
+<script src="ics.js?v=20261025i"></script>
 <script src="theme.js?v=20261025i"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
@@ -66,6 +67,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
     <button class="pill" data-status="soon" aria-pressed="false">Next 60 days</button>
     <button class="pill" data-status="ended" aria-pressed="false">Ended</button>
     <button class="pill" id="radarreset" disabled>Reset filters</button>
+    <button class="pill" id="radarics" disabled title="Download the deadlines shown here as calendar events, each with a two-week reminder">Add to calendar</button>
   </div>
   <p class="sub" id="radarstatus" role="status"></p>
   <div id="banner"></div>
@@ -123,6 +125,13 @@ function paint(d) {
   });
   resetButton.disabled = !mineOnly && dateFilter === "all";
 
+  // Export what is on screen, so "My stack only" + "Next 60 days" gives just your urgent
+  // ones. A deadline that has already passed is useless in a calendar, so it is left out.
+  calendarRows = rt.filter(r => daysLeft(r.eol) >= 0);
+  icsButton.disabled = !calendarRows.length;
+  icsButton.textContent = calendarRows.length
+    ? `Add ${calendarRows.length} to calendar` : "Add to calendar";
+
   if (!rt.length) {
     banner.innerHTML = "";
     out.innerHTML = `<p class="empty">${mineOnly && !Stack.active
@@ -154,6 +163,18 @@ document.querySelectorAll("[data-status]").forEach(button => {
   button.onclick = () => { dateFilter = button.dataset.status; draw(); };
 });
 resetButton.onclick = () => { mineOnly = false; dateFilter = "all"; draw(); };
+
+let calendarRows = [];
+const icsButton = document.getElementById("radarics");
+icsButton.onclick = () => {
+  const url = URL.createObjectURL(new Blob([Ics.calendar(calendarRows)], {type: "text/calendar"}));
+  const link = Object.assign(document.createElement("a"),
+    {href: url, download: "morning-brief-support-deadlines.ics"});
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  resultStatus.textContent = `Downloaded ${calendarRows.length} deadline${calendarRows.length === 1 ? "" : "s"}. ` +
+    "Open the file to add them to your calendar; importing it again updates them rather than duplicating.";
+};
 
 fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => { data = d; paint(d); }).catch(() => { stamp.textContent = "Could not load releases.json"; });
 

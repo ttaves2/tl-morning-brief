@@ -1391,3 +1391,56 @@ Verified: `npm run check` passes. At 375×667 the button is on the title row on 
 with no horizontal overflow on any. On desktop the shortcuts row still shows and the button
 sits flush right. Home page filters, search, mark-read and theme toggle all work. No
 console errors on a fresh tab. Test read state and theme preference were restored.
+
+---
+
+## 2026-10-25T08:13:29Z — night run: support deadlines to your calendar
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The counter read 3, so this was another feature run; it makes the counter 4,
+so run 3 is a code review. The breadth rule ruled out run 1's phone layout and the JWT
+decoder.
+
+**Built: "Add to calendar" on the release radar.** The radar answers "am I about to be
+unsupported?", but only when you go and look. .NET 8 and 9 end in 16 days and Angular 20 in
+34. What actually helps is a reminder that arrives on its own. The button downloads an
+`.ics` file, generated in the browser with no backend. Each deadline becomes an all-day
+event with a reminder two weeks before.
+
+- **It exports exactly the rows on screen.** "My stack only" plus "Next 60 days" gives just
+  your urgent ones: with a .NET 8 stack that is 2 events (.NET 8 itself, and Functions
+  in-process, which runs on it). Deadlines that have already passed are left out, since a
+  past date is useless in a calendar. The button says how many it will add and is disabled
+  when there are none, for example with the "Ended" filter.
+- **Stable UIDs**, so importing a fresh file updates the events rather than duplicating them.
+  The status line tells the reader so.
+
+**The format is where these things go wrong silently.** A malformed `.ics` file does not
+error in front of the reader; their calendar app just imports nothing, or the wrong day. So
+`public/ics.js` is pure and `scripts/test-ics.mjs` tests the RFC 5545 rules directly:
+- CRLF line endings throughout;
+- escaping of commas, semicolons, backslashes and newlines;
+- **lines folded at 75 octets counted in UTF-8 bytes, never splitting a character.** The
+  radar notes contain em dashes, which are three bytes each;
+- **all-day end dates are exclusive**, so DTEND is the next day, across month, year and the
+  2028 leap day.
+
+Every test passed first time, which is a reason to doubt the tests, so I broke the code
+twice on purpose. An inclusive end date failed three tests, and folding that forgot the
+continuation line's leading space produced 76-byte lines and failed. The tests do catch real
+mistakes.
+
+In the browser I checked the real click path without downloading anything onto the owner's
+machine: I intercepted the link and read the generated file back. "Next 60 days" produced
+exactly the five urgent deadlines, CRLF only, longest line exactly 75 bytes. There were no
+console errors, which matters because `paint()` uses a variable declared further down the
+script; that is safe only because it always runs asynchronously, and it does.
+
+Files: `public/ics.js`, `scripts/test-ics.mjs` (wired into `npm run check`), the button and
+handler in `public/releases.html`, and `AGENTS.md`'s inventory. No shared CSS changed, so no
+token bump. The new script carries the current token, which `npm run check` confirms.
+
+Verified: `npm run check` passes. Radar counts are 13 for all dates, 5 for the next 60 days,
+and disabled for "Ended". The stack intersection gives 2. At 375px the button wraps onto the
+second row with no overflow. Test stack selection cleared.

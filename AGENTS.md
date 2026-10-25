@@ -38,6 +38,7 @@ fair game, as long as it stays static.
     public/saved.js       saved-story snapshots and backup/import
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher
+    public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
     public/archive.html   stories retired from the front page, grouped by week
