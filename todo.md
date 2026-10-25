@@ -51,6 +51,9 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to "my stack"
 
+- Storage failures now keep the previous selection and show a message in the picker.
+  Damaged stored values are rejected; retired catalog IDs no longer activate Mine or
+  inflate the selection count. Changes take effect only after storage succeeds.
 - The picker lives on the radar page only. If it starts feeling buried, give it its own
   page — but do not duplicate it onto the news page; one picker, one place.
 - `hits()` runs over every story on every render. Fine at 27 stories; if a morning run

@@ -6,12 +6,12 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular, Node and the Azure services and models this site follows.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025w">
-<script src="stack.js?v=20261025w"></script>
-<script src="deadlines.js?v=20261025w"></script>
-<script src="release-filters.js?v=20261025w"></script>
-<script src="ics.js?v=20261025w"></script>
-<script src="theme.js?v=20261025w"></script>
+<link rel="stylesheet" href="style.css?v=20261025x">
+<script src="stack.js?v=20261025x"></script>
+<script src="deadlines.js?v=20261025x"></script>
+<script src="release-filters.js?v=20261025x"></script>
+<script src="ics.js?v=20261025x"></script>
+<script src="theme.js?v=20261025x"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -61,6 +61,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
       browser only — nothing is sent anywhere.</p>
       <div id="pickbody"></div>
       <button class="pill" id="pickclear" style="margin-top:14px">Clear all</button>
+      <p class="tool-status" id="pickstatus" role="status"></p>
     </div>
   </details>
 
@@ -191,13 +192,22 @@ function drawPicker() {
     ).join("")}</div></div>`).join("");
   const n = Stack.chosen.size;
   picksum.textContent = n ? `My stack — ${n} selected` : "My stack — pick what you run";
+  document.getElementById('pickstatus').textContent = Stack.error;
+  document.getElementById('pickstatus').dataset.error = String(!!Stack.error);
 }
 
 pickbody.addEventListener("change", e => {
-  Stack.toggle(e.target.value, e.target.checked);
+  const selectedId = e.target.value;
+  const saved = Stack.toggle(selectedId, e.target.checked);
   drawPicker(); draw();
+  // Rendering restores a failed checkbox change; keep keyboard focus on that choice.
+  [...pickbody.querySelectorAll('input')].find(input => input.value === selectedId)?.focus();
+  if (saved) document.getElementById('pickstatus').textContent = 'Selection saved in this browser.';
 });
-pickclear.onclick = () => { Stack.clear(); drawPicker(); draw(); };
+pickclear.onclick = () => {
+  const saved = Stack.clear(); drawPicker(); draw();
+  if (saved) document.getElementById('pickstatus').textContent = 'Stack cleared in this browser.';
+};
 
 // Arriving from the news page's "Mine" button means they came here to pick. A hash
 // target scrolls a <details> into view but does not open it, so open it ourselves.

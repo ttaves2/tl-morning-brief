@@ -11,6 +11,7 @@ window.Stack = (() => {
   const WORDY = /[a-z0-9]/i;
   const B = "\\b";
   let items = [];
+  let error = '';
 
   const bound = kw => {
     const core = kw.replace(SPECIAL, "\\$&");
@@ -20,8 +21,16 @@ window.Stack = (() => {
   };
 
   const read = () => {
-    try { return new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); }
-    catch { return new Set(); }
+    try {
+      const raw = localStorage.getItem(KEY);
+      const value = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(value) || value.length > 500 ||
+          value.some(id => typeof id !== 'string' || !id.length || id.length > 100)) throw Error('Invalid selection');
+      return new Set(value);
+    } catch {
+      error = 'Your saved stack could not be read. Pick your technologies again; changes must save before they take effect.';
+      return new Set();
+    }
   };
   let chosen = read();
 
@@ -29,20 +38,34 @@ window.Stack = (() => {
     get chosen() { return chosen; },
     get items() { return items; },
     get active() { return chosen.size > 0; },
+    get error() { return error; },
 
-    load: () => fetch("stack.json?" + Date.now()).then(r => r.json()).then(d => {
-      items = (d.items || []).map(i => ({ ...i, rx: (i.match || []).map(bound) }));
+    load: () => fetch("stack.json?" + Date.now()).then(r => {
+      if (r.ok === false) throw Error('Could not load stack catalog');
+      return r.json();
+    }).then(d => {
+      if (!Array.isArray(d.items)) throw Error('Could not load stack catalog');
+      items = d.items.map(i => ({ ...i, rx: (i.match || []).map(bound) }));
+      const known = new Set(items.map(i => i.id));
+      const valid = new Set([...chosen].filter(id => known.has(id)));
+      if (valid.size !== chosen.size) error = 'Some saved technologies are no longer in the catalog. Only available selections are shown.';
+      chosen = valid;
       return items;
     }),
 
     toggle(id, on) {
-      on ? chosen.add(id) : chosen.delete(id);
-      try { localStorage.setItem(KEY, JSON.stringify([...chosen])); } catch {}
+      if (!items.some(i => i.id === id)) { error = 'That technology is not in the loaded catalog.'; return false; }
+      const next = new Set(chosen);
+      on ? next.add(id) : next.delete(id);
+      try { localStorage.setItem(KEY, JSON.stringify([...next])); }
+      catch { error = 'Your stack could not be saved. Previous selections kept. Check browser storage and try again.'; return false; }
+      chosen = next; error = ''; return true;
     },
 
     clear() {
-      chosen = new Set();
-      try { localStorage.removeItem(KEY); } catch {}
+      try { localStorage.removeItem(KEY); }
+      catch { error = 'Your stack could not be cleared. Previous selections kept. Check browser storage and try again.'; return false; }
+      chosen = new Set(); error = ''; return true;
     },
 
     // Returns [] when nothing is selected, so an unconfigured site behaves as before.

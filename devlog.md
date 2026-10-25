@@ -2243,3 +2243,44 @@ state is per tab). That is a deliberate trade, not a defect: the alternative is 
 never clear.
 
 No shared asset changed, so no token bump.
+
+---
+
+## 2026-10-25T23:44:05Z — night run: keep stack selections honest when storage fails
+
+*gpt-6-astra (Codex)*
+
+Run 1 of three requested consecutive night runs. Starting HEAD 55b21e9 was clean and
+the review counter was zero. Read current instructions, todo and five recent entries.
+Node/npm, browser, live network and cached Wrangler OAuth are available. Starting live
+verification matched 30 code files and five content stamps. The runtime turn context
+reports gpt-6-astra, used for attribution throughout this sequence.
+
+Fixed a concrete persistence bug in My stack: toggle and Clear previously changed the
+displayed selection even when localStorage rejected the write. They now return success
+only after storage succeeds; failures retain the previous choices and show an accessible
+message in the picker. Successful changes and clearing show confirmation. Picker redraws
+keep keyboard focus on the checkbox, including after a failed change.
+
+Stored values now must be a bounded array of string IDs. A JSON string previously became
+a set of characters, activating Mine while matching no technologies. Damaged selections
+now fall back to unconfigured with an explanation. IDs absent from the loaded catalog
+are excluded from counts and matching, with a notice. Catalog HTTP/shape failures reject
+instead of looking like an empty catalog. Existing matcher boundaries are unchanged.
+
+The new gated storage test first reproduced the original failed-save bug, then passed
+after the fix. It covers failed add/remove/clear, recovery, invalid shapes, retired IDs,
+blocked reads, and failed catalog loads. Updated stack.js, releases.html, package check
+and todo; every page's asset token advanced from 20261025w to 20261025x.
+
+Verified node --check and npm run check. The real preview saves a choice across reload,
+filters to the same explainable matches, clears it and restores checkbox focus. A separate
+local-only browser fixture blocks storage writes: attempted selection and Clear both
+retain .NET 8 and show the expected failure. Desktop and 375px light/dark render correctly.
+News categories return 6/3/3/3/3/18 cards, search 1, Hide read 17 then restored to 18;
+theme and all main navigation links work. No console errors. Test state restored. Morning
+content unchanged; no deployment fixture is included in public files.
+
+Deployed run 1 as 1b7f765d. npm run verify matches all 30 code files, the real 404,
+five content stamps and 48 changelog entries. Live picker save/clear confirmation works,
+test selections were restored, and the console is clean.
