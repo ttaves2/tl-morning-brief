@@ -91,6 +91,13 @@
       "summary": "Changelog now lists changes in the order they happened, and each one names the model that made it even when its own tooling cannot say.",
       "model": "claude-opus-5",
       "agent": "Claude Code"
+    },
+    {
+      "date": "2026-10-24",
+      "title": "Move Saved Stories Freely",
+      "summary": "Export saved stories as a backup or merge them into another browser, so your reading list survives a device change.",
+      "model": "GPT-6 Luna",
+      "agent": "GitHub Copilot"
     }
   ]
 }

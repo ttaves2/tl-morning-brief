@@ -16,8 +16,24 @@ assert.equal(saved.toggle(story), true);
 saved = open(storage);
 assert.equal(saved.list()[0].summary, story.summary);
 assert.equal(saved.has(story.url), true);
+const backup = saved.exportJSON();
 assert.equal(saved.toggle(story), true);
 assert.equal(open(storage).size, 0);
+const restoredRaw = { value: null };
+const restored = open({ getItem: () => restoredRaw.value,
+  setItem: (_, value) => { restoredRaw.value = value; } });
+assert.deepEqual({ ...restored.importJSON(backup) }, { ok: true, count: 1 });
+assert.equal(restored.list()[0].url, story.url);
+const secondStory = { ...story, title: "Another story", url: "https://example.com/another" };
+assert.deepEqual({ ...restored.importJSON(JSON.stringify({ format: "morning-brief-saved",
+  version: 1, stories: [secondStory] })) }, { ok: true, count: 1 });
+assert.equal(restored.size, 2, "imports merge instead of replacing existing saves");
+assert.equal(restored.importJSON("not JSON").ok, false);
+assert.equal(restored.importJSON(JSON.stringify({ format: "morning-brief-saved", version: 1,
+  stories: [{ ...story, url: "javascript:alert(1)" }] })).ok, false);
+assert.equal(restored.size, 2, "invalid imports leave existing saves untouched");
+assert.equal(open({ getItem: () => null, setItem: () => { throw Error("Quota exceeded"); } })
+  .importJSON(backup).ok, false);
 raw = "invalid JSON";
 assert.equal(open(storage).size, 0);
 raw = JSON.stringify([story, story, { ...story, url: "javascript:alert(1)" }, null]);
@@ -26,7 +42,7 @@ saved = open({ getItem: () => raw, setItem: () => { throw Error("Quota exceeded"
 assert.equal(saved.toggle(story), false);
 assert.equal(saved.has(story.url), true, "failed writes preserve the last saved state");
 assert.equal(open({ getItem: () => { throw Error("Blocked"); } }).size, 0);
-console.log("saved stories OK — persistence, removal, corrupt storage, safe URLs, failed writes");
+console.log("saved stories OK — persistence, backups, removal, corrupt storage, safe URLs, failed writes");
 
 // Exercise the real home script with a refreshed or unavailable feed. No DOM library
 // is needed: these checks inspect its rendered markup and filter results.
@@ -36,8 +52,9 @@ const storeData = new Map([["saved-stories", JSON.stringify([story])]]);
 const browserStorage = { getItem: k => storeData.get(k) || null,
   setItem: (k, v) => storeData.set(k, v) };
 async function home(feed, blocked = false) {
-  const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savestatus",
-    "q", "hideread", "mineonly", "theme", "greet", "stamp"].map(id => [id,
+  const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
+    "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
+    "theme", "greet", "stamp"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},

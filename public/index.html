@@ -39,7 +39,12 @@
     <button class="pill" id="savedonly" aria-pressed="false">Saved (0)</button>
   </div>
 
-  <p class="sub" id="savedhint" hidden>Saved in this browser, including stories from earlier briefs. Category, search, Hide read and Mine still apply.</p>
+  <p class="sub" id="savedhint" hidden>Saved in this browser, including stories from earlier briefs. Export a JSON backup to move them to another browser.</p>
+  <div class="saved-tools" id="savedtools" role="toolbar" aria-label="Saved story tools" hidden>
+    <button class="pill" id="exportSaved" type="button">Export backup</button>
+    <button class="pill" id="importSaved" type="button" aria-controls="savedfile">Import backup</button>
+    <input id="savedfile" type="file" accept=".json,application/json" hidden>
+  </div>
   <p class="sub" id="savestatus" role="status"></p>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
@@ -135,6 +140,8 @@ function render() {
   }).join("");
   savedonly.textContent = `Saved (${saved.size})`;
   savedhint.hidden = !savedOnly;
+  savedtools.hidden = !savedOnly;
+  exportSaved.disabled = saved.size === 0;
   empty.textContent = savedOnly && !saved.size ? "No saved stories yet. Use Save on a news card to keep it for later." : "Nothing matches.";
   empty.hidden = list.length > 0;
 }
@@ -179,6 +186,28 @@ savedonly.onclick = () => {
   savedonly.setAttribute("aria-pressed", savedOnly);
   savestatus.textContent = "";
   render();
+};
+exportSaved.onclick = () => {
+  const url = URL.createObjectURL(new Blob([saved.exportJSON()], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `morning-brief-saved-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+importSaved.onclick = () => savedfile.click();
+savedfile.onchange = async () => {
+  const file = savedfile.files?.[0];
+  if (!file) return;
+  try {
+    const result = saved.importJSON(await file.text());
+    if (!result.ok) throw Error("Invalid backup or unavailable storage");
+    savestatus.textContent = `Added or updated ${result.count} saved ${result.count === 1 ? "story" : "stories"}.`;
+    render();
+  } catch {
+    savestatus.textContent = "Could not import that backup. It may be invalid or browser storage may be unavailable; nothing was changed.";
+  }
+  savedfile.value = "";
 };
 mineonly.onclick = () => {
   // Nothing picked yet? Send them where the picker lives rather than toggling a no-op.

@@ -523,3 +523,31 @@ Four problems found, all in **my** scaffolding rather than its work:
 Verified: `npm run check` passes, live changelog now leads with the Saved entry attributed
 to `gpt-6.1-sol`, Save/Saved/removal and snapshot-survives-empty-feed all work on the live
 site, no console errors. Test bookmark removed.
+
+---
+
+## 2026-10-24 — night run: portable saved stories
+
+*GPT-6 Luna (GitHub Copilot)*
+
+Built one feature: JSON backup and restore for saved news. Export from Saved downloads a
+versioned file; import validates the full snapshot, merges by URL without replacing
+unrelated saves, and leaves current data intact on malformed input or a storage failure.
+The controls appear only in Saved, and export is disabled when there is nothing to save.
+
+This lets readers move their saved list between browsers or keep an offline backup without
+an account, server or cross-device sync service.
+
+- `public/saved.js` — versioned export and validated, atomic import.
+- `public/index.html` and `public/style.css` — Saved-only backup controls and status.
+- `scripts/test-saved.mjs` — round-trip, merge, invalid data, unsafe URL and failed-write cases.
+- `todo.md` and `public/changelog.json` — completed idea and reader-facing history.
+
+Verified: `npm run check` passes (27 stories, 14 runtimes, 25 stack items, 14 changelog
+entries); focused Node tests cover the import/export contract. In the local browser, export
+produced the expected versioned JSON, import merged a second story, and an HTML-looking
+title rendered as text. The home-page filters, search, mark-read, theme toggle, all nav
+links, 375px layout and console were checked; no overflow or errors.
+
+Not deployed per Copilot coding-agent instructions. The live site was verified before this
+change, not after it; deployment and live verification remain outstanding after review.

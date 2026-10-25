@@ -28,8 +28,11 @@ nav a:hover{color:var(--fg);border-color:var(--line)}
 nav a[aria-current="page"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:600}
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+.saved-tools{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 18px}
+.saved-tools[hidden]{display:none}
 button.pill{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;
   padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+button.pill:disabled{opacity:.45;cursor:not-allowed}
 button.pill[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 input[type=search]{flex:1;min-width:180px;background:var(--card);color:var(--fg);border:1px solid var(--line);
   border-radius:8px;padding:7px 12px;font:inherit;font-size:.9rem}

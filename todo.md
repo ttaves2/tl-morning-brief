@@ -25,8 +25,6 @@ thought of itself. This list is a floor, not a ceiling.
 - Group cards by category on wide screens instead of one mixed grid.
 - Keyboard navigation: `j`/`k` between cards, `o`/Enter to open, already have `/`.
 - Collapse read stories into a count at the bottom rather than dimming in place.
-- Saved stories now survive feed refreshes in this browser. Consider export/import if
-  the owner needs a backup or wants to move the saved list to another browser.
 
 ### Follow-ups to "my stack"
 
@@ -137,3 +135,5 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   (angular.dev, devblogs.microsoft.com, vendor advisories) when replacing them.
 - `SecurityWeek` is in the seed as a homepage link, not a specific article. Replace it
   with a real article URL on the first morning run.
+- Saved-story JSON backup/import was added in the 2026-10-24 night run. Not deployed by
+  Copilot; deploy and verify it after review.
