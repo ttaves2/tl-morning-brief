@@ -87,7 +87,13 @@ agents take turns on this repo.
 
 Use the identifier **your own runtime reports for you** (`claude-opus-5`, `gpt-6.1-sol`,
 ...), not a family name
-and not a guess. `unknown model (<tool>)` is an acceptable answer; an invented id is not.
+and not a guess. If your runtime does not expose one — Codex, for instance, does not — **ask the person
+running you**: they picked the model and know its name. `unknown model (<tool>)` is the
+last resort, not the first; an invented id is never acceptable.
+
+Entries go at the **end** of `devlog.md` and the **end** of `changelog.json`. The page
+reverses them. Do not sort by date: dates are local to whoever ran and can move backwards
+between consecutive entries.
 
 `npm run check` fails when `devlog.md` and `changelog.json` have different entry counts,
 so the long and short histories cannot drift apart.

@@ -52,7 +52,11 @@
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
-  const entries = (d.entries || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  // Newest last in the file, newest first on the page. Deliberately NOT sorted by date:
+  // dates are local to whichever agent ran, so a run finishing at 21:50 one evening dates
+  // a day earlier than one finishing at 02:00 the next morning and would sort below it.
+  // Insertion order is the only truthful record of what happened when.
+  const entries = (d.entries || []).slice().reverse();
   const models = new Set(entries.map(e => e.model));
   stamp.textContent = `${entries.length} changes · ${models.size} model${models.size === 1 ? "" : "s"}`;
 

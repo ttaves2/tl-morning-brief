@@ -1,7 +1,11 @@
 # Devlog
 
-Append-only. Newest entry first. Every run adds one entry, and every entry names the model
-that made the change on the line below its heading.
+Append-only, oldest first: **add your entry at the end of this file.** Every run adds one
+entry, and every entry names the model that made the change on the line below its heading.
+
+Dates here are local to whoever ran, so they can go slightly backwards between entries.
+Position in the file, not the date, is the record of what happened when — which is why
+`/changelog.html` renders by position too.
 
 The short, public version of this file is `public/changelog.json`, rendered at
 `/changelog.html`. Both must be updated together — `npm run check` fails if the entry
@@ -11,7 +15,9 @@ counts disagree.
 
 ## 2026-10-24 — night run: save stories for later
 
-*unknown model (Codex)*
+*gpt-6.1-sol (Codex)* — recorded by that run as "unknown model (Codex)", which was the
+correct call with the information it had; corrected afterwards once the owner confirmed
+which model they had selected.
 
 Built one feature: Save on each news card and a Saved filter with a count. Saved
 snapshots retain title, summary, source, date and link after a story leaves the feed.
@@ -470,3 +476,50 @@ truncation. The count check costs less than a bad generator.
 
 Verified: `npm run check` passes (11 and 11), negative test confirms the drift check fires,
 all three pages at desktop and 375px, light and dark, nav consistent, no console errors.
+
+---
+
+## 2026-10-25 — review of the first non-Claude run
+
+*claude-opus-5 (Claude Code)*
+
+Reviewed the Codex/GPT-6.1 Sol night run (`db34967`). **The run itself was good.** It picked
+one item from `todo.md`, wrote a real test, left `news.json` alone, escaped every field it
+rendered, hardened the surrounding `localStorage` access, added keyboard focus handling and
+a live region, deployed, and verified. `npm run check` and `npm run verify` both pass and
+the live site matches local. Nothing was reverted.
+
+It also improved `verify-live.mjs` unprompted, comparing deployed page/script/style bytes
+against local files rather than only JSON stamps. That is a better check than the one I
+wrote.
+
+Four problems found, all in **my** scaffolding rather than its work:
+
+1. **The attribution rule produced "unknown model".** Codex does not expose a model id, so
+   the run took the honest fallback exactly as instructed and refused to infer one from
+   examples in the repo. Correct behaviour, useless outcome: the log could not say who did
+   the work. The prompts and `AGENTS.md` now say to **ask the person running you** before
+   falling back — they chose the model. That entry is corrected to `gpt-6.1-sol (Codex)`
+   on the owner's confirmation, with the original fallback noted inline.
+
+2. **The newest change displayed fourth on `/changelog.html`.** The page sorted by date,
+   and this run finished at 21:50 local, dating its entry a day *earlier* than entries
+   written at 02:00 the previous night. Dates are local to whichever agent ran, so they can
+   move backwards between consecutive entries and are not a safe sort key. The page now
+   renders by position in the file, which is the only truthful record of order.
+
+3. **`devlog.md` said "newest entry first" while every run, mine included, appended at the
+   end.** The instruction had been wrong since the first commit and the Codex run sensibly
+   followed the file over the sentence. Now one rule for both logs: append at the end, and
+   the page reverses. `changelog.json` was flipped to match.
+
+4. **The new byte comparison would misfire across machines.** It compared deployed bytes to
+   local bytes exactly, and a Windows checkout has CRLF where a Linux one has LF — so
+   verifying from a different machine than deployed would report every file as changed.
+   Now normalised before comparing. This mattered more than it looks: making the repo
+   multi-agent is what created the possibility of deploy and verify happening on different
+   platforms.
+
+Verified: `npm run check` passes, live changelog now leads with the Saved entry attributed
+to `gpt-6.1-sol`, Save/Saved/removal and snapshot-survives-empty-feed all work on the live
+site, no console errors. Test bookmark removed.

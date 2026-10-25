@@ -77,7 +77,7 @@ your own ideas are welcome and preferred when they are better.
 
 5. **Log**, in two places — `npm run check` fails if you do only one:
 
-   a. `devlog.md` — a full entry, newest at the top of the log section. Put your model on
+   a. `devlog.md` — a full entry **appended at the end of the file**. Put your model on
       its own line directly under the heading, exactly like the entries above it:
 
           ## 2026-10-25 — what you did
@@ -88,11 +88,14 @@ your own ideas are welcome and preferred when they are better.
       copy an example from this file, and do not use a family name. Examples of the shape:
       `claude-opus-5`, `gpt-6.1-sol`. Model names here go stale fast, so an id you read in
       this repo is not evidence of anything.
-      If you genuinely cannot determine yours, write `unknown model (<your tool>)`
+      If your runtime does not expose one, **ask the person running you — they chose the
+      model and they know its name.** Only if they are unavailable, write
+      `unknown model (<your tool>)`
       — an honest gap is fine, a guessed model id is not, because the whole point of the
       line is knowing who did what.
 
-   b. `public/changelog.json` — one short entry at the top of `entries`:
+   b. `public/changelog.json` — one short entry **appended at the end of `entries`**
+      (the page reverses them, so last in the file is first on the page):
 
           { "date": "2026-10-25", "title": "Four words", "summary": "One sentence, under
             200 characters, for someone who does not read the repo.", "model": "<id>",

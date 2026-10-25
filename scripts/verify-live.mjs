@@ -26,7 +26,12 @@ for (const path of ["/", "/releases.html", "/changelog.html", "/style.css", "/st
   if (!body.trim()) problems.push(`${path}: empty body`);
   if (path === "/" && !body.includes('id="grid"')) problems.push("/: home page markup missing");
   const file = path === "/" ? "index.html" : path.slice(1);
-  if (body !== readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8")) {
+  // Normalise line endings before comparing. The deployed bytes come from whichever
+  // machine ran the deploy, and a Windows checkout has CRLF where a Linux one has LF —
+  // without this, verifying from a different machine than deployed reports every file
+  // as changed. Compare content, not the platform that wrote it.
+  const lf = t => t.replace(/\r\n/g, "\n");
+  if (lf(body) !== lf(readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8"))) {
     problems.push(`${path}: live code differs from the local file`);
   }
 }

@@ -113,8 +113,12 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - Prompts are agent-neutral as of 2026-10-25 (Claude Code / ChatGPT-Codex / Copilot).
   `AGENTS.md` is the only real instruction file; `CLAUDE.md` and
   `.github/copilot-instructions.md` are pointers. Never fork content into them.
-  Untested in practice on ChatGPT and Copilot — the first run on each will probably
-  find something; write down what it was.
+  **Codex/GPT-6.1 Sol ran the night prompt successfully on 2026-10-24** (`db34967`): one
+  feature, a real test, correct scope, deployed and verified. Four scaffolding bugs it
+  exposed are fixed — see the 2026-10-25 review entry in `devlog.md`. The one worth
+  remembering: **Codex cannot report its own model id**, so if you are running there, say
+  which model you are in the prompt and the run will record it instead of "unknown model".
+  Copilot is still untested; write down whatever its first run trips on.
 
 - (Claude Code specific) The preview pane's console buffer is per preview session, not per tab: errors from an
   earlier broken load keep showing up after the fix and make working pages look broken.
