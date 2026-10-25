@@ -27,10 +27,16 @@ fair game, as long as it stays static.
 
 ## Shape
 
-    public/index.html   home page — news. Markup, CSS and JS inline, no build step
-    public/news.json    home page content, rewritten by the morning run
-    public/_headers     Cloudflare Pages cache rules
-    scripts/check.mjs   validates news.json; gates deploy
+    public/index.html     home page — news
+    public/releases.html  release radar — end-of-support dates, and the "my stack" picker
+    public/style.css      shared styles for both pages
+    public/stack.js       shared "my stack" matcher (localStorage, no network)
+    public/news.json      home page content, rewritten by the morning run
+    public/releases.json  radar content
+    public/stack.json     catalog of technologies that can be ticked as "mine"
+    public/_headers       Cloudflare Pages cache rules
+    scripts/check.mjs     validates every content file; gates deploy
+    scripts/test-stack.mjs  checks the matcher's keyword boundaries; gates deploy
     prompts/            the morning and night run prompts
     devlog.md           append-only log of every change
     todo.md             notes from one run to the next
@@ -39,7 +45,10 @@ fair game, as long as it stays static.
 
 - No framework, no bundler, no build step, no runtime npm dependencies.
 - Static files only. If a feature needs a server, it does not go here.
-- `npm run check` must pass before any deploy. `npm run deploy` enforces it.
+- `npm run check` must pass before any deploy. `npm run deploy` enforces it. It runs both
+  the content validator and the matcher test.
+- The "affects you" badge must always be explainable: its tooltip names the stack item
+  that matched. Never widen matching in a way that cannot be explained to the reader.
 - Every run ends in one commit on `main`, after the live site is verified. Reverting a bad
   run is `git revert <sha> && npm run deploy` — git is local only, so the deploy is what
   makes a revert real.

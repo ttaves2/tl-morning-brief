@@ -1,0 +1,35 @@
+{
+  "updated": "2026-10-24T20:00:00Z",
+  "items": [
+    { "id": "net10",    "label": ".NET 10",            "group": ".NET",    "match": ["net 10", "dotnet 10", "net10"] },
+    { "id": "net9",     "label": ".NET 9",             "group": ".NET",    "match": ["net 9", "dotnet 9"] },
+    { "id": "net8",     "label": ".NET 8",             "group": ".NET",    "match": ["net 8", "dotnet 8"] },
+    { "id": "aspnet",   "label": "ASP.NET Core",       "group": ".NET",    "match": ["asp.net core", "aspnet core", "kestrel"] },
+    { "id": "efcore",   "label": "EF Core",            "group": ".NET",    "match": ["ef core", "entity framework"] },
+    { "id": "blazor",   "label": "Blazor",             "group": ".NET",    "match": ["blazor"] },
+
+    { "id": "apim",     "label": "API Management",     "group": "Azure",   "match": ["api management", "apim"] },
+    { "id": "asb",      "label": "Service Bus",        "group": "Azure",   "match": ["service bus", "sbmp", "azure.messaging.servicebus"] },
+    { "id": "func",     "label": "Azure Functions",    "group": "Azure",   "match": ["azure functions", "in-process model", "isolated worker", "functions worker"] },
+    { "id": "afd",      "label": "Front Door",         "group": "Azure",   "match": ["front door"] },
+    { "id": "azwaf",    "label": "Azure WAF",          "group": "Azure",   "match": ["azure waf", "managed rule set", "web application firewall"] },
+
+    { "id": "ng22",     "label": "Angular 22",         "group": "Angular", "match": ["angular 22", "angular v22"] },
+    { "id": "ng21",     "label": "Angular 21",         "group": "Angular", "match": ["angular 21", "angular v21"] },
+    { "id": "ng20",     "label": "Angular 20",         "group": "Angular", "match": ["angular 20", "angular v20"] },
+
+    { "id": "node26",   "label": "Node 26",            "group": "Node",    "match": ["node 26", "node.js 26", "26.12"] },
+    { "id": "node24",   "label": "Node 24",            "group": "Node",    "match": ["node 24", "node.js 24", "24.22"] },
+    { "id": "node22",   "label": "Node 22",            "group": "Node",    "match": ["node 22", "node.js 22", "22.23"] },
+
+    { "id": "mcp",      "label": "MCP servers/clients","group": "AI",      "match": ["model context protocol", "mcp"] },
+    { "id": "foundry",  "label": "Azure AI Foundry",   "group": "AI",      "match": ["foundry"] },
+    { "id": "copstudio","label": "Copilot Studio",     "group": "AI",      "match": ["copilot studio"] },
+    { "id": "gpt4o",    "label": "gpt-4o / gpt-4.1",   "group": "AI",      "match": ["gpt-4o", "gpt-4.1"] },
+
+    { "id": "gitlab",   "label": "GitLab self-managed","group": "Infra",   "match": ["gitlab"] },
+    { "id": "php",      "label": "PHP",                "group": "Infra",   "match": ["php"] },
+    { "id": "java",     "label": "Java / GraalVM",     "group": "Infra",   "match": ["java", "graalvm"] },
+    { "id": "vpnfw",    "label": "Fortinet/Palo Alto/Citrix VPN", "group": "Infra", "match": ["fortinet", "palo alto", "citrix", "check point", "fortisiem"] }
+  ]
+}

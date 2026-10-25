@@ -7,6 +7,7 @@
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular and Node.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css">
+<script src="stack.js"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -40,6 +41,17 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
     <a href="releases.html" aria-current="page">Release radar</a>
   </nav>
 
+  <details class="picker" id="stack">
+    <summary id="picksum">My stack</summary>
+    <div class="body">
+      <p class="sub" style="margin:10px 0 0">Tick what you actually run. Stories and rows that
+      touch it get an <em>affects you</em> badge here and on the news page. Stored in this
+      browser only — nothing is sent anywhere.</p>
+      <div id="pickbody"></div>
+      <button class="pill" id="pickclear" style="margin-top:14px">Clear all</button>
+    </div>
+  </details>
+
   <div id="banner"></div>
   <div id="out"></div>
 
@@ -62,9 +74,11 @@ function left(d) {
 
 function card(r) {
   const l = left(daysLeft(r.eol));
+  const mine = Stack.hits(`${r.name} ${r.version} ${r.note || ""}`);
   return `<article class="rt">
     <div class="top">
       <span class="name">${esc(r.name)}</span>
+      ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
       <span class="ver">${esc(r.version)}</span>
       <span class="track">${esc(r.track)}</span>
       <span class="left ${l.cls}">${esc(l.text)}</span>
@@ -74,7 +88,10 @@ function card(r) {
   </article>`;
 }
 
-fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
+let data = null;
+const draw = () => { if (data) paint(data); };
+
+function paint(d) {
   const rt = (d.runtimes || []).slice().sort((a, b) => a.eol.localeCompare(b.eol));
   stamp.textContent = `${rt.length} runtimes · updated ${new Date(d.updated).toLocaleDateString()}`;
 
@@ -90,7 +107,33 @@ fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
     return rows.length ? `<h2 class="stack">${esc(label)}</h2>
       <div class="grid">${rows.map(card).join("")}</div>` : "";
   }).join("");
-}).catch(() => { stamp.textContent = "Could not load releases.json"; });
+}
+
+fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => { data = d; paint(d); }).catch(() => { stamp.textContent = "Could not load releases.json"; });
+
+function drawPicker() {
+  const groups = [...new Set(Stack.items.map(i => i.group))];
+  pickbody.innerHTML = groups.map(g => `<div class="pickgroup"><h3>${esc(g)}</h3><div>${
+    Stack.items.filter(i => i.group === g).map(i =>
+      `<label><input type="checkbox" value="${esc(i.id)}"${Stack.chosen.has(i.id) ? " checked" : ""}>${esc(i.label)}</label>`
+    ).join("")}</div></div>`).join("");
+  const n = Stack.chosen.size;
+  picksum.textContent = n ? `My stack — ${n} selected` : "My stack — pick what you run";
+}
+
+pickbody.addEventListener("change", e => {
+  Stack.toggle(e.target.value, e.target.checked);
+  drawPicker(); draw();
+});
+pickclear.onclick = () => { Stack.clear(); drawPicker(); draw(); };
+
+// Arriving from the news page's "Mine" button means they came here to pick. A hash
+// target scrolls a <details> into view but does not open it, so open it ourselves.
+if (location.hash === "#stack") stack.open = true;
+
+Stack.load().then(() => { drawPicker(); draw(); }).catch(() => {
+  pickbody.innerHTML = "<p class=\"sub\">Could not load stack.json</p>";
+});
 
 if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
 theme.onclick = () => {

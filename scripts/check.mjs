@@ -51,6 +51,26 @@ const veryOld = (rel.runtimes ?? []).filter(r => Date.parse(r.eol) < Date.now() 
 if (veryOld.length)
   errs.push(`releases: ${veryOld.map(r => r.name).join(", ")} expired over 6 months ago — drop or refresh`);
 
+// --- stack.json ------------------------------------------------------------
+const stack = load("stack.json");
+const ids = new Set();
+
+if (!Array.isArray(stack.items) || !stack.items.length) errs.push("stack.items: empty");
+
+for (const [i, it] of (stack.items ?? []).entries()) {
+  const at = `stack.items[${i}] ${it.id ?? "?"}`;
+  req(it, at, ["id", "label", "group"]);
+  if (ids.has(it.id)) errs.push(`${at}: duplicate id`);
+  ids.add(it.id);
+  if (!Array.isArray(it.match) || !it.match.length) errs.push(`${at}: needs at least one match keyword`);
+  // A one- or two-character keyword matches half the web. The badge is only trustworthy
+  // if every keyword is specific enough to be explainable.
+  for (const kw of it.match ?? []) {
+    if (typeof kw !== "string" || kw.trim().length < 3) errs.push(`${at}: keyword "${kw}" is too short to be safe`);
+    if (kw !== kw.toLowerCase()) errs.push(`${at}: keyword "${kw}" must be lowercase (matching is case-insensitive)`);
+  }
+}
+
 // ---------------------------------------------------------------------------
 if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
-console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes`);
+console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items`);

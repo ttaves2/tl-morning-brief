@@ -85,6 +85,25 @@ instructions for refreshing it.
 |---|---|---|
 | `public/news.json` | The home page stories | Steps 1–2 above — every run |
 | `public/releases.json` | Release radar: versions and end-of-support dates | See below — weekly is enough |
+| `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
+
+### Refreshing `public/stack.json`
+
+This is a catalog, not a feed. Leave it alone most days. Add an entry when a story you
+are filing is about something a developer would say they "run" and it is not already in
+the list — a service, runtime, framework, model or appliance. Do not add one-off CVE
+names, companies, or concepts.
+
+Keywords are the whole game, because a wrong one puts a false "affects you" badge on a
+story and the badge stops being trusted:
+
+- Lowercase, three characters minimum (`scripts/check.mjs` enforces both).
+- Specific enough that the word cannot appear innocently. `php` is fine because matching
+  is whole-word, so it will not fire on "PHPStorm"; `ai` or `go` would be a disaster.
+- Add the forms that actually appear in headlines: `net 10` and `dotnet 10`, not just one.
+
+After editing, run `node scripts/test-stack.mjs` and add a case to it for anything
+genuinely ambiguous. A badge nobody trusts is worse than no badge.
 
 ### Refreshing `public/releases.json`
 

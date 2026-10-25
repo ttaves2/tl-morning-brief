@@ -20,6 +20,16 @@ thought of itself. This list is a floor, not a ceiling.
 - Collapse read stories into a count at the bottom rather than dimming in place.
 - Star/save a story, with the saved set surviving the next morning's refresh.
 
+### Follow-ups to "my stack"
+
+- The picker lives on the radar page only. If it starts feeling buried, give it its own
+  page — but do not duplicate it onto the news page; one picker, one place.
+- `hits()` runs over every story on every render. Fine at 27 stories; if a morning run
+  ever ships hundreds, memoise per story url.
+- Possible next step: sort "affects you" stories to the top of the grid rather than only
+  badging them. Deliberately not done tonight — reordering the page by a heuristic is a
+  much bigger trust ask than adding a badge to it, and the badge should earn trust first.
+
 ### Now that there are five categories
 
 - The home page is one flat grid of 27 cards. At six or seven categories it will need
@@ -57,6 +67,15 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   server-side search, anything with a login or an API key.
 
 ## Known issues
+
+- **Do not write files containing backslashes through a shell heredoc.** They are eaten:
+  a regex character class `[...\]\]` arrives with one backslash too few and the file
+  is a syntax error. Python raw strings through the same path are mangled the same way.
+  Use the file-writing tool for those, and run `node --check <file>` on any new .js.
+  This cost a broken deploy's worth of debugging on 2026-10-24.
+- The stack catalog only covers what has appeared in the news so far. Expect gaps for
+  anything the owner runs that has not been in a story yet; add entries as they come up
+  rather than trying to enumerate a whole stack up front.
 
 - Two AI seed stories are single-source and marked "(unverified)" in their `source`
   field: the MCP SDK OAuth advisories and the "30% more code" study. The first morning

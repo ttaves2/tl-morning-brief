@@ -209,3 +209,55 @@ overflow — checked, since this was the change most likely to break the mobile 
 Verified: `npm run check` passes (27 stories, 14 runtimes). Category counts 6/5/4/6/6.
 Radar shows 5 groups, 14 rows, 6 banner items. Desktop and 375px, light and dark, no
 console errors. Live on https://mb.taveslabs.com and /releases.
+
+---
+
+## 2026-10-24 — night run: "My stack" / affects-you badges
+
+Nothing was broken and nothing was half-finished (the three open items in `todo.md` are
+all content, which belongs to the morning run), so this was a feature run. Picked the
+item `todo.md` has flagged as best-next twice: **Affects me?**
+
+The note on it warned "if it can be done without turning into a guessing game". Two
+decisions answer that:
+
+1. **Every match is explainable.** The badge's tooltip names the stack item that caused
+   it — "Matches your stack: .NET 8, Azure Functions". A badge the reader cannot account
+   for is worse than no badge, because it teaches them to ignore all of them.
+2. **No second vocabulary.** The catalog reuses the shape the radar already established
+   rather than inventing a parallel taxonomy.
+
+How it works: `public/stack.json` is a catalog of 25 things someone can say they run,
+each with hand-written keywords. `public/stack.js` matches them **on whole words only**
+and returns the labels that hit. Tick your stack in the picker on the radar page; matching
+stories and radar rows get an "affects you" badge on both pages, and the news page gains a
+"Mine" filter. Everything is localStorage — nothing is sent anywhere.
+
+With nothing ticked, `hits()` returns `[]` early and the site renders exactly as it did
+before. The feature is invisible until asked for.
+
+**`scripts/test-stack.mjs`** is the check, wired into `npm run check` so it gates deploy.
+Most of its cases are the dangerous direction — keywords that must NOT fire: `php` must
+not match "PHPStorm", `java` must not match "JavaScript". Both would have shipped as
+false positives without whole-word matching.
+
+### Two things went wrong, both caught before deploy
+
+- **`stack.js` shipped a broken regex and took both pages down with it.** Backslashes are
+  eaten when a file is written through a shell heredoc: `[.*+?^${}()|[\]\]` arrived as
+  `[.*+?^${}()|[\]\]`, which closes the character class early. Python raw strings through
+  the same path were mangled identically. **Write files containing backslashes with the
+  file-writing tool, not a shell heredoc** — and `node --check` on any new .js file is
+  cheap insurance. Noted in `todo.md`.
+- **Landing on `releases.html#stack` scrolled to the picker but left it collapsed** — a
+  hash target does not open a `<details>`. You would arrive at a closed box having just
+  asked for the picker. One line fixes it.
+
+Also worth recording: a stale console buffer made the fixed pages look broken, and a
+cached `releases.html` made a correct fix look like it had not worked. Verified both on a
+fresh tab and with a cache-busting query before believing either.
+
+Verified: `npm run check` passes (27 stories, 14 runtimes, 25 stack items, 13 matcher
+cases). On the live site: picker opens from the hash, selection carries across pages,
+3 badged stories with correct tooltips, Mine filter narrows 27 to 3, empty selection
+restores original behaviour, 375px and desktop, light and dark, no console errors.

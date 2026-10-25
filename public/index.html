@@ -7,6 +7,7 @@
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css">
+<script src="stack.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -32,22 +33,24 @@
     <button class="pill" data-cat="ai" aria-pressed="false">AI</button>
     <input type="search" id="q" placeholder="Filter&hellip;  (press /)" aria-label="Filter stories">
     <button class="pill" id="hideread" aria-pressed="false">Hide read</button>
+    <button class="pill" id="mineonly" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
   </div>
 
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
 
   <footer>
-    Updated each morning. Hover a date for the exact day.
+    Updated each morning. Hover a date for the exact day, or an <em>affects you</em> badge for why.
   </footer>
 </div>
 
 <script>
 const LABEL = {security:"Security", dotnet:".NET", angular:"Angular", azure:"Azure", ai:"AI"};
 const read = new Set(JSON.parse(localStorage.getItem("read") || "[]"));
-let stories = [], cat = "all", query = "", hideRead = false;
+let stories = [], cat = "all", query = "", hideRead = false, mineOnly = false;
 
 const saveRead = () => localStorage.setItem("read", JSON.stringify([...read].slice(-500)));
+const hits = s => Stack.hits(`${s.title} ${s.summary} ${s.source}`);
 const ago = d => {
   const days = Math.floor((Date.now() - Date.parse(d + "T12:00:00Z")) / 864e5);
   if (!Number.isFinite(days)) return d;
@@ -65,16 +68,23 @@ function render() {
   const list = stories.filter(s =>
     (cat === "all" || s.category === cat) &&
     (!hideRead || !read.has(s.url)) &&
+    (!mineOnly || hits(s).length) &&
     (!term || (s.title + " " + s.summary + " " + s.source).toLowerCase().includes(term)));
 
-  grid.innerHTML = list.map(s => `
+  grid.innerHTML = list.map(s => {
+    const mine = hits(s);
+    return `
     <article class="${read.has(s.url) ? "read" : ""}" data-url="${esc(s.url)}">
-      <span class="tag ${esc(s.category)}">${esc(LABEL[s.category] || s.category)}</span>
+      <div class="tagrow">
+        <span class="tag ${esc(s.category)}">${esc(LABEL[s.category] || s.category)}</span>
+        ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
+      </div>
       <h2><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h2>
       <p class="sum">${esc(s.summary)}</p>
       <div class="meta"><span>${esc(s.source)}</span><span title="${esc(s.published)}">${esc(ago(s.published))}</span>
         <button>${read.has(s.url) ? "unread" : "mark read"}</button></div>
-    </article>`).join("");
+    </article>`;
+  }).join("");
   empty.hidden = list.length > 0;
 }
 
@@ -99,6 +109,11 @@ document.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
 });
 q.oninput = e => { query = e.target.value; render(); };
 hideread.onclick = () => { hideRead = !hideRead; hideread.setAttribute("aria-pressed", hideRead); render(); };
+mineonly.onclick = () => {
+  // Nothing picked yet? Send them where the picker lives rather than toggling a no-op.
+  if (!Stack.active) return void (location.href = "releases.html#stack");
+  mineOnly = !mineOnly; mineonly.setAttribute("aria-pressed", mineOnly); render();
+};
 theme.onclick = () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next; localStorage.setItem("theme", next);
@@ -110,6 +125,8 @@ document.onkeydown = e => {
 if (localStorage.getItem("theme")) document.documentElement.dataset.theme = localStorage.getItem("theme");
 const h = new Date().getHours();
 greet.textContent = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+
+Stack.load().then(render).catch(() => {});
 
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];
