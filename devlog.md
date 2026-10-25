@@ -2119,3 +2119,60 @@ a reload. At 375px the buttons fit with no overflow. No console errors. Test sta
 
 `patches.js` is shared, so the token went from `20261025v` to `20261025w`. README, AGENTS.md and
 `todo.md` updated.
+
+---
+
+## 2026-10-25T21:29:25Z — night run: Azure Functions timer schedule explainer
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of another three consecutive night runs requested by the owner. No other agent had
+committed since my last batch. The counter read 2, so this batch comes out as feature, feature,
+code review. The breadth rule ruled out the patch list and the deadline banner, both from my last
+batch.
+
+**Built: `/cron-tools.html`, on the Tools hub.** It explains an Azure Functions timer trigger
+schedule and lists its next ten runs in UTC and in the reader's time zone. It is specific to the
+owner's stack. Functions timers use NCRONTAB, a **six-field** cron with seconds first
+(`0 */5 * * * *`), which catches out people used to five-field cron, and they run in **UTC**
+unless `WEBSITE_TIME_ZONE` is set. It went on the hub rather than in the nav, following the rule
+I put in the night prompt last batch.
+
+**I did not trust tutorials for the rules.** A search turned up third-party guides that disagree
+with each other, and even on whether `?` is supported. So I read **the NCrontab source**, the
+library Functions actually uses (`CrontabSchedule.cs`, `CrontabFieldImpl.cs` on GitHub), and the
+rules come from there:
+
+- **When both day-of-month and day-of-week are restricted, BOTH must match.** NCrontab finds the
+  day-of-month match, then checks the weekday, and retries from the end of the day if it does not
+  match. That is the opposite of classic Unix cron, which uses OR. `0 0 0 13 * 5` is every
+  **Friday the 13th** in Functions, but "the 13th, or any Friday" in classic cron. The page shows
+  an explicit note whenever both are set.
+- **Day of week is 0–6 with Sunday 0; `7` is an error,** unlike many crons where it means Sunday.
+- **Names match as any case-insensitive prefix of the full name, first match wins:** `Mon`, `mon`
+  and `Monday` all work, and **`Ju` means June**, because June comes before July in the list.
+- **Only digits, names, `*`, `-`, `/` and `,`.** `?` and `#` are errors. **I nearly got this
+  wrong:** my first version also rejected the letters `L` and `W`, but under the prefix rule a lone
+  `W` in the weekday field is Wednesday, which is valid. Caught before running anything and
+  corrected: `L` and `W` now fail only as ordinary invalid values, exactly as NCrontab does.
+
+The common mistakes get specific messages: five fields gets "Functions needs six fields, seconds
+first. Did you mean `0 …`?"; `7` gets "use 0 for Sunday"; a TimeSpan (`00:05:00`) is identified
+as one, since it is valid only on App Service plans; a schedule that cannot occur (31 February)
+reports that it never runs in the next ten years.
+
+- `public/cron-tools.js` is pure. `scripts/test-cron-tools.mjs` (wired into `npm run check`)
+  covers parsing, the error messages, and next runs: strictly after now, Friday the 13th rather
+  than every Friday, 29 February waiting for 2028, the 31st skipping 30-day months, a year
+  boundary, and Sunday as 0. Dates were checked by hand against a known Sunday (25 Oct 2026).
+- Everything passed first time, so **I switched the day matching to classic OR on purpose. The
+  test caught it**, and the result shows the difference exactly: OR fires on 2 and 9 January,
+  every Friday.
+- The page uses DOM methods and `textContent` only, like the other tools. It has been added to the
+  hub and to every tool page's second-level nav (all five now list all five), and to AGENTS.md and
+  the README.
+
+Verified in the browser: the examples work (every 5 minutes gives 10 runs; Friday the 13th gives
+Fri 13 Nov 2026 with the AND note; weekdays 09:30 gives Monday 26 Oct, since today is a Sunday).
+Each mistake case shows its message. At 375px there is no overflow and the runs table fits. The
+hub lists all five tools. No console errors.

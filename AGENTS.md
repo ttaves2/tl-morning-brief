@@ -37,6 +37,8 @@ fair game, as long as it stays static.
     public/time-tools.html timestamp converter with explicit units and UTC offsets
     public/time-tools.js exact millisecond conversion and strict date validation
     public/url-tools.html browser-only URL inspector, including ordered duplicate parameters
+    public/cron-tools.html Azure Functions timer (NCRONTAB) explainer and next runs, UTC and local
+    public/cron-tools.js  NCRONTAB rules as read from the NCrontab source: 6 fields, AND day matching
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)

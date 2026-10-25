@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timer schedules — Morning Brief</title>
+<meta name="description" content="Explain an Azure Functions timer trigger schedule (NCRONTAB) and list its next runs in UTC and your local time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025w">
+<script src="theme.js?v=20261025w"></script>
+<script src="cron-tools.js?v=20261025w"></script>
+<style>
+.cron-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.cron-input label{font-size:.9rem;font-weight:600}
+.cron-input input{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:10px;font:inherit;font-size:1rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.cron-input input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cron-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0;padding:0}
+.cron-fields div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.cron-fields dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cron-fields dd{margin:2px 0 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85rem;overflow-wrap:anywhere}
+.cron-runs{width:100%;border-collapse:collapse;font-size:.88rem}
+.cron-runs th,.cron-runs td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.cron-runs td{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem}
+.cron-warn{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;
+  padding:10px 14px;font-size:.88rem}
+.cron-warn[hidden]{display:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Timer schedules</h1><div class="sub">Azure Functions NCRONTAB, explained, with the next runs.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html">URL inspector</a><a href="cron-tools.html" aria-current="page">Timer schedules</a></nav>
+    <p class="tool-note">Six fields, <strong>seconds first</strong>: second minute hour day month day-of-week. Timers run in
+    <strong>UTC</strong> unless the app sets <code>WEBSITE_TIME_ZONE</code>. Your input stays in this tab.</p>
+
+    <form id="cronform">
+      <div class="cron-input"><label for="croninput">Schedule</label>
+        <input id="croninput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="200" placeholder="0 */5 * * * *"></div>
+      <div class="bar">
+        <button class="pill" type="submit">Explain</button>
+        <button class="pill" type="button" data-example="0 */5 * * * *">Every 5 minutes</button>
+        <button class="pill" type="button" data-example="0 30 9 * * Mon-Fri">Weekdays 09:30</button>
+        <button class="pill" type="button" data-example="0 0 0 13 * Fri">Friday the 13th</button>
+      </div>
+    </form>
+    <p class="tool-status" id="cronresult" role="status">Enter a schedule, or try an example.</p>
+    <p class="cron-warn" id="cronand" hidden></p>
+    <dl class="cron-fields" id="cronfields"></dl>
+    <div id="cronruns"></div>
+    <p class="tool-note">Rules follow the NCrontab library that Functions uses: day of week 0–6 with Sunday 0 (7 is an
+    error), month and day names by any prefix, and no <code>?</code>, <code>#</code> or <code>L</code>. When both day of month
+    and day of week are restricted, <strong>both</strong> must match.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("croninput"), result = document.getElementById("cronresult");
+const andNote = document.getElementById("cronand"), fieldList = document.getElementById("cronfields");
+const runBox = document.getElementById("cronruns");
+const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const localFormat = new Intl.DateTimeFormat(undefined, {weekday: "short", year: "numeric", month: "short", day: "numeric",
+  hour: "2-digit", minute: "2-digit", second: "2-digit"});
+const utcFormat = new Intl.DateTimeFormat(undefined, {weekday: "short", year: "numeric", month: "short", day: "numeric",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC", hour12: false});
+
+// DOM methods and textContent only, like the other tools: nothing typed here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function clearOutput() { fieldList.replaceChildren(); runBox.replaceChildren(); andNote.hidden = true; }
+
+// A field's values in words: "every value", or the list itself (shortened if long).
+function describe(values, f) {
+  if (values.length === f.max - f.min + 1) return "every value";
+  const names = f.names ? values.map(v => f.names[v - f.min].slice(0, 3)) : values.map(String);
+  return names.length > 12 ? `${names.slice(0, 12).join(", ")} … (${names.length})` : names.join(", ");
+}
+
+function explain() {
+  clearOutput();
+  let schedule;
+  try { schedule = CronTools.parse(input.value); }
+  catch (error) { report(error.message, true); return; }
+
+  for (const f of CronTools.FIELDS) {
+    const wrap = el("div");
+    wrap.append(el("dt", f.label), el("dd", describe(schedule.fields[f.key], f)));
+    fieldList.append(wrap);
+  }
+  if (schedule.restricted.day && schedule.restricted.dow) {
+    andNote.textContent = "Both day of month and day of week are set, so a run needs BOTH to match. Classic " +
+      "cron would fire on either; Azure Functions does not. If you meant “either”, use two functions.";
+    andNote.hidden = false;
+  }
+
+  const runs = CronTools.next(schedule, Date.now(), 10);
+  if (!runs.length) { report("This schedule never runs in the next ten years. Check the day and month together.", true); return; }
+  const table = el("table"); table.className = "cron-runs";
+  const head = el("tr"); head.append(el("th", "#"), el("th", "UTC (Functions default)"), el("th", `Your time · ${localZone}`));
+  table.append(head);
+  runs.forEach((t, i) => {
+    const row = el("tr");
+    row.append(el("td", String(i + 1)), el("td", utcFormat.format(t)), el("td", localFormat.format(t)));
+    table.append(row);
+  });
+  runBox.append(table);
+  report(`Valid. The next ${runs.length} run${runs.length === 1 ? "" : "s"}, in UTC and in your time zone.`);
+}
+
+document.getElementById("cronform").onsubmit = e => { e.preventDefault(); explain(); };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; explain(); });
+input.addEventListener("input", () => { clearOutput(); report("Choose Explain to update."); });
+</script>
+</body>
+</html>
