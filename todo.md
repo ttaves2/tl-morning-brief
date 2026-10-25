@@ -63,10 +63,13 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
-- **Retention defect found in review:** only statuses are stored. When an eight-week-old
-  archived story is pruned, its unresolved CVE disappears because the page rebuilds solely
-  from news + archive. Preserve safe story snapshots locally so open work survives pruning.
-  A failed archive fetch currently also hides those CVEs without warning. Fix together.
+- Retention is fixed: visiting the page stores validated snapshots in `patch-stories`,
+  alongside existing `patch-state` marks. Current stories supersede cached copies, including
+  corrections removing a CVE. Missing feeds show cached work with an incomplete-list notice.
+  Cache limit is 500 stories/2 MB: resolved history is evicted first; unresolved overflow
+  reports failure and preserves the old cache. Clearing site data removes both stores.
+- Cross-browser patch backup/export is still a separate idea. It was deferred in the
+  retention fix so the existing data-loss scenario could be finished and tested first.
 
 - It reads CVE ids from story titles and summaries, so it depends on the morning run naming
   them; `prompts/morning.md` now asks for that. A story that says "a critical flaw" without

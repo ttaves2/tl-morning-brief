@@ -10,6 +10,24 @@ window.Patches = (() => {
   const IS_CVE = /^CVE-\d{4}-\d{4,}$/;
   const STATES = ["patched", "na"];          // "open" is the absence of a mark
   const KEY = "patch-state";
+  const SNAPSHOTS = "patch-stories";
+  const LIMIT = 500;
+  const CATEGORIES = ["security", "dotnet", "angular", "azure", "ai"];
+  const ids = s => [...new Set(`${s.title} ${s.summary}`.match(CVE) || [])];
+  const realDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+    Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+
+  // Stored snapshots are user-controlled input, just like imported saved stories.
+  function snapshot(s) {
+    if (!s || typeof s !== "object" || !CATEGORIES.includes(s.category) || !realDate(s.published)) return null;
+    for (const [key, max] of [["title",1000], ["summary",8000], ["source",500], ["url",8192]])
+      if (typeof s[key] !== "string" || !s[key].trim() || s[key].length > max) return null;
+    try { if (new URL(s.url).protocol !== "https:") return null; } catch { return null; }
+    if (s.retired !== undefined && (!realDate(s.retired) || s.retired < s.published)) return null;
+    const clean = {category:s.category, title:s.title, summary:s.summary, source:s.source, url:s.url, published:s.published};
+    if (s.retired) clean.retired = s.retired;
+    return clean;
+  }
 
   // → [{ id, stories }], CVEs ordered by their newest story, newest first.
   function collect(stories) {
@@ -37,8 +55,46 @@ window.Patches = (() => {
           if (IS_CVE.test(id) && STATES.includes(state)) marks[id] = state;
     } catch {}   // a blocked or damaged store must not stop the page showing CVEs
 
+    let snapshots = [], damaged = false;
+    try {
+      const text = storage.getItem(SNAPSHOTS);
+      if (text) {
+        if (text.length > 2000000) throw Error("oversized snapshots");
+        const raw = JSON.parse(text);
+        if (raw.version !== 1 || !Array.isArray(raw.stories) || raw.stories.length > LIMIT) throw Error("unknown snapshots");
+        snapshots = raw.stories.map(snapshot).filter(s => s && ids(s).length);
+        damaged = snapshots.length !== raw.stories.length;
+      }
+    } catch { damaged = true; }
+
     return {
       get: id => marks[id] || "open",
+      sync(current) {
+        const live = (current || []).map(snapshot).filter(Boolean);
+        const urls = new Set(live.map(s => s.url));
+        const by = new Map(snapshots.map(s => [s.url, s]));
+        for (const s of live) {
+          // A corrected current story that no longer names a CVE supersedes its old copy.
+          if (ids(s).length) by.set(s.url, s); else by.delete(s.url);
+        }
+        const all = [...by.values()].sort((a,b) => b.published.localeCompare(a.published));
+        const pending = s => ids(s).some(id => !marks[id]);
+        const unresolved = all.filter(pending);
+        // Evict resolved history first. Never silently evict unresolved work to make room.
+        const next = [...unresolved, ...all.filter(s => !pending(s))].slice(0, LIMIT);
+        const stories = all.map(s => urls.has(s.url) ? s : {...s, localSnapshot:true});
+        let saved = false;
+        if (unresolved.length <= LIMIT) {
+          try {
+            const text = JSON.stringify({version:1, stories:next});
+            if (text.length > 2000000) throw Error("snapshots full");
+            storage.setItem(SNAPSHOTS, text);
+            snapshots = next;
+            saved = true;
+          } catch {} // keep the previous cache; current stories remain visible
+        }
+        return {stories, saved, damaged};
+      },
       set(id, state) {
         if (!IS_CVE.test(id) || !(state === "open" || STATES.includes(state))) return false;
         const next = { ...marks };

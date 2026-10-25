@@ -5,7 +5,9 @@ Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copi
 `public/news.json` and renders it; `public/releases.html` does the same with
 `public/releases.json` for end-of-support dates, with stack and date filters and an
 "Add to calendar" `.ics` export. `public/patches.html` lists every CVE the brief has mentioned and lets you mark each patched
-or not affected; open ones stay listed after their story leaves the front page.
+or not affected. Visiting it saves validated story snapshots locally, so open work stays
+listed even after a story leaves the archive. Feed failures show available snapshots and
+an explicit notice. These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the
 front page for eight weeks, grouped by week. `public/changelog.html` lists every change
 and which model made it. `public/json-tools.html` formats,

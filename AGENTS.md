@@ -43,7 +43,7 @@ fair game, as long as it stays static.
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
-    public/patches.js     CVE extraction from stories and per-CVE status that survives the daily refresh
+    public/patches.js     CVE extraction, per-CVE status and validated local story snapshots
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order

@@ -6,15 +6,17 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025p">
-<script src="theme.js?v=20261025p"></script>
-<script src="stack.js?v=20261025p"></script>
-<script src="patches.js?v=20261025p"></script>
+<link rel="stylesheet" href="style.css?v=20261025q">
+<script src="theme.js?v=20261025q"></script>
+<script src="stack.js?v=20261025q"></script>
+<script src="patches.js?v=20261025q"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
 .cve li{margin:2px 0}
 .cve li .meta{display:inline;font-size:.75rem;margin-left:6px}
+.cve a{color:var(--accent);overflow-wrap:anywhere}
+#patchload:empty{display:none}
 .cve.done{background:var(--bg)}
 .state{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--ok)}
 </style>
@@ -40,8 +42,8 @@
   </nav>
 
   <main id="main" tabindex="-1">
-  <p class="sub" style="margin:14px 0 0">Every CVE mentioned in the brief, live or archived. Mark the
-  ones you have dealt with; anything still open stays here after its story leaves the front page.</p>
+  <p class="sub" style="margin:14px 0 0">CVEs from the brief and this browser’s saved snapshots.
+  Visiting this page keeps a local copy, so open work stays here even after a story leaves the archive.</p>
 
   <div class="bar" role="group" aria-label="Show">
     <button class="pill" data-show="open" aria-pressed="true">Open</button>
@@ -50,11 +52,13 @@
     <button class="pill" data-show="all" aria-pressed="false">All</button>
   </div>
   <p class="sub" id="patchstatus" role="status"></p>
+  <p class="tool-status" id="patchload" role="status"></p>
   <div class="grid" id="out"></div>
   <p class="empty" id="empty" hidden></p>
   </main>
 
-  <footer>CVE ids are read from story titles and summaries. Your marks stay in this browser only.</footer>
+  <footer>CVE ids come from story titles and summaries. Marks and snapshots stay in this browser only.
+  Clearing site data removes them. Resolved history may be trimmed after 500 stories.</footer>
 </div>
 
 <script>
@@ -91,7 +95,7 @@ function card({ id, stories }) {
   for (const s of stories) {
     const li = el("li");
     li.append(el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title));
-    li.append(el("span", { className: "meta" }, `${s.source} · ${s.published}${s.retired ? " · archived" : ""}`));
+    li.append(el("span", { className: "meta" }, `${s.source} · ${s.published}${s.localSnapshot ? " · saved locally" : s.retired ? " · archived" : ""}`));
     list.append(li);
   }
   a.append(list);
@@ -120,7 +124,7 @@ function draw() {
   const visible = rows.filter(r => show === "all" || marks.get(r.id) === show);
   out.replaceChildren(...visible.map(card));
   empty.hidden = visible.length > 0;
-  empty.textContent = !rows.length ? "No CVEs in the current stories."
+  empty.textContent = !rows.length ? "No CVEs in the available stories or saved snapshots."
     : show === "open" ? "Nothing open. Every CVE in the brief is marked." : "Nothing here yet.";
 }
 
@@ -139,10 +143,25 @@ out.addEventListener("click", e => {
 });
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
 
-const get = f => fetch(`${f}?${Date.now()}`).then(r => r.json());
-Promise.all([get("news.json"), get("archive.json").catch(() => ({ stories: [] })), Stack.load().catch(() => null)])
-  .then(([news, archive]) => { rows = Patches.collect([...(news.stories || []), ...(archive.stories || [])]); draw(); })
-  .catch(() => { stamp.textContent = "Could not load the stories."; });
+const get = async f => {
+  const response = await fetch(`${f}?${Date.now()}`);
+  if (!response.ok) throw Error("Could not load " + f);
+  const data = await response.json();
+  if (!Array.isArray(data.stories)) throw Error("Invalid " + f);
+  return data.stories;
+};
+Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(results => {
+  const feeds = results.slice(0, 2);
+  const merged = marks.sync(feeds.flatMap(r => r.status === "fulfilled" ? r.value : []));
+  rows = Patches.collect(merged.stories);
+  draw();
+  const notices = [];
+  if (feeds.some(r => r.status === "rejected")) notices.push("Some stories could not load. Showing available stories and saved snapshots; this list may be incomplete.");
+  if (results[2].status === "rejected") notices.push("Stack matching is unavailable.");
+  if (merged.damaged) notices.push("Some saved snapshots could not be read and were ignored.");
+  if (!merged.saved) notices.push("Could not retain new snapshots: browser storage is blocked, full, or has too much unresolved work. Existing snapshots are still shown.");
+  document.getElementById("patchload").textContent = notices.join(" ");
+});
 </script>
 </body>
 </html>

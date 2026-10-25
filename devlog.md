@@ -1764,3 +1764,57 @@ its claims and warning; no console errors. All shared references advanced to 202
 Deployed sequence run 2 as f730ce39. npm run verify passes: 24 code files, the real 404
 and all five content stamps match (37 changelog entries). Live grids report display:grid
 with 14px gaps; the out-of-range JWT remains readable. No console errors.
+
+---
+
+## 2026-10-25T18:37:28Z — night run: preserve patch work after archive pruning
+
+*gpt-6.1-sol (Codex)*
+
+Run 3 of this three-run sequence. The review reset the counter to zero. Read the night
+prompt, current todo and recent history; shell/npm, browser, network and cached Wrangler
+login remain available after the successful second deployment.
+
+Fixed the review's patch-retention defect. Previously the page stored only marks and
+rebuilt from news + the eight-week archive. Pruning an unresolved story erased the row,
+contradicting the purpose of a persistent work list. Visiting the page now retains safe
+story snapshots in the separate patch-stories key; existing patch-state marks keep their
+format and survive unchanged. Current stories supersede cached versions by URL, including
+corrections that remove a CVE. Stories absent from both feeds are labelled saved locally.
+Patched/Not affected/Reopen still work on retained-only rows across reloads.
+
+Snapshots are untrusted on read: validate HTTPS URLs, real publication/retirement dates,
+category and bounded text fields, strip extra properties, and keep only stories naming
+CVEs. The cache holds up to 500 stories/2 MB. Resolved history makes room first; excess
+unresolved work or a failed write reports failure and preserves the previous cache.
+No unresolved snapshot is silently evicted. Nothing leaves the browser. This can retain
+only stories present when the page is visited, and clearing site data removes them.
+
+Feed loading now checks HTTP and array shape and settles each source independently.
+Available live stories and cached work render even when a feed fails, with an explicit
+incomplete-list notice. Failed storage and damaged snapshots also have honest notices;
+empty notices take no space. Snapshot links use the theme accent and wrap long titles.
+Cross-browser backups were considered and deferred so the concrete retention failure
+could be finished without adding an import/export workflow.
+
+Changed patches.js/html, extended the existing gated test, updated inventory/README/todo,
+and advanced every page's asset token to 20261025q. No morning content or schemas changed.
+
+Verified npm run check and node --check. Regression cases cover reload after both feeds
+prune a story, legacy marks, current corrections, snapshot labels, unsafe URLs, invalid
+dates/shape, corrupt envelopes, quota failures, unresolved overflow and resolved eviction.
+The initial capacity test incorrectly used one already-resolved CVE for all 501 rows;
+corrected it to distinct unresolved CVEs, then added the resolved-history counterpart.
+
+A separate local HTTP fixture proved the full browser flow: one test CVE is loaded, then
+removed from both feeds; it stays visible as saved locally. Patched and Reopen survive
+reloads. Both feeds then return deliberate 503s: the row still renders with the incomplete
+notice. Test data exists only on that loopback origin, never in public content. On the
+normal preview: 9 open CVEs, mark/reopen and reload work; desktop grids and 375px light/dark
+have readable links and no overflow. News counts 6/3/3/3/3/18, search 1, read/hide/unread,
+every nav destination and all three tool examples work. No unexpected console errors;
+the fixture's HTTP failures were intentional, and test marks/read state were restored.
+
+Deployed sequence run 3 as 87aa3faf. npm run verify passes: all 24 code files, the real
+404 and five content stamps match (38 changelog entries). Live patch list shows 9 open
+with snapshots saved, no feed/storage warnings and no console errors.

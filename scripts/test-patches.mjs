@@ -58,5 +58,51 @@ is(b.get("CVE-2026-1111"), "open", "blocked storage reads as all open");
 is(b.set("CVE-2026-1111", "patched"), false, "a failed write reports failure");
 is(b.get("CVE-2026-1111"), "open", "and does not pretend it stuck");
 
+// --- snapshots survive pruning, but never trust cached URLs or shape ------------------
+const memory = new Map();
+const storage = {getItem:k => memory.get(k) || null, setItem:(k,v) => memory.set(k,v)};
+const original = {category:'security', title:'Example CVE-2026-99999', summary:'A test-only fixture.',
+  source:'Fixture', url:'https://example.com/patch', published:'2026-10-20'};
+let cache = open(storage);
+is(cache.sync([original]).saved, true, 'initial visit retains snapshots');
+cache = open(storage);
+let retained = cache.sync([]);
+is(collect(retained.stories).map(r=>r.id), ['CVE-2026-99999'], 'open work survives removal from both feeds');
+is(retained.stories[0].localSnapshot, true, 'retained-only stories are identified');
+is(cache.set('CVE-2026-99999', 'patched'), true, 'retained CVEs can be resolved');
+is(open(storage).get('CVE-2026-99999'), 'patched', 'old mark format remains readable');
+is(cache.sync([{...original, summary:'Corrected current summary.'}]).stories[0].summary,
+  'Corrected current summary.', 'current feed overrides stale snapshot of the same URL');
+is(cache.sync([original]).stories[0].localSnapshot, undefined, 'live stories lose the snapshot label');
+is(cache.sync([{...original,title:'Correction: issue withdrawn',summary:'No CVE applies.'}]).stories.length,
+  0, 'current correction removing a CVE supersedes its cached version');
+
+const hostile = [original, {...original,url:'javascript:alert(1)'}, {...original,published:'2026-02-30'},
+  {...original,category:'invented'}, {...original,title:'x'.repeat(1001)}, {url:'https://example.com'}];
+memory.set('patch-stories', JSON.stringify({version:1,stories:hostile}));
+retained = open(storage).sync([]);
+is(retained.stories.length, 1, 'bad cache records are rejected');
+is(retained.damaged, true, 'discarded cache records are reported');
+is(retained.stories[0].url, original.url, 'only safe HTTPS links survive');
+const failing = open({getItem:storage.getItem, setItem:()=>{throw Error('quota');}});
+retained = failing.sync([{...original,url:'https://example.com/new'}]);
+is(retained.saved, false, 'failed snapshot write is reported');
+is(retained.stories.length, 2, 'failed persistence still shows old and current stories');
+
+const many = Array.from({length:501}, (_,i) => ({...original,title:`Fixture CVE-2026-${10000+i}`,url:`https://example.com/${i}`}));
+retained = open(storage).sync(many);
+is(retained.saved, false, 'capacity never silently discards unresolved work');
+is(open(storage).sync([]).stories[0].url, original.url, 'failed capacity update preserves previous snapshots');
+memory.set('patch-state', JSON.stringify(Object.fromEntries(many.map((_,i)=>[`CVE-2026-${10000+i}`,'patched']))));
+is(open(storage).sync(many).saved, true, 'resolved history can make room at capacity');
+is(JSON.parse(memory.get('patch-stories')).stories.length, 500, 'retained cache stays bounded');
+is(JSON.parse(memory.get('patch-stories')).stories.some(s=>s.url === original.url), true,
+  'unresolved story is retained when resolved history is trimmed');
+for (const corrupt of ['{broken', '{"version":9,"stories":[]}', 'null']) {
+  const recover = open({getItem:k=>k === 'patch-stories' ? corrupt : null, setItem(){}}).sync([original]);
+  is(recover.damaged, true, 'corrupt snapshot envelope is reported');
+  is(recover.stories.length, 1, 'corrupt snapshots cannot hide current work');
+}
+
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
-console.log("patch list OK — CVE extraction and grouping, persistence, hostile and blocked storage");
+console.log("patch list OK — CVE grouping, status migration, snapshots after pruning, corrections, unsafe storage and capacity");

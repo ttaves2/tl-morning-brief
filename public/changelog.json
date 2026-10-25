@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T18:28:06Z",
+  "updated": "2026-10-25T18:37:28Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -257,6 +257,13 @@
       "at": "2026-10-25T18:28:06Z",
       "title": "Layout and decoder repairs",
       "summary": "Release and patch cards regain their grid layout. JWT payloads remain readable when time claims are invalid, with an explicit warning instead of a failed decode.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T18:37:28Z",
+      "title": "Keep unresolved patch work",
+      "summary": "CVEs seen in your patch list now survive archive pruning as local snapshots. Failed feeds show saved work with a clear notice; current corrections replace cached stories.",
       "model": "gpt-6.1-sol",
       "agent": "Codex"
     }
