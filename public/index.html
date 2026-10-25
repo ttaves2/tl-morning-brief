@@ -6,12 +6,13 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET and Angular news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025m">
-<script src="stack.js?v=20261025m"></script>
-<script src="saved.js?v=20261025m"></script>
-<script src="deadlines.js?v=20261025m"></script>
-<script src="theme.js?v=20261025m"></script>
-<script src="story-groups.js?v=20261025m"></script>
+<link rel="stylesheet" href="style.css?v=20261025n">
+<script src="stack.js?v=20261025n"></script>
+<script src="saved.js?v=20261025n"></script>
+<script src="deadlines.js?v=20261025n"></script>
+<script src="theme.js?v=20261025n"></script>
+<script src="story-groups.js?v=20261025n"></script>
+<script src="freshness.js?v=20261025n"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -35,6 +36,7 @@
   </nav>
 
   <main id="main" tabindex="-1">
+  <p class="stale" id="stalenote" role="status" hidden></p>
 
   <div class="bar" role="toolbar" aria-label="Filters">
     <button class="pill" data-cat="all" aria-pressed="true">All</button>
@@ -317,6 +319,16 @@ if (window.Deadlines) Promise.all([Stack.load().catch(() => null), Deadlines.loa
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];
   fresh = freshFor(d.updated, stories.map(s => s.url));
+  // Say plainly when the daily refresh has stopped, instead of leaving it to a grey stamp.
+  // Named briefAge, not `fresh`: that name is already the "new since your last visit" set,
+  // and shadowing it here broke the whole page (caught by test-saved.mjs).
+  const briefAge = window.Freshness && Freshness.age(d.updated);
+  if (briefAge && briefAge.stale) {
+    const when = new Date(d.updated).toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short"});
+    stalenote.textContent = `This brief is ${briefAge.days === 1 ? "a day" : briefAge.days + " days"} old (last refreshed ${when}). ` +
+      "The daily refresh has not run since, so these stories may be out of date.";
+    stalenote.hidden = false;
+  }
   stamp.textContent = `${stories.length} stories · updated ${new Date(d.updated).toLocaleString()}`
     + (fresh.size ? ` · ${fresh.size} new since your last visit` : "");
   render();

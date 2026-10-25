@@ -56,7 +56,7 @@ let releases = { runtimes: [] };
 async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
-    "theme", "greet", "stamp", "letterkeys", "deadlines"].map(id => [id,
+    "theme", "greet", "stamp", "letterkeys", "deadlines", "stalenote"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},
@@ -76,6 +76,7 @@ async function home(feed, blocked = false) {
   vm.runInContext(readFileSync(new URL("../public/story-groups.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/saved.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(readFileSync(new URL("../public/freshness.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(homeScript, ctx);
   await new Promise(resolve => setImmediate(resolve));
   vm.runInContext("savedOnly = true; render()", ctx);
@@ -112,4 +113,15 @@ storeData.set("newset", JSON.stringify({ feed: "2026-10-25T00:00:00Z", urls: {} 
 const damagedVisit = await home({ updated: "2026-10-25T00:00:00Z", stories: [story] });
 assert.match(damagedVisit.elements.stamp.textContent, /1 stories/);
 assert.doesNotMatch(damagedVisit.elements.stamp.textContent, /Could not load/);
-console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage, deadline banner");
+// The stale-brief note. Its first version reused the name `fresh`, which is already the
+// "new since your last visit" set, and that broke the whole page. This checks the note appears
+// for an old feed, stays away for a fresh one, and does not take the stamp down with it.
+const threeDaysAgo = new Date(Date.now() - 3 * 864e5 - 36e5).toISOString().replace(/\.\d{3}Z$/, "Z");
+const staleFeed = await home({ updated: threeDaysAgo, stories: [story] });
+assert.equal(staleFeed.elements.stalenote.hidden, false, "a feed three days old shows the stale note");
+assert.match(staleFeed.elements.stalenote.textContent, /3 days old/);
+assert.match(staleFeed.elements.stamp.textContent, /1 stories/, "and the stamp still renders");
+const freshFeed = await home({ updated: new Date().toISOString(), stories: [story] });
+assert.notEqual(freshFeed.elements.stalenote.hidden, false, "a fresh feed shows no stale note");
+
+console.log("home saved view OK — refreshed feed, search, offline feed, blocked storage, deadline banner, stale-brief note");

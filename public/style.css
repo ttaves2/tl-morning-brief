@@ -124,6 +124,10 @@ details.picker .body{padding:0 16px 14px;border-top:1px solid var(--line)}
   border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--fg);font-size:.85rem}
 .deadlines:hover{border-color:var(--warn)}
 .deadlines[hidden]{display:none}
+/* Only shown when the daily refresh has missed a day. */
+.stale{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--card);
+  border:1px solid var(--line);border-left:3px solid var(--warn);font-size:.88rem}
+.stale[hidden]{display:none}
 .dl-count{font-weight:600;color:var(--warn)}
 .dl-items{color:var(--muted)}
 .dl-items b{color:var(--fg)}

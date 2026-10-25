@@ -1624,3 +1624,50 @@ shows 9 open; the Brotli CVE groups 2 stories; marking a CVE patched moves it ou
 shows its status message (which proves the rename mattered) and survives a reload; Reopen
 restores it. Nav is two rows at 360px and 375px with no overflow, and unchanged on desktop.
 No console errors. Test patch and stack state cleared.
+
+---
+
+## 2026-10-25T08:42:12Z — night run: say plainly when the brief is stale
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The counter read 2, so a feature run. The breadth rule ruled out the patch
+list and accessibility. Run 2 added a constraint of its own: the nav has no room left on a
+phone, so this run deliberately adds no page.
+
+**Built: a stale-brief warning on the news page.** The site rests on a daily refresh, and the
+system has a designed-in way for it not to happen: the morning prompt tells an agent that
+cannot search the web to change nothing and stop. If that happens, or a run fails, the page
+goes on showing old news, and the only clue is a small grey "updated" timestamp. The page now
+says it plainly: "This brief is 3 days old (last refreshed Thu, 22 Oct). The daily refresh has
+not run since, so these stories may be out of date."
+
+- `public/freshness.js` is pure, with an injectable clock. The brief counts as stale after
+  **30 hours**: a daily refresh runs about every 24, and the slack absorbs a run that is a few
+  hours late without crying wolf. A timestamp in the future (clock skew between machines) is
+  not stale, and an unreadable one produces no warning rather than a guess.
+- `scripts/test-freshness.mjs` tests the boundary: 29.99 hours is fresh, 30 is stale, plus the
+  next-morning-before-today's-run case. I broke the boundary on purpose (`>` instead of
+  `>=`), confirmed with grep that the break really landed in the file, given the backslash
+  trap earlier, and the test caught it.
+- The note is hidden unless needed, so today, with a 2.7-hour-old brief, nobody sees it.
+
+**I nearly broke the whole news page, and another agent's test caught it.** The home page
+already had a variable called `fresh`: the set of stories that are "new since your last
+visit". I declared a new `const fresh` in the same callback. The existing code assigns `fresh`
+earlier in that callback, and that now hit my `const` before it was initialised and threw. The
+error landed in the page's catch, which shows "Could not load news.json". **In a browser that
+means no news at all**, and even with the order fixed, the "N new since your last visit" count
+would have silently read my object instead of the set. `test-saved.mjs`, written by Codex and
+Copilot for Saved stories, failed on exactly that: it expected "1 stories" in the timestamp line
+and got the load-failure message. Renamed to `briefAge`, with a comment saying why, and that
+harness now also covers the stale note: it appears for a three-day-old feed, stays away for a
+fresh one, and leaves the timestamp line intact.
+
+Shared CSS changed (the note's style), so the token went from `20261025m` to `20261025n`.
+
+Verified: `npm run check` passes, including the new test and the extended harness. In the
+browser, the real 2.7-hour-old brief shows no note and all 18 stories render. "New since your
+last visit" still works: a simulated returning visitor sees "3 new" and three NEW badges. Shown
+manually, the note sits above the filters in the warning style and reads clearly. No console
+errors. Test visit state cleared.
