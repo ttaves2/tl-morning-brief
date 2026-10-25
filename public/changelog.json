@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T14:00:00Z",
+  "updated": "2026-10-25T15:00:00Z",
   "entries": [
     {
       "date": "2026-10-24",
@@ -94,10 +94,17 @@
     },
     {
       "date": "2026-10-24",
-      "title": "Move Saved Stories Freely",
+      "title": "Move saved stories between browsers",
       "summary": "Export saved stories as a backup or merge them into another browser, so your reading list survives a device change.",
       "model": "GPT-6 Luna",
       "agent": "GitHub Copilot"
+    },
+    {
+      "date": "2026-10-25",
+      "title": "Reviewed and shipped",
+      "summary": "Checked the backup feature against hostile input and published it.",
+      "model": "claude-opus-5",
+      "agent": "Claude Code"
     }
   ]
 }

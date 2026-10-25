@@ -68,6 +68,21 @@ fair game, as long as it stays static.
 - Same visual language everywhere: the existing CSS variables, cards, pills, and the
   light/dark handling.
 
+### Shared assets are cache-busted by hand
+
+`style.css`, `stack.js` and `saved.js` are referenced with a `?v=<token>` query on every
+page. This is a **workaround**, not a design choice: the custom domain's zone rewrites
+`Cache-Control` for `.css` and `.js` to a 4-hour `max-age` and overrides `public/_headers`,
+so without it a returning visitor runs yesterday's script against today's HTML. That is not
+theoretical — it shipped a broken Export button on 2026-10-25.
+
+**If you change any of those three files, bump the token on all three pages in the same
+commit.** Use the date plus a letter, e.g. `20261026a`. `npm run check` fails if the pages
+disagree or a reference has no token.
+
+Once the owner sets Browser Cache TTL to "Respect Existing Headers" (see `todo.md`), this
+can be deleted — `_headers` already says `no-cache` and `pages.dev` honours it.
+
 ## Division of labour
 
 - **Morning run** owns content: the JSON files listed in `prompts/morning.md`. No code.

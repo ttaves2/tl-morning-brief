@@ -11,6 +11,10 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
   Fix: Cloudflare dashboard > taveslabs.com > Caching > Configuration > **Browser Cache TTL
   = "Respect Existing Headers"**. Proof it is the zone and not the repo:
   `morning-brief-25w.pages.dev` serves the same files with `no-cache`.
+  **This stopped being theoretical on 2026-10-25:** the Saved export/import feature shipped
+  and returning visitors got the new HTML with a 4-hour-old `saved.js`, so the Export
+  button threw. Worked around with a `?v=` token on every shared asset reference, which
+  `npm run check` now enforces. Change the setting and the workaround can be deleted.
   Until it is changed, do not conclude a deploy failed just because a CSS or JS change is
   not visible on the custom domain — check `.pages.dev` or a cache-busted URL first.
 
@@ -61,6 +65,12 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   server-side search, anything with a login or an API key.
 
 ## Known issues
+
+- Cosmetic, not user-reachable: if `saved.toggle()` is called with a story that is not in
+  the feed or the saved set, the home page reports "browser storage may be full or
+  unavailable", which is the wrong reason. Only reachable by scripting the page before the
+  feed loads, since cards do not exist until then. Fix it if you are in `index.html`
+  anyway; it is not worth a run of its own.
 
 - **Do not write files containing backslashes through a shell heredoc.** They are eaten:
   a regex character class `[...\]\]` arrives with one backslash too few and the file

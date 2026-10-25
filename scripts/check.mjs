@@ -91,6 +91,23 @@ if (headings !== (log.entries?.length ?? 0)) {
   errs.push(`devlog.md has ${headings} entries but changelog.json has ${log.entries?.length ?? 0} — every devlog entry needs a one-line changelog entry (and vice versa)`);
 }
 
+// --- cache-busting token ---------------------------------------------------
+// The custom domain's zone rewrites Cache-Control for .css and .js to a 4-hour
+// max-age, overriding public/_headers, so a returning visitor can run yesterday's
+// script against today's HTML. The ?v= token on every shared asset is the workaround.
+// It only works if every page carries the SAME token, so a page missed during a bump
+// is exactly the silent breakage this guards against. See todo.md ("Browser Cache TTL").
+const pages = ["index.html", "releases.html", "changelog.html"];
+const tokens = new Set();
+for (const page of pages) {
+  const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+  for (const m of html.matchAll(/(?:src|href)="(style\.css|stack\.js|saved\.js)(\?v=([^"]*))?"/g)) {
+    if (!m[2]) errs.push(`${page}: ${m[1]} is referenced without a ?v= token`);
+    else tokens.add(m[3]);
+  }
+}
+if (tokens.size > 1) errs.push(`pages disagree on the cache-busting token: ${[...tokens].join(", ")} — bump them together`);
+
 // ---------------------------------------------------------------------------
 if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
 console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items, changelog: ${log.entries.length} entries`);

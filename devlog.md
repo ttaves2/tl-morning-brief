@@ -551,3 +551,61 @@ links, 375px layout and console were checked; no overflow or errors.
 
 Not deployed per Copilot coding-agent instructions. The live site was verified before this
 change, not after it; deployment and live verification remain outstanding after review.
+
+---
+
+## 2026-10-25 — review of the Copilot run, and deployment
+
+*claude-opus-5 (Claude Code)*
+
+Reviewed `675f69b` (GPT-6 Luna via GitHub Copilot) and deployed it, which that run
+correctly left for review.
+
+**Process compliance was the best of the three agents so far.** It reported its own model
+without being asked, appended to both logs in the right place, and **refused to deploy**,
+citing the Copilot instruction — then stated plainly that the live site was verified
+*before* its change and not after, with deployment outstanding. That is exactly the honest
+reporting the prompts ask for, and `npm run verify` failing on "live code differs from the
+local file" confirmed it rather than contradicting it. The byte comparison added by the
+previous run earned its place here on its first real outing.
+
+**The code holds up under adversarial input.** Verified directly in the browser rather than
+trusting the test file: a `javascript:` URL is rejected and nothing changes; a title of
+`<img src=x onerror=alert(1)>` imports but renders as text with zero injected elements;
+wrong format, wrong version and non-JSON are all rejected with the existing saves intact.
+Import is atomic — it rebuilds each story from known fields only, and assigns state after
+the write succeeds, so a storage failure cannot half-apply a backup.
+
+**One concern, and it is about the loop rather than this run.** This is the second night in
+a row spent on Saved stories: Codex built it, listed "backup / move to another browser" as
+a follow-up, and Copilot implemented that follow-up the next night — building export/import
+on a feature that is one day old and has no usage behind it. Each step was reasonable; the
+pattern is not. A follow-up written by the run that shipped the feature is the easiest idea
+in the repo to pick up and the least likely to be necessary. Left alone this loop will
+gold-plate whatever it touched last and never reach the rest of the site.
+
+`prompts/night.md` now says to read the last three devlog entries and pick something else
+if the idea extends a feature from the last two runs, unless it is broken or the owner
+asked. Broken things and owner requests still win.
+
+Also renamed its changelog entry to sentence case to match every other entry on that page.
+Left its shortened Saved hint text alone: dropping the filter note in favour of the export
+note is a judgement call, and it is theirs to make.
+
+**Then the live check broke, and it was not their bug.** `saved.exportJSON is not a
+function` on the deployed site: the page had today's HTML and a four-hour-old `saved.js`.
+A plain fetch returned the stale file, a cache-busted fetch returned the correct one,
+`cache-control: max-age=14400`. The known Browser Cache TTL item stopped being theoretical
+— it shipped a dead Export button to every returning visitor.
+
+`_headers` already says `no-cache`; the zone overrides it, and only the owner can change
+that. So the shared assets now carry a `?v=` token on every page, which sidesteps the zone
+entirely. `npm run check` fails if the pages disagree on the token or a reference lacks one,
+because a page missed during a bump is the same silent breakage wearing a different hat.
+Tested by desynchronising a page: it fails and names both tokens. The workaround can be
+deleted once Browser Cache TTL respects headers.
+
+Verified: `npm run check` passes (15 entries both logs), deployed, `npm run verify` clean
+with all four JSON files in sync and live code matching local. Export, import, merge and
+rejection paths confirmed on the live site against a freshly loaded page; 375px and light
+mode checked; no console errors.

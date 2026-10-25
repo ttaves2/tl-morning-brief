@@ -34,6 +34,14 @@ your own ideas are welcome and preferred when they are better.
    big idea tonight, ship the first usable slice of it and write the rest into `todo.md` —
    a half-built page is fine as long as it works and is linked; a broken one is not.
 
+   **Prefer breadth over depth.** Before you commit to an idea, read the last three
+   `devlog.md` entries. If your idea extends a feature that was built in the last two
+   runs, pick something else — unless it is actually broken, or the owner asked for it.
+   A backlog "follow-up" written by the run that shipped the feature is the easiest idea
+   in the repo to pick up and the least likely to have been proven necessary: nobody has
+   used the thing yet. Left alone, this loop gold-plates whatever it touched last and
+   never covers the rest of the site. Broken things and owner requests always win.
+
    **Every few runs, build something bigger than a tweak.** If the last three devlog entries
    are all small polish, pick a feature or a page this time. Check `devlog.md` to see.
 
@@ -48,6 +56,9 @@ your own ideas are welcome and preferred when they are better.
      pick something else.)
    - Everything must work when served as plain files from Cloudflare Pages.
    - `npm run check` must pass.
+   - If you change `style.css`, `stack.js` or `saved.js`, **bump the `?v=` token on all
+     three pages in the same commit** — see `AGENTS.md`. Skipping it ships a page whose
+     HTML and script are from different days.
 
    Conventions — follow them so the site stays one site:
    - Match the existing look: vanilla JS, the same CSS variables, light/dark via
