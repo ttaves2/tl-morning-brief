@@ -13,7 +13,7 @@ an explicit notice. These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the
 front page for eight weeks, grouped by published or retired week, with category/search/stack
 filters and Save buttons. `public/changelog.html` lists every change
-and which model made it. `public/json-tools.html` formats,
+and which model made it, marking entries new since your last visit. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English

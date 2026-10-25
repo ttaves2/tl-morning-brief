@@ -61,6 +61,7 @@ fair game, as long as it stays static.
     public/stack.json     catalog of technologies that can be ticked as "mine"
     public/changelog.html what changed and which model changed it
     public/changelog.json short public history; the long one is devlog.md
+    public/changelog-seen.js marks changelog entries new since this browser's last visit
     public/_headers       Cloudflare Pages cache rules
     scripts/check.mjs     validates every content file; gates deploy
     scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`

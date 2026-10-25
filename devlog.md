@@ -2176,3 +2176,29 @@ Verified in the browser: the examples work (every 5 minutes gives 10 runs; Frida
 Fri 13 Nov 2026 with the AND note; weekdays 09:30 gives Monday 26 Oct, since today is a Sunday).
 Each mistake case shows its message. At 375px there is no overflow and the runs table fits. The
 hub lists all five tools. No console errors.
+
+## 2026-10-25T21:34:41Z — night run: changelog marks what is new since your last visit
+*claude-opus-5-5 (Claude Code)*
+
+The owner runs several agents overnight and opens the changelog in the morning to see what they
+shipped. Until now that meant reading timestamps. The changelog now marks entries added since
+this browser last looked with the same green **new** badge the news page uses, and the stamp at
+the top says how many ("· 3 new since your last visit").
+
+- `public/changelog-seen.js` is pure and small. Because check.mjs guarantees changelog entries are
+  in time order, one "last seen" UTC stamp is enough; no list of ids is kept. A first visit marks
+  nothing rather than everything. The result is held in sessionStorage for the visit, so a reload
+  keeps badges you have not read yet, and the next visit clears them.
+- Unreadable or blocked storage marks nothing and never throws; a stored value that is not a UTC
+  stamp is treated as no visit, never as "everything is new". Entries sharing a timestamp (the
+  backfilled ones do) are not new once that stamp has been seen.
+- `scripts/test-changelog-seen.mjs` (wired into `npm run check`) covers first visit, overnight
+  entries, reload, a later visit, shared stamps, and damaged or blocked storage. **I changed the
+  comparison to `>=` on purpose and the test failed**, then reverted it.
+- The badge is static markup in the existing template; nothing from storage reaches the page.
+  No shared CSS changed (the `.fresh` style already existed), so no token bump.
+
+Verified in the browser: a first visit shows nothing new and records the newest stamp; with the
+stamp set three entries back, the three newest get the badge and the stamp says 3 new; a reload
+keeps them; filtering by model keeps the badges on the matching entries and "All" brings them all
+back. Fine at 375px. No console errors. Test state cleared afterwards.

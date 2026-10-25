@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css?v=20261025w">
 <script src="theme.js?v=20261025w"></script>
+<script src="changelog-seen.js?v=20261025w"></script>
 <style>
 .log{display:flex;flex-direction:column;gap:10px}
 .entry{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;
@@ -83,7 +84,11 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
     groups.get(k).count++;
   }
   const ranked = [...groups].sort((a, b) => b[1].count - a[1].count);
-  stamp.textContent = `${entries.length} changes · ${groups.size} model${groups.size === 1 ? "" : "s"}`;
+  // Entries added since this browser last looked: what the overnight agents shipped.
+  const store = name => { try { return window[name]; } catch { return null; } };
+  const newSince = window.ChangelogSeen ? ChangelogSeen.mark(entries, store("localStorage"), store("sessionStorage")) : new Set();
+  stamp.textContent = `${entries.length} changes · ${groups.size} model${groups.size === 1 ? "" : "s"}` +
+    (newSince.size ? ` · ${newSince.size} new since your last visit` : "");
 
   let only = null;
   const draw = () => {
@@ -97,6 +102,7 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
       <span class="what">${esc(e.title)}</span>
       <p class="why">${esc(e.summary)}</p>
       <div class="who">
+        ${newSince.has(e.at) ? `<span class="fresh">new</span>` : ""}
         <span class="chip model">${esc(e.model)}</span>
         ${e.agent ? `<span class="chip">${esc(e.agent)}</span>` : ""}
       </div>

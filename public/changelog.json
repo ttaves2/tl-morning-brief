@@ -315,6 +315,13 @@
       "summary": "A new tool explains Azure Functions timer schedules and lists when they will next run, catching the usual mistakes such as five fields or Sunday as 7.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-25T21:34:41Z",
+      "title": "New since your last visit",
+      "summary": "The changelog now marks the changes made since you last looked, so after a night of agent runs you can see at a glance what shipped.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }
