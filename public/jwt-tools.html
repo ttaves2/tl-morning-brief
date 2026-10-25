@@ -6,10 +6,10 @@
 <title>JWT decoder — Morning Brief</title>
 <meta name="description" content="Decode a JWT in your browser: header, claims and expiry in plain words. Nothing leaves the tab.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025o">
-<script src="theme.js?v=20261025o"></script>
-<script src="json-tools.js?v=20261025o"></script>
-<script src="jwt-tools.js?v=20261025o"></script>
+<link rel="stylesheet" href="style.css?v=20261025p">
+<script src="theme.js?v=20261025p"></script>
+<script src="json-tools.js?v=20261025p"></script>
+<script src="jwt-tools.js?v=20261025p"></script>
 <style>
 #token{min-height:120px}
 .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;
@@ -18,6 +18,7 @@
 .verdict[data-status="active"]::before{background:var(--ok)}
 .verdict[data-status="expired"]::before{background:var(--sec)}
 .verdict[data-status="not-yet-valid"]::before{background:var(--warn)}
+.verdict[data-status="invalid-time"]::before{background:var(--warn)}
 .warnings{margin:14px 0 0;padding:10px 14px 10px 30px;background:var(--card);border:1px solid var(--line);
   border-left:3px solid var(--warn);border-radius:10px;font-size:.88rem}
 .warnings li+li{margin-top:4px}
@@ -90,12 +91,15 @@ function el(tag, props = {}, text) {
   return node;
 }
 function report(message, error = false) { status.textContent = message; status.dataset.error = String(error); }
-const STATUS = {active: "Active", expired: "Expired", "not-yet-valid": "Not yet valid", "no-expiry": "No expiry"};
+const STATUS = {active: "Active", expired: "Expired", "not-yet-valid": "Not yet valid", "no-expiry": "No expiry", "invalid-time": "Time claims unreadable"};
 const local = iso => new Date(iso).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "medium"});
 
 function valueCell(claim, value, timeRow) {
   const td = el("span", {className: "v"});
-  if (timeRow && !timeRow.invalid) {
+  if (timeRow?.invalid) {
+    td.append(el("code", {}, typeof value === "string" ? value : JSON.stringify(value)));
+    td.append(el("span", {className: "when"}, "Not a supported numeric timestamp."));
+  } else if (timeRow) {
     td.append(el("code", {}, String(value)));
     td.append(el("span", {className: "when"}, `${local(timeRow.iso)} · ${timeRow.relative}`));
   } else if (Array.isArray(value) && value.every(v => typeof v !== "object")) {

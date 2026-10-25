@@ -72,7 +72,14 @@ assert.equal(times({exp: NOW + 100, nbf: NOW + 1}, NOW).status, 'not-yet-valid',
 assert.equal(times({exp: NOW + 100, nbf: NOW}, NOW).status, 'active', 'nbf equal to now is valid');
 assert.equal(times({sub: 'x'}, NOW).status, 'no-expiry');
 same(times({exp: '1800003600'}, NOW).rows[0], {claim: 'exp', label: 'Expires', invalid: true}, 'a string exp is shown as invalid, not silently coerced');
-assert.equal(times({exp: '1800003600'}, NOW).status, 'no-expiry');
+assert.equal(times({exp: '1800003600'}, NOW).status, 'invalid-time');
+for (const claim of ['exp', 'nbf', 'iat', 'auth_time']) {
+  for (const value of [1e100, -1e100, Infinity, null, '1800003600']) {
+    const invalid = times({exp: NOW + 60, [claim]: value}, NOW);
+    assert.equal(invalid.status, 'invalid-time');
+    assert.ok(invalid.rows.find(row => row.claim === claim).invalid);
+  }
+}
 
 // --- warnings ------------------------------------------------------------------------
 const w = (h, p, sig = 'sig') => warnings(decode(`${b64(h)}.${b64(p)}.${sig}`), NOW);
@@ -85,6 +92,8 @@ assert.match(w({alg: 'RS256'}, {exp: NOW + 60}, '')[0], /signature part is empty
 assert.match(w({alg: 'RS256'}, {exp: NOW - 1})[0], /Expired/);
 assert.match(w({alg: 'RS256'}, {exp: NOW + 60, nbf: NOW + 30})[0], /Not yet valid/);
 assert.match(w({alg: 'RS256'}, {sub: 'x'})[0], /never expires/);
+assert.match(w({alg: 'RS256'}, {exp: 1e100})[0], /validity window is unknown/);
+assert.ok(!w({alg: 'RS256'}, {exp: 'bad'}).some(text => /never expires/.test(text)));
 
 // --- meanings ------------------------------------------------------------------------
 assert.match(meaning('aud'), /Audience/);

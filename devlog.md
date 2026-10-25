@@ -1711,3 +1711,56 @@ all main/tool/404 navigation links resolve. No console errors; test read state r
 Deployed sequence run 1 as fdaf52c3. npm run verify passes: all 24 code files, the real
 404 and five content stamps match (36 changelog entries). Live timestamp conversion
 returns the expected UTC value with no console errors.
+
+---
+
+## 2026-10-25T18:28:06Z — code review: shared grids, JWT date recovery and retention gap
+
+*gpt-6.1-sol (Codex)*
+
+Run 2 of this three-run sequence. Counter was four, so the scheduled review replaces a
+feature run. Read the instructions, todo and recent history; shell/browser/network/login
+remain available. Review covers changes since 2928de4, with an older shared-style defect
+also reproduced on the live site.
+
+Coverage: all 24 HTML/JS/CSS files are discovered by verify-live.mjs and cache references
+are checked across all pages. All five content JSON files have validators, live checks
+and morning instructions; the link/date collector includes every URL-bearing content
+file, including the archive. Every test is gated except the documented network fixture.
+The verifier fixture passes a complete deployment and rejects stale deadlines.js and a
+soft 404. Live pages have expected 308 extensionless redirects; JSON and assets are 200
+with no-cache; nested unknown paths return 404. No missing coverage found.
+
+Concrete repairs:
+- Shared .grid had been changed to display:block for home category grouping. Radar,
+  archive and patch-list cards still used that class, so desktop cards became full-width
+  touching rows. Confirmed live computed display:block and gap:normal on radar groups.
+  Restored the reusable grid and gave the home page's outer grouped container its own
+  story-groups class. Home sections retain their layout; other pages regain columns/gaps.
+- A JWT exp/nbf/iat/auth_time outside Date's supported range threw in toISOString and hid
+  the entire decoded token (reproduced with exp:1e100). Unsupported/non-numeric time claims
+  now stay visible with Time claims unreadable and an explicit unknown-window warning.
+  An invalid exp is no longer described as a token that never expires. Added regressions
+  for all four claims with huge positive/negative numbers, Infinity, null and strings.
+- Docs/deletion: removed the already-shipped calendar-export idea, corrected the archived
+  URL collector description and obsolete seven-link nav limit, and made cache comments
+  and diagnostic references point to the current insurance rationale in AGENTS.md.
+
+Larger finding recorded for run 3: patch state stores marks but no story snapshots. Once
+an eight-week-old archive story is pruned, an unresolved CVE vanishes. Archive-fetch failure
+also silently omits those rows. This needs a safe persistence boundary and focused tests,
+so it is explicitly retained in todo.md rather than hidden by a wording change.
+
+Escaping: every current innerHTML field in news/radar/changelog is escaped or an internal
+constant; saved URLs are validated on read/import. New archive/patch/JWT/tool rendering
+uses textContent or field values, and new downloads remain local blobs. No injection
+finding. No morning content edited: the two known story defects remain for its owner.
+
+Verified npm run check, node --check for the JWT helper, fixture verification, desktop
+three-column grids and 14px gaps, five home sections/18 cards, all category/search/read
+controls, every main nav destination and 375px light/dark layouts. The bad JWT now shows
+its claims and warning; no console errors. All shared references advanced to 20261025p.
+
+Deployed sequence run 2 as f730ce39. npm run verify passes: 24 code files, the real 404
+and all five content stamps match (37 changelog entries). Live grids report display:grid
+with 14px gaps; the out-of-range JWT remains readable. No console errors.

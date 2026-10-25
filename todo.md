@@ -33,7 +33,7 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to link checking
 
-- `npm run links` currently covers `news.json` and `releases.json`. If a new content file
+- `npm run links` covers `news.json`, `releases.json` and `archive.json`. If a new content file
   carries URLs, add it to the collector in `scripts/check-links.mjs`.
 - "Unverified" is honest but unactionable at scale. If the same domain is unverified on
   every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
@@ -56,15 +56,17 @@ thought of itself. This list is a floor, not a ceiling.
   badging them. Deliberately not done tonight — reordering the page by a heuristic is a
   much bigger trust ask than adding a badge to it, and the badge should earn trust first.
 
-### The nav is at its limit on phones
+### Keep the phone nav compact
 
-- **Seven links fit in two rows at 360px, with nothing to spare.** The next page added
-  will wrap to a third row and push the news down again (measured 2026-10-25: a third row
-  moved the first headline from y=543 to y=580). Do not fix that by shrinking the text
-  further. Switch phones to a single horizontally scrolling row, and scroll the current page's
-  link into view on load. The CSS comment on the nav media query says the same.
+- Browser tools now share the Tools hub, leaving six main links. Before adding another
+  main link, check 360px and 375px; do not shrink text further to force more links in.
 
 ### Follow-ups to the patch list
+
+- **Retention defect found in review:** only statuses are stored. When an eight-week-old
+  archived story is pruned, its unresolved CVE disappears because the page rebuilds solely
+  from news + archive. Preserve safe story snapshots locally so open work survives pruning.
+  A failed archive fetch currently also hides those CVEs without warning. Fix together.
 
 - It reads CVE ids from story titles and summaries, so it depends on the morning run naming
   them; `prompts/morning.md` now asks for that. A story that says "a critical flaw" without
@@ -109,8 +111,8 @@ thought of itself. This list is a floor, not a ceiling.
   input was deliberately omitted: daylight-saving transitions can make it ambiguous or nonexistent.
 - Claim meanings are a hand-kept dictionary of RFC 7519, OIDC and Entra ID claims. Add
   entries as real tokens show gaps rather than trying to cover every issuer.
-- **Idea, not built:** an `.ics` download of "my stack" deadlines from the release radar,
-  so end-of-support dates land in Outlook. Pure client-side, no content refresh needed.
+- Calendar export shipped: the radar downloads non-expired deadlines from its current
+  filtered view. It is a file import, so later vendor changes require another download.
 
 ### Candidate pages
 

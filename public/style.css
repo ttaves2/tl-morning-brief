@@ -42,12 +42,9 @@ nav a{color:var(--muted);text-decoration:none;font-size:.9rem;padding:4px 12px;b
 nav a:hover{color:var(--fg);border-color:var(--line)}
 nav a[aria-current="page"],nav a[aria-current="location"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:600}
 .tool-nav{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:18px}
-/* Seven nav links wrapped onto a third row on phones and pushed the first headline from y=548
-   to y=586. These values are the loosest that keep seven links to two rows at 360px, the
-   narrowest common phone; taps stay 31px tall, above the 24px minimum. It must come AFTER the
-   rules above: a media query adds no specificity, so placed earlier it was silently overridden.
-   ponytail: an EIGHTH link will wrap again at 360px. Do not shrink further; switch phones to a
-   single horizontally scrolling row that scrolls the current page's link into view. */
+/* Compact phone navigation stays in two rows. Grouping browser tools under Tools reduced
+   the main nav from seven links to six. Keep this after the base rules; do not shrink it
+   further when the site grows. Group new tools in their hub instead of adding main pills. */
 @media (max-width:520px){ nav{gap:2px} nav a{padding:4px 8px;font-size:.87rem} }
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
@@ -60,10 +57,10 @@ button.pill[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-col
 input[type=search]{flex:1;min-width:180px;background:var(--card);color:var(--fg);border:1px solid var(--line);
   border-radius:8px;padding:7px 12px;font:inherit;font-size:.9rem}
 
-.grid{display:block}
+.story-groups{display:block}
 .category-group + .category-group{margin-top:28px}
 .category-group h2{margin:0 0 10px;color:var(--muted);font-size:.8rem;font-weight:600}
-.category-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.grid,.category-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
   display:flex;flex-direction:column;gap:8px}
 /* Read stories recede without losing contrast. They used to drop to 45% opacity, which put

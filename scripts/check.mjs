@@ -135,11 +135,11 @@ if ((archive.stories?.length ?? 0) > 500)
   errs.push(`archive.json has ${archive.stories.length} stories — prune anything published more than 8 weeks ago`);
 
 // --- cache-busting token ---------------------------------------------------
-// The custom domain's zone rewrites Cache-Control for .css and .js to a 4-hour
-// max-age, overriding public/_headers, so a returning visitor can run yesterday's
-// script against today's HTML. The ?v= token on every shared asset is the workaround.
+// The custom domain once rewrote Cache-Control for .css and .js to a 4-hour max-age,
+// overriding public/_headers. It is now fixed; the ?v= tokens remain insurance against
+// that dashboard setting returning and serving yesterday's script against today's HTML.
 // It only works if every page carries the SAME token, so a page missed during a bump
-// is exactly the silent breakage this guards against. See todo.md ("Browser Cache TTL").
+// is exactly the silent breakage this guards against. See AGENTS.md (shared assets).
 //
 // Every page and every local .css/.js, discovered rather than listed. A hand-kept list
 // is how deadlines.js shipped unguarded on 2026-10-25: added to two pages, never added

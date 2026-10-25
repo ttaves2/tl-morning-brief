@@ -98,7 +98,7 @@ for (const path of codeFiles.filter(f => /\.(css|js)$/.test(f)).map(f => `/${f}`
   const res = await fetch(`${BASE}${path}`);
   const cc = res.headers.get("cache-control") || "";
   if (/max-age=[1-9]/.test(cc)) {
-    note.push(`${path}: served as "${cc}" — a change here may take that long to reach a returning visitor. See todo.md ("Browser Cache TTL").`);
+    note.push(`${path}: served as "${cc}" — a change here may take that long to reach a returning visitor. See AGENTS.md (shared assets).`);
   }
 }
 

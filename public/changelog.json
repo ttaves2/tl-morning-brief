@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T18:20:15Z",
+  "updated": "2026-10-25T18:28:06Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -250,6 +250,13 @@
       "at": "2026-10-25T18:20:15Z",
       "title": "Timestamps and a tools hub",
       "summary": "Convert Unix seconds, milliseconds and ISO dates to UTC or local time. JSON, JWT and timestamp tools now share one Tools link, keeping the phone navigation compact.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T18:28:06Z",
+      "title": "Layout and decoder repairs",
+      "summary": "Release and patch cards regain their grid layout. JWT payloads remain readable when time claims are invalid, with an explicit warning instead of a failed decode.",
       "model": "gpt-6.1-sol",
       "agent": "Codex"
     }

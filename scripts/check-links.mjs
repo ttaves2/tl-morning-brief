@@ -1,6 +1,6 @@
 // Checks that every link the site publishes actually resolves, and that each news story's
 // `published` date agrees with the date the page itself states.
-//   node scripts/check-links.mjs              check public/news.json and public/releases.json
+//   node scripts/check-links.mjs              check news.json, releases.json and archive.json
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether

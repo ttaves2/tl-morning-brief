@@ -70,14 +70,16 @@ window.JwtTools = (() => {
     for (const [claim, label] of Object.entries(TIME_CLAIMS)) {
       if (!(claim in payload)) continue;
       const v = payload[claim];
-      if (typeof v !== "number" || !Number.isFinite(v)) { rows.push({claim, label, invalid: true}); continue; }
-      rows.push({claim, label, seconds: v, iso: new Date(v * 1000).toISOString(), relative: relative(v - now)});
+      const date = typeof v === "number" && Number.isFinite(v) ? new Date(v * 1000) : null;
+      if (!date || !Number.isFinite(date.getTime())) { rows.push({claim, label, invalid: true}); continue; }
+      rows.push({claim, label, seconds: v, iso: date.toISOString(), relative: relative(v - now)});
     }
     const exp = rows.find(r => r.claim === "exp" && !r.invalid);
     const nbf = rows.find(r => r.claim === "nbf" && !r.invalid);
     let status = "no-expiry";
     if (exp) status = exp.seconds <= now ? "expired" : "active";
     if (nbf && nbf.seconds > now) status = "not-yet-valid";
+    if (rows.some(r => r.invalid)) status = "invalid-time";
     return {rows, status};
   }
 
@@ -137,6 +139,7 @@ window.JwtTools = (() => {
     const t = times(decoded.payload, now);
     if (t.status === "expired") out.push("Expired: exp is in the past.");
     if (t.status === "not-yet-valid") out.push("Not yet valid: nbf is in the future. Check the clock on the machine that minted it.");
+    if (t.status === "invalid-time") out.push(`Cannot interpret time claim(s): ${t.rows.filter(r => r.invalid).map(r => r.claim).join(", ")}. The validity window is unknown.`);
     if (t.status === "no-expiry") out.push("No exp claim: this token never expires on its own.");
     return out;
   }
