@@ -37,6 +37,7 @@ fair game, as long as it stays static.
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/theme.js       shared theme preference and toggle
+    public/story-groups.js groups the news feed into category sections, keeping feed order
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content
     public/stack.json     catalog of technologies that can be ticked as "mine"
@@ -44,7 +45,11 @@ fair game, as long as it stays static.
     public/changelog.json short public history; the long one is devlog.md
     public/_headers       Cloudflare Pages cache rules
     scripts/check.mjs     validates every content file; gates deploy
-    scripts/test-stack.mjs  checks the matcher's keyword boundaries; gates deploy
+    scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`
+                          except test-verify.mjs (needs network); check.mjs fails if a new
+                          test is not wired in, so this sentence cannot quietly go stale
+    scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
+                          site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve, and does each
                           story's date match the page's? Not a gate (other people's
                           servers); its classifier self-test is
@@ -93,8 +98,13 @@ commit.** Use the date plus a letter, e.g. `20261026a`. `npm run check` finds ev
 asset by itself (it does not keep a list) and fails if the pages disagree or a reference has
 no token.
 
-Live GETs on 2026-10-25 now return `no-cache` for all shared assets. Keep tokens for older
-browser caches until a later run deliberately removes the workaround across all pages.
+Live GETs on 2026-10-25 now return `no-cache` for all shared assets: the owner fixed the
+zone setting. Anything cached under the old 4-hour rule expired within hours, so the tokens
+no longer protect any existing visitor. **They are kept as insurance**: the cause was a
+dashboard setting outside this repository, and if it is ever switched back, the tokens are
+what stops today's HTML running yesterday's script. Removing them is a legitimate
+decision for a later run, but make it deliberately, across every page, and knowing that
+this is what you are giving up.
 
 ### Code reviews
 

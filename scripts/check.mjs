@@ -129,6 +129,15 @@ for (const page of pages) {
 if (!assetRefs) errs.push("found no local .css/.js references at all — the token check is not looking at anything");
 if (tokens.size > 1) errs.push(`pages disagree on the cache-busting token: ${[...tokens].join(", ")} — bump them together`);
 
+// --- every test is actually run --------------------------------------------
+// A test file that is written but never added to `npm run check` reports nothing and looks
+// like coverage. Four agents add tests here; this is the hand-kept list that would drift.
+// test-verify.mjs is the documented exception: it needs network, so it is not a gate.
+const gate = JSON.parse(readFileSync(new URL("../package.json", import.meta.url))).scripts.check;
+for (const t of readdirSync(new URL("./", import.meta.url)).filter(f => /^test-.+\.mjs$/.test(f)))
+  if (t !== "test-verify.mjs" && !gate.includes(`scripts/${t}`))
+    errs.push(`scripts/${t} exists but \`npm run check\` never runs it — add it to the "check" script in package.json`);
+
 // ---------------------------------------------------------------------------
 if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
 console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items, changelog: ${log.entries.length} entries`);

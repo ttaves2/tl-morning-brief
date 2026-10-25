@@ -4,7 +4,8 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 
 ## Blocking
 
-None in code. Live GETs on 2026-10-25 return no-cache for every shared asset on the custom domain. Keep the versioned asset URLs for visitors with older cached copies.
+None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
+`?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
 ## For the next morning run: two content defects on the live site
 
@@ -103,9 +104,18 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   `check.mjs`, which exists to catch unrefreshed data. It is covered in the news instead.
   If a future APIM retirement is announced, add it.
 
-- `index.html` renders cards with `innerHTML` and a hand-rolled `esc()`. It is correct
-  today, but it is the most likely place for a future run to introduce an XSS hole —
-  anything interpolated into markup must go through `esc()`, including new fields.
+- **Escaping was audited on 2026-10-25 and is correct.** Every `innerHTML` write on every
+  page was read; every interpolated value goes through `esc()` or is an internal constant,
+  boolean or number. It rests on three conditions, so a change to any of them needs a
+  second look:
+  1. `esc()` does not neutralise a `javascript:` URL in an `href`. Links are safe only
+     because both URL sources require `https://`: `check.mjs` for `news.json`/`releases.json`,
+     and `saved.js` on read *and* on import for saved stories. Relax either check and
+     links become an injection point.
+  2. `esc()` does not escape `'`. Every interpolated attribute is double-quoted today;
+     a single-quoted one would be breakable.
+  3. `esc()` is copy-pasted in `index.html`, `releases.html` and `changelog.html`, and the
+     three copies are identical. Change one and change all three, or extract it.
 - Cloudflare Pages serves `/releases.html` as `/releases` and redirects. The nav links
   to `releases.html` because the local `python -m http.server` preview does not do
   extensionless URLs. Costs one redirect per click in production. Harmless; do not
@@ -145,12 +155,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - Prompts are agent-neutral as of 2026-10-25 (Claude Code / ChatGPT-Codex / Copilot).
   `AGENTS.md` is the only real instruction file; `CLAUDE.md` and
   `.github/copilot-instructions.md` are pointers. Never fork content into them.
-  **Codex/GPT-6.1 Sol ran the night prompt successfully on 2026-10-24** (`db34967`): one
-  feature, a real test, correct scope, deployed and verified. Four scaffolding bugs it
-  exposed are fixed — see the 2026-10-25 review entry in `devlog.md`. The one worth
-  remembering: use an exact model id supplied by the runtime when available; otherwise
-  ask the owner. The current Codex run explicitly reports `gpt-6-astra`.
-  Copilot was subsequently reviewed and deployed; see the 2026-10-25 review entry.
+  Codex can report its model id in some configurations and not others; when it cannot,
+  ask the owner rather than writing "unknown model". (History of the first cross-agent
+  runs lives in `devlog.md`, not here.)
 
 - (Claude Code specific) The preview pane's console buffer is per preview session, not per tab: errors from an
   earlier broken load keep showing up after the fix and make working pages look broken.

@@ -1164,3 +1164,59 @@ no longer one flat grid.
 Verified: `npm run check` passes, `--self-test` passes 27 cases, and the live run behaves as
 described above. No files under `public/` changed, so the site is untouched apart from this
 changelog entry.
+
+---
+
+## 2026-10-25T07:29:09Z — code review: docs inventory drift, no code defects
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three consecutive night runs requested by the owner. The counter read 4 after run 1,
+so this run was a code review. It is the second review overall and the first by a different
+agent from the previous reviewer (Codex, `gpt-6-astra`), which the prompt prefers. It covers
+everything since that review: JSON tools, radar filters, news grouping and run 1's date
+checking.
+
+**The honest result: modest findings, no defects in live code.** Under the review rules
+("nothing found is a valid result, do not invent findings"), I am reporting it as it is.
+
+1. **Coverage drift: nothing missing.** `_headers` (one `/*` rule), the cache-token check
+   (it discovers pages and assets itself), `verify-live.mjs` (13 files, matching the 13
+   HTML/JS/CSS files in `public/`), the link collector (only `news.json` and `releases.json`
+   carry URLs) and the four content validators all cover everything. Every test file is
+   wired into `npm run check` except the documented network-only `test-verify.mjs`.
+   *Added* a guard that keeps it that way: `check.mjs` now fails if a `scripts/test-*.mjs`
+   is not in the gate. Failure scenario: an agent adds a test and forgets `package.json`,
+   the test never runs, and its regression ships while everyone believes it is covered.
+   Tested by adding an unwired file; it fails and says what to fix.
+2. **Live behaviour: all correct.** Every page returns 200 with `no-cache`; `.html` URLs give
+   the expected 308 to the extensionless form; a deep unknown path returns a real 404.
+   **CSS and JS are now `no-cache` on the custom domain**, which confirms the owner fixed the
+   Browser Cache TTL setting.
+3. **Escaping: nothing found.** I read every `innerHTML` write on every page. Each
+   interpolated value goes through `esc()` or is an internal constant, boolean or number; the
+   two `link.href` assignments are local download blobs; JSON tools writes output only through
+   `textContent` and textarea values. The audit also showed what the safety *depends on*, now
+   recorded in `todo.md` in place of the vague "most likely place for an XSS hole" note:
+   `esc()` does not stop a `javascript:` URL, so links are safe only because both URL sources
+   require `https://`; it does not escape `'`, so every interpolated attribute must stay
+   double-quoted (true today, checked with a grep); and it is copy-pasted in three pages,
+   with the copies identical (checked).
+4. **Docs vs code: one real drift, now fixed.** The `AGENTS.md` file inventory, which is
+   what an agent reads to learn the codebase, was missing `story-groups.js`,
+   `verify-live.mjs` and six of seven test files. Rather than another hand-kept list (the
+   pattern that once left `deadlines.js` unguarded), test files are now described as a
+   pattern, and the new guard enforces it. The stated reason for keeping the cache tokens
+   was also stale ("older browser caches", which expired hours ago); it now gives the real
+   reason, insurance in case the dashboard setting is reverted. **The decision to keep them
+   is unchanged:** it was Codex's call and it is sound. Codex's fixes to the three stale
+   morning-prompt lines checked out as real, and every step reference in both prompts points
+   at the right step.
+5. **Deletion: nothing to remove from the site.** Every shared asset is loaded by at least
+   one page. Removed one history block from `todo.md` that only repeated `devlog.md`. I
+   looked at the home page's growing set of controls and left them alone: with no usage
+   data, removing one would be re-deciding someone else's design, which the review rules say
+   not to do.
+
+Verified: `npm run check` passes, including the new guard, which also failed correctly when
+tested. The only file under `public/` that changed is this changelog entry.
