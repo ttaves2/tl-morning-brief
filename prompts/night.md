@@ -1,7 +1,14 @@
 # Night run — one or two improvements
 
-You are improving the Morning Brief site in `D:\repos\morningWebsite`.
-Read `CLAUDE.md`, then `todo.md`, then the last ~5 entries of `devlog.md`, before anything else.
+You are improving the Morning Brief site. Work from the repository root.
+Read `AGENTS.md`, then `todo.md`, then the last ~5 entries of `devlog.md`, before anything else.
+
+## Before anything else
+
+Check what you can do: shell/`npm`, network to the live site, Cloudflare credentials, a
+browser. `AGENTS.md` has the table and the fallback for each. The rules that never bend:
+`npm run check` must pass, and you never claim a step you did not perform. If your output
+is a pull request rather than a deploy, that is fine — open it and stop there.
 
 ## Scope — read this first
 
@@ -54,14 +61,19 @@ your own ideas are welcome and preferred when they are better.
      update `prompts/morning.md` with how the morning run refreshes it. A content file
      nobody refreshes is dead weight within a week.
 
-3. **Verify.** `npm run check`, then load the site (`npm run dev`, or the built-in browser)
-   and click through what you built *and* what you did not — home page filters, search,
-   mark-read, theme toggle, every nav link. Check the console for errors. Check it at phone
-   width. If you cannot verify it, do not ship it.
+3. **Verify.** `npm run check` always. Then exercise what you built *and* what you did not
+   — home page filters, search, mark-read, theme toggle, every nav link.
 
-4. **Deploy**: `npm run deploy`, then load https://mb.taveslabs.com and confirm your change
-   is actually live there — not just in the local preview. Check the console on the live
-   site too.
+   With a browser: `npm run dev`, click through it, check the console, check it at 375px.
+   Without one: drive the logic from Node the way `scripts/test-stack.mjs` does, and say
+   plainly in the devlog which parts you could not see. **If you cannot verify it, do not
+   ship it** — that rule does not relax just because your tools are thinner.
+
+4. **Deploy**: `npm run deploy`, then `npm run verify` — that is the proof the deploy
+   landed, and it needs no browser. With a browser, check the live console too.
+
+   No Cloudflare credentials, or your output is a pull request? Do not deploy and do not
+   pretend to: commit, and record "not deployed" in both `devlog.md` and `todo.md`.
 
 5. **Log**: append an entry to `devlog.md` — what you built, why it is worth a user's time,
    files touched, how you verified it, whether the deploy succeeded.

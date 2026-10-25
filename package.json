@@ -5,6 +5,10 @@
   "scripts": {
     "check": "node scripts/check.mjs && node scripts/test-stack.mjs",
     "dev": "npx --yes serve public",
-    "deploy": "npm run check && npx --yes wrangler pages deploy public --project-name=morning-brief --commit-dirty=true"
+    "deploy": "npm run check && npx --yes wrangler pages deploy public --project-name=morning-brief --commit-dirty=true",
+    "verify": "node scripts/verify-live.mjs"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

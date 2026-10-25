@@ -78,7 +78,8 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - **Do not write files containing backslashes through a shell heredoc.** They are eaten:
   a regex character class `[...\]\]` arrives with one backslash too few and the file
   is a syntax error. Python raw strings through the same path are mangled the same way.
-  Use the file-writing tool for those, and run `node --check <file>` on any new .js.
+  Write such files with your editor/file-write tool rather than `cat <<EOF`, and run
+  `node --check <file>` on any new .js regardless of which agent you are.
   This cost a broken deploy's worth of debugging on 2026-10-24.
 - The stack catalog only covers what has appeared in the news so far. Expect gaps for
   anything the owner runs that has not been in a story yet; add entries as they come up
@@ -110,7 +111,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Notes for future runs
 
-- The preview pane's console buffer is per preview session, not per tab: errors from an
+- Prompts are agent-neutral as of 2026-10-25 (Claude Code / ChatGPT-Codex / Copilot).
+  `AGENTS.md` is the only real instruction file; `CLAUDE.md` and
+  `.github/copilot-instructions.md` are pointers. Never fork content into them.
+  Untested in practice on ChatGPT and Copilot — the first run on each will probably
+  find something; write down what it was.
+
+- (Claude Code specific) The preview pane's console buffer is per preview session, not per tab: errors from an
   earlier broken load keep showing up after the fix and make working pages look broken.
   Open a fresh tab to read a clean console. This has fooled two runs now.
 - `public/_headers` is deliberately one `/*  no-cache` rule. Do not add long `max-age`

@@ -319,3 +319,53 @@ last visit", no console errors. Test state cleared from the preview browser afte
 Note for future runs: the preview pane's console buffer is **per preview session, not per
 tab**, so errors from an earlier broken load keep reappearing after the fix. Open a new tab
 to read a clean console. This has now fooled two runs.
+
+---
+
+## 2026-10-25 — make the runs portable across agents
+
+Owner wants to run the morning and night prompts with ChatGPT and Copilot as well as
+Claude Code. Audited for things that would break, and found four.
+
+**1. Hardcoded Windows paths.** Both prompts opened with "the site in `D:\repos\...`".
+ChatGPT/Codex and Copilot's coding agent run on Linux. Now: "work from the repository
+root". (Worth noting: the first grep for this came back clean and was wrong — the
+backslashes were eaten by the shell, the same trap already recorded in `todo.md`. Verified
+a second way before believing it.)
+
+**2. Each agent reads a different instruction file.** Claude reads `CLAUDE.md`, Codex reads
+`AGENTS.md`, Copilot reads `.github/copilot-instructions.md`. Only `CLAUDE.md` existed, so
+the other two would have started with no project context at all — no "static only", no
+"never invent a date". `AGENTS.md` is now canonical (git mv, so history follows) and the
+other two are four-line pointers. Forking content into them is called out as forbidden,
+because three drifting copies of the rules is worse than one.
+
+**3. No capability preflight.** The morning run is *entirely* web search; Copilot's agent
+is firewalled by default and Codex has network off unless enabled. An agent told to go and
+find news with no way to search has exactly one way to produce output, and it is the worst
+one. Both prompts now open with a capability check, and `AGENTS.md` carries a table of
+what each run needs and the fallback when it is missing. The morning rule is blunt: no
+search means change nothing and stop. A day of yesterday's news is fine; a day of invented
+news is not.
+
+**4. Verification and deploy assumed Claude Code's tools.** "Load the live URL", "the
+built-in browser" — not portable. Added **`scripts/verify-live.mjs`** (`npm run verify`):
+fetches every page and content file from the live site and compares the live `updated`
+stamp against the local one. That stamp comparison is the only real proof a deploy carried
+your changes, and it needs no browser. It is better than what it replaces, so it is now the
+primary check for every agent, with a browser as a bonus pass.
+
+It also reports the `max-age=14400` on `style.css` and `stack.js` automatically, so the
+Browser Cache TTL issue announces itself instead of being rediscovered.
+
+Deploy credentials are now documented (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`),
+with the rule that an agent without them commits and records "not deployed" in both logs
+rather than claiming it shipped. Copilot's coding agent is told explicitly not to deploy at
+all: its output is a pull request, and `npm run deploy` goes straight to production,
+bypassing the review that makes a PR worth opening.
+
+Also generalised the heredoc-backslash note in `todo.md` out of Claude's vocabulary, and
+labelled the one genuinely Claude-specific note as such.
+
+No change to anything under `public/`, so nothing needed deploying. `npm run check` and
+`npm run verify` both pass.

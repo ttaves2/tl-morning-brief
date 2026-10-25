@@ -1,0 +1,66 @@
+// Confirms what is actually live, without needing a browser.
+// Run: node scripts/verify-live.mjs [url]
+//
+// Every agent that runs the morning or night prompt can run this. A clean `wrangler`
+// exit is not proof the site updated, and not every agent has a browser to go and look.
+// The important check is the last one: the `updated` stamp live must match the local
+// file, which is the only way to know the deploy carried your changes and not a cache.
+import { readFileSync } from "node:fs";
+
+const BASE = (process.argv[2] || process.env.SITE_URL || "https://mb.taveslabs.com").replace(/\/+$/, "");
+const local = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
+
+const problems = [];
+const note = [];
+
+async function get(path) {
+  const res = await fetch(`${BASE}${path}`, { headers: { "cache-control": "no-cache" } });
+  if (!res.ok) { problems.push(`${path}: HTTP ${res.status}`); return null; }
+  return res;
+}
+
+for (const path of ["/", "/releases.html", "/style.css", "/stack.js"]) {
+  const res = await get(path);
+  if (!res) continue;
+  const body = await res.text();
+  if (!body.trim()) problems.push(`${path}: empty body`);
+  if (path === "/" && !body.includes('id="grid"')) problems.push("/: home page markup missing");
+}
+
+for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1], ["stack.json", "items", 1]]) {
+  const res = await get(`/${file}`);
+  if (!res) continue;
+  let live;
+  try { live = await res.json(); } catch { problems.push(`${file}: live copy is not valid JSON`); continue; }
+
+  const rows = live[key] ?? [];
+  if (rows.length < min) problems.push(`${file}: only ${rows.length} ${key} live`);
+
+  // The deploy actually landed only if the live stamp matches what is on disk.
+  const mine = local(file);
+  if (live.updated !== mine.updated) {
+    problems.push(`${file}: live says updated=${live.updated}, local file says ${mine.updated} — this deploy did not land`);
+  } else {
+    note.push(`${file}: ${rows.length} ${key}, in sync`);
+  }
+
+  // Not fatal, but it is why a CSS or JS change can look like it failed to deploy.
+  const cc = res.headers.get("cache-control") || "";
+  if (/max-age=[1-9]/.test(cc)) note.push(`${file}: cached by the edge (${cc})`);
+}
+
+for (const path of ["/style.css", "/stack.js"]) {
+  const res = await fetch(`${BASE}${path}`);
+  const cc = res.headers.get("cache-control") || "";
+  if (/max-age=[1-9]/.test(cc)) {
+    note.push(`${path}: served as "${cc}" — a change here may take that long to reach a returning visitor. See todo.md ("Browser Cache TTL").`);
+  }
+}
+
+console.log(`Checked ${BASE}`);
+for (const n of note) console.log(`  - ${n}`);
+if (problems.length) {
+  console.error("\nNOT OK:\n  " + problems.join("\n  "));
+  process.exit(1);
+}
+console.log("\nLive site OK.");

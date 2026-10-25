@@ -1,7 +1,14 @@
 # Morning run — refresh the news
 
-You are updating the Morning Brief site in `D:\repos\morningWebsite`.
-Read `CLAUDE.md`, then `todo.md`, before anything else.
+You are updating the Morning Brief site. Work from the repository root.
+Read `AGENTS.md`, then `todo.md`, before anything else.
+
+## Before anything else
+
+Check you can **search the web**. This run is nothing but web research, so without it the
+only way to produce output is to invent it. If you cannot search: change nothing, write the
+reason in `todo.md`, say so, and stop. A day with yesterday's news is fine; a day with
+made-up news is not. See the capability table in `AGENTS.md`.
 
 ## Do this
 
@@ -61,9 +68,12 @@ Read `CLAUDE.md`, then `todo.md`, before anything else.
 
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
-4. **Deploy**: `npm run deploy`, then load https://mb.taveslabs.com and confirm the story
-   count and timestamp are the ones you just wrote — a successful upload is not proof the
-   site updated. If either step fails, fix it or write the failure into `todo.md`.
+4. **Deploy**: `npm run deploy`, then `npm run verify`. Verify is what proves the deploy
+   landed — it compares the live `updated` stamp with your local one. A clean `wrangler`
+   exit does not. If you also have a browser, look at the page too.
+
+   No Cloudflare credentials? Do not fake it: commit, and record "not deployed" in both
+   `devlog.md` and `todo.md`. `AGENTS.md` lists what deploying needs.
 
 5. **Log**: append an entry to `devlog.md` (newest at the top of the log section) —
    date, story count per category, anything notable you dropped or could not verify.
