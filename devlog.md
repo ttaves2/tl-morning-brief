@@ -1671,3 +1671,43 @@ browser, the real 2.7-hour-old brief shows no note and all 18 stories render. "N
 last visit" still works: a simulated returning visitor sees "3 new" and three NEW badges. Shown
 manually, the note sits above the filters in the warning style and reads clearly. No console
 errors. Test visit state cleared.
+
+---
+
+## 2026-10-25T18:20:15Z — night run: timestamp converter and developer tools hub
+
+*gpt-6.1-sol (Codex)*
+
+Run 1 of this requested three-run sequence. The current checkout had three night runs
+since the last review, so this feature run brings the counter to four and run 2 will
+be a review. Preflight: Node/npm, browser, live network and cached Wrangler OAuth login
+available; npm run verify confirmed the starting deployment (21 code files, five content
+stamps). The runtime identifies this model as gpt-6.1-sol.
+
+Built a timestamp converter for API payloads and log lines. It accepts explicit Unix
+seconds, Unix milliseconds or ISO dates carrying Z/an offset, and shows UTC, local time,
+seconds and milliseconds with copy buttons. Use current time and Clear support quick
+checks. Editing input or units clears stale results. BigInt arithmetic preserves exact
+millisecond values, including negative fractions; real calendar validation rejects
+normalized dates such as 29 February in a non-leap year. Range is years 0001–9999 and
+precision is milliseconds. Offset-free wall-clock input was intentionally omitted because
+DST can make it ambiguous. Nothing is stored or sent.
+
+Grouped the now-three browser tools under a Tools hub, with sub-navigation on the tool
+pages. The main nav drops from seven links to six, retaining phone space and existing
+URLs. Every page, including the deep-path 404, links to the hub. Added time-tools.html/js,
+tools.html, a meaningful check-gate test, inventory/README/todo updates, and advanced all
+asset references to 20261025o. No morning content changed or new refreshed data needed.
+
+Verified node --check and npm run check. Tests cover epoch values, exact negative and
+fractional milliseconds, positive/negative offsets, leap years, calendar rollovers,
+missing zones, range endpoints and round trips. Browser tested units/offsets, copied UTC,
+invalid dates, stale-output disabling, current time and Clear focus. Desktop and 375px
+layouts work in light and dark; six main links fit two rows. Existing news filters show
+6/3/3/3/3/18 cards, search finds one Arista story, read/hide/unread works (17 then 18),
+radar shows 14 rows, patch list 9 open, archive 2, JSON and JWT examples still work, and
+all main/tool/404 navigation links resolve. No console errors; test read state restored.
+
+Deployed sequence run 1 as fdaf52c3. npm run verify passes: all 24 code files, the real
+404 and five content stamps match (36 changelog entries). Live timestamp conversion
+returns the expected UTC value with no console errors.

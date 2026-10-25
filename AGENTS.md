@@ -33,6 +33,9 @@ fair game, as long as it stays static.
     public/json-tools.js  preserves exact JSON token values while formatting
     public/jwt-tools.html browser-only JWT decoder — header, claims, expiry; never verifies
     public/jwt-tools.js   base64url/JWT decoding, time-claim arithmetic, claim meanings
+    public/tools.html    hub for the browser-only developer tools
+    public/time-tools.html timestamp converter with explicit units and UTC offsets
+    public/time-tools.js exact millisecond conversion and strict date validation
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import

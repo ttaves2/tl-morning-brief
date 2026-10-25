@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timestamp converter — Morning Brief</title>
+<meta name="description" content="Convert Unix seconds, milliseconds and ISO dates to UTC and your local time, entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025o">
+<script src="theme.js?v=20261025o"></script>
+<script src="time-tools.js?v=20261025o"></script>
+<style>
+.time-inputs{display:grid;grid-template-columns:200px 1fr;gap:16px;margin-top:18px}
+.time-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.time-field label{font-size:.9rem;font-weight:600}
+.time-field input,.time-field select{width:100%;background:var(--card);color:var(--fg);
+  border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.9rem;min-width:0}
+.time-field input{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.time-field input:focus-visible,.time-field select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.time-results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.time-results .pill{align-self:flex-start}
+@media(max-width:760px){.time-inputs,.time-results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Timestamp converter</h1><div class="sub">Seconds, milliseconds and time zones made explicit.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html">JWT decoder</a><a href="time-tools.html" aria-current="page">Timestamps</a></nav>
+    <p class="tool-note">Your input stays in this tab. Choose the units instead of guessing from the number of digits. ISO input needs Z or an explicit UTC offset.</p>
+    <form id="timeform">
+      <div class="time-inputs">
+        <div class="time-field"><label for="timeunit">Input format</label><select id="timeunit"><option value="seconds">Unix seconds</option><option value="milliseconds">Unix milliseconds</option><option value="iso">ISO date and time</option></select></div>
+        <div class="time-field"><label for="timeinput">Timestamp</label><input id="timeinput" type="text" spellcheck="false" autocomplete="off" maxlength="96" placeholder="1735689600"></div>
+      </div>
+      <div class="bar"><button class="pill" type="submit">Convert</button><button class="pill" id="timenow" type="button">Use current time</button><button class="pill" id="timeclear" type="button">Clear</button></div>
+    </form>
+    <p class="tool-status" id="timeresult" role="status">Enter a timestamp, then choose Convert.</p>
+    <div class="time-results">
+      <div class="time-field"><label for="timeutc">UTC · ISO 8601</label><input id="timeutc" readonly><button class="pill" data-copy="timeutc" disabled>Copy UTC</button></div>
+      <div class="time-field"><label for="timelocal" id="local-label">Local time</label><input id="timelocal" readonly><button class="pill" data-copy="timelocal" disabled>Copy local time</button></div>
+      <div class="time-field"><label for="timeseconds">Unix seconds</label><input id="timeseconds" readonly><button class="pill" data-copy="timeseconds" disabled>Copy seconds</button></div>
+      <div class="time-field"><label for="timemilliseconds">Unix milliseconds</label><input id="timemilliseconds" readonly><button class="pill" data-copy="timemilliseconds" disabled>Copy milliseconds</button></div>
+    </div>
+    <p class="tool-note">Millisecond precision. Years 0001–9999. Unix time counts from 1970-01-01 00:00:00 UTC; negative values are earlier. No input is saved.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const timeInput = document.getElementById('timeinput'), unitInput = document.getElementById('timeunit');
+const resultMessage = document.getElementById('timeresult');
+const fields = ['timeutc', 'timelocal', 'timeseconds', 'timemilliseconds'].map(id => document.getElementById(id));
+const copyButtons = [...document.querySelectorAll('[data-copy]')];
+const localFormat = new Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'long'});
+document.getElementById('local-label').textContent = `Local time · ${localFormat.resolvedOptions().timeZone}`;
+function message(text, error = false) { resultMessage.textContent = text; resultMessage.dataset.error = String(error); }
+function invalidate() {
+  fields.forEach(field => { field.value = ''; });
+  copyButtons.forEach(button => { button.disabled = true; });
+  message('Choose Convert to update the results.');
+}
+function convertTime() {
+  invalidate();
+  try {
+    const value = TimeTools.convert(timeInput.value, unitInput.value);
+    const values = [value.iso, localFormat.format(new Date(value.iso)), value.seconds, value.milliseconds];
+    fields.forEach((field, i) => { field.value = values[i]; });
+    copyButtons.forEach(button => { button.disabled = false; });
+    message('Converted. UTC and local time represent the same instant.');
+  } catch(error) { message(error.message, true); }
+}
+timeInput.addEventListener('input', invalidate);
+unitInput.addEventListener('change', () => {
+  timeInput.placeholder = {seconds:'1735689600', milliseconds:'1735689600000', iso:'2025-01-01T00:00:00Z'}[unitInput.value];
+  invalidate();
+});
+document.getElementById('timeform').onsubmit = event => { event.preventDefault(); convertTime(); };
+document.getElementById('timenow').onclick = () => {
+  unitInput.value = 'milliseconds'; timeInput.placeholder = '1735689600000';
+  timeInput.value = String(Date.now()); convertTime();
+};
+document.getElementById('timeclear').onclick = () => { timeInput.value = ''; invalidate(); timeInput.focus(); };
+copyButtons.forEach(button => {
+  button.onclick = async () => {
+    const field = document.getElementById(button.dataset.copy);
+    try { await navigator.clipboard.writeText(field.value); message('Copied.'); }
+    catch { field.focus(); field.select(); message('Copy unavailable. Result selected — use your device’s copy command.'); }
+  };
+});
+</script>
+</body>
+</html>

@@ -103,8 +103,10 @@ thought of itself. This list is a floor, not a ceiling.
   for Entra ID that reveals the tenant to anyone watching the request. If it is ever
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
-- The nav is at six links. A third browser tool should prompt grouping them under one
-  "Tools" entry rather than a seventh pill; two is not enough to justify that yet.
+- Browser tools now live under one Tools link: JSON, JWT and timestamps. Tool pages have
+  their own small sub-navigation. Keep new tools in this hub instead of adding main-nav pills.
+- Timestamp input uses explicit units and requires an offset for ISO dates. Local wall-time
+  input was deliberately omitted: daylight-saving transitions can make it ambiguous or nonexistent.
 - Claim meanings are a hand-kept dictionary of RFC 7519, OIDC and Entra ID claims. Add
   entries as real tokens show gaps rather than trying to cover every issuer.
 - **Idea, not built:** an `.ics` download of "my stack" deadlines from the release radar,

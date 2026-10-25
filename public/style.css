@@ -40,7 +40,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 nav a{color:var(--muted);text-decoration:none;font-size:.9rem;padding:4px 12px;border-radius:999px;
   border:1px solid transparent}
 nav a:hover{color:var(--fg);border-color:var(--line)}
-nav a[aria-current="page"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:600}
+nav a[aria-current="page"],nav a[aria-current="location"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:600}
+.tool-nav{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:18px}
 /* Seven nav links wrapped onto a third row on phones and pushed the first headline from y=548
    to y=586. These values are the loosest that keep seven links to two rows at 360px, the
    narrowest common phone; taps stay 31px tall, above the 24px minimum. It must come AFTER the
