@@ -2329,3 +2329,47 @@ Deployed run 2 as 72a3ee0b. npm run verify matches 32 code files, the real 404 a
 all five content stamps (49 changelog entries). Live abc hashing produces the known
 checksum, the expected checksum matches, and the console has no errors. Captured a
 live screenshot before the final commit.
+
+---
+
+## 2026-10-25T23:57:31Z — night run: plan support deadlines across technologies
+
+*gpt-6-astra (Codex)*
+
+Run 3 of three. The counter is two after the first two verified commits. Rechecked the
+latest history, todo and unchanged instructions; all deployment/browser capabilities
+remain available. This run adds release planning, separate from the My stack persistence
+fix and SHA-256 tool. A separate calendar page was rejected because it would duplicate
+the radar's data, filters and calendar export.
+
+Added Technology / Deadline grouping to Release radar. Technology remains the default.
+Deadline groups all matching technologies together in ascending date order: support ended,
+ends today, then UTC calendar months. Rows retain their source date, version, notes and
+explainable stack badge; a technology label keeps cross-stack month groups readable.
+Each section gives its count. The deadline view keeps the urgent count but omits its
+duplicate bullet list because the dated cards are already the view's organizing structure.
+
+Grouping only changes presentation. My stack and date filters retain the same intersection;
+calendar export still includes those rows except already-ended deadlines. Reset filters
+leaves the chosen grouping intact, while reload/navigation starts with Technology and all
+dates. No persistent setting can silently hide later deadlines.
+
+Added release-groups.js and a gated test, updated releases.html, package check,
+AGENTS/README/todo, and bumped every page from 20261025y to 20261025z. No morning content
+or schema changed. Tests cover chronology, tied dates retaining feed order, complete row
+counts, no input mutation, UTC today/ended boundaries, year rollover, leap February,
+empty results, and filtering before grouping. node --check and npm run check pass.
+
+Browser verified all 14 entries across ten chronological sections, Next 60 days showing
+five rows in two months, Ended showing one row with calendar export disabled, and Reset
+restoring all rows without changing the grouping. Selecting .NET 8 and Next 60 days gives
+two November rows, each with a tooltip naming .NET 8; the actual downloaded ICS contains
+exactly those two events. Clearing the stack gives the existing useful empty state.
+Technology view still shows 3/3/2/3/3 rows, and reload restores that default. Desktop and
+375px light/dark fit without horizontal overflow. News category/search/read/theme and
+every main navigation link pass again. No console errors. Test selections/theme restored.
+
+Deployed run 3 as d21fe411. npm run verify matches all 33 code files, the real 404 and
+five content stamps (50 changelog entries). Live Deadline + Next 60 days shows the
+expected five rows in November and December with no console errors. Captured a live
+screenshot. All three runs are individually deployed and verified before their commits.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T23:53:07Z",
+  "updated": "2026-10-25T23:57:31Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -341,6 +341,13 @@
       "at": "2026-10-25T23:53:07Z",
       "title": "Local SHA-256 checker",
       "summary": "Hash text or files up to 50 MiB and compare an expected checksum. Processing stays in your browser; files are never uploaded or saved.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T23:57:31Z",
+      "title": "Deadlines by month",
+      "summary": "Release radar can now group deadlines across technologies by month, with ended support separated out. Stack/date filters and calendar export keep the same selected rows.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

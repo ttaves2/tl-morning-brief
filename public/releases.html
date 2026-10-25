@@ -6,12 +6,13 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular, Node and the Azure services and models this site follows.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025y">
-<script src="stack.js?v=20261025y"></script>
-<script src="deadlines.js?v=20261025y"></script>
-<script src="release-filters.js?v=20261025y"></script>
-<script src="ics.js?v=20261025y"></script>
-<script src="theme.js?v=20261025y"></script>
+<link rel="stylesheet" href="style.css?v=20261025z">
+<script src="stack.js?v=20261025z"></script>
+<script src="deadlines.js?v=20261025z"></script>
+<script src="release-filters.js?v=20261025z"></script>
+<script src="release-groups.js?v=20261025z"></script>
+<script src="ics.js?v=20261025z"></script>
+<script src="theme.js?v=20261025z"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -73,6 +74,11 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
     <button class="pill" id="radarreset" disabled>Reset filters</button>
     <button class="pill" id="radarics" disabled title="Download the deadlines shown here as calendar events, each with a two-week reminder">Add to calendar</button>
   </div>
+  <div class="bar" role="group" aria-label="Release grouping">
+    <span class="sub">Group by</span>
+    <button class="pill" data-group="technology" aria-pressed="true">Technology</button>
+    <button class="pill" data-group="deadline" aria-pressed="false">Deadline</button>
+  </div>
   <p class="sub" id="radarstatus" role="status"></p>
   <div id="banner"></div>
   <div id="out"></div>
@@ -83,7 +89,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 </div>
 
 <script>
-const STACKS = [["dotnet", ".NET"], ["azure", "Azure"], ["ai", "AI models"], ["angular", "Angular"], ["node", "Node.js"]];
+const STACKS = ReleaseGroups.technologies;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const daysLeft = Deadlines.daysLeft;   // shared with the news page
@@ -100,6 +106,7 @@ function card(r) {
   const l = left(daysLeft(r.eol));
   const mine = ReleaseFilters.matches(r);
   return `<article class="rt">
+    ${groupMode === 'deadline' ? `<span class="tag ${esc(r.stack)}">${esc(STACKS.find(([id])=>id===r.stack)?.[1] || r.stack)}</span>` : ''}
     <div class="top">
       <span class="name">${esc(r.name)}</span>
       ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
@@ -113,7 +120,7 @@ function card(r) {
 }
 
 let data = null;
-let mineOnly = false, dateFilter = "all";
+let mineOnly = false, dateFilter = "all", groupMode = 'technology';
 const mineButton = document.getElementById("radarmine");
 const resetButton = document.getElementById("radarreset");
 const resultStatus = document.getElementById("radarstatus");
@@ -124,10 +131,13 @@ function paint(d) {
   const rt = ReleaseFilters.select(all, {mineOnly, status:dateFilter});
   stamp.textContent = `${all.length} runtimes · updated ${new Date(d.updated).toLocaleDateString()}`;
   const dateLabel = {all:"all dates", soon:"ends today or within 60 days", ended:"support ended"}[dateFilter];
-  resultStatus.textContent = `${rt.length} of ${all.length} runtimes · ${mineOnly ? "your stack" : "all stacks"} · ${dateLabel}`;
+  resultStatus.textContent = `${rt.length} of ${all.length} runtimes · ${mineOnly ? "your stack" : "all stacks"} · ${dateLabel} · grouped by ${groupMode}`;
   mineButton.setAttribute("aria-pressed", String(mineOnly));
   document.querySelectorAll("[data-status]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.status === dateFilter));
+  });
+  document.querySelectorAll('[data-group]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.group === groupMode));
   });
   resetButton.disabled = !mineOnly && dateFilter === "all";
 
@@ -149,15 +159,14 @@ function paint(d) {
   const urgent = rt.filter(r => daysLeft(r.eol) <= 60);
   banner.innerHTML = urgent.length ? `<div class="alert">
       <strong>${urgent.length} in this view need${urgent.length === 1 ? "s" : ""} attention — expired, or expiring within 60 days.</strong>
-      <ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(left(daysLeft(r.eol)).text)}, ends ${esc(r.eol)}</li>`).join("")}</ul>
+      ${groupMode === 'technology' ? `<ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(left(daysLeft(r.eol)).text)}, ends ${esc(r.eol)}</li>`).join("")}</ul>` : ''}
     </div>` : `<div class="alert" style="border-left-color:var(--ok)">
       <strong>Nothing in this view expired or expiring in the next 60 days.</strong></div>`;
 
-  out.innerHTML = STACKS.map(([id, label]) => {
-    const rows = rt.filter(r => r.stack === id);
-    return rows.length ? `<h2 class="stack">${esc(label)}</h2>
-      <div class="grid">${rows.map(card).join("")}</div>` : "";
-  }).join("");
+  out.innerHTML = ReleaseGroups.sections(rt, {mode:groupMode}).map(({label,rows}) =>
+    `<h2 class="stack">${esc(label)} · ${rows.length}</h2>
+      <div class="grid">${rows.map(card).join("")}</div>`
+  ).join("");
 }
 
 mineButton.onclick = () => {
@@ -169,6 +178,9 @@ document.querySelectorAll("[data-status]").forEach(button => {
   button.onclick = () => { dateFilter = button.dataset.status; draw(); };
 });
 resetButton.onclick = () => { mineOnly = false; dateFilter = "all"; draw(); };
+document.querySelectorAll('[data-group]').forEach(button => {
+  button.onclick = () => { groupMode = button.dataset.group; draw(); };
+});
 
 let calendarRows = [];
 const icsButton = document.getElementById("radarics");

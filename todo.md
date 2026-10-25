@@ -199,6 +199,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - Release radar now filters by selected stack and next-60-days/ended dates; Reset filters
   leaves the selected stack intact. Date filters reset on navigation so a later visit
   cannot silently hide deadlines. Saved filter preferences were deliberately deferred.
+- Radar can group by Technology (the default) or Deadline (ended, today, then UTC months).
+  Grouping changes presentation only: stack/date filters and calendar export keep the same
+  rows. Reset filters leaves grouping intact; a new visit starts with Technology. A separate
+  calendar page was rejected because it would duplicate the radar's data and controls.
 
 - News filters live in the page link (`?cat=&q=&hide=read&mine=1&saved=1`), not in
   localStorage. A plain visit shows every story. Do not persist filters silently — a later
