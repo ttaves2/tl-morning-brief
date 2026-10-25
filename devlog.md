@@ -2284,3 +2284,48 @@ content unchanged; no deployment fixture is included in public files.
 Deployed run 1 as 1b7f765d. npm run verify matches all 30 code files, the real 404,
 five content stamps and 48 changelog entries. Live picker save/clear confirmation works,
 test selections were restored, and the console is clean.
+
+---
+
+## 2026-10-25T23:53:07Z — night run: check SHA-256 without uploading files
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three. Run 1 is committed and live; the counter is one. Rechecked current todo
+and history against the unchanged night instructions. The last two runs were a review
+and the My stack persistence fix, so this adds a separate tool. Shell, browser, network
+and Wrangler login remain available after run 1's verified deployment.
+
+Built a SHA-256 checker on the Tools hub. It hashes UTF-8 text or the exact bytes of a
+chosen file, displays a hexadecimal checksum, copies it, and compares an optional expected
+checksum. Comparison accepts uppercase and outer whitespace, but rejects malformed values;
+match and mismatch use explicit text as well as color. Empty text and empty files work.
+Text preserves spaces/newlines as entered (the textarea uses LF); File preserves original
+line endings and byte-order marks. Nothing is uploaded, persisted or placed in the URL.
+
+Web Crypto is used directly with no dependencies. Inputs are capped at 50 MiB because
+the complete input is held in memory. Files exceeding the cap are rejected before reading;
+text is checked again after UTF-8 encoding. Unavailable crypto and failed reads report
+errors. Every input/mode change clears the previous result. Job tickets prevent a late
+hash from restoring results after Clear or a newer input. A checksum is explicitly not
+presented as a scan or signature verification. Larger files and extra algorithms deferred.
+
+Added hash-tools.html/js and a gated test, linked from the hub and all six tool pages,
+updated AGENTS/README/todo and package check. Fixed stale tool-count prose while updating
+that inventory. Asset tokens advanced from 20261025x to 20261025y; no morning content changed.
+
+Verified node --check and npm run check. Tests include standard empty/abc vectors, Unicode,
+spaces/newlines, binary bytes with BOM/CRLF, read failures, size rejection before file read,
+UTF-8 byte limits, unavailable crypto, expected-hash validation and stale-job invalidation.
+Browser: abc text and a real three-byte file produce the standard digest, clipboard agrees,
+matching/mismatching/malformed expected values behave correctly, a real oversized file is
+rejected with Copy disabled, and missing-file input reports an error. A local-only fixture
+delays Web Crypto: Clear stays cleared even after the old digest completes. Desktop and
+375px light/dark layouts fit. All six tool links and main nav work; news category counts,
+search, mark-read/hide/unread and theme checks pass again. No console errors; test state
+restored. Fixtures remain outside deployed public files.
+
+Deployed run 2 as 72a3ee0b. npm run verify matches 32 code files, the real 404 and
+all five content stamps (49 changelog entries). Live abc hashing produces the known
+checksum, the expected checksum matches, and the console has no errors. Captured a
+live screenshot before the final commit.

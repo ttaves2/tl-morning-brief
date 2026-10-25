@@ -6,10 +6,10 @@
 <title>JWT decoder — Morning Brief</title>
 <meta name="description" content="Decode a JWT in your browser: header, claims and expiry in plain words. Nothing leaves the tab.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025x">
-<script src="theme.js?v=20261025x"></script>
-<script src="json-tools.js?v=20261025x"></script>
-<script src="jwt-tools.js?v=20261025x"></script>
+<link rel="stylesheet" href="style.css?v=20261025y">
+<script src="theme.js?v=20261025y"></script>
+<script src="json-tools.js?v=20261025y"></script>
+<script src="jwt-tools.js?v=20261025y"></script>
 <style>
 #token{min-height:120px}
 .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;
@@ -53,7 +53,7 @@
   </nav>
 
   <main id="main" tabindex="-1">
-  <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html" aria-current="page">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html">URL inspector</a><a href="cron-tools.html">Timer schedules</a></nav>
+  <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html" aria-current="page">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html">URL inspector</a><a href="cron-tools.html">Timer schedules</a><a href="hash-tools.html">SHA-256</a></nav>
   <p class="tool-note">Your token stays in this tab. Nothing is uploaded or saved. <b>The signature is not verified</b>: this page has no keys, so every claim shown here is what the token <em>says</em>, not what has been proven.</p>
   <div class="editor"><label for="token">Token</label><textarea id="token" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="eyJhbGciOi... — a bare token or a whole Authorization header"></textarea></div>
   <div class="bar">

@@ -116,8 +116,13 @@ thought of itself. This list is a floor, not a ceiling.
   for Entra ID that reveals the tenant to anyone watching the request. If it is ever
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
-- Browser tools now live under one Tools link: JSON, JWT, timestamps and URL inspection. Tool pages have
+- Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
+  timer schedules and SHA-256. Tool pages have
   their own small sub-navigation. Keep new tools in this hub instead of adding main-nav pills.
+- SHA-256 checks text or file bytes locally, up to 50 MiB, with an optional expected hash.
+  Larger files and extra algorithms were deferred: Web Crypto reads the whole input into
+  memory, and a desktop checksum tool is the better fit for large downloads. Text uses
+  UTF-8/LF; File preserves exact bytes. Nothing is persisted. A checksum is not a file scan.
 - URL inspection preserves the input and shows browser-normalized components, ordered
   duplicate query parameters, and one-pass decoding. It never navigates or fetches the URL.
   Editing/rebuilding URLs was deliberately left out: signed URLs may depend on exact

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHA-256 checker — Morning Brief</title>
+<meta name="description" content="Compute and compare SHA-256 checksums for text or files locally in your browser, with no upload.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025y">
+<script src="theme.js?v=20261025y"></script>
+<script src="hash-tools.js?v=20261025y"></script>
+<style>
+.hash-field{margin:16px 0;min-width:0}
+.hash-field label{display:block;font-weight:600;margin-bottom:8px}
+.hash-field input,.hash-field select{max-width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+.hash-field input[type=text]{width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.hash-field input:focus-visible,.hash-field select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hash-editor textarea{min-height:130px}
+.hash-result textarea{min-height:82px;resize:none}
+#hashcompare[data-state=match]{color:var(--ok)}
+#hashcompare[data-state=different],#hashcompare[data-state=invalid]{color:var(--sec)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>SHA-256 checker</h1><div class="sub">Compute a checksum and compare it with the one you expected.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html">URL inspector</a><a href="cron-tools.html">Timer schedules</a><a href="hash-tools.html" aria-current="page">SHA-256</a></nav>
+    <p class="tool-note">Everything stays in this tab. Files and text are never uploaded or saved. Limit: 50 MiB; the whole input is read into memory.</p>
+    <form id="hashform">
+      <div class="hash-field"><label for="hashmode">Input type</label><select id="hashmode"><option value="text">Text · UTF-8</option><option value="file">File · exact bytes</option></select></div>
+      <div id="hashtextpanel" class="editor hash-editor"><label for="hashtext">Text to hash</label><textarea id="hashtext" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><p class="tool-note">Spaces and trailing newlines count. This text box uses LF line endings; choose File to preserve a file's original bytes.</p></div>
+      <div id="hashfilepanel" class="hash-field" hidden><label for="hashfile">File to hash</label><input type="file" id="hashfile"><p class="tool-note">The file's contents are hashed exactly, including its line endings and any byte-order mark.</p></div>
+      <div class="bar"><button class="pill" id="hashstart" type="submit">Compute SHA-256</button><button class="pill" type="button" id="hashclear">Clear</button></div>
+    </form>
+    <p class="tool-status" id="hashstatus" role="status">Choose an input, then compute its checksum. Empty text is valid.</p>
+    <div class="editor hash-result"><label for="hashresult">SHA-256 · hexadecimal</label><textarea id="hashresult" readonly spellcheck="false"></textarea></div>
+    <div class="bar"><button class="pill" id="hashcopy" disabled>Copy checksum</button></div>
+    <div class="hash-field"><label for="hashexpected">Expected SHA-256 · optional</label><input type="text" id="hashexpected" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="64 hexadecimal characters"></div>
+    <p class="tool-status" id="hashcompare" role="status">Compute a checksum before comparing.</p>
+    <p class="tool-note">A matching checksum is not a safety verdict. Compare with a checksum from a source you trust. This tool does not scan files or verify signatures.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const hashMode = document.getElementById('hashmode'), hashText = document.getElementById('hashtext');
+const hashFile = document.getElementById('hashfile'), hashResult = document.getElementById('hashresult');
+const hashExpected = document.getElementById('hashexpected'), hashCompare = document.getElementById('hashcompare');
+const hashStatus = document.getElementById('hashstatus'), hashStart = document.getElementById('hashstart');
+const hashCopy = document.getElementById('hashcopy'), hashJobs = HashTools.jobs();
+function reportHash(text, error = false) { hashStatus.textContent = text; hashStatus.dataset.error = String(error); }
+function compareHash() {
+  const result = hashResult.value ? HashTools.compare(hashResult.value, hashExpected.value)
+    : {state:'empty',message:'Compute a checksum before comparing.'};
+  hashCompare.dataset.state = result.state; hashCompare.textContent = result.message;
+}
+function invalidateHash() {
+  hashJobs.next(); hashResult.value = ''; hashCopy.disabled = true; hashStart.disabled = false;
+  document.getElementById('hashform').removeAttribute('aria-busy');
+  reportHash('Input changed. Compute its checksum again.'); compareHash();
+}
+hashMode.onchange = () => {
+  document.getElementById('hashtextpanel').hidden = hashMode.value !== 'text';
+  document.getElementById('hashfilepanel').hidden = hashMode.value !== 'file';
+  invalidateHash();
+};
+hashText.addEventListener('input', invalidateHash);
+hashFile.addEventListener('change', invalidateHash);
+hashExpected.addEventListener('input', compareHash);
+document.getElementById('hashform').onsubmit = async event => {
+  event.preventDefault(); invalidateHash();
+  const ticket = hashJobs.next(), file = hashFile.files[0], type = hashMode.value;
+  hashStart.disabled = true; document.getElementById('hashform').setAttribute('aria-busy','true');
+  reportHash('Computing SHA-256 locally…');
+  try {
+    const result = await (type === 'file' ? HashTools.file(file) : HashTools.text(hashText.value));
+    if (!hashJobs.current(ticket)) return;
+    hashResult.value = result.hex; hashCopy.disabled = false;
+    reportHash(`Hashed ${result.bytes.toLocaleString()} bytes${type === 'file' ? ` from ${file.name}` : ' of UTF-8 text'}.`);
+    compareHash();
+  } catch (error) {
+    if (hashJobs.current(ticket)) reportHash(error.message || 'Could not read or hash this input. Try again.', true);
+  } finally {
+    if (hashJobs.current(ticket)) { hashStart.disabled = false; document.getElementById('hashform').removeAttribute('aria-busy'); }
+  }
+};
+document.getElementById('hashclear').onclick = () => {
+  hashText.value = ''; hashFile.value = ''; hashExpected.value = ''; invalidateHash();
+  reportHash('Cleared. Choose an input, then compute its checksum.');
+  (hashMode.value === 'text' ? hashText : hashFile).focus();
+};
+hashCopy.onclick = async () => {
+  const value = hashResult.value;
+  if (!value) return;
+  try { await navigator.clipboard.writeText(value); if (hashResult.value === value) reportHash('Checksum copied.'); }
+  catch { if (hashResult.value === value) { hashResult.focus(); hashResult.select(); reportHash('Copy unavailable. Checksum selected — use your device’s copy command.'); } }
+};
+</script>
+</body>
+</html>

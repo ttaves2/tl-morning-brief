@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T23:44:05Z",
+  "updated": "2026-10-25T23:53:07Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -334,6 +334,13 @@
       "at": "2026-10-25T23:44:05Z",
       "title": "Reliable stack selections",
       "summary": "My stack now reports failed saves and keeps your previous choices. Damaged or retired selections no longer leave Mine filtering an empty stack.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T23:53:07Z",
+      "title": "Local SHA-256 checker",
+      "summary": "Hash text or files up to 50 MiB and compare an expected checksum. Processing stays in your browser; files are never uploaded or saved.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

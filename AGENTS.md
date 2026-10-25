@@ -39,6 +39,8 @@ fair game, as long as it stays static.
     public/url-tools.html browser-only URL inspector, including ordered duplicate parameters
     public/cron-tools.html Azure Functions timer (NCRONTAB) explainer and next runs, UTC and local
     public/cron-tools.js  NCRONTAB rules as read from the NCrontab source: 6 fields, AND day matching
+    public/hash-tools.html SHA-256 checker for local text/files and expected checksums
+    public/hash-tools.js  Web Crypto hashing, exact byte handling and size/compare rules
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)
