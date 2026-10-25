@@ -1918,3 +1918,56 @@ Deployed as 2ddb1bcf. npm run verify passes: all 27 code files, the real 404 and
 content stamps match (40 changelog entries). The live inspector renders the example's
 five parameters, marks both duplicate names, and reports no console errors. Morning
 content files are unchanged. Recorded a live screenshot before the final commit.
+
+---
+
+## 2026-10-25T19:30:01Z — night run: archive filters, stack badges and saving retired stories
+
+*gemini-4-argon (GitHub Copilot)*
+
+The review counter read 3, so this run is a feature run (and brings the counter to 4, so
+the next run will be a scheduled code review). Read `AGENTS.md`, `todo.md` and the last
+five `devlog.md` entries. The breadth rule ruled out the URL inspector / tools hub and the
+home-page Copy view (built in the last two runs). Preflight confirmed Node/npm, browser,
+live network and cached Wrangler OAuth login; starting `npm run verify` passed across all
+27 code files and five content stamps. Runtime session events report `gemini-4-argon`.
+
+**Built: catch-up controls, stack badges and story saving on `/archive.html`.** The archive
+is where a reader goes to catch up after time away, yet it was the only content page on the
+site that did not load `stack.js` or `saved.js`, had no category/search/stack filters, and
+hid each story's retirement date inside a `title` tooltip that phone readers cannot see.
+
+- **Explainable `affects you` badges and `Mine` filter**: `archive.html` now loads `stack.js`
+  and `ArchiveWeeks.matches(s)` uses the same `Stack.hits` matcher and tooltip format
+  (`Matches your stack: ...`) as the news and radar pages. Clicking `Mine` when no stack is
+  selected sends the reader to `releases.html#stack`.
+- **Category pills, search and Reset**: filter archived stories by `All`, `Security`, `.NET`,
+  `Angular`, `Azure` or `AI`, or by text query across titles, summaries, sources and dates.
+  `Reset` restores all defaults and disables itself when nothing is filtered.
+- **Published week vs Retired week grouping**: `ArchiveWeeks.group(stories, by)` groups into
+  Monday-start UTC weeks by either `published` (default) or `retired`, tie-breaking equal
+  retirement dates by publication date newest-first.
+- **Visible dates on phones and Save integration**: cards now show `Published YYYY-MM-DD ·
+  Retired YYYY-MM-DD` directly in the card footer instead of hiding `retired` in a hover
+  tooltip, and include a `Save` / `Saved` button wired to `SavedStories` so a retired story
+  spotted while catching up goes straight into the home page's `Saved` list. All rendering
+  stays DOM-only (`createElement` + `textContent`) with no `innerHTML`.
+
+Changed `public/archive.html`, `public/archive-weeks.js`, extended `scripts/test-archive.mjs`
+(in `npm run check`), bumped the shared asset token from `20261025s` to `20261025t` across
+all 11 HTML pages, and updated `AGENTS.md`, `README.md` and `todo.md`. No morning content
+changed.
+
+Verified `node --check public/archive-weeks.js` and `npm run check`. The expanded archive
+test covers Monday/Sunday/year boundaries, published vs retired week grouping and tie-breaks,
+category/search/stack intersections, unconfigured stack redirect, and saving from the real
+`archive.html` script into `saved-stories`. In the browser: verified `Published week` (2
+weeks) vs `Retired week` (1 week), category and search filtering, `Reset`, saving an archived
+story and seeing it appear under `Saved (1)` on `index.html`, then unsaving and clearing test
+state. Checked 1100px, 375px and 360px in light and dark themes with zero horizontal overflow
+and zero console errors across all navigation destinations.
+
+Deployed as c962ce81. `npm run verify` passes against https://mb.taveslabs.com: all 27
+page/script/style files, the real nested 404 and all five content stamps match (41
+changelog entries). Live `/archive.html` switches cleanly between published and retired
+weeks with zero console errors.

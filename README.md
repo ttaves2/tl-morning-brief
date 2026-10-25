@@ -11,7 +11,8 @@ or not affected. Visiting it saves validated story snapshots locally, so open wo
 listed even after a story leaves the archive. Feed failures show available snapshots and
 an explicit notice. These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the
-front page for eight weeks, grouped by week. `public/changelog.html` lists every change
+front page for eight weeks, grouped by published or retired week, with category/search/stack
+filters and Save buttons. `public/changelog.html` lists every change
 and which model made it. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English

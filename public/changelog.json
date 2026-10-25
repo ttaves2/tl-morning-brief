@@ -280,6 +280,13 @@
       "summary": "Inspect hosts, paths and duplicate query parameters with encoded and decoded values. Malformed escapes stay visible, and pasted URLs are never opened or saved.",
       "model": "gpt-6-astra",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-25T19:30:01Z",
+      "title": "Filter and save in the archive",
+      "summary": "Filter archived stories by category, search or your stack, switch between published and retired weeks, see both dates on a phone, and save stories for later.",
+      "model": "gemini-4-argon",
+      "agent": "GitHub Copilot"
     }
   ]
 }

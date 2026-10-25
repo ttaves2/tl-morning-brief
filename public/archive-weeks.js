@@ -1,8 +1,8 @@
-// Groups archived stories into the week they were published, newest week first.
+// Groups and filters archived stories by published or retired week, newest week first.
 //
-// Weeks start on Monday and are computed in UTC from the YYYY-MM-DD `published` date, so a
-// reader's timezone cannot move a story into a neighbouring week. Year boundaries are the
-// usual place for this kind of arithmetic to go wrong; scripts/test-archive.mjs covers them.
+// Weeks start on Monday and are computed in UTC from the YYYY-MM-DD date, so a reader's
+// timezone cannot move a story into a neighbouring week. Year boundaries are the usual
+// place for this kind of arithmetic to go wrong; scripts/test-archive.mjs covers them.
 window.ArchiveWeeks = (() => {
   const weekOf = day => {
     const d = new Date(`${day}T00:00:00Z`);
@@ -10,16 +10,46 @@ window.ArchiveWeeks = (() => {
     return d.toISOString().slice(0, 10);
   };
 
-  function group(stories) {
+  // Filtering and the explanatory badge must always use the same match as the news page.
+  const matches = s => (window.Stack && typeof window.Stack.hits === "function")
+    ? window.Stack.hits(`${s?.title || ""} ${s?.summary || ""} ${s?.source || ""}`)
+    : [];
+
+  function select(stories, { cat = "all", query = "", mineOnly = false } = {}) {
+    const term = String(query || "").trim().toLowerCase();
+    return (stories || []).filter(s => {
+      if (!s) return false;
+      if (cat !== "all" && s.category !== cat) return false;
+      if (mineOnly && !matches(s).length) return false;
+      if (term) {
+        const hay = `${s.title || ""} ${s.summary || ""} ${s.source || ""} ${s.published || ""} ${s.retired || ""}`.toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+  }
+
+  function group(stories, by = "published") {
+    const field = by === "retired" ? "retired" : "published";
     const weeks = new Map();
     for (const s of stories || []) {
-      const w = weekOf(s.published);
+      const day = s?.[field] || s?.published;
+      if (!day) continue;
+      const w = weekOf(day);
       if (!weeks.has(w)) weeks.set(w, []);
       weeks.get(w).push(s);
     }
-    for (const list of weeks.values()) list.sort((a, b) => b.published.localeCompare(a.published));
+    for (const list of weeks.values()) {
+      list.sort((a, b) => {
+        const d1 = a[field] || a.published || "";
+        const d2 = b[field] || b.published || "";
+        const cmp = d2.localeCompare(d1);
+        if (cmp !== 0) return cmp;
+        return (b.published || "").localeCompare(a.published || "");
+      });
+    }
     return [...weeks].sort((a, b) => b[0].localeCompare(a[0]));
   }
 
-  return { weekOf, group };
+  return { weekOf, matches, select, group };
 })();

@@ -88,10 +88,10 @@ thought of itself. This list is a floor, not a ceiling.
   most were removed for being wrong (a homepage link, unverified claims, duplicates of live
   stories) or had day-one dates that could not be verified, and the archive must not quietly
   bring those back. It grows from the next morning run, which moves retirees in.
-- No category filter or search yet. Add one when the archive is big enough to need it,
-  which at roughly 10 retirements a day is about a week.
-- Weeks are grouped by `published`. If readers turn out to want "what was on the front page
-  that week", group by `retired` instead; both dates are stored.
+- Category pills, text search, `Mine` stack filtering, `Published week` / `Retired week`
+  grouping, visible publication and retirement dates on phones, and `Save` / `Saved` buttons
+  shipped on 2026-10-25. Filter state is per-visit so returning to the archive always shows
+  the full history first.
 
 ### Follow-ups to date checking
 

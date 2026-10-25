@@ -50,8 +50,8 @@ fair game, as long as it stays static.
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
     public/brief-copy.js  markdown note of the stories on screen, and the news view's link format
-    public/archive.html   stories retired from the front page, grouped by week
-    public/archive-weeks.js Monday-start, UTC week grouping for the archive
+    public/archive.html   stories retired from the front page, with filters, stack badges and Save
+    public/archive-weeks.js Monday-start UTC week grouping (published or retired) and archive filters
     public/archive.json   archive content; the morning run moves retirees in and prunes
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content

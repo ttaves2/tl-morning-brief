@@ -6,9 +6,11 @@
 <title>Archive — Morning Brief</title>
 <meta name="description" content="Stories that have rolled off the front page, grouped by week.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025s">
-<script src="theme.js?v=20261025s"></script>
-<script src="archive-weeks.js?v=20261025s"></script>
+<link rel="stylesheet" href="style.css?v=20261025t">
+<script src="stack.js?v=20261025t"></script>
+<script src="saved.js?v=20261025t"></script>
+<script src="theme.js?v=20261025t"></script>
+<script src="archive-weeks.js?v=20261025t"></script>
 <style>
 h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--muted)}
 .intro{margin:14px 0 0}
@@ -39,17 +41,39 @@ h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28
   <p class="sub intro">Stories that have rolled off the front page, kept for eight weeks.
   For catching up after time away.</p>
 
+  <div class="bar" role="toolbar" aria-label="Archive filters">
+    <button class="pill" data-cat="all" type="button" aria-pressed="true">All</button>
+    <button class="pill" data-cat="security" type="button" aria-pressed="false">Security</button>
+    <button class="pill" data-cat="dotnet" type="button" aria-pressed="false">.NET</button>
+    <button class="pill" data-cat="angular" type="button" aria-pressed="false">Angular</button>
+    <button class="pill" data-cat="azure" type="button" aria-pressed="false">Azure</button>
+    <button class="pill" data-cat="ai" type="button" aria-pressed="false">AI</button>
+    <input type="search" id="q" placeholder="Filter archive&hellip;" aria-label="Filter archived stories">
+    <button class="pill" id="mineonly" type="button" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
+    <button class="pill" data-by="published" type="button" aria-pressed="true" title="Group by the week each story was published">Published week</button>
+    <button class="pill" data-by="retired" type="button" aria-pressed="false" title="Group by the week each story left the front page">Retired week</button>
+    <button class="pill" id="archivereset" type="button" disabled>Reset</button>
+  </div>
+
+  <p class="sub" id="archivestatus" role="status"></p>
+  <p class="sub" id="savestatus" role="status"></p>
   <div id="out"></div>
   <p class="empty" id="empty" hidden>Nothing archived yet. Stories land here when they roll
   off the front page.</p>
 
   </main>
 
-  <footer>Grouped by the week each story was published.</footer>
+  <footer>Kept for eight weeks after leaving the front page. Saved stories stay in this browser.</footer>
 </div>
 
 <script>
 const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
+const saved = SavedStories.open({
+  getItem: k => localStorage.getItem(k),
+  setItem: (k, v) => localStorage.setItem(k, v)
+});
+let allStories = [], loaded = false;
+let cat = "all", query = "", mineOnly = false, groupBy = "published";
 
 // Built with DOM methods and textContent rather than innerHTML, so nothing here needs
 // escaping and there is no fourth copy of esc() to keep in step with the other pages.
@@ -62,32 +86,124 @@ function el(tag, props = {}, text) {
 
 function card(s) {
   const a = el("article");
+  a.dataset.url = s.url;
   const row = el("div", {className: "tagrow"});
   row.append(el("span", {className: `tag ${s.category}`}, LABEL[s.category] || s.category));
+  const mine = ArchiveWeeks.matches(s);
+  if (mine.length) {
+    row.append(el("span", {className: "mine", title: `Matches your stack: ${mine.join(", ")}`}, "affects you"));
+  }
   a.append(row);
   const h = el("h2");
   h.append(el("a", {href: s.url, target: "_blank", rel: "noopener noreferrer"}, s.title));
   a.append(h, el("p", {className: "sum"}, s.summary));
   const meta = el("div", {className: "meta"});
-  meta.append(el("span", {}, s.source), el("span", {title: `Left the front page ${s.retired}`}, s.published));
+  meta.append(
+    el("span", {}, s.source),
+    el("span", {}, `Published ${s.published} · Retired ${s.retired}`)
+  );
   a.append(meta);
+  const actions = el("div", {className: "story-actions"});
+  const isSaved = saved.has(s.url);
+  const saveBtn = el("button", {className: "pill", type: "button"}, isSaved ? "Saved" : "Save");
+  saveBtn.dataset.action = "save";
+  saveBtn.setAttribute("aria-pressed", String(isSaved));
+  saveBtn.setAttribute("aria-label", `${isSaved ? "Unsave: " : "Save: "}${s.title}`);
+  actions.append(saveBtn);
+  a.append(actions);
   return a;
 }
 
-const weekLabel = monday => "Week of " + new Date(`${monday}T12:00:00Z`)
-  .toLocaleDateString(undefined, {day: "numeric", month: "long", year: "numeric"});
+const weekLabel = (monday, by) => {
+  const formatted = new Date(`${monday}T12:00:00Z`)
+    .toLocaleDateString(undefined, {day: "numeric", month: "long", year: "numeric"});
+  return (by === "retired" ? "Retired week of " : "Week of ") + formatted;
+};
 
-fetch("archive.json?" + Date.now()).then(r => r.json()).then(d => {
-  const weeks = ArchiveWeeks.group(d.stories);
-  const total = (d.stories || []).length;
-  stamp.textContent = `${total} archived ${total === 1 ? "story" : "stories"} · ${weeks.length} week${weeks.length === 1 ? "" : "s"}`;
-  empty.hidden = total > 0;
-  for (const [monday, stories] of weeks) {
-    out.append(el("h2", {className: "week"}, weekLabel(monday)));
+function draw() {
+  const total = allStories.length;
+  const allWeeks = ArchiveWeeks.group(allStories, groupBy);
+  stamp.textContent = `${total} archived ${total === 1 ? "story" : "stories"} · ${allWeeks.length} week${allWeeks.length === 1 ? "" : "s"}`;
+
+  const visible = ArchiveWeeks.select(allStories, {cat, query, mineOnly});
+  const weeks = ArchiveWeeks.group(visible, groupBy);
+  const catLabel = cat === "all" ? "all categories" : (LABEL[cat] || cat);
+  const stackLabel = mineOnly ? " · your stack" : "";
+  const byLabel = groupBy === "retired" ? "by retired week" : "by published week";
+  archivestatus.textContent = `${visible.length} of ${total} ${total === 1 ? "story" : "stories"} · ${weeks.length} week${weeks.length === 1 ? "" : "s"} · ${catLabel}${stackLabel} · ${byLabel}`;
+
+  document.querySelectorAll("[data-cat]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.cat === cat));
+  });
+  document.querySelectorAll("[data-by]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.by === groupBy));
+  });
+  mineonly.setAttribute("aria-pressed", String(mineOnly));
+  archivereset.disabled = cat === "all" && !query.trim() && !mineOnly && groupBy === "published";
+
+  const nodes = [];
+  for (const [monday, list] of weeks) {
+    nodes.push(el("h2", {className: "week"}, weekLabel(monday, groupBy)));
     const grid = el("div", {className: "grid"});
-    grid.append(...stories.map(card));
-    out.append(grid);
+    grid.append(...list.map(card));
+    nodes.push(grid);
   }
+  out.replaceChildren(...nodes);
+  empty.hidden = visible.length > 0;
+  empty.textContent = !total
+    ? "Nothing archived yet. Stories land here when they roll off the front page."
+    : "No archived stories match these filters. Try All or Reset.";
+}
+
+document.querySelectorAll("[data-cat]").forEach(b => {
+  b.onclick = () => { cat = b.dataset.cat; savestatus.textContent = ""; draw(); };
+});
+document.querySelectorAll("[data-by]").forEach(b => {
+  b.onclick = () => { groupBy = b.dataset.by; savestatus.textContent = ""; draw(); };
+});
+q.oninput = e => { query = e.target.value; savestatus.textContent = ""; draw(); };
+mineonly.onclick = () => {
+  if (!Stack.active) return void (location.href = "releases.html#stack");
+  mineOnly = !mineOnly;
+  savestatus.textContent = "";
+  draw();
+};
+archivereset.onclick = () => {
+  cat = "all";
+  query = "";
+  mineOnly = false;
+  groupBy = "published";
+  q.value = "";
+  savestatus.textContent = "";
+  draw();
+  document.querySelector('[data-cat="all"]')?.focus();
+};
+
+out.addEventListener("click", e => {
+  const button = e.target.closest("button[data-action='save']");
+  if (!button) return;
+  const url = button.closest("article")?.dataset?.url;
+  const story = allStories.find(s => s.url === url);
+  if (!story) return;
+  const wasSaved = saved.has(url);
+  if (!saved.toggle(story)) {
+    savestatus.textContent = "Could not update saved stories. Your browser storage may be full or unavailable.";
+    return;
+  }
+  savestatus.textContent = wasSaved ? "Story removed from Saved." : "Story saved in this browser for later briefs.";
+  draw();
+  const replacement = [...out.querySelectorAll("article")].find(a => a.dataset.url === url);
+  replacement?.querySelector('[data-action="save"]')?.focus();
+});
+
+Stack.load().then(() => { if (loaded) draw(); }).catch(() => {});
+fetch("archive.json?" + Date.now()).then(r => {
+  if (!r.ok) throw Error("Could not load archive.json");
+  return r.json();
+}).then(d => {
+  allStories = Array.isArray(d.stories) ? d.stories : [];
+  loaded = true;
+  draw();
 }).catch(() => { stamp.textContent = "Could not load archive.json"; });
 </script>
 </body>
