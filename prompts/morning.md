@@ -61,6 +61,9 @@ made-up news is not. See the capability table in `AGENTS.md`.
      `{ category, title, url, source, summary, published }`.
    - `summary` is 1–2 sentences, written for someone with coffee and five minutes:
      what happened and whether they need to act. No marketing voice, no hype.
+   - **Name the CVE id** (`CVE-2026-12345`) in the title or summary whenever a story has one.
+     The patch list is built by reading them from there; a story that says "a critical
+     flaw" without its id never reaches it, and the reader cannot track whether they patched it.
    - `published` is `YYYY-MM-DD`. `url` must be `https` and must be a URL you actually
      saw in search results — never guess or construct one.
    - If a search result's claim looks shaky (aggregator pages, inconsistent dates),

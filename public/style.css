@@ -41,6 +41,13 @@ nav a{color:var(--muted);text-decoration:none;font-size:.9rem;padding:4px 12px;b
   border:1px solid transparent}
 nav a:hover{color:var(--fg);border-color:var(--line)}
 nav a[aria-current="page"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:600}
+/* Seven nav links wrapped onto a third row on phones and pushed the first headline from y=548
+   to y=586. These values are the loosest that keep seven links to two rows at 360px, the
+   narrowest common phone; taps stay 31px tall, above the 24px minimum. It must come AFTER the
+   rules above: a media query adds no specificity, so placed earlier it was silently overridden.
+   ponytail: an EIGHTH link will wrap again at 360px. Do not shrink further; switch phones to a
+   single horizontally scrolling row that scrolls the current page's link into view. */
+@media (max-width:520px){ nav{gap:2px} nav a{padding:4px 8px;font-size:.87rem} }
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
 .saved-tools{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 18px}

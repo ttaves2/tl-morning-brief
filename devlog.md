@@ -1553,3 +1553,74 @@ around its message and the nav outside it. A read card shows normal weight and a
 background, with its text fully readable. At 375px in dark mode there is no overflow and
 the first headline is still at y=548, so the wrapper did not shift the layout. Filters,
 radar and calendar export all work, with no console errors. Test read state restored.
+
+---
+
+## 2026-10-25T08:37:42Z — night run: patch list
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The counter read 1, so another feature run. The breadth rule ruled out
+accessibility and the last review.
+
+**Built: `/patches.html`, a patch list.** It is the backlog's long-deferred "CVE board". Before
+building it I checked it was not just Saved under another name, and the gap is real. A
+security story stays on the front page for a day or two and then rotates into the archive,
+**and a CVE you have not dealt with used to go with it.** Saved bookmarks a *story*. This
+tracks a *CVE's* status (open, patched or not affected) across the daily refresh, so
+unfinished work stays visible until you close it. It does not launch empty: the current
+stories name **9 distinct CVEs** across four categories. Real data also showed why tracking
+has to be per CVE: **the Node Brotli CVE appears in two stories**, the security story
+(patch Node) and the Azure story (an interim WAF rule), so it is one item with both remedies
+listed.
+
+- `public/patches.js` is pure. It extracts CVE ids from titles and summaries (word-bounded,
+  so `XCVE-2026-55555` is not a CVE), groups them per CVE, and stores status per CVE. Stored
+  values are checked on read, not trusted: unknown ids or statuses, `__proto__`, arrays and
+  corrupt JSON are all ignored, and a failed write keeps the previous state rather than
+  pretending it worked.
+- The page reads live **and** archived stories, so a CVE stays tracked after its story
+  rotates out. Filters are Open (the default), Patched, Not affected and All, with counts.
+  It shows the existing "affects you" badge: with a PHP stack, exactly the two PHP2Shell
+  CVEs carry it. Keyboard focus moves to a neighbouring card when one leaves the view.
+  Everything is built with DOM methods and `textContent`, like the archive and the JWT
+  decoder.
+- `scripts/test-patches.mjs` is wired into `npm run check`. It passed first time, so I broke
+  the code on purpose twice. **One break appeared to survive**, which turned out to be the
+  shell eating the backslash in my `sed` pattern, so the code never actually changed. Applied
+  through the file editor instead, the test caught it. That is the second time today the
+  backslash trap recorded in `todo.md` fooled a check; the other break was caught normally.
+- The morning prompt now asks for CVE ids in security summaries, since the list depends on
+  them.
+
+**Three problems I caused and caught before shipping:**
+
+1. **`id="status"` is shadowed by `window.status`.** I named the status line `status`, and
+   because pages here reach elements by bare name, my messages would silently never appear.
+   It is the same trap as `id="alert"` on the first night. Renamed. Since it had now struck
+   twice, **`check.mjs` now fails on any element id that a `window` built-in would shadow.**
+   **Its first version was wrong:** it flagged `json-tools.html` and `jwt-tools.html`, which
+   also use `id="status"` but fetch it with `getElementById`, so they work. A gate that fails
+   correct code teaches people to ignore it. It now only flags a page that relies on the bare
+   name. It passes those two working pages and catches the real bug, both confirmed.
+2. **The seventh nav link was a regression.** On a 375px phone it pushed the nav to a third
+   row and the first headline **from y=548 to y=586**, undoing most of the phone gain from
+   earlier tonight. I had flagged that risk when adding the link. Tighter nav spacing on
+   narrow screens fixed it.
+3. **That first CSS fix silently did nothing.** I put the media query above the base `nav`
+   rules, and a media query adds no specificity, so the later base rule won. Moved below.
+   Then **a 360px phone still wrapped to three rows**. Hiding my link confirmed the baseline:
+   six links fitted in two rows there, so this was my regression too. The final spacing
+   (4px 8px, a 2px gap, .87rem text) is the loosest that fits seven links in two rows at
+   360px, with taps still 31px tall. **The first headline is now at y=543 at both 360px and
+   375px, slightly better than before the link.** An eighth link will not fit; the CSS
+   comment and `todo.md` say to switch phones to a scrolling row rather than shrink further.
+
+Shared CSS changed, so the token went from `20261025j` to `20261025m` on every page, once
+per CSS change.
+
+Verified: `npm run check` passes, including both new guards. In the browser, the patch list
+shows 9 open; the Brotli CVE groups 2 stories; marking a CVE patched moves it out of Open,
+shows its status message (which proves the rename mattered) and survives a reload; Reopen
+restores it. Nav is two rows at 360px and 375px with no overflow, and unchanged on desktop.
+No console errors. Test patch and stack state cleared.

@@ -158,6 +158,29 @@ for (const page of pages) {
 if (!assetRefs) errs.push("found no local .css/.js references at all — the token check is not looking at anything");
 if (tokens.size > 1) errs.push(`pages disagree on the cache-busting token: ${[...tokens].join(", ")} — bump them together`);
 
+// --- element ids that a browser built-in would shadow -----------------------
+// Pages here reach elements by bare name (`stamp`, `grid`, `out`). That works only when the
+// id is not already a window property: the built-in wins, silently. It has bitten twice,
+// `id="alert"` (2026-10-24) and `id="status"` (2026-10-25), and both looked fine until a
+// message never appeared.
+const SHADOWED = new Set(["alert", "blur", "close", "closed", "confirm", "crypto", "document",
+  "event", "external", "fetch", "find", "focus", "frames", "history", "length", "location",
+  "menubar", "name", "navigator", "open", "opener", "origin", "parent", "performance", "print",
+  "prompt", "screen", "scroll", "self", "status", "stop", "toolbar", "top"]);
+// Only a page that relies on the bare name is broken. One that fetches the element explicitly
+// (`const status = document.getElementById("status")`, as json-tools and jwt-tools do) is
+// fine. The first version of this check flagged both of those working pages, and a gate that
+// fails correct code teaches people to ignore it.
+const fetchesExplicitly = (html, id) =>
+  [`getElementById("${id}")`, `getElementById('${id}')`, `querySelector("#${id}")`, `querySelector('#${id}')`]
+    .some(call => html.includes(call));
+for (const page of pages) {
+  const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+  for (const [, id] of html.matchAll(/\bid="([^"]+)"/g))
+    if (SHADOWED.has(id) && !fetchesExplicitly(html, id))
+      errs.push(`${page}: id="${id}" is shadowed by window.${id}, and the page never fetches it explicitly, so \`${id}\` in a script is not the element — rename it`);
+}
+
 // --- every test is actually run --------------------------------------------
 // A test file that is written but never added to `npm run check` reports nothing and looks
 // like coverage. Four agents add tests here; this is the hand-kept list that would drift.

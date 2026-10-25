@@ -56,6 +56,24 @@ thought of itself. This list is a floor, not a ceiling.
   badging them. Deliberately not done tonight — reordering the page by a heuristic is a
   much bigger trust ask than adding a badge to it, and the badge should earn trust first.
 
+### The nav is at its limit on phones
+
+- **Seven links fit in two rows at 360px, with nothing to spare.** The next page added
+  will wrap to a third row and push the news down again (measured 2026-10-25: a third row
+  moved the first headline from y=543 to y=580). Do not fix that by shrinking the text
+  further. Switch phones to a single horizontally scrolling row, and scroll the current page's
+  link into view on load. The CSS comment on the nav media query says the same.
+
+### Follow-ups to the patch list
+
+- It reads CVE ids from story titles and summaries, so it depends on the morning run naming
+  them; `prompts/morning.md` now asks for that. A story that says "a critical flaw" without
+  its id will never appear.
+- There is no severity sort: the stories give CVSS inconsistently, and inventing an order
+  would be worse than ordering by date. If the morning run starts recording severity, use it.
+- An "N open" count on the home page would make it visible without a visit. It was left
+  out because the home page controls are already the biggest cost on a phone.
+
 ### Follow-ups to the archive
 
 - **It launched with two stories on purpose.** Of the 17 the first morning run dropped,
@@ -98,8 +116,6 @@ Each of these is useful to someone who came for the news and has ten minutes.
 Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
 morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Patch Tuesday / CVE board** — just the actionable security items, severity-sorted,
-  with a "patched / not my problem / todo" state per item in localStorage.
 - **Daily one-thing** — a single .NET or Angular pattern, API or gotcha per day. Short.
   Content file, morning run fills it.
 

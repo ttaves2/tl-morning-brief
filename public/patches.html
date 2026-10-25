@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch list — Morning Brief</title>
+<meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025m">
+<script src="theme.js?v=20261025m"></script>
+<script src="stack.js?v=20261025m"></script>
+<script src="patches.js?v=20261025m"></script>
+<style>
+.cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
+.cve ul{margin:0;padding-left:18px;font-size:.88rem}
+.cve li{margin:2px 0}
+.cve li .meta{display:inline;font-size:.75rem;margin-left:6px}
+.cve.done{background:var(--bg)}
+.state{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--ok)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Patch list</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav>
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html" aria-current="page">Patch list</a>
+    <a href="json-tools.html">JSON tools</a>
+    <a href="jwt-tools.html">JWT decoder</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+  <p class="sub" style="margin:14px 0 0">Every CVE mentioned in the brief, live or archived. Mark the
+  ones you have dealt with; anything still open stays here after its story leaves the front page.</p>
+
+  <div class="bar" role="group" aria-label="Show">
+    <button class="pill" data-show="open" aria-pressed="true">Open</button>
+    <button class="pill" data-show="patched" aria-pressed="false">Patched</button>
+    <button class="pill" data-show="na" aria-pressed="false">Not affected</button>
+    <button class="pill" data-show="all" aria-pressed="false">All</button>
+  </div>
+  <p class="sub" id="patchstatus" role="status"></p>
+  <div class="grid" id="out"></div>
+  <p class="empty" id="empty" hidden></p>
+  </main>
+
+  <footer>CVE ids are read from story titles and summaries. Your marks stay in this browser only.</footer>
+</div>
+
+<script>
+const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
+const NAMES = {open: "Open", patched: "Patched", na: "Not affected"};
+let rows = [], show = "open";
+const marks = Patches.open({
+  getItem: k => localStorage.getItem(k),
+  setItem: (k, v) => localStorage.setItem(k, v)
+});
+
+// DOM methods and textContent only: no innerHTML, so nothing to escape. Story links are safe
+// because check.mjs requires https for every story in news.json and archive.json.
+function el(tag, props = {}, text) {
+  const node = Object.assign(document.createElement(tag), props);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function card({ id, stories }) {
+  const state = marks.get(id);
+  const a = el("article", { className: `cve${state === "open" ? "" : " done"}` });
+  a.dataset.cve = id;
+
+  const row = el("div", { className: "tagrow" });
+  for (const c of new Set(stories.map(s => s.category)))
+    row.append(el("span", { className: `tag ${c}` }, LABEL[c] || c));
+  const mine = Stack.hits(stories.map(s => `${s.title} ${s.summary}`).join(" "));
+  if (mine.length) row.append(el("span", { className: "mine", title: `Matches your stack: ${mine.join(", ")}` }, "affects you"));
+  if (state !== "open") row.append(el("span", { className: "state" }, NAMES[state]));
+  a.append(row, el("h2", {}, id));
+
+  const list = el("ul");
+  for (const s of stories) {
+    const li = el("li");
+    li.append(el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title));
+    li.append(el("span", { className: "meta" }, `${s.source} · ${s.published}${s.retired ? " · archived" : ""}`));
+    list.append(li);
+  }
+  a.append(list);
+
+  const actions = el("div", { className: "story-actions" });
+  for (const [value, text] of state === "open"
+      ? [["patched", "Patched"], ["na", "Not affected"]] : [["open", "Reopen"]]) {
+    const b = el("button", { className: "pill", type: "button" }, text);
+    b.dataset.set = value;
+    b.setAttribute("aria-label", `${text}: ${id}`);
+    actions.append(b);
+  }
+  a.append(actions);
+  return a;
+}
+
+function draw() {
+  const count = s => rows.filter(r => marks.get(r.id) === s).length;
+  const n = { open: count("open"), patched: count("patched"), na: count("na"), all: rows.length };
+  stamp.textContent = `${n.open} open · ${n.patched} patched · ${n.na} not affected`;
+  document.querySelectorAll("[data-show]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.show === show));
+    b.textContent = `${b.dataset.show === "all" ? "All" : NAMES[b.dataset.show]} (${n[b.dataset.show]})`;
+  });
+
+  const visible = rows.filter(r => show === "all" || marks.get(r.id) === show);
+  out.replaceChildren(...visible.map(card));
+  empty.hidden = visible.length > 0;
+  empty.textContent = !rows.length ? "No CVEs in the current stories."
+    : show === "open" ? "Nothing open. Every CVE in the brief is marked." : "Nothing here yet.";
+}
+
+out.addEventListener("click", e => {
+  const b = e.target.closest("button[data-set]");
+  if (!b) return;
+  const id = b.closest("article").dataset.cve;
+  if (!marks.set(id, b.dataset.set)) {
+    patchstatus.textContent = "Could not save that. Browser storage may be full or blocked.";
+    return;
+  }
+  patchstatus.textContent = b.dataset.set === "open" ? `${id} reopened.` : `${id} marked ${NAMES[b.dataset.set].toLowerCase()}.`;
+  draw();
+  // Keep keyboard users where they were: the card usually leaves this view, so go to its neighbour.
+  (out.querySelector("button[data-set]") || document.querySelector(`[data-show="${show}"]`)).focus();
+});
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
+
+const get = f => fetch(`${f}?${Date.now()}`).then(r => r.json());
+Promise.all([get("news.json"), get("archive.json").catch(() => ({ stories: [] })), Stack.load().catch(() => null)])
+  .then(([news, archive]) => { rows = Patches.collect([...(news.stories || []), ...(archive.stories || [])]); draw(); })
+  .catch(() => { stamp.textContent = "Could not load the stories."; });
+</script>
+</body>
+</html>

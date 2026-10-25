@@ -39,6 +39,8 @@ fair game, as long as it stays static.
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
+    public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
+    public/patches.js     CVE extraction from stories and per-CVE status that survives the daily refresh
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
     public/archive.html   stories retired from the front page, grouped by week

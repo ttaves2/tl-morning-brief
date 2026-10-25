@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/check.mjs && node scripts/test-stack.mjs && node scripts/test-saved.mjs && node scripts/test-deadlines.mjs && node scripts/test-theme.mjs && node scripts/test-json-tools.mjs && node scripts/test-release-filters.mjs && node scripts/test-story-groups.mjs && node scripts/test-archive.mjs && node scripts/test-ics.mjs && node scripts/test-jwt-tools.mjs && node scripts/check-links.mjs --self-test",
+    "check": "node scripts/check.mjs && node scripts/test-stack.mjs && node scripts/test-saved.mjs && node scripts/test-deadlines.mjs && node scripts/test-theme.mjs && node scripts/test-json-tools.mjs && node scripts/test-release-filters.mjs && node scripts/test-story-groups.mjs && node scripts/test-archive.mjs && node scripts/test-ics.mjs && node scripts/test-patches.mjs && node scripts/test-jwt-tools.mjs && node scripts/check-links.mjs --self-test",
     "dev": "npx --yes serve public",
     "deploy": "npm run check && npx --yes wrangler pages deploy public --project-name=morning-brief --commit-dirty=true",
     "verify": "node scripts/verify-live.mjs",
