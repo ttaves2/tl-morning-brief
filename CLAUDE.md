@@ -1,7 +1,12 @@
 # Morning Brief — project context
 
-A static site of IT security / .NET / Angular news, read before work. Owner browses it
-each morning on desktop and phone.
+A static site of news for one developer's stack, read before work. Owner browses it each
+morning on desktop and phone.
+
+Interests, in the site's own category order: **IT security**, **.NET**, **Angular**, and
+**Azure**. Azure is scoped to API Management, Service Bus, Functions and Front Door, plus
+security for those — not Azure at large. `prompts/morning.md` holds the full scope rule;
+keep the two in step if the owner's interests change.
 
 Live at **https://mb.taveslabs.com** (also https://morning-brief-25w.pages.dev).
 Cloudflare Pages project `morning-brief`, direct upload via wrangler, no git integration —
@@ -30,7 +35,8 @@ fair game, as long as it stays static.
   run is `git revert <sha> && npm run deploy` — git is local only, so the deploy is what
   makes a revert real.
 - Light and dark both work: CSS variables, `prefers-color-scheme`, manual toggle.
-- Never invent a news story, URL or date.
+- Never invent a news story, URL or date. A deadline belongs in `releases.json` as `eol`,
+  not smuggled into a story's `published` field.
 
 ## Conventions as the site grows
 

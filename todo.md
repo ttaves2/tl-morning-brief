@@ -26,7 +26,10 @@ Each of these is useful to someone who came for the news and has ten minutes.
 Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
 morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Affects me?** — *best next pick.* Release radar already knows the owner's stack
+- **Affects me?** — *best next pick, and better now.* With Azure scoped to four named
+  services, the owner's stack is nearly explicit already — matching security stories
+  against APIM / Service Bus / Functions / Front Door is a much smaller guessing problem
+  than matching against "Azure". Release radar already knows the owner's stack
   implicitly; this closes the loop. The owner records their stack once (localStorage: .NET 10, Angular 22,
   Node 24, GitLab self-managed, …) and security stories get flagged against it, on this
   page and on the home cards. The single highest-value idea here if it can be done without
@@ -48,6 +51,15 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   server-side search, anything with a login or an API key.
 
 ## Known issues
+
+- Azure seed stories are thinner than they look: four of six are undated Microsoft Learn
+  pages carrying 2026-10-24 as `published` because the pages publish no date. The first
+  morning run should replace them with dated announcements where any exist. The deadlines
+  themselves are safe — they live in `releases.json` as `eol`.
+- No APIM row on the release radar. The only APIM retirement found (trusted service
+  connectivity, 15 Mar 2026) is over 180 days past and would trip the staleness check in
+  `check.mjs`, which exists to catch unrefreshed data. It is covered in the news instead.
+  If a future APIM retirement is announced, add it.
 
 - `index.html` renders cards with `innerHTML` and a hand-rolled `esc()`. It is correct
   today, but it is the most likely place for a future run to introduce an XSS hole —

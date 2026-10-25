@@ -130,3 +130,39 @@ Verified: `npm run check` passes; both pages at desktop and 375px, light and dar
 console errors; home page filters, search, mark-read and theme toggle all still work.
 Deployed and confirmed live on https://mb.taveslabs.com — 9 radar cards, 15 news cards,
 `style.css` and `releases.json` both 200.
+
+---
+
+## 2026-10-24 — Azure added as a fourth interest
+
+Owner asked for Azure, scoped to **API Management, Service Bus, Functions, Front Door**
+and security for those. Scoped is the whole point — "Azure news" unscoped is a firehose
+of Copilot and Fabric announcements, which would bury the other three categories.
+
+- `prompts/morning.md` — the `azure` category carries an explicit in-scope list *and* an
+  out-of-scope list (Copilot, AI/Foundry, Fabric, Synapse, VMs, AKS, cost management,
+  Power Platform), plus "if a week is quiet on these four, ship fewer Azure stories —
+  do not pad the category". Prefers Azure Updates and per-service What's New over
+  roundup blogs. Also: Azure retirement notices are exempt from the 14-day cutoff, since
+  a breaking change that already landed is still news to whoever is unknowingly broken.
+- `public/news.json` — 6 Azure stories: Functions in-process EOS, Service Bus legacy
+  SDK/SBMP retirement, APIM trusted service connectivity, Front Door classic retirement,
+  the Sept 30–Oct 1 gateway incident, and Front Door hardening guidance.
+- `public/releases.json` — 3 Azure rows. **Functions .NET in-process retires 10 Nov 2026,
+  the same day .NET 8 and 9 do.** That convergence is the single most useful thing on the
+  site right now and it only shows up because the radar and the news share a stack
+  vocabulary. Service Bus legacy SDKs/SBMP went 24 days ago and renders as already ended.
+- `style.css` / `index.html` / `releases.html` / `check.mjs` — azure palette entry, filter
+  pill, stack group, and both validator lists.
+- Radar banner reworded to "expired, or expiring within 60 days" — it can now contain
+  things already past, which it could not when every row was a live runtime.
+
+Dates: the hard rule held. Four of the six Azure items are Microsoft Learn pages with no
+publication date, so they carry the date I surfaced them and the real deadline lives in
+the summary and in `releases.json` as `eol` — which is what that field is for. Noted in
+`CLAUDE.md` so a later run does not smuggle a deadline into `published` to make it sort
+nicely.
+
+Verified: `npm run check` passes (21 stories, 12 runtimes). Azure filter shows 6, radar
+shows the Azure group and 5 banner items, desktop and 375px, light and dark, no console
+errors. Live on https://mb.taveslabs.com and /releases.

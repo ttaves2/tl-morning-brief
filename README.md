@@ -1,7 +1,9 @@
 # Morning Brief
 
-Static news page: IT security, .NET, Angular. No framework, no build step.
-`public/index.html` fetches `public/news.json` and renders it.
+Static news site: IT security, .NET, Angular, and Azure (API Management, Service Bus,
+Functions, Front Door). No framework, no build step. `public/index.html` fetches
+`public/news.json` and renders it; `public/releases.html` does the same with
+`public/releases.json` for end-of-support dates.
 
     npm run dev      # local preview
     npm run check    # validate news.json

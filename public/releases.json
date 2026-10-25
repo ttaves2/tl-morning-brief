@@ -1,32 +1,113 @@
 {
-  "updated": "2026-10-24T12:00:00Z",
+  "updated": "2026-10-24T18:00:00Z",
   "runtimes": [
-    { "stack": "dotnet", "name": ".NET 10", "track": "LTS", "version": "10.0.13",
-      "eol": "2028-11-14", "url": "https://endoflife.date/dotnet",
-      "note": "Current LTS. Where you want to be." },
-    { "stack": "dotnet", "name": ".NET 9", "track": "STS", "version": "9.0.21",
-      "eol": "2026-11-10", "url": "https://endoflife.date/dotnet",
-      "note": "Upgrade to 10. Same-major jump, mostly a TFM bump." },
-    { "stack": "dotnet", "name": ".NET 8", "track": "LTS", "version": "8.0.x",
-      "eol": "2026-11-10", "url": "https://endoflife.date/dotnet",
-      "note": "The old LTS expires the same day as 9. Nothing left behind it." },
-    { "stack": "angular", "name": "Angular 22", "track": "Active", "version": "22.2.3",
-      "eol": "2028-06-30", "url": "https://angular.dev/reference/releases",
-      "note": "First release on the 24-month cycle. Angular publishes month only; day approximate." },
-    { "stack": "angular", "name": "Angular 21", "track": "LTS", "version": "21.x",
-      "eol": "2027-06-30", "url": "https://angular.dev/reference/releases",
-      "note": "Security fixes only. Month-only date, day approximate." },
-    { "stack": "angular", "name": "Angular 20", "track": "LTS", "version": "20.x",
-      "eol": "2026-11-28", "url": "https://angular.dev/reference/releases",
-      "note": "Hard date from Angular. Two majors to climb if you are still here." },
-    { "stack": "node", "name": "Node 26", "track": "LTS", "version": "26.12.1",
-      "eol": "2029-04-30", "url": "https://nodejs.org/en/about/previous-releases",
-      "note": "Becomes LTS 28 Oct 2026. Longest runway of the three." },
-    { "stack": "node", "name": "Node 24", "track": "Maintenance", "version": "24.22.1",
-      "eol": "2028-04-30", "url": "https://nodejs.org/en/about/previous-releases",
-      "note": "Dropped out of Active LTS on 20 Oct 2026. Fine for now." },
-    { "stack": "node", "name": "Node 22", "track": "Maintenance", "version": "22.23.4",
-      "eol": "2027-04-30", "url": "https://nodejs.org/en/about/previous-releases",
-      "note": "Security fixes only since Oct 2025. Plan the move inside six months." }
+    {
+      "stack": "dotnet",
+      "name": ".NET 10",
+      "track": "LTS",
+      "version": "10.0.13",
+      "eol": "2028-11-14",
+      "url": "https://endoflife.date/dotnet",
+      "note": "Current LTS. Where you want to be."
+    },
+    {
+      "stack": "dotnet",
+      "name": ".NET 9",
+      "track": "STS",
+      "version": "9.0.21",
+      "eol": "2026-11-10",
+      "url": "https://endoflife.date/dotnet",
+      "note": "Upgrade to 10. Same-major jump, mostly a TFM bump."
+    },
+    {
+      "stack": "dotnet",
+      "name": ".NET 8",
+      "track": "LTS",
+      "version": "8.0.x",
+      "eol": "2026-11-10",
+      "url": "https://endoflife.date/dotnet",
+      "note": "The old LTS expires the same day as 9. Nothing left behind it."
+    },
+    {
+      "stack": "angular",
+      "name": "Angular 22",
+      "track": "Active",
+      "version": "22.2.3",
+      "eol": "2028-06-30",
+      "url": "https://angular.dev/reference/releases",
+      "note": "First release on the 24-month cycle. Angular publishes month only; day approximate."
+    },
+    {
+      "stack": "angular",
+      "name": "Angular 21",
+      "track": "LTS",
+      "version": "21.x",
+      "eol": "2027-06-30",
+      "url": "https://angular.dev/reference/releases",
+      "note": "Security fixes only. Month-only date, day approximate."
+    },
+    {
+      "stack": "angular",
+      "name": "Angular 20",
+      "track": "LTS",
+      "version": "20.x",
+      "eol": "2026-11-28",
+      "url": "https://angular.dev/reference/releases",
+      "note": "Hard date from Angular. Two majors to climb if you are still here."
+    },
+    {
+      "stack": "node",
+      "name": "Node 26",
+      "track": "LTS",
+      "version": "26.12.1",
+      "eol": "2029-04-30",
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "note": "Becomes LTS 28 Oct 2026. Longest runway of the three."
+    },
+    {
+      "stack": "node",
+      "name": "Node 24",
+      "track": "Maintenance",
+      "version": "24.22.1",
+      "eol": "2028-04-30",
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "note": "Dropped out of Active LTS on 20 Oct 2026. Fine for now."
+    },
+    {
+      "stack": "node",
+      "name": "Node 22",
+      "track": "Maintenance",
+      "version": "22.23.4",
+      "eol": "2027-04-30",
+      "url": "https://nodejs.org/en/about/previous-releases",
+      "note": "Security fixes only since Oct 2025. Plan the move inside six months."
+    },
+    {
+      "stack": "azure",
+      "name": "Functions .NET in-process",
+      "track": "Retiring",
+      "version": "in-process (.NET 8)",
+      "eol": "2026-11-10",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",
+      "note": "Same day as .NET 8 and 9. Isolated worker model is the only supported path."
+    },
+    {
+      "stack": "azure",
+      "name": "Service Bus legacy SDKs + SBMP",
+      "track": "Retired",
+      "version": "SBMP, pre-Azure.Messaging",
+      "eol": "2026-09-30",
+      "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
+      "note": "Already past. AMQP on old packages runs unsupported; SBMP does not run at all."
+    },
+    {
+      "stack": "azure",
+      "name": "Front Door (classic)",
+      "track": "Retiring",
+      "version": "classic",
+      "eol": "2027-03-31",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq",
+      "note": "Already blocks new profiles and managed certs. Standard or Premium is the move."
+    }
   ]
 }

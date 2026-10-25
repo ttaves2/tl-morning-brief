@@ -9,7 +9,7 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s ?? "") && !isNaN(Date.parse(s))
 const isUrl = s => /^https:\/\/\S+$/.test(s ?? "");
 
 // --- news.json -------------------------------------------------------------
-const CATS = ["security", "dotnet", "angular"];
+const CATS = ["security", "dotnet", "angular", "azure"];
 const news = load("news.json");
 const seen = new Set();
 
@@ -29,7 +29,7 @@ for (const c of CATS)
   if (!news.stories?.some(s => s.category === c)) errs.push(`news: no stories in category "${c}"`);
 
 // --- releases.json ---------------------------------------------------------
-const STACKS = ["dotnet", "angular", "node"];
+const STACKS = ["dotnet", "azure", "angular", "node"];
 const rel = load("releases.json");
 
 if (!Date.parse(rel.updated)) errs.push("releases.updated: not a parseable date");

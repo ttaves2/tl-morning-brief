@@ -11,7 +11,7 @@ all of it is in scope. The home page is where someone lands; your job over many 
 make the site worth staying on for ten minutes instead of two.
 
 Think about the person reading it: a developer with coffee, before work, who cares about
-IT security, .NET and Angular. What else would be useful to them while they are already here?
+IT security, .NET, Angular, and Azure. What else would be useful to them while they are already here?
 
 Do not limit yourself to the ideas listed in `todo.md`. That list is a floor, not a ceiling —
 your own ideas are welcome and preferred when they are better.

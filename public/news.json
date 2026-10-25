@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-24T12:00:00Z",
+  "updated": "2026-10-24T18:00:00Z",
   "stories": [
     {
       "category": "security",
@@ -120,6 +120,54 @@
       "source": "ecorpIT",
       "summary": "Background on the release that set up v22 — useful if you are planning a migration path off zone.js.",
       "published": "2026-08-18"
+    },
+    {
+      "category": "azure",
+      "title": "Azure Functions .NET in-process model reaches end of support on 10 November 2026",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",
+      "source": "Microsoft Learn",
+      "summary": "17 days out, and it lands the same day as .NET 8 and 9. Migration is FUNCTIONS_WORKER_RUNTIME=dotnet-isolated plus a swap to Microsoft.Azure.Functions.Worker packages. Linux Consumption apps have to change plan first.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "azure",
+      "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
+      "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
+      "source": "Microsoft Tech Community",
+      "summary": "WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and the Java equivalent are done. AMQP apps on the old packages keep working unsupported; anything still on SBMP does not. Move to Azure.Messaging.ServiceBus. WCF Relay is exempt.",
+      "published": "2026-09-30"
+    },
+    {
+      "category": "azure",
+      "title": "API Management retired trusted service connectivity to Storage, Key Vault and Service Bus",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026",
+      "source": "Microsoft Learn",
+      "summary": "Took effect 15 March 2026: gateway calls to Storage, Key Vault, Managed HSM, Service Bus, Event Hubs and ACR that relied on it now fail. Check Azure Advisor for the “Disable trusted service connectivity” recommendation if you have not already.",
+      "published": "2026-03-15"
+    },
+    {
+      "category": "azure",
+      "title": "Azure Front Door (classic) retires 31 March 2027 — no new profiles or managed certificates",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq",
+      "source": "Microsoft Learn",
+      "summary": "Classic already refuses new profiles, domain onboarding and managed certs. Standard carries custom WAF rules; the Microsoft-managed rule set, bot protection and Private Link to origins need Premium.",
+      "published": "2026-10-24"
+    },
+    {
+      "category": "azure",
+      "title": "Azure gateway maintenance broke ExpressRoute, VPN Gateway and Azure VMware across regions",
+      "url": "https://www.theregister.com/off-prem/2026/10/01/azure-maintenance-mess-disrupted-hybrid-clouds-vpns-cloudy-vmware-services/5300333",
+      "source": "The Register",
+      "summary": "A platform-triggered gateway update resumed across multiple regions and took hybrid connectivity with it. Microsoft ran Incident Retrospective livestreams on 22 and 23 October.",
+      "published": "2026-10-01"
+    },
+    {
+      "category": "azure",
+      "title": "Securing an Azure Front Door deployment",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/secure-front-door",
+      "source": "Microsoft Learn",
+      "summary": "Reference for WAF policy placement, origin lockdown via Private Link, and where Front Door's layer 3/4 protection stops and Azure DDoS Protection starts.",
+      "published": "2026-10-24"
     }
   ]
 }

@@ -28,6 +28,7 @@
     <button class="pill" data-cat="security" aria-pressed="false">Security</button>
     <button class="pill" data-cat="dotnet" aria-pressed="false">.NET</button>
     <button class="pill" data-cat="angular" aria-pressed="false">Angular</button>
+    <button class="pill" data-cat="azure" aria-pressed="false">Azure</button>
     <input type="search" id="q" placeholder="Filter&hellip;  (press /)" aria-label="Filter stories">
     <button class="pill" id="hideread" aria-pressed="false">Hide read</button>
   </div>
@@ -41,7 +42,7 @@
 </div>
 
 <script>
-const LABEL = {security:"Security", dotnet:".NET", angular:"Angular"};
+const LABEL = {security:"Security", dotnet:".NET", angular:"Angular", azure:"Azure"};
 const read = new Set(JSON.parse(localStorage.getItem("read") || "[]"));
 let stories = [], cat = "all", query = "", hideRead = false;
 

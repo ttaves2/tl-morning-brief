@@ -9,14 +9,27 @@ Read `CLAUDE.md`, then `todo.md`, before anything else.
    - `security` — IT/infosec: notable CVEs, breaches, patch Tuesdays, supply-chain incidents.
    - `dotnet` — .NET / C# / ASP.NET Core / EF Core / Blazor releases, tooling, deprecations.
    - `angular` — Angular releases, RFCs, migrations, ecosystem (signals, zoneless, Signal Forms).
+   - `azure` — **scoped deliberately.** Only these, plus anything security-related about them:
+     **API Management, Service Bus, Functions, Front Door.** Retirements and breaking
+     changes, new capabilities, WAF and auth changes, and outages that actually hit these
+     services. Networking and identity count when they are about reaching or protecting
+     these four (Private Link to origins, managed identity on a gateway, WAF rule sets).
 
-   Run the searches in parallel. Prefer primary sources (vendor blogs, advisories,
+     Not in scope, however loudly Microsoft announces it: Copilot, AI/Foundry, Fabric,
+     Synapse, VMs, AKS, cost management, Power Platform, general "Azure is great" posts.
+     If a week is quiet on these four, ship fewer Azure stories — do not pad the category
+     with cloud news the owner did not ask for. Azure Updates and the service-specific
+     "What's new" pages beat roundup blogs.
+
+   Run the searches in parallel — four categories, four searches. Prefer primary sources (vendor blogs, advisories,
    release notes) over SEO blogspam. Reuse of a source already in `news.json` is fine
    only if the story itself is new.
 
 2. **Rebuild `public/news.json`.** Target 12–18 stories, at least 4 per category.
    - Drop anything older than 14 days unless it is still the single most important
      item in its category (an unpatched critical CVE, an imminent end-of-support date).
+     Azure retirement notices are the common exception — a breaking change that already
+     took effect stays worth showing while people are still unknowingly broken by it.
    - Keep the shape exactly: `{ "updated": <ISO 8601 now>, "stories": [...] }`, each story
      `{ category, title, url, source, summary, published }`.
    - `summary` is 1–2 sentences, written for someone with coffee and five minutes:

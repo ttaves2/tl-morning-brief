@@ -47,7 +47,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 </div>
 
 <script>
-const STACKS = [["dotnet", ".NET"], ["angular", "Angular"], ["node", "Node.js"]];
+const STACKS = [["dotnet", ".NET"], ["azure", "Azure"], ["angular", "Angular"], ["node", "Node.js"]];
 const DAY = 864e5;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const daysLeft = eol => Math.round((Date.parse(eol + "T12:00:00Z") - Date.now()) / DAY);
@@ -80,10 +80,10 @@ fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
 
   const urgent = rt.filter(r => daysLeft(r.eol) <= 60);
   banner.innerHTML = urgent.length ? `<div class="alert">
-      <strong>${urgent.length} need${urgent.length === 1 ? "s" : ""} attention within 60 days.</strong>
+      <strong>${urgent.length} need${urgent.length === 1 ? "s" : ""} attention — expired, or expiring within 60 days.</strong>
       <ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(left(daysLeft(r.eol)).text)}, ends ${esc(r.eol)}</li>`).join("")}</ul>
     </div>` : `<div class="alert" style="border-left-color:var(--ok)">
-      <strong>Nothing expiring in the next 60 days.</strong></div>`;
+      <strong>Nothing expired or expiring in the next 60 days.</strong></div>`;
 
   out.innerHTML = STACKS.map(([id, label]) => {
     const rows = rt.filter(r => r.stack === id);
