@@ -1,0 +1,23 @@
+{
+  "updated": "2026-10-25T07:35:00Z",
+  "stories": [
+    {
+      "category": "security",
+      "title": "October 2026 supply-chain incidents: compromised LiteLLM release pipeline, CA breaches",
+      "url": "https://dev.to/coldcasetech/october-2026-security-incidents-supply-chain-cas-and-cloud-breaches-remediated-3k32",
+      "source": "DEV Community",
+      "summary": "A malicious PyPI package shipped from a hijacked LiteLLM pipeline; artifacts pulled after ~2 hours. Roundup of the month's cloud and CA incidents.",
+      "published": "2026-10-22",
+      "retired": "2026-10-25"
+    },
+    {
+      "category": "azure",
+      "title": "Azure gateway maintenance broke ExpressRoute, VPN Gateway and Azure VMware across regions",
+      "url": "https://www.theregister.com/off-prem/2026/10/01/azure-maintenance-mess-disrupted-hybrid-clouds-vpns-cloudy-vmware-services/5300333",
+      "source": "The Register",
+      "summary": "A platform-triggered gateway update resumed across multiple regions and took hybrid connectivity with it. Microsoft ran Incident Retrospective livestreams on 22 and 23 October.",
+      "published": "2026-09-30",
+      "retired": "2026-10-25"
+    }
+  ]
+}

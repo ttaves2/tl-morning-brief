@@ -50,6 +50,17 @@ thought of itself. This list is a floor, not a ceiling.
   badging them. Deliberately not done tonight — reordering the page by a heuristic is a
   much bigger trust ask than adding a badge to it, and the badge should earn trust first.
 
+### Follow-ups to the archive
+
+- **It launched with two stories on purpose.** Of the 17 the first morning run dropped,
+  most were removed for being wrong (a homepage link, unverified claims, duplicates of live
+  stories) or had day-one dates that could not be verified, and the archive must not quietly
+  bring those back. It grows from the next morning run, which moves retirees in.
+- No category filter or search yet. Add one when the archive is big enough to need it,
+  which at roughly 10 retirements a day is about a week.
+- Weeks are grouped by `published`. If readers turn out to want "what was on the front page
+  that week", group by `retired` instead; both dates are stored.
+
 ### Follow-ups to date checking
 
 - 11 of 18 pages state no machine-readable publication date. Two kinds are ignored on
@@ -66,8 +77,6 @@ Each of these is useful to someone who came for the news and has ten minutes.
 Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
 morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Archive / weekly digest** — stories rolling off `news.json` land in an archive file,
-  browsable by week. "What did I miss while I was on holiday."
 - **Patch Tuesday / CVE board** — just the actionable security items, severity-sorted,
   with a "patched / not my problem / todo" state per item in localStorage.
 - **Daily one-thing** — a single .NET or Angular pattern, API or gotcha per day. Short.

@@ -119,6 +119,9 @@ async function main() {
     links.set(s.url, { where: `news: ${s.title}`, claimed: s.published });
   for (const r of load("releases.json").runtimes ?? [])
     if (!links.has(r.url)) links.set(r.url, { where: `radar: ${r.name}` });
+  // Archived stories stay published for eight weeks, so their links and dates matter too.
+  for (const s of load("archive.json").stories ?? [])
+    if (!links.has(s.url)) links.set(s.url, { where: `archive: ${s.title}`, claimed: s.published });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

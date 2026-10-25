@@ -38,6 +38,9 @@ fair game, as long as it stays static.
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
+    public/archive.html   stories retired from the front page, grouped by week
+    public/archive-weeks.js Monday-start, UTC week grouping for the archive
+    public/archive.json   archive content; the morning run moves retirees in and prunes
     public/news.json      home page content, rewritten by the morning run
     public/releases.json  radar content
     public/stack.json     catalog of technologies that can be ticked as "mine"

@@ -66,6 +66,20 @@ made-up news is not. See the capability table in `AGENTS.md`.
    - If a search result's claim looks shaky (aggregator pages, inconsistent dates),
      either verify it against the primary source or leave it out.
 
+   **Archive what you retire.** Every story that leaves `news.json` goes one of two ways,
+   and the difference matters:
+   - **It aged out, or better stories displaced it**: append it to `stories` in
+     `public/archive.json`, unchanged except for a `retired` field set to today's UTC date
+     (`date -u +%Y-%m-%d`). It was on the front page and someone may want it back.
+   - **You removed it for being wrong** (dead link, unverified claim, not actually an
+     article, a date you could not confirm, a duplicate of a story still live): **do not
+     archive it.** The archive is a record of what the brief carried, not a bin, and
+     archiving a rejected story quietly undoes the judgement that removed it.
+   Then remove archived stories **published** more than eight weeks ago, and set the
+   archive's `updated`. `npm run check` fails if an archived story is still in
+   `news.json` (archiving moves a story, it does not copy it), if `retired` is before
+   `published`, or if the file grows past 500 stories because nobody pruned.
+
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
    Then **`npm run links`**, which fetches every URL you are about to publish. `check`
@@ -163,6 +177,7 @@ instructions for refreshing it.
 | `public/releases.json` | Release radar: versions and end-of-support dates | See below — weekly is enough |
 | `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
 | `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 4, not a refresh |
+| `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
 
 ### Refreshing `public/stack.json`
 

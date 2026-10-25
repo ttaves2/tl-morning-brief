@@ -105,6 +105,35 @@ if (stamps.length !== headings) errs.push(`devlog.md: ${headings - stamps.length
 for (const st of stamps) if (!isStamp(st)) errs.push(`devlog.md: heading timestamp "${st}" is not UTC like 2026-10-25T03:29:06Z`);
 ordered(stamps, "devlog.md");
 
+// --- archive.json ----------------------------------------------------------
+// Stories that were on the front page and retired. Rules a morning run must not break:
+// a story is MOVED here, so it can never be live and archived at once; and only stories
+// that aged out or were displaced belong here, never ones removed for being wrong. The
+// second cannot be checked mechanically. The first, and the shape, can.
+const archive = load("archive.json");
+const archived = new Set();
+if (!Date.parse(archive.updated)) errs.push("archive.updated: not a parseable date");
+if (!Array.isArray(archive.stories)) errs.push("archive.stories: must be an array (it may be empty)");
+
+for (const [i, s] of (archive.stories ?? []).entries()) {
+  const at = `archive.stories[${i}] ${s.title?.slice(0, 40) ?? "?"}`;
+  req(s, at, ["category", "title", "url", "source", "summary", "published", "retired"]);
+  if (!CATS.includes(s.category)) errs.push(`${at}: bad category "${s.category}"`);
+  if (!isUrl(s.url)) errs.push(`${at}: url must be https`);
+  if (!isDate(s.published)) errs.push(`${at}: published must be a real YYYY-MM-DD`);
+  if (!isDate(s.retired)) errs.push(`${at}: retired must be a real YYYY-MM-DD`);
+  if (isDate(s.published) && isDate(s.retired) && s.retired < s.published)
+    errs.push(`${at}: retired ${s.retired} is before it was published ${s.published}`);
+  if (archived.has(s.url)) errs.push(`${at}: duplicate url in the archive`);
+  if (seen.has(s.url)) errs.push(`${at}: is still live in news.json — archiving moves a story, it does not copy it`);
+  archived.add(s.url);
+}
+// Size, not age, is the backstop. The morning run prunes by age, but a gate that fails
+// because a calendar day passed would block unrelated night-run deploys. This only trips
+// if nobody has pruned for months.
+if ((archive.stories?.length ?? 0) > 500)
+  errs.push(`archive.json has ${archive.stories.length} stories — prune anything published more than 8 weeks ago`);
+
 // --- cache-busting token ---------------------------------------------------
 // The custom domain's zone rewrites Cache-Control for .css and .js to a 4-hour
 // max-age, overriding public/_headers, so a returning visitor can run yesterday's
@@ -140,4 +169,4 @@ for (const t of readdirSync(new URL("./", import.meta.url)).filter(f => /^test-.
 
 // ---------------------------------------------------------------------------
 if (errs.length) { console.error("FAILED:\n  " + errs.join("\n  ")); process.exit(1); }
-console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items, changelog: ${log.entries.length} entries`);
+console.log(`OK — news: ${news.stories.length} stories, releases: ${rel.runtimes.length} runtimes, stack: ${stack.items.length} items, changelog: ${log.entries.length} entries, archive: ${archive.stories.length} stories`);

@@ -1220,3 +1220,63 @@ checking.
 
 Verified: `npm run check` passes, including the new guard, which also failed correctly when
 tested. The only file under `public/` that changed is this changelog entry.
+
+---
+
+## 2026-10-25T07:35:00Z — night run: archive of retired stories
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three consecutive night runs requested by the owner. The run 2 review reset the
+counter, so this was a feature run. The breadth rule ruled out only run 1's date checking and
+run 2's review, which freed up the Archive I set aside in run 1 because its dates could not
+yet be trusted.
+
+**Built: `/archive.html`**, the "what did I miss while I was away" page that has been a
+candidate in `todo.md` since day one. Stories retired from the front page, grouped by the
+week they were published, newest first, kept for eight weeks. Linked from every page's nav,
+including the 404 page.
+
+**The rule that shaped it: archive what retired, never what was removed for being wrong.**
+Seeding from the 17 stories this morning's run dropped (recovered from git), most turned out
+to be rejects rather than retirees: the SecurityWeek *homepage*, two unverified AI claims,
+two duplicates of stories still live, and guides with day-one dates that could not be
+verified. Archiving them would have quietly undone the decisions that removed them. **It
+launched with two stories**: the LiteLLM roundup and the Azure gateway outage, both at the
+dates checked against their pages in run 1 (22 Oct and 30 Sep), which were not the dates
+the seed originally carried. Two is thin, but it is honest, and the real feature is the
+pipeline that starts with the next morning run.
+
+- `public/archive.json`, with `public/archive-weeks.js` doing the grouping. Weeks start on
+  Monday in UTC, so a reader's timezone cannot move a story into a neighbouring week.
+  `scripts/test-archive.mjs` covers the boundaries: Sunday belongs to the week before, and a
+  week can start in one year and end in the next.
+- **Rendered with DOM methods and `textContent`, not `innerHTML`.** That makes it
+  injection-safe without any escaping, and avoids a fourth copy-pasted `esc()`, which the
+  review an hour earlier flagged as a drift risk. Links still rely on `https://`, which the
+  validator enforces.
+- `check.mjs` validates the shape and two rules: an archived story can never also be live
+  (archiving **moves** a story, it does not copy it), and `retired` cannot be before
+  `published`. Both tested by breaking them. The backstop is **size** (500 stories), not age,
+  because a gate that fails when a calendar day passes would block unrelated night-run
+  deploys.
+- `prompts/morning.md` step 2 now tells each morning run how to archive what it retires,
+  what *not* to archive and why, and to prune stories published more than eight weeks ago.
+  The archive is also in the content-files table.
+- **Covering the enumerators, so this feature does not cause the drift the last review
+  checked for:** `check-links.mjs` checks archived links and dates, `verify-live.mjs`
+  includes `archive.json`, the new HTML and JS are found automatically by the token and
+  verify checks, and `AGENTS.md` lists the three new files.
+
+**The run 2 guard caught me within the hour.** I wrote `test-archive.mjs` and had not wired
+it into `npm run check`. The new check failed and told me exactly that. A test that never
+runs is how a regression ships while everyone believes it is covered.
+
+Verified: `npm run check` passes (archive 2 stories, week test included). `npm run links`
+checks 24 links and 20 dates, 0 dead, 0 wrong, and both archived stories now match their
+pages exactly. In the browser: the archive shows two stories in the right weeks with working
+links and the retired date on hover; the theme toggle works; there is no horizontal overflow
+at 375px, where the nav wraps to two rows. Home page (18 cards, five category groups,
+category filter, deadline banner), radar (14 rows), JSON tools, changelog and the 404 page
+all work and all link to the archive. No console errors on a fresh tab. The test theme
+preference was cleared afterwards.

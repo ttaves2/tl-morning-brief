@@ -60,8 +60,11 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
 note.push(`${codeFiles.length} page/script/style files checked, including the real 404 response`);
 
+// Every content file. The archive can legitimately be empty, so its minimum is 0; its
+// `updated` stamp is still compared, which is what proves the deploy carried it.
 for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1],
-                                ["stack.json", "items", 1], ["changelog.json", "entries", 1]]) {
+                                ["stack.json", "items", 1], ["changelog.json", "entries", 1],
+                                ["archive.json", "stories", 0]]) {
   const res = await get(`/${file}`);
   if (!res) continue;
   let live;

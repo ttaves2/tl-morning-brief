@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive — Morning Brief</title>
+<meta name="description" content="Stories that have rolled off the front page, grouped by week.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261025g">
+<script src="theme.js?v=20261025g"></script>
+<script src="archive-weeks.js?v=20261025g"></script>
+<style>
+h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--muted)}
+.intro{margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Archive</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav>
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="json-tools.html">JSON tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html" aria-current="page">Archive</a>
+  </nav>
+
+  <p class="sub intro">Stories that have rolled off the front page, kept for eight weeks.
+  For catching up after time away.</p>
+
+  <div id="out"></div>
+  <p class="empty" id="empty" hidden>Nothing archived yet. Stories land here when they roll
+  off the front page.</p>
+
+  <footer>Grouped by the week each story was published.</footer>
+</div>
+
+<script>
+const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
+
+// Built with DOM methods and textContent rather than innerHTML, so nothing here needs
+// escaping and there is no fourth copy of esc() to keep in step with the other pages.
+// Links are still only safe because check.mjs requires every archived url to be https.
+function el(tag, props = {}, text) {
+  const node = Object.assign(document.createElement(tag), props);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function card(s) {
+  const a = el("article");
+  const row = el("div", {className: "tagrow"});
+  row.append(el("span", {className: `tag ${s.category}`}, LABEL[s.category] || s.category));
+  a.append(row);
+  const h = el("h2");
+  h.append(el("a", {href: s.url, target: "_blank", rel: "noopener noreferrer"}, s.title));
+  a.append(h, el("p", {className: "sum"}, s.summary));
+  const meta = el("div", {className: "meta"});
+  meta.append(el("span", {}, s.source), el("span", {title: `Left the front page ${s.retired}`}, s.published));
+  a.append(meta);
+  return a;
+}
+
+const weekLabel = monday => "Week of " + new Date(`${monday}T12:00:00Z`)
+  .toLocaleDateString(undefined, {day: "numeric", month: "long", year: "numeric"});
+
+fetch("archive.json?" + Date.now()).then(r => r.json()).then(d => {
+  const weeks = ArchiveWeeks.group(d.stories);
+  const total = (d.stories || []).length;
+  stamp.textContent = `${total} archived ${total === 1 ? "story" : "stories"} · ${weeks.length} week${weeks.length === 1 ? "" : "s"}`;
+  empty.hidden = total > 0;
+  for (const [monday, stories] of weeks) {
+    out.append(el("h2", {className: "week"}, weekLabel(monday)));
+    const grid = el("div", {className: "grid"});
+    grid.append(...stories.map(card));
+    out.append(grid);
+  }
+}).catch(() => { stamp.textContent = "Could not load archive.json"; });
+</script>
+</body>
+</html>
