@@ -12,6 +12,7 @@ window.Patches = (() => {
   const KEY = "patch-state";
   const SNAPSHOTS = "patch-stories";
   const LIMIT = 500;
+  const FORMAT = "morning-brief-patches";
   const CATEGORIES = ["security", "dotnet", "angular", "azure", "ai"];
   const ids = s => [...new Set(`${s.title} ${s.summary}`.match(CVE) || [])];
   const realDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
@@ -102,6 +103,52 @@ window.Patches = (() => {
         try { storage.setItem(KEY, JSON.stringify(next)); } catch { return false; }
         marks = next;                          // only once the write has stuck
         return true;
+      },
+
+      // Moving patch work between browsers. The owner reads on desktop and on a phone, and marks
+      // live in one browser; a static site cannot sync them, so this is the static answer (as
+      // Saved stories already do). The file carries the marks AND the story snapshots behind
+      // them, so a CVE whose story the other browser never saw still appears after import.
+      exportJSON: () => JSON.stringify({ format: FORMAT, version: 1, marks, stories: snapshots }, null, 2),
+
+      // All or nothing. A backup is untrusted input: every mark and story passes the same checks
+      // as stored data, and one bad entry rejects the whole file rather than half-applying it.
+      // Imported marks win for the same CVE (it is the newer action, from the other device);
+      // local marks it does not mention are kept. It cannot reopen anything: open is the
+      // absence of a mark.
+      importJSON(text) {
+        let data;
+        try { data = JSON.parse(text); } catch { return { ok: false }; }
+        if (!data || data.format !== FORMAT || data.version !== 1 || !data.marks ||
+            typeof data.marks !== "object" || Array.isArray(data.marks) ||
+            !Array.isArray(data.stories) || data.stories.length > LIMIT) return { ok: false };
+        const incoming = {};
+        for (const [id, state] of Object.entries(data.marks)) {
+          if (!IS_CVE.test(id) || !STATES.includes(state)) return { ok: false };
+          incoming[id] = state;
+        }
+        const stories = data.stories.map(snapshot);
+        if (stories.some(s => !s || !ids(s).length)) return { ok: false };
+
+        const by = new Map(snapshots.map(s => [s.url, s]));
+        for (const s of stories) if (!by.has(s.url)) by.set(s.url, s);   // a local copy may be fresher
+        const nextStories = [...by.values()].sort((a, b) => b.published.localeCompare(a.published));
+        if (nextStories.length > LIMIT) return { ok: false };
+        const storiesText = JSON.stringify({ version: 1, stories: nextStories });
+        if (storiesText.length > 2000000) return { ok: false };
+        const nextMarks = { ...marks, ...incoming };
+
+        // Two keys, two writes. If the second fails, put the first back, so a half-imported
+        // backup never sticks.
+        try { storage.setItem(SNAPSHOTS, storiesText); } catch { return { ok: false }; }
+        try { storage.setItem(KEY, JSON.stringify(nextMarks)); }
+        catch {
+          try { storage.setItem(SNAPSHOTS, JSON.stringify({ version: 1, stories: snapshots })); } catch {}
+          return { ok: false };
+        }
+        marks = nextMarks;
+        snapshots = nextStories;
+        return { ok: true, marks: Object.keys(incoming).length, stories: stories.length };
       }
     };
   }

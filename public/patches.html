@@ -6,10 +6,10 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261025v">
-<script src="theme.js?v=20261025v"></script>
-<script src="stack.js?v=20261025v"></script>
-<script src="patches.js?v=20261025v"></script>
+<link rel="stylesheet" href="style.css?v=20261025w">
+<script src="theme.js?v=20261025w"></script>
+<script src="stack.js?v=20261025w"></script>
+<script src="patches.js?v=20261025w"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -51,6 +51,11 @@
     <button class="pill" data-show="na" aria-pressed="false">Not affected</button>
     <button class="pill" data-show="all" aria-pressed="false">All</button>
   </div>
+  <div class="bar" role="group" aria-label="Move patch work between browsers">
+    <button class="pill" id="patchexport" type="button" title="Download your marks and the stories behind them, to import in another browser">Export backup</button>
+    <button class="pill" id="patchimport" type="button" aria-controls="patchfile">Import backup</button>
+    <input id="patchfile" type="file" accept=".json,application/json" hidden>
+  </div>
   <p class="sub" id="patchstatus" role="status"></p>
   <p class="tool-status" id="patchload" role="status"></p>
   <div class="grid" id="out"></div>
@@ -64,7 +69,7 @@
 <script>
 const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
 const NAMES = {open: "Open", patched: "Patched", na: "Not affected"};
-let rows = [], show = "open";
+let rows = [], show = "open", current = [];   // current: the live and archived stories, kept for re-syncing after an import
 const marks = Patches.open({
   getItem: k => localStorage.getItem(k),
   setItem: (k, v) => localStorage.setItem(k, v)
@@ -143,6 +148,33 @@ out.addEventListener("click", e => {
 });
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
 
+// Marks live in one browser; the owner reads on desktop and on a phone. Export here, import there.
+patchexport.onclick = () => {
+  const url = URL.createObjectURL(new Blob([marks.exportJSON()], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"),
+    { href: url, download: `morning-brief-patches-${new Date().toISOString().slice(0, 10)}.json` });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  patchstatus.textContent = "Backup downloaded. Import it in your other browser to carry these marks across.";
+};
+patchimport.onclick = () => patchfile.click();
+patchfile.onchange = async () => {
+  const file = patchfile.files && patchfile.files[0];
+  patchfile.value = "";                         // so choosing the same file again still fires
+  if (!file) return;
+  // A real backup is well under this; refuse to read something huge into memory just to reject it.
+  if (file.size > 3000000) { patchstatus.textContent = "That file is too large to be a patch backup. Nothing was changed."; return; }
+  const result = marks.importJSON(await file.text());
+  if (!result.ok) {
+    patchstatus.textContent = "Could not import that file: it is not a patch backup, or something in it failed a check. Nothing was changed.";
+    return;
+  }
+  rows = Patches.collect(marks.sync(current).stories);
+  draw();
+  patchstatus.textContent = `Imported ${result.marks} mark${result.marks === 1 ? "" : "s"} and ` +
+    `${result.stories} ${result.stories === 1 ? "story" : "stories"}.`;
+};
+
 const get = async f => {
   const response = await fetch(`${f}?${Date.now()}`);
   if (!response.ok) throw Error("Could not load " + f);
@@ -152,7 +184,8 @@ const get = async f => {
 };
 Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(results => {
   const feeds = results.slice(0, 2);
-  const merged = marks.sync(feeds.flatMap(r => r.status === "fulfilled" ? r.value : []));
+  current = feeds.flatMap(r => r.status === "fulfilled" ? r.value : []);
+  const merged = marks.sync(current);
   rows = Patches.collect(merged.stories);
   draw();
   const notices = [];

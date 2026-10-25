@@ -2069,3 +2069,53 @@ Updated the `todo.md` measurement so the next run starts from the new numbers.
 
 Verified: `npm run check` passes. Banner height, headline position and overflow measured at
 375×667 and 360×640, and confirmed unchanged on desktop.
+
+---
+
+## 2026-10-25T19:47:59Z — night run: move patch work between browsers
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The counter read 1, so a feature run. The breadth rule ruled out the deadline
+banner and the review.
+
+**Built: Export and Import backup on the patch list.** I checked this pick against the breadth
+rule's own warning first. It is a follow-up written by the run that built patch retention, which
+is exactly the kind of idea the rule says is "easiest to pick up and least proven". The case for
+it is concrete: AGENTS.md says the owner reads **on desktop and on a phone**, and patch marks live
+in one browser. Mark a CVE patched on the desktop and the phone still lists it as open. Real sync
+needs a backend, which is on the do-not-build list. A backup file is the static answer, and Saved
+stories already use the same pattern.
+
+Built inside Codex's `patches.js` rather than around it:
+- **The file carries the marks and the story snapshots behind them.** A CVE whose story the
+  other browser never saw, perhaps already pruned from the archive, still appears after import.
+- **All or nothing.** A backup is untrusted input: every mark and story goes through the same
+  checks as stored data (the existing `snapshot()` validator, CVE id format, known statuses), and
+  one bad entry rejects the whole file. The page also refuses to read a file over 3MB into memory
+  just to reject it.
+- **Atomic across two keys.** Marks and snapshots are stored separately. If the second write
+  fails, the first is put back, so a half-imported backup never sticks.
+- **Merge rules:** an imported mark wins for the same CVE (it is the newer action, from the other
+  device); local marks the backup does not mention are kept; an import cannot reopen anything,
+  because open is the absence of a mark.
+
+Tests (`test-patches.mjs`, in their own block, since that file is large and other agents' names
+could collide): a desktop-to-phone round trip with a conflicting mark and a mark only the phone
+has; stories the phone never saw arriving; ten rejection cases (not JSON, wrong format or
+version, marks as an array, a malformed id, an unknown status, a `javascript:` link, one
+impossible date among good stories, a story with no CVE, more than 500 stories), each leaving
+storage unchanged; the rollback when the second write fails; blocked storage. **Two deliberate
+breaks were both caught:** removing the rollback left three half-imported stories in place, and
+skipping bad stories instead of rejecting the file failed four cases.
+
+**Verified through the real UI**, using the real file input. A "desktop" marked a CVE patched and
+exported (I intercepted the download, so nothing landed on the owner's machine). The file held
+the mark and 9 stories. Storage was wiped to stand in for a phone, which then showed 9 open. After
+importing through the file input it showed **8 open, 1 patched**, with "Imported 1 mark and 9
+stories." A hostile file holding a valid mark plus a `javascript:` story was rejected whole: the
+valid mark was **not** applied. A 3MB file was refused before reading. The imported mark survived
+a reload. At 375px the buttons fit with no overflow. No console errors. Test state cleared.
+
+`patches.js` is shared, so the token went from `20261025v` to `20261025w`. README, AGENTS.md and
+`todo.md` updated.

@@ -71,8 +71,10 @@ thought of itself. This list is a floor, not a ceiling.
   corrections removing a CVE. Missing feeds show cached work with an incomplete-list notice.
   Cache limit is 500 stories/2 MB: resolved history is evicted first; unresolved overflow
   reports failure and preserves the old cache. Clearing site data removes both stores.
-- Cross-browser patch backup/export is still a separate idea. It was deferred in the
-  retention fix so the existing data-loss scenario could be finished and tested first.
+- Cross-browser patch backup shipped 2026-10-25: Export/Import on the patch list carries the
+  marks and the snapshots behind them. All or nothing, imported marks win for the same CVE,
+  and it cannot reopen anything (open is the absence of a mark). Real cross-device sync still
+  needs a backend; see that section.
 
 - It reads CVE ids from story titles and summaries, so it depends on the morning run naming
   them; `prompts/morning.md` now asks for that. A story that says "a critical flaw" without

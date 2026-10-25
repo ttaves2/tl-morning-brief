@@ -104,5 +104,61 @@ for (const corrupt of ['{broken', '{"version":9,"stories":[]}', 'null']) {
   is(recover.stories.length, 1, 'corrupt snapshots cannot hide current work');
 }
 
+// --- export / import: moving patch work between browsers ------------------------------
+{
+  const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), m }; };
+  const fixture = (id, url, published = "2026-10-20") =>
+    ({ category: "security", title: `Fixture ${id}`, summary: "x", source: "Fixture", url, published });
+  const backupOf = obj => JSON.stringify({ format: "morning-brief-patches", version: 1, marks: {}, stories: [], ...obj });
+
+  // Desktop marks one CVE patched; the phone has its own marks and has never seen these stories.
+  const desk = mem(), phone = mem();
+  const d = open(desk);
+  d.sync([fixture("CVE-2026-70001", "https://example.com/a"), fixture("CVE-2026-70002", "https://example.com/b")]);
+  d.set("CVE-2026-70001", "patched");
+  const backup = d.exportJSON();
+  is(JSON.parse(backup).format, "morning-brief-patches", "export is a labelled, versioned file");
+
+  const ph = open(phone);
+  ph.set("CVE-2026-70001", "na");          // an older, conflicting opinion
+  ph.set("CVE-2026-70003", "na");          // a mark the backup does not mention
+  const result = ph.importJSON(backup);
+  is([result.ok, result.marks, result.stories], [true, 1, 2], "imports a real backup and reports what it brought");
+  is(open(phone).get("CVE-2026-70001"), "patched", "the imported mark wins for the same CVE");
+  is(open(phone).get("CVE-2026-70003"), "na", "local marks the backup does not mention are kept");
+  is(collect(open(phone).sync([]).stories).map(r => r.id).sort(), ["CVE-2026-70001", "CVE-2026-70002"],
+     "stories the phone never saw arrive with the backup");
+
+  // All or nothing: one bad entry rejects the file and changes nothing.
+  const snapBefore = phone.m.get("patch-stories"), marksBefore = phone.m.get("patch-state");
+  for (const [text, label] of [
+    ["not json", "not JSON"],
+    [backupOf({ format: "other" }), "wrong format"],
+    [backupOf({ version: 2 }), "unknown version"],
+    [backupOf({ marks: [] }), "marks as an array"],
+    [backupOf({ marks: { "CVE-2026-1": "patched" } }), "a malformed CVE id"],
+    [backupOf({ marks: { "CVE-2026-70009": "pwned" } }), "an unknown status"],
+    [backupOf({ stories: [fixture("CVE-2026-70010", "javascript:alert(1)")] }), "a javascript: link"],
+    [backupOf({ stories: [fixture("CVE-2026-70011", "https://example.com/ok"),
+                          { ...fixture("CVE-2026-70012", "https://example.com/x"), published: "2026-02-30" }] }),
+     "one impossible date among good stories"],
+    [backupOf({ stories: [{ ...fixture("x", "https://example.com/n"), title: "no id", summary: "none" }] }), "a story with no CVE"],
+    [backupOf({ stories: Array.from({ length: 501 }, (_, i) => fixture(`CVE-2026-${80000 + i}`, `https://example.com/h${i}`)) }),
+     "more than 500 stories"],
+  ]) is(open(phone).importJSON(text).ok, false, `rejects ${label}`);
+  is(phone.m.get("patch-stories") === snapBefore && phone.m.get("patch-state") === marksBefore, true,
+     "a rejected backup changes nothing");
+
+  // Two keys, two writes: if the second fails, the first is put back.
+  const flaky = mem();
+  open(flaky).sync([fixture("CVE-2026-70020", "https://example.com/z")]);
+  const flakyBefore = JSON.parse(flaky.m.get("patch-stories"));
+  const halfway = { getItem: flaky.getItem, setItem: (k, v) => { if (k === "patch-state") throw Error("quota"); flaky.m.set(k, v); } };
+  is(open(halfway).importJSON(backup).ok, false, "a failed second write fails the import");
+  is(JSON.parse(flaky.m.get("patch-stories")), flakyBefore, "the first write is put back, so nothing is half-imported");
+  is(open(flaky).get("CVE-2026-70001"), "open", "and no marks were applied");
+  is(open(blocked).importJSON(backup).ok, false, "blocked storage cannot import");
+}
+
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
-console.log("patch list OK — CVE grouping, status migration, snapshots after pruning, corrections, unsafe storage and capacity");
+console.log("patch list OK — CVE grouping, status migration, snapshots after pruning, corrections, unsafe storage, capacity, backup and restore");
