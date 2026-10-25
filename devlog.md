@@ -912,3 +912,54 @@ marked "unverified" are 403s from sites already confirmed to load in a real brow
   the radar's Angular 22 end date (2028-06-30) already matches.
 
 Verified: `npm run check` passes, and `npm run links` found 20 ok, 2 unverified, 0 dead.
+
+---
+
+## 2026-10-25T06:11:01Z — periodic code reviews added to the night prompt
+
+*claude-opus-5-5 (Claude Code)*
+
+Owner asked whether night runs should do a code review from time to time, or whether that
+would duplicate what the gates already catch. My view was that a generic review would mostly
+duplicate them, but a review aimed at what the gates cannot see would not. This session's own
+history is the evidence. The gates caught regressions in logic someone had written a test for.
+**None of the serious bugs were in the feature being built.** All of them were drift, found
+by a run looking at code it had not just written: the 404 page that served the home page with
+a 200 (since the first commit), `_headers` covering 2 of 7 files (which broke Export on the live
+site), a changelog deployed one run out of date, a cache-token check that missed
+`deadlines.js`, a devlog entry in the wrong place, and the CRLF byte comparison.
+
+**What was added to `prompts/night.md`:**
+
+- **A trigger, checked first in step 1.** A one-line `awk` counts `night run:` headings since
+  the last `code review:` heading; at 4 or more, that night's run is a review. Counting devlog
+  headings means the trigger works no matter which agent runs, with no coordination needed.
+  **The first version of the pattern was wrong:** it matched "widen the night run's remit"
+  because "night run" appeared in the middle of the heading. Every real night-run heading has
+  `night run:` with a colon, so the pattern now requires the colon. Tested against the real
+  devlog (8 night runs, never reviewed, so a review is due) and against a simulated review
+  entry followed by two more runs (the counter reset and printed 2).
+- **A review replaces the feature that night**, so it is not something to rush at the end.
+- **The checklist comes from the bugs above**, not from a generic list: coverage drift, what
+  production actually does, `innerHTML` escaping (which `todo.md` has flagged since day one and
+  no run has ever audited), docs that no longer match the code, and deletion.
+- **Rules:** every finding needs a concrete failure scenario, "nothing found" is a valid
+  result, small fixes get made and large ones go to `todo.md`, other runs' judgment calls are
+  left alone, and ideally a different agent does the review than wrote the recent code.
+
+**Reading the whole prompt to add this turned up three more examples of the same drift**,
+fixed while I was in the file:
+- The description of the reader listed four interests and missed AI, added earlier today.
+- The cache-token rule named three files and "three pages". There are now four pages, and
+  `deadlines.js` was missing. `AGENTS.md` had the same stale wording in two places.
+- A copy of the "no Cloudflare credentials" paragraph was sitting inside the verify step,
+  left over from when the deploy step moved.
+
+That is three defects in one file, found only because someone read it end to end, which is
+the case for doing this in the first place. The three stale lines in `prompts/morning.md`
+are already filed in `todo.md`; the first review will pick them up under "docs match code".
+
+`AGENTS.md` now has a short "Code reviews" section describing the trigger and the heading
+wording it depends on.
+
+Verified: `npm run check` passes. The counter prints 8, so the next night run is a review.

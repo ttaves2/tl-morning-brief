@@ -74,18 +74,28 @@ fair game, as long as it stays static.
 
 ### Shared assets are cache-busted by hand
 
-`style.css`, `stack.js` and `saved.js` are referenced with a `?v=<token>` query on every
-page. This is a **workaround**, not a design choice: the custom domain's zone rewrites
+Every shared `.css` and `.js` file in `public/` is referenced with a `?v=<token>` query on
+every page. The `404.html` page uses absolute paths (`/style.css?v=...`) because it is served
+at whatever URL was mistyped. This is a **workaround**, not a design choice: the custom domain's zone rewrites
 `Cache-Control` for `.css` and `.js` to a 4-hour `max-age` and overrides `public/_headers`,
 so without it a returning visitor runs yesterday's script against today's HTML. That is not
 theoretical — it shipped a broken Export button on 2026-10-25.
 
-**If you change any of those three files, bump the token on all three pages in the same
-commit.** Use the date plus a letter, e.g. `20261026a`. `npm run check` fails if the pages
-disagree or a reference has no token.
+**If you change any shared `.css` or `.js` file, bump the token on every page in the same
+commit.** Use the date plus a letter, e.g. `20261026a`. `npm run check` finds every page and
+asset by itself (it does not keep a list) and fails if the pages disagree or a reference has
+no token.
 
 Once the owner sets Browser Cache TTL to "Respect Existing Headers" (see `todo.md`), this
 can be deleted — `_headers` already says `no-cache` and `pages.dev` honours it.
+
+### Code reviews
+
+Every fifth night run is a code review instead of a feature. It checks for drift, live
+behaviour, escaping, docs that no longer match the code, and things worth deleting.
+`prompts/night.md` has the checklist and the one-line counter that decides when one is due.
+Review entries in `devlog.md` are headed `code review:` and night-run entries `night run:`.
+The counter depends on both, so keep that wording exact.
 
 ## Division of labour
 

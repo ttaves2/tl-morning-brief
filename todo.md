@@ -165,6 +165,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## For a night run: prompt text out of date
 
+(The next night run is a **code review**: the counter in `prompts/night.md` reads 8. These
+belong under its "docs match code" check.)
+
 - `prompts/morning.md` step 1 says "stories in **three** categories" and then lists five.
 - Its "Content files" section says "Today that is one file" above a four-row table.
 - That table's changelog row says "step 5", but logging is step 4 since the log-before-

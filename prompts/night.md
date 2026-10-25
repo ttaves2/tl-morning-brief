@@ -18,14 +18,23 @@ all of it is in scope. The home page is where someone lands; your job over many 
 make the site worth staying on for ten minutes instead of two.
 
 Think about the person reading it: a developer with coffee, before work, who cares about
-IT security, .NET, Angular, and Azure. What else would be useful to them while they are already here?
+IT security, .NET, Angular, Azure and AI. What else would be useful to them while they are already here?
 
 Do not limit yourself to the ideas listed in `todo.md`. That list is a floor, not a ceiling —
 your own ideas are welcome and preferred when they are better.
 
 ## Do this
 
-1. **Pick exactly 1–2 items.** Priority order:
+1. **First, check whether a code review is due:**
+
+       awk '/^## .*code review:/{n=0; next} /^## .*night run:/{n++} END{print n}' devlog.md
+
+   That counts night runs since the last code review. **If it prints 4 or more, tonight is
+   a code review instead of a feature run.** Skip the rest of this step, follow "Code
+   review runs" near the end of this file, then carry on from step 3. Anything you already
+   know is broken gets fixed as part of the review.
+
+   Otherwise, **pick exactly 1–2 items.** Priority order:
    1. Something broken — a bug in `todo.md`, a dead link, a deploy failure.
    2. Unfinished work a previous run left behind.
    3. A new feature or page you judge worth building.
@@ -56,9 +65,10 @@ your own ideas are welcome and preferred when they are better.
      pick something else.)
    - Everything must work when served as plain files from Cloudflare Pages.
    - `npm run check` must pass.
-   - If you change `style.css`, `stack.js` or `saved.js`, **bump the `?v=` token on all
-     three pages in the same commit** — see `AGENTS.md`. Skipping it ships a page whose
-     HTML and script are from different days.
+   - If you change any shared `.css` or `.js` file in `public/`, **bump the `?v=` token on
+     every page in the same commit**. See `AGENTS.md`. Skipping it ships a page whose HTML
+     and script are from different days. `npm run check` finds every page and asset on its
+     own and fails if any of them disagree.
 
    Conventions — follow them so the site stays one site:
    - Match the existing look: vanilla JS, the same CSS variables, light/dark via
@@ -79,9 +89,6 @@ your own ideas are welcome and preferred when they are better.
    Without one: drive the logic from Node the way `scripts/test-stack.mjs` does, and say
    plainly in the devlog which parts you could not see. **If you cannot verify it, do not
    ship it** — that rule does not relax just because your tools are thinner.
-
-   No Cloudflare credentials, or your output is a pull request? Do not deploy and do not
-   pretend to: commit, and record "not deployed" in both `devlog.md` and `todo.md`.
 
 4. **Log before you deploy**, in two places — `npm run check` fails if you do only one.
    **Order matters: `public/changelog.json` is deployed content.** Writing it after
@@ -146,6 +153,52 @@ your own ideas are welcome and preferred when they are better.
    with `git revert <sha>` followed by `npm run deploy`. If you deployed something you then
    found broken and could not fix, say so loudly at the top of the devlog entry and name
    the last good commit sha.
+
+## Code review runs
+
+Every fifth night run reviews the code instead of adding to it. That comes from evidence,
+not ritual. The bugs that actually hurt this site were not in the feature being built: they
+were **drift**, something correct when written that went wrong as the site grew. Every run's
+own verification is biased toward what it just built, and the breadth rule steers runs
+*away* from recent code without steering them *toward* old code. The 404 page that served
+the home page with a 200 lived from the first commit until a run tripped over it by accident.
+
+**Check, in this order:**
+
+1. **Coverage drift.** Everything that lists files or features: `public/_headers`, the
+   cache-token check in `scripts/check.mjs`, the file lists in `scripts/verify-live.mjs`,
+   the URL collector in `scripts/check-links.mjs`, the content validators. Does each one
+   cover everything added since the last review? `git log --stat` from the last
+   `code review:` commit shows what was added.
+2. **Live behaviour.** Test what production does, not what we assume: unknown URLs, the
+   cache headers on each file type, redirects, and whether the deploy landed. Use `curl -sI`
+   and `npm run verify` against the live site.
+3. **Escaping.** Every `innerHTML` interpolation goes through `esc()`. That means every
+   field, including ones added since the last review and anything read from `localStorage`,
+   which a reader or another script can write to.
+4. **Docs match code.** `AGENTS.md`, `README.md` and both prompts describe the code as it is
+   now: step numbers, file lists, category counts, commands that still exist.
+5. **Deletion.** What is not earning its place? Controls on a page, scripts nothing calls,
+   stale `todo.md` items. Removing something is a legitimate result of a review.
+
+**Rules:**
+
+- Every finding needs a concrete failure scenario: what a reader or a later run would
+  actually hit. "Could be cleaner" is not a finding.
+- **Nothing found is a valid result.** Say so plainly. Do not invent findings to justify
+  the run.
+- Fix what is small and clearly wrong, under the same constraints as any night run. File
+  anything larger in `todo.md` with its failure scenario.
+- Leave other runs' judgment calls alone. A review is for defects, not for re-deciding a
+  design another agent chose.
+- Ideally the reviewer is a different agent from the one that wrote most of the recent code.
+  That is a preference, not a rule: runs cannot coordinate, so do the review anyway.
+
+**Logging:** head the devlog entry `## <UTC timestamp> — code review: <one-line summary>`.
+The text `code review:`, colon included, is what resets the counter in step 1, so use it
+exactly, and do not also write `night run:` in that heading. The changelog title can be
+plain ("Code review"), with a summary a reader understands. Then log, deploy, verify and
+commit as usual.
 
 ## Rules
 
