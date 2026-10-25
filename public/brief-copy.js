@@ -6,6 +6,18 @@
 window.BriefCopy = (() => {
   const oneLine = value => String(value ?? "").replace(/\s+/g, " ").trim();
 
+  // Flattening stops text breaking OUT of its line, but not what it contains. A title of
+  // "[Patch now](https://evil.example)" is still a complete link once pasted into anything
+  // that renders markdown, and "<img onerror=…>" is raw HTML in renderers that allow it.
+  // So untrusted text also gets the characters that make links, images, HTML and autolinks
+  // escaped, plus a leading marker that would start a heading, quote or list (in CommonMark
+  // "- # x" is a list item containing a heading). Emphasis is left alone: harmless, and
+  // escaping it would litter a plain-text paste with backslashes. Backslash goes first so a
+  // title cannot pre-escape its way past the rest.
+  const inline = value => oneLine(value)
+    .replace(/[\\[\]<]/g, ch => "\\" + ch)
+    .replace(/^([#>+*|=-]|\d+[.)])/, "\\$1");
+
   function httpsUrl(value) {
     const url = oneLine(value);
     if (!/^https:\/\/\S+$/.test(url)) return "";
@@ -25,7 +37,7 @@ window.BriefCopy = (() => {
   function scopeText(view = {}, labels = {}) {
     const parts = [];
     if (view.cat && view.cat !== "all") parts.push(oneLine(labels[view.cat] || view.cat));
-    if (view.query) parts.push(`matching "${oneLine(view.query)}"`);
+    if (view.query) parts.push(`matching "${inline(view.query)}"`);
     if (view.hideRead) parts.push("unread only");
     if (view.mineOnly) parts.push("matching your stack");
     if (view.savedOnly) parts.push("saved only");
@@ -54,14 +66,14 @@ window.BriefCopy = (() => {
         category = cat;
         lines.push(`## ${oneLine(labels?.[cat] || cat)}`, "");
       }
-      lines.push(`- ${oneLine(story.title) || "Untitled"}`);
+      lines.push(`- ${inline(story.title) || "Untitled"}`);
       const url = httpsUrl(story.url);
       if (url) lines.push(`  ${url}`);
-      const summary = oneLine(story.summary);
+      const summary = inline(story.summary);
       if (summary) lines.push(`  ${summary}`);
-      const meta = [oneLine(story.source), oneLine(story.published)].filter(Boolean).join(" · ");
+      const meta = [inline(story.source), inline(story.published)].filter(Boolean).join(" · ");
       if (meta) lines.push(`  ${meta}`);
-      const stack = Array.isArray(story.stack) ? story.stack.map(oneLine).filter(Boolean) : [];
+      const stack = Array.isArray(story.stack) ? story.stack.map(inline).filter(Boolean) : [];
       if (stack.length) lines.push(`  Matches your stack: ${stack.join(", ")}`);
       lines.push("");
     }

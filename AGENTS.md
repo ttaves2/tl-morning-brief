@@ -91,7 +91,9 @@ fair game, as long as it stays static.
 
 ## Conventions as the site grows
 
-- Every page is reachable from the home page nav. No orphans.
+- Every page is reachable from the home page. No orphans. Top-level sections are in the nav
+  (six, and full on a phone); developer tools are one level down on the Tools hub,
+  `tools.html`. A new tool is added there, not to the nav.
 - Shared CSS/JS lives in a file both pages load — extracted the second time it is needed,
   not the first.
 - A new content JSON file comes with validation in `scripts/check.mjs` and refresh

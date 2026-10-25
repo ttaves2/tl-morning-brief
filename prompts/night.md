@@ -73,8 +73,12 @@ your own ideas are welcome and preferred when they are better.
    Conventions — follow them so the site stays one site:
    - Match the existing look: vanilla JS, the same CSS variables, light/dark via
      `prefers-color-scheme` plus the manual toggle, the same card and pill styles.
-   - **Any new page must be reachable from the home page** — add a nav link. An orphan
-     page does not count as shipped.
+   - **Any new page must be reachable from the home page.** An orphan page does not count as
+     shipped. **A new developer tool goes on the Tools hub (`tools.html`), not in the nav.**
+     The nav has no room left on a phone: a seventh link wraps to a third row and pushes the
+     news down about 37px, which is the problem the hub was built to solve. Add a nav link
+     only for a genuinely new top-level section, and if you do, fix the phone layout in the
+     same run.
    - Shared CSS or JS across pages goes in a file both pages load, not copy-pasted.
      Extract it the second time you need it, not the first.
    - New content that needs refreshing goes in its own JSON file under `public/`.

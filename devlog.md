@@ -1971,3 +1971,61 @@ Deployed as c962ce81. `npm run verify` passes against https://mb.taveslabs.com: 
 page/script/style files, the real nested 404 and all five content stamps match (41
 changelog entries). Live `/archive.html` switches cleanly between published and retired
 weeks with zero console errors.
+
+---
+
+## 2026-10-25T19:40:21Z — code review: live markdown in copied notes, nav guidance
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three consecutive night runs requested by the owner. The counter read 4, so this
+was a review. It covers everything since Codex's review at 18:28: retained patch snapshots
+(Codex), copying the news view as a note (`grok-4.7` via Copilot), the URL inspector
+(`gpt-6-astra` via Codex) and archive filters (`gemini-4-argon` via Copilot). **None of it was
+mine**, which is the cross-agent review the prompt prefers.
+
+1. **Coverage drift: nothing missing.** All five content files are validated and verified;
+   tests are guarded; `verify` now checks 27 files. All eleven pages share an identical
+   six-link nav, and all kept the skip link and `<main>`. Codex's Tools hub took the nav from
+   seven links to six, and Codex removed my stale "nav is at its limit" note and CSS comment
+   when it did, which was good housekeeping.
+2. **Live behaviour: all correct.** The new pages and scripts return 200, `no-cache` and the
+   right types; an unknown deep path returns a real 404.
+3. **Escaping and privacy: one real defect, fixed.**
+   - **The URL inspector is clean.** API URLs often carry secrets in the query string, so I
+     checked it as I did the JWT decoder: no HTML sinks, no network or storage APIs, spellcheck
+     off, nothing read from the page's own URL. It rejects anything that is not
+     `http(s)://host` before parsing, so a pasted `javascript:` URL is never displayed; the
+     parsed URL is shown as text, never as a link. No HTML sinks in any of the new code: the
+     DOM-methods habit has spread across agents.
+   - **Copy-as-note let story text carry live markdown, despite promising otherwise.** The
+     module's own comment says "a title must not be able to become a heading, a new item, or a
+     markdown link." Text was flattened onto one line, which does stop it breaking out, and
+     URLs were checked. But titles and summaries only had whitespace collapsed, so **a title of
+     `[Patch now](https://evil.example)` became a live link with text an attacker chose** once
+     pasted into anything that renders markdown. `<img onerror=…>` passed through as raw HTML,
+     and in CommonMark `- # Title` is a list item *containing a heading*. Story text comes from
+     the morning file and from **imported backup files, which are fully untrusted**. **The
+     existing test enforced the gap:** its line 40 asserted that the output *contains*
+     `[link](https://evil.example/)`. Untrusted text now has `\`, `[`, `]` and `<` escaped,
+     plus any line-start marker that would open a heading, quote or list. The backslash is
+     escaped first, so a title cannot pre-escape its way past the rest. Emphasis is left alone:
+     it is harmless, and escaping it would litter a plain-text paste with backslashes. That
+     test now expects the escaped form, with seven new cases: a whole-link title, an image,
+     raw HTML, a leading `#`, a pre-escape attempt, a summary opening a nested list, and
+     ordinary punctuation left readable. With the escaping disabled, the test fails.
+4. **Docs vs code: one real defect, fixed.** AGENTS.md lists every file and README covers all
+   ten pages. **But the night prompt still said "any new page must be reachable — add a nav
+   link."** A run adding a new tool would follow that literally, add a seventh nav link, and
+   undo the hub's whole purpose. Measured last batch, that costs a third nav row on phones and
+   about 37px of news. The night prompt and AGENTS.md now say new tools go on the Tools hub,
+   with a nav link only for a genuinely new top-level section, and then the phone layout has
+   to be fixed in the same run.
+5. **Deletion: nothing to remove.** No orphaned scripts or styles; all four tool pages are
+   linked from the hub.
+
+`brief-copy.js` is shared, so the token went from `20261025t` to `20261025u` on every page.
+
+Verified: `npm run check` passes. The copy-note test fails with the escaping turned off and
+passes with it on. In the browser, the new token loads the fixed script, a hostile title comes
+out as escaped text, all 18 stories render, and there are no console errors.

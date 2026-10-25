@@ -37,11 +37,35 @@ const note = markdown({
 });
 
 assert.match(note, /^# Morning brief\n2 stories · updated 2026-10-25T05:58:32Z · Security, unread only\nhttps:\/\/mb\.taveslabs\.com\/\?cat=security&hide=read\n\n## Security\n\n/);
-assert.match(note, /- Patch ## Injected \[link\]\(https:\/\/evil\.example\/\)\n {2}https:\/\/example\.com\/cve\n {2}First line second\n {2}CISA · 2026-10-23\n {2}Matches your stack: PHP, Node\n\n## \.NET/);
+// The link inside the title is escaped, so it renders as text rather than as a link. An
+// earlier version of this line asserted the raw "[link](…)" survived, which is how a title
+// that IS a markdown link got through review.
+assert.match(note, /- Patch ## Injected \\\[link\\\]\(https:\/\/evil\.example\/\)\n {2}https:\/\/example\.com\/cve\n {2}First line second\n {2}CISA · 2026-10-23\n {2}Matches your stack: PHP, Node\n\n## \.NET/);
 assert.equal(note.includes("\n## Injected"), false, "a title cannot open a heading");
 assert.equal(note.includes("\nsecond"), false, "a summary newline cannot start a new block");
 assert.match(note, /## \.NET\n\n- Runtime note\n {2}No link/);
 assert.equal(note.includes("http://example.com"), false, "non-https URLs are omitted, not rewritten");
+
+// Untrusted text must not carry live markdown: a title that is itself a link, an image,
+// raw HTML, or a line-start marker that opens a heading, quote or nested list. Story text
+// comes from the morning file and from imported backups, and the note is pasted into tools
+// that render markdown.
+const one = (story) => markdown({ stories: [{ category: "security", ...story }], labels });
+const titleLine = (story) => one(story).split("\n").find(l => l.startsWith("- "));
+assert.equal(titleLine({ title: "[Patch now](https://evil.example)" }),
+  String.raw`- \[Patch now\](https://evil.example)`, "a title that is a whole link renders as text");
+assert.equal(titleLine({ title: "![x](https://evil.example/t.png)" }),
+  String.raw`- !\[x\](https://evil.example/t.png)`, "image syntax is broken");
+assert.equal(titleLine({ title: "<img src=x onerror=alert(1)>" }),
+  String.raw`- \<img src=x onerror=alert(1)>`, "raw HTML is escaped");
+assert.equal(titleLine({ title: "# Not a heading" }), String.raw`- \# Not a heading`,
+  "in CommonMark '- # x' is a list item containing a heading");
+assert.equal(titleLine({ title: String.raw`\[pre](https://evil.example)` }),
+  String.raw`- \\\[pre\](https://evil.example)`, "a title cannot pre-escape its way past the escaping");
+assert.equal(one({ title: "T", summary: "- not a nested item" }).includes(String.raw`  \- not a nested item`), true,
+  "a summary cannot open a nested list");
+assert.equal(titleLine({ title: "PHP2Shell: two RCEs, patched" }), "- PHP2Shell: two RCEs, patched",
+  "ordinary punctuation is left alone, so a plain-text paste stays readable");
 assert.equal(note.endsWith("\n"), true);
 assert.equal(markdown({ stories: [] }), "# Morning brief\n0 stories\n\nNothing in this view.\n");
 assert.equal(markdown({ stories: [null, { title: "  " }] }).includes("- Untitled\n"), true);
@@ -67,4 +91,4 @@ assert.match(html, /id="copyview"/);
 assert.match(html, /id="shareview"/);
 assert.match(html, /<kbd>c<\/kbd> copy this view/);
 
-console.log("brief copy OK — note shape, unsafe URLs, view links, round trip");
+console.log("brief copy OK — note shape, no live markdown from story text, unsafe URLs, view links, round trip");
