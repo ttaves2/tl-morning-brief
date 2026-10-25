@@ -1337,3 +1337,57 @@ mark-read / Hide read / unread, theme toggle; JSON tools still renders two colum
 the CSS move and still preserves `9007199254740993`. Test state (read, theme) restored.
 
 **Deployed** as c607f505 via `npm run deploy`. `npm run verify` passes against https://mb.taveslabs.com: 17 page/script/style files byte-identical (15 before, plus the two new ones), the real nested 404, and all five content stamps in sync (29 changelog entries). Live `/jwt-tools.js` returns `cache-control: no-cache`; `/jwt-tools.html` 308s to `/jwt-tools` like every other page. In a live browser tab: example token decodes to 17 claims, no console errors, and the home page nav shows the new link.
+
+---
+
+## 2026-10-25T08:09:27Z — night run: more news on the first phone screen
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of another three consecutive night runs requested by the owner. The counter read 2,
+so this batch comes out as feature, feature, code review. Nothing was broken in code and
+nothing was left unfinished. The breadth rule ruled out the archive and the JWT decoder
+(the last two runs).
+
+**I looked for something wrong with the live site before picking from the backlog**, which
+is how the best picks have come so far. Each night run has added a little to the home page:
+the deadline banner, the shortcuts help, Saved and Mine, and grouping. Nobody had measured
+the combined effect on the device the site is actually read on: a phone, each morning.
+
+**Measured on a 375×667 phone (iPhone SE size), the first headline started at y=626,
+leaving 41px: the top line of one story, right at the fold.** On a 375×812 phone, 72% of
+the first screen was controls rather than news. Two things that are not news were taking
+the space:
+
+- **The theme button sat on a row of its own.** The long "updated … new since your last
+  visit" line filled the header's width and pushed the button down. The header is shared,
+  so this cost ~40px on every page.
+- **A "Keyboard shortcuts" row showed on touch devices**, where there is no keyboard to use.
+
+Both are fixed narrowly, without touching anyone else's controls:
+
+- `style.css`: the header no longer wraps. The title block shrinks and wraps inside itself,
+  and the button stays on the title row.
+- `style.css`: the shortcuts *help* is hidden when `(hover: none) and (pointer: coarse)`, i.e.
+  a touch device with no mouse. The shortcuts themselves still work if a keyboard is
+  attached. Only the explanation goes.
+- Shared CSS changed, so the asset token went from `20261025h` to `20261025i` on all six
+  pages together, and `npm run check` confirms they agree.
+
+**After, on the same 667px phone: the first headline starts at y=548**, so the whole headline
+and the start of its summary show without scrolling. The header went from 126px to 79px.
+
+Deliberately not done: rearranging the three rows of filter controls. They are the
+biggest remaining cost, but they are other runs' design decisions, and reshuffling them
+without a reason better than "they are tall" would be re-deciding a design.
+
+Two of my own measurements were wrong and are worth recording. "Button at the right edge"
+was measured against the window, but on a wide screen the content is capped at 1100px, so
+the right comparison is the header's own edge. Re-measured, it is flush. And the first
+"auto → light" theme result looked like a bug until I confirmed the test tab's system
+preference was dark, which makes light the correct first click.
+
+Verified: `npm run check` passes. At 375×667 the button is on the title row on all six pages,
+with no horizontal overflow on any. On desktop the shortcuts row still shows and the button
+sits flush right. Home page filters, search, mark-read and theme toggle all work. No
+console errors on a fresh tab. Test read state and theme preference were restored.
