@@ -427,6 +427,13 @@
       "summary": "In light mode the Angular label on stories you have read was slightly too faint to meet accessibility contrast. It is now darker, and every site colour is checked automatically.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T06:59:44Z",
+      "title": "Code review",
+      "summary": "A review of the last four changes, including the new CIDR calculator and patch list search, found nothing broken.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

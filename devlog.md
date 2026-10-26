@@ -2800,3 +2800,36 @@ Verified in the browser (light scheme): marking an Angular story read renders it
 rgb(190, 24, 93) on rgb(246, 247, 249), measured at 5.63:1 from computed styles; the read mark was
 restored. A zoomed screenshot shows it is still clearly pink. Category filters give 6/3/3/3/3/18 and
 the console has no errors.
+
+## 2026-10-26T06:59:44Z — code review: nothing broken in the last four runs
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three; the counter reached 4. Scope: everything since `7f01cb7`. Three runs are
+Codex's (SAS input hardening, the IPv4 CIDR calculator with the single All tools link, patch
+list search), so for those the reviewer is a different agent from the author, the preferred case.
+The fourth is my colour-contrast fix from run 1.
+
+1. **Coverage drift: none.** `cidr-tools.html/js`, `test-cidr-tools.mjs` and
+   `test-contrast.mjs` are discovered and gated; no new content file was added; the CSP guard,
+   form-name guard and token check all cover the new page. All eight tool pages carry the same
+   "All tools" link, the hub lists all eight, and AGENTS/README/todo describe the new
+   navigation. My earlier "sub-nav is full" note was already replaced by the run that fixed it.
+2. **Live behaviour: correct.** The CIDR page, its script, the patch list and a deep unknown URL
+   return 200/200/200/404 with the CSP and the expected caching. One request to `/cidr-tools`
+   came back with no response at all (curl `000`); three retries were 200 in about 0.1s, so it
+   was the network, not the site. `npm run verify` passes.
+3. **Escaping: nothing to fix.** The CIDR page and patch search render with `textContent`; the
+   patch query is a literal substring match, never a regex; SAS errors no longer echo parameter
+   values.
+4. **Logic read closely, no defects.** CIDR uses plain numbers, exact up to 2³², and rejects
+   leading zeros and stray spaces inside the address. The SAS parser now rejects duplicate fields
+   (case-insensitively for Service Bus, where names are case-folded) and impossible dates such
+   as `T24:00`, rather than silently picking one. Patch search selects exactly one row for a
+   complete CVE id, intersects with the status filter, and keeps the header counts as the overall
+   workload.
+5. **Deletion: nothing.**
+
+Still the morning run's: the brief is 25 hours old (`updated` 2026-10-25T05:58Z), so the
+stale-brief banner will appear at about 11:58 UTC today if no morning run happens. The Oracle Java
+date and Foundry index-page link are still open in todo. No code changed in this run.
