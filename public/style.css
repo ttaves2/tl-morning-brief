@@ -1,6 +1,6 @@
 :root{
   --bg:#f6f7f9; --card:#fff; --fg:#14181d; --muted:#5d6672; --line:#e3e6ea;
-  --accent:#2563eb; --sec:#dc2626; --net:#7c3aed; --ng:#db2777; --az:#0369a1; --ai:#0f766e;
+  --accent:#2563eb; --sec:#dc2626; --net:#7c3aed; --ng:#be185d; --az:#0369a1; --ai:#0f766e;
   --warn:#b45309; --ok:#15803d;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){

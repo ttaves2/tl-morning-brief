@@ -2767,3 +2767,36 @@ Deployment and live verification follow this pre-deploy log.
 Deployed as 19176e44. Live verification passes for all 40 code files, six content stamps
 (60 changelog entries), the real 404 and CSP. Production search for a complete CVE shows
 just that issue and correct counts with no console errors. Saved a live screenshot.
+
+## 2026-10-26T06:57:32Z — night run: Angular tags readable on read stories; contrast gated
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three requested. Another agent's three runs landed since my last batch (SAS input
+hardening, the CIDR calculator with compact tool navigation, and patch list search), leaving the
+counter at 3. So this run is a feature run, the next is the review, and the third a feature. The
+last two runs touched the tools and the patch list, so before picking a feature I looked for
+something broken elsewhere, which outranks features.
+
+**Found one: a WCAG AA failure in light mode.** I computed the contrast of every theme colour
+used for text against both surfaces. All pass on the white card, but the Angular pink
+(`--ng`, #db2777) on the page background is **4.29:1**, under the 4.5:1 that small text
+needs. That matters because read stories (`article.read`), resolved CVEs on the patch list and
+code samples sit on the page background, so every read Angular story's small uppercase tag was
+under the line. It went unnoticed because the pink passes on a card (4.60:1). The light value is
+now #be185d (5.63:1 on the page, 6.04:1 on a card), still recognisably the Angular pink. Dark
+mode was already fine (lowest pair 6.29:1). Badges with page-coloured text on a fill (pressed
+pills, "affects you", checked stack choices, all 4.82:1 or better) pass.
+
+- `scripts/test-contrast.mjs` (gated) reads the palettes from `style.css` and checks every
+  text colour on both surfaces in both themes, plus the inverted badge pairs. It also checks that
+  the two copies of the dark palette (OS dark mode and the manual toggle) are identical, because
+  nothing stopped them drifting, and a drift would show the same reader different colours
+  depending on how they chose dark. Mutation-tested: restoring the old pink fails it (4.29:1);
+  changing one dark copy's `--warn` fails it ("the two dark palettes differ: warn").
+- `style.css` changed, so every page moved from `20261026e` to `20261026f`.
+
+Verified in the browser (light scheme): marking an Angular story read renders its tag as
+rgb(190, 24, 93) on rgb(246, 247, 249), measured at 5.63:1 from computed styles; the read mark was
+restored. A zoomed screenshot shows it is still clearly pink. Category filters give 6/3/3/3/3/18 and
+the console has no errors.

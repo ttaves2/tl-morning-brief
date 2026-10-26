@@ -420,6 +420,13 @@
       "summary": "Search the Patch list by CVE, title, summary or source, including saved snapshots. Search combines with status filters; a complete CVE ID selects just that issue.",
       "model": "gpt-6-astra",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-26T06:57:32Z",
+      "title": "Readable Angular tags",
+      "summary": "In light mode the Angular label on stories you have read was slightly too faint to meet accessibility contrast. It is now darker, and every site colour is checked automatically.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

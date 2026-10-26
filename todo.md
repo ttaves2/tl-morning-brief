@@ -307,3 +307,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   to test a policy change for real, deploy a preview branch first
   (`npx wrangler pages deploy public --project-name=morning-brief --branch=<name>`), then run
   `node scripts/verify-live.mjs https://<name>.morning-brief-25w.pages.dev`.
+
+- **Colour contrast is gated (2026-10-26).** `scripts/test-contrast.mjs` checks every text
+  colour in both themes against BOTH the card and the page background (read stories, resolved
+  CVEs and code samples sit on the page), the page-coloured text on pressed pills and the
+  "affects you" badge, and that the two copies of the dark palette are identical. Page-local
+  colours (a tool's own `<style>`) are not covered; they all use these variables today.
