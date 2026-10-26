@@ -392,6 +392,13 @@
       "summary": "When a news search finds nothing, the page now offers to search the archive for the same words. The daily tip’s code sample gained a Copy button.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T01:32:26Z",
+      "title": "Code review",
+      "summary": "A review of the last four changes found no bugs, and tightened two automatic checks so a pasted token can never end up in a page address.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

@@ -213,7 +213,7 @@ for (const page of pages) {
 const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
 if (!/Content-Security-Policy:.*connect-src 'self'/.test(headers))
   errs.push("public/_headers: the Content-Security-Policy with connect-src 'self' is missing — the tools' local-only promise depends on it");
-const external = /<(?:script|link|img|iframe|source|audio|video|embed|object)\b[^>]*\b(?:src|href)="(?:https?:)?\/\//i;
+const external = /<(?:script|link|img|iframe|source|audio|video|embed|object)\b[^>]*\b(?:src|href)\s*=\s*["']?(?:https?:)?\/\//i;
 const remoteCall = /\b(?:fetch|EventSource|WebSocket)\(\s*["'`](?:https?|wss?):/;
 const remoteCss = /url\(\s*["']?(?:https?:)?\/\//;
 for (const f of readdirSync(new URL("../public/", import.meta.url)).filter(f => /\.(html|js|css)$/.test(f))) {
@@ -221,6 +221,18 @@ for (const f of readdirSync(new URL("../public/", import.meta.url)).filter(f => 
   if (f.endsWith(".html") && external.test(text)) errs.push(`${f}: loads a resource from another host, which the CSP in _headers blocks — serve it from public/ instead`);
   if (remoteCall.test(text)) errs.push(`${f}: calls another host, which connect-src 'self' blocks — and the tools promise not to`);
   if (remoteCss.test(text)) errs.push(`${f}: a CSS url() points at another host, which the CSP blocks`);
+}
+
+// --- form fields never carry a name ------------------------------------------
+// Tool forms are handled by script and preventDefault. If that script ever fails to load (a
+// stale cache, a typo), Enter submits the form as a plain GET, and every NAMED field goes into
+// the URL: a pasted JWT or SAS lands in the address bar, history and Cloudflare's request logs.
+// Unnamed fields are never submitted, so keep it that way.
+for (const page of pages) {
+  const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+  for (const [form] of html.matchAll(/<form\b[\s\S]*?<\/form>/gi))
+    for (const [, tag] of form.matchAll(/<(input|textarea|select)\b[^>]*\bname\s*=/gi))
+      errs.push(`${page}: a <${tag}> inside a <form> has a name, so a form submitted without its script would put what was typed into the URL — remove the name`);
 }
 
 // --- every test is actually run --------------------------------------------

@@ -2622,3 +2622,42 @@ Reset restores both. Copy code wrote the 10-line sample to the clipboard and sho
 the clipboard forced to fail, it selected all 10 lines and showed the Ctrl+C prompt. At 375px the
 tip's link and button share one row, nothing overflows and the first headline is still at
 y=483. Category filters still give 18 cards. No console errors.
+
+## 2026-10-26T01:32:26Z — code review: no defects; two guards tightened against drift
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three; the counter reached 4. Scope: everything since `c0eedfe`, which is Patch
+Tuesday, the SAS explainer, the security headers, and the archive search hint with the tip copy
+button. **I wrote all four**, the case the prompt warns about, so I went looking for ways to
+break them rather than re-reading them.
+
+1. **Coverage drift: none.** New pages, scripts and tests are discovered, not listed; every
+   test is in the gate; `tips.json` is in the live and link checks; the CSP is checked on disk
+   (`check.mjs`) and live (`verify-live.mjs`, with a fixture case in `test-verify.mjs`).
+2. **Live behaviour: correct.** Every HTML page and the real 404 carry the CSP and `nosniff`;
+   status codes and caching are unchanged. Cloudflare leaves the CSP off `.js`/`.css` responses,
+   which does not matter because a CSP only takes effect on documents. Cloudflare also already
+   sends a `referrer-policy`, which backs the decision not to set one. `npm run verify` passed
+   after each deploy.
+3. **Escaping and leakage: nothing to fix, one drift guard added.** All four features render
+   with `textContent`; the archive link URL-encodes the search. A failure mode I had not
+   considered: if a tool page's script ever fails to load, Enter submits its form as a plain GET,
+   and any **named** field goes into the URL, so a pasted JWT or SAS would land in the address bar,
+   history and request logs. No field is named today, so nothing leaks. But one innocent
+   `name=` would cause it, so `check.mjs` now fails on a named field inside a form (tested by
+   naming the SAS textarea).
+4. **Docs match code.** AGENTS, README and both prompts describe all four. The CSP guard only
+   matched double-quoted attributes, so a pasted single-quoted CDN tag would have slipped past;
+   it now matches either quote style (tested with `<script src='//cdn…'>`).
+5. **Deletion: nothing.**
+
+Inputs I tried against the SAS parser that held: Event Hubs `sb://` URIs (namespace root
+flagged, entity scope shown), an `sr` without a scheme, a SAS URL with a `#fragment`, a leading
+`?`, surrounding whitespace and newlines, and a token pasted with its `Authorization:` header
+prefix. Patch Tuesday degrades to no line without time-zone data. The archive caps `?q=` at 200
+characters and a plain visit stays unfiltered.
+
+Still the morning run's: the Oracle Java date and the Foundry index-page link (`todo.md`). The
+brief is now about 20 hours old; the stale-brief banner appears at 30, so it will show tomorrow
+morning if no morning run happens. No page or shared asset changed in this run.
