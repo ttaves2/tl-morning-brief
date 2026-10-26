@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 globalThis.window = {};
 new Function(readFileSync(new URL("../public/patches.js", import.meta.url), "utf8"))();
-const { collect, open } = globalThis.window.Patches;
+const { collect, search, open } = globalThis.window.Patches;
 
 let failed = 0;
 const is = (got, want, label) => {
@@ -28,6 +28,16 @@ is(rows.find(r => r.id === "CVE-2026-111497").stories.map(s => s.title),
 is(rows.find(r => r.id === "CVE-2026-76519").stories.length, 1, "a CVE named twice in one story counts once");
 is(collect([]), [], "no stories");
 is(collect(undefined), [], "missing stories");
+
+// Exact IDs must not pull in a sibling CVE mentioned in the same story.
+is(search(rows, '  cve-2026-109618  ').map(r=>r.id), ['CVE-2026-109618'], 'complete CVE selects only its row');
+is(search(rows, 'CVE-2026-99999'), [], 'absent complete CVE');
+is(search(rows, 'php2shell').length, 2, 'title finds both CVEs from one story');
+is(search(rows, '22.23.4').map(r=>r.id), ['CVE-2026-111497'], 'summary version search');
+is(search(rows, 'WAF').map(r=>r.id), ['CVE-2026-111497'], 'secondary story is searched too');
+is(search(rows, '111497').map(r=>r.id), ['CVE-2026-111497'], 'partial identifier');
+is(search(rows, '   '), rows, 'empty search restores all rows in order');
+is(search(rows, '.*'), [], 'search is literal, not a regular expression');
 
 // --- stored status ----------------------------------------------------------------------
 const store = (initial = null) => {
@@ -69,6 +79,7 @@ cache = open(storage);
 let retained = cache.sync([]);
 is(collect(retained.stories).map(r=>r.id), ['CVE-2026-99999'], 'open work survives removal from both feeds');
 is(retained.stories[0].localSnapshot, true, 'retained-only stories are identified');
+is(search(collect(retained.stories), 'fixture').map(r=>r.id), ['CVE-2026-99999'], 'retained snapshot source is searchable');
 is(cache.set('CVE-2026-99999', 'patched'), true, 'retained CVEs can be resolved');
 is(open(storage).get('CVE-2026-99999'), 'patched', 'old mark format remains readable');
 is(cache.sync([{...original, summary:'Corrected current summary.'}]).stories[0].summary,

@@ -69,6 +69,10 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
+- Search covers CVE IDs, titles, summaries and sources, including retained snapshots.
+  A full CVE ID selects only that CVE even when a story mentions several. Status counts
+  narrow with the query; the header remains the overall workload. Search is per-visit.
+  No query sharing or saved searches yet: local snapshots differ between browsers.
 - Patch Tuesday line shipped 2026-10-26: computed (second Tuesday, 10:00 Pacific), never
   stored, so nothing to refresh. Left out on purpose: a calendar download (would need
   recurring-event support in `ics.js`, and most people who care already have it in their
@@ -124,8 +128,8 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256 and SAS. Tool pages have
-  their own small sub-navigation. Keep new tools in this hub instead of adding main-nav pills.
+  timer schedules, SHA-256, SAS and IPv4 CIDR. Tool pages link back through All tools.
+  Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for
   each kind, because they differ (`p`, `f`). It never verifies (that needs the key) and never

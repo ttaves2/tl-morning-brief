@@ -6,11 +6,11 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261026d">
-<script src="theme.js?v=20261026d"></script>
-<script src="stack.js?v=20261026d"></script>
-<script src="patches.js?v=20261026d"></script>
-<script src="patch-tuesday.js?v=20261026d"></script>
+<link rel="stylesheet" href="style.css?v=20261026e">
+<script src="theme.js?v=20261026e"></script>
+<script src="stack.js?v=20261026e"></script>
+<script src="patches.js?v=20261026e"></script>
+<script src="patch-tuesday.js?v=20261026e"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -51,12 +51,17 @@
   Visiting this page keeps a local copy, so open work stays here even after a story leaves the archive.</p>
   <p class="ptue" id="ptue" hidden></p>
 
+  <div class="bar" role="search" aria-label="Search patch list">
+    <input id="patchquery" type="search" placeholder="CVE, title, summary or source…" aria-label="Search CVEs, titles, summaries or sources" autocomplete="off" spellcheck="false">
+    <button class="pill" id="patchclear" type="button" disabled>Clear search</button>
+  </div>
   <div class="bar" role="group" aria-label="Show">
     <button class="pill" data-show="open" aria-pressed="true">Open</button>
     <button class="pill" data-show="patched" aria-pressed="false">Patched</button>
     <button class="pill" data-show="na" aria-pressed="false">Not affected</button>
     <button class="pill" data-show="all" aria-pressed="false">All</button>
   </div>
+  <p class="sub" id="patchcount" role="status"></p>
   <div class="bar" role="group" aria-label="Move patch work between browsers">
     <button class="pill" id="patchexport" type="button" title="Download your marks and the stories behind them, to import in another browser">Export backup</button>
     <button class="pill" id="patchimport" type="button" aria-controls="patchfile">Import backup</button>
@@ -124,18 +129,23 @@ function card({ id, stories }) {
 }
 
 function draw() {
-  const count = s => rows.filter(r => marks.get(r.id) === s).length;
-  const n = { open: count("open"), patched: count("patched"), na: count("na"), all: rows.length };
-  stamp.textContent = `${n.open} open · ${n.patched} patched · ${n.na} not affected`;
+  const matched = Patches.search(rows, patchquery.value);
+  const count = (list, s) => list.filter(r => marks.get(r.id) === s).length;
+  const n = { open: count(matched, "open"), patched: count(matched, "patched"), na: count(matched, "na"), all: matched.length };
+  stamp.textContent = `${count(rows, "open")} open · ${count(rows, "patched")} patched · ${count(rows, "na")} not affected`;
   document.querySelectorAll("[data-show]").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.show === show));
     b.textContent = `${b.dataset.show === "all" ? "All" : NAMES[b.dataset.show]} (${n[b.dataset.show]})`;
   });
 
-  const visible = rows.filter(r => show === "all" || marks.get(r.id) === show);
+  const visible = matched.filter(r => show === "all" || marks.get(r.id) === show);
+  patchclear.disabled = !patchquery.value;
+  patchcount.textContent = `Showing ${visible.length} of ${rows.length} CVEs` +
+    (patchquery.value.trim() ? ". Status counts match your search." : ".");
   out.replaceChildren(...visible.map(card));
   empty.hidden = visible.length > 0;
   empty.textContent = !rows.length ? "No CVEs in the available stories or saved snapshots."
+    : patchquery.value.trim() ? "No matches in this status. Try another status or clear the search."
     : show === "open" ? "Nothing open. Every CVE in the brief is marked." : "Nothing here yet.";
 }
 
@@ -153,6 +163,8 @@ out.addEventListener("click", e => {
   (out.querySelector("button[data-set]") || document.querySelector(`[data-show="${show}"]`)).focus();
 });
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
+patchquery.addEventListener("input", draw);
+patchclear.onclick = () => { patchquery.value = ""; draw(); patchquery.focus(); };
 
 // Marks live in one browser; the owner reads on desktop and on a phone. Export here, import there.
 patchexport.onclick = () => {

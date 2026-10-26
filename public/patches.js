@@ -45,6 +45,16 @@ window.Patches = (() => {
                    || b.id.localeCompare(a.id, undefined, { numeric: true }));
   }
 
+  // A complete CVE selects that row, even when its story names several CVEs.
+  // Other queries are literal text, across every story attached to the row.
+  function search(rows, query = "") {
+    const q = query.trim().toUpperCase();
+    if (!q) return rows;
+    if (IS_CVE.test(q)) return rows.filter(r => r.id === q);
+    return rows.filter(r => r.id.includes(q) || r.stories.some(s =>
+      [s.title, s.summary, s.source].some(value => String(value || "").toUpperCase().includes(q))));
+  }
+
   // Storage is passed in so tests can hand it a broken one. Anything unrecognised in it is
   // ignored rather than trusted: this value is readable and writable by the reader.
   function open(storage) {
@@ -153,5 +163,5 @@ window.Patches = (() => {
     };
   }
 
-  return { collect, open };
+  return { collect, search, open };
 })();

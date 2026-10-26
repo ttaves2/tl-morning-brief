@@ -54,7 +54,7 @@ fair game, as long as it stays static.
     public/release-groups.js radar technology or chronological deadline sections
     public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
-    public/patches.js     CVE extraction, per-CVE status, validated local story snapshots, and an
+    public/patches.js     CVE extraction/search, per-CVE status, validated local story snapshots, and an
                           all-or-nothing backup/restore for moving marks between browsers
     public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)

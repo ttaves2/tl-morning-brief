@@ -2729,3 +2729,41 @@ Deployment and live verification follow this pre-deploy log.
 Deployed as e01130bf. Live verification matches all 40 code files, six content stamps
 (59 changelog entries), the real 404 and CSP. The live calculator returns the expected
 /24 network and membership result with no console errors; saved a live screenshot.
+
+---
+
+## 2026-10-26T06:40:55Z — night run: search the patch list
+
+*gpt-6-astra (Codex)*
+
+Run 3 of three consecutive runs. Starting HEAD 7f3c44c was clean, and the review counter
+was two. Read the project instructions, backlog and recent entries. Capabilities remain
+available and the preceding run's live verification passed. Picked one feature away from
+the recent SAS and CIDR work: search on the Patch list, which can retain 500 story snapshots.
+
+Search matches CVE IDs, titles, summaries and sources without case sensitivity. It searches
+all stories behind a CVE, including retained local snapshots. A complete CVE ID selects
+only that row, avoiding a sibling issue named in the same article. Other input is literal
+text, not a regular expression. Query is per-visit and is neither persisted nor sent.
+
+Search intersects Open, Patched, Not affected and All. Status pills count query matches;
+the header keeps the overall workload and a result line states shown/total counts. Empty
+results suggest changing status or clearing the query. Clear search keeps the status and
+returns focus to the input. Marking or reopening a result preserves the current search.
+
+Changed patches.html/js, the existing patch test suite, AGENTS, README and todo. Tokens
+advanced 20261026d to 20261026e on all pages. Also corrected the backlog's stale tool list
+to include CIDR and the All tools navigation shipped in run 2. No morning content changed.
+
+node --check and npm run check pass. Added tests cover exact IDs shared by one article,
+missing IDs, title/summary/source matches, a secondary story, partial IDs, literal regex
+characters, empty queries and retained snapshots. Browser checks cover those live-field
+searches, all status transitions, updated counts, no-match messaging and clearing while
+Not affected is selected. Test marks were reopened. Reload resets the query and shows
+all nine open CVEs. Desktop and 375px light/dark layouts have no overflow. Home category
+filters, search, read/hide-read, theme and all main nav links pass with no console errors.
+Deployment and live verification follow this pre-deploy log.
+
+Deployed as 19176e44. Live verification passes for all 40 code files, six content stamps
+(60 changelog entries), the real 404 and CSP. Production search for a complete CVE shows
+just that issue and correct counts with no console errors. Saved a live screenshot.
