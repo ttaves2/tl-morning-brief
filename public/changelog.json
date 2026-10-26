@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T17:25:49Z",
+  "updated": "2026-10-26T17:30:37Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -453,6 +453,13 @@
       "at": "2026-10-26T17:25:49Z",
       "title": "Read marks report failures",
       "summary": "Read marks now stay unchanged when browser storage fails, with a clear error. Right-clicking a headline no longer marks it read.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-26T17:30:37Z",
+      "title": "Base64 text, decoded locally",
+      "summary": "Encode and decode Unicode text as Base64 or Base64url. Choose whitespace handling explicitly; malformed padding and non-text payloads produce clear errors.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

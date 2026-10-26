@@ -45,6 +45,8 @@ fair game, as long as it stays static.
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them
     public/cidr-tools.html IPv4 CIDR boundaries, masks, counts and address membership
     public/cidr-tools.js  exact unsigned IPv4 arithmetic and strict decimal parsing
+    public/base64-tools.html local UTF-8 Base64/Base64url text encoder and decoder
+    public/base64-tools.js strict alphabet, padding and Unicode handling
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)

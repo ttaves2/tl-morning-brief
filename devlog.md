@@ -2960,3 +2960,40 @@ permission and a fresh tab worked. Test read/theme state restored. Full check ga
 Deployment 10ad695f succeeded after npm run check. Live verify matches 41 code files,
 six content stamps (65 changelog entries), the real 404 and CSP. Production read/unread
 controls work with no console errors; the test mark was restored.
+
+---
+
+## 2026-10-26T17:30:37Z — night run: local Base64 text codec
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three, starting clean at 567d731 with two night runs since review. Added one
+new tool away from the recent news and radar changes: Base64 text, linked from Tools.
+It encodes UTF-8 or decodes standard Base64 and Base64url. Standard input requires correct
+padding; URL-safe input may omit it and encoding omits it. Whitespace removal is an
+explicit opt-in. RFC 4648 was consulted for alphabets, padding bits and published vectors.
+
+Malformed alphabet/padding, non-zero padding bits, invalid UTF-8 and unpaired UTF-16
+surrogates produce errors rather than silently changing data. Leading BOMs, spaces and
+Unicode survive round trips. This is text only, capped at 100,000 input code units before
+conversion, with no input truncation. No network or persistence. Binary files/data URLs
+are deliberately deferred. The existing JWT-specific parser keeps its own token rules.
+
+UI has encode/decode, alphabet selection, example, clear, and copy with selection fallback.
+Input or option edits clear stale output and disable copy; revision checks prevent late
+clipboard messages replacing newer results. Reused the shared editor styles, with shorter
+editors and controls above them so actions are reachable on phones. Alphabet selector and
+reference links use the theme colours. Added base64-tools.html/js and a gated test suite;
+updated Tools, AGENTS, README and todo. All page tokens advanced f to g. Morning content
+is unchanged and no new refreshable content is needed.
+
+node --check and npm run check pass. Tests cover RFC vectors, Buffer-oracle Unicode
+round trips, BOM, whitespace, both alphabets, malformed padding, invalid UTF-8, lone
+surrogates and size limits. Browser checks cover emoji round trip, completed clipboard
+copy, strict/ignored whitespace, URL-safe decoding, invalid bytes, clear and stale-output
+invalidation. Desktop and 375px light/dark render without overflow. Home filters, search,
+read/hide-read, theme and all main nav links pass with no console errors.
+
+Deployed as b411ccaf. Live verify passes for 43 code files, six content stamps
+(66 changelog entries), the real 404 and CSP. The live example encodes correctly with
+no console errors. Saved a live screenshot before the commit.

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base64 text — Morning Brief</title>
+<meta name="description" content="Encode or decode UTF-8 text as Base64 or Base64url locally, with explicit padding and whitespace rules.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261026g">
+<script src="theme.js?v=20261026g"></script>
+<script src="base64-tools.js?v=20261026g"></script>
+<style>
+#alphabet{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;max-width:100%}
+.tool-note a{color:var(--accent)}
+.editor textarea{min-height:220px}
+@media(max-width:760px){.editor textarea{min-height:160px}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Base64 text</h1><div class="sub">Read an encoded payload, or prepare UTF-8 text.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Nothing is uploaded or saved. Base64 is encoding, not encryption. Text only, up to 100,000 input characters.</p>
+    <div class="bar">
+      <label for="alphabet">Alphabet</label>
+      <select class="pill" id="alphabet"><option value="standard">Base64 (+ /, padded)</option><option value="url">Base64url (- _, unpadded)</option></select>
+      <label><input type="checkbox" id="ignorews"> Ignore whitespace when decoding</label>
+    </div>
+    <div class="bar"><button class="pill" id="encode">Encode text</button><button class="pill" id="decode">Decode to text</button><button class="pill" id="b64example">Load example</button><button class="pill" id="b64copy" disabled>Copy output</button><button class="pill" id="b64clear">Clear</button></div>
+    <p class="tool-status" id="b64status" role="status">Choose an alphabet, then encode or decode.</p>
+    <div class="editors">
+      <div class="editor"><label for="b64input">Input</label><textarea id="b64input" spellcheck="false" autocomplete="off" placeholder="Paste text to encode, or Base64 to decode"></textarea></div>
+      <div class="editor"><label for="b64output">Output</label><textarea id="b64output" spellcheck="false" readonly></textarea></div>
+    </div>
+    <p class="tool-note">Encoding preserves spaces and uses UTF-8; textarea line breaks are LF. Decoding rejects invalid UTF-8 and non-zero padding bits. Base64 requires padding; Base64url accepts padded or unpadded input and encodes without padding. Ignore whitespace removes only spaces, tabs, CR and LF.</p>
+    <p class="tool-note">For a complete token use the <a href="jwt-tools.html">JWT decoder</a>. Encoding rules: <a href="https://www.rfc-editor.org/rfc/rfc4648" target="_blank" rel="noopener noreferrer">RFC 4648</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const bInput=document.getElementById('b64input'),bOutput=document.getElementById('b64output');
+const bAlphabet=document.getElementById('alphabet'),bIgnore=document.getElementById('ignorews');
+const bStatus=document.getElementById('b64status'),bCopy=document.getElementById('b64copy');
+let bRevision=0;
+function bMessage(text,error=false){bStatus.textContent=text;bStatus.dataset.error=String(error);}
+function bInvalidate(){bRevision++;bOutput.value='';bCopy.disabled=true;bMessage('Input changed. Choose encode or decode to update the output.');}
+function bRun(operation){
+  bInvalidate();
+  try{
+    const result=Base64Tools[operation](bInput.value,bAlphabet.value,bIgnore.checked);
+    bOutput.value=result.text;bCopy.disabled=false;
+    bMessage(`${operation==='encode'?'Encoded':'Decoded'} ${result.bytes.toLocaleString()} UTF-8 bytes.`+(result.ignored?` Ignored ${result.ignored} whitespace characters.`:''));
+  }catch(error){bMessage(error.message,true);}
+}
+document.getElementById('encode').onclick=()=>bRun('encode');
+document.getElementById('decode').onclick=()=>bRun('decode');
+bInput.addEventListener('input',bInvalidate);bAlphabet.onchange=bInvalidate;bIgnore.onchange=bInvalidate;
+document.getElementById('b64example').onclick=()=>{bInput.value='Hello, developer 👋';bRun('encode');};
+document.getElementById('b64clear').onclick=()=>{bInput.value='';bInvalidate();bMessage('Cleared.');bInput.focus();};
+bCopy.onclick=async()=>{
+  const revision=bRevision,value=bOutput.value;
+  try{await navigator.clipboard.writeText(value);if(revision===bRevision)bMessage('Output copied.');}
+  catch{if(revision===bRevision){bOutput.focus();bOutput.select();bMessage('Clipboard unavailable. Output selected; copy it with your keyboard.');}}
+};
+</script>
+</body>
+</html>

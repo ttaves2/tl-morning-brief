@@ -29,7 +29,8 @@ pasted checksum without uploading anything. `public/sas-tools.html` explains wha
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it. These tools are linked from `public/tools.html`,
 the Tools navigation entry. `public/cidr-tools.html` calculates IPv4 CIDR ranges and checks
 address membership. Tool pages use one All tools link back to the hub so their navigation
-stays compact on a phone.
+stays compact on a phone. `public/base64-tools.html` encodes and decodes UTF-8 text as
+Base64 or Base64url, with explicit padding and whitespace rules and no stored inputs.
 
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)

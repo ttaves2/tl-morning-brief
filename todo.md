@@ -129,6 +129,9 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the browser tools (JSON tools, JWT decoder)
 
+- Base64 text supports standard padded Base64 and padded/unpadded Base64url, with strict
+  UTF-8 and canonical padding bits. Optional whitespace removal is explicit. Binary files
+  and data URLs are deferred: this is a text tool, not a file converter. Inputs are not saved.
 - **Signature verification was deliberately left out of the JWT decoder.** HS256 would
   need the shared secret pasted into a web page, which is exactly the habit the page exists
   to break; RS256 against the issuer's JWKS needs a network fetch to a third party, and
@@ -136,7 +139,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS and IPv4 CIDR. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR and Base64 text. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for
