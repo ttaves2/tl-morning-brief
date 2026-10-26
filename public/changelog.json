@@ -378,6 +378,13 @@
       "summary": "A new tool reads an Azure Storage SAS or a Service Bus token and says what it grants, until when, the risks, and how to revoke it, without sending it anywhere.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T01:24:45Z",
+      "title": "Tools stay in your browser",
+      "summary": "The site now tells your browser to block any connection to another host, so the tools’ promise that your input never leaves the tab is enforced, not just stated.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

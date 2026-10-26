@@ -2547,3 +2547,44 @@ to a third row on phones (77px to 110px). That is a tool page, not the news, so 
 in todo with the plan for an eighth tool (one "All tools" link instead of the list). The home
 page is unchanged (6/3/3/3/3/18, search, tip card), all 14 pages return 200, and the console
 has no errors.
+
+## 2026-10-26T01:24:45Z — night run: the browser now enforces "nothing leaves this tab"
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three requested; the counter was 2, so this and the next run are features and the
+third is the review. The last two runs touched the patch list and the tools, so this works on
+the site as a whole. The site covers IT security but sent no security headers, and seven tool
+pages promise that what you paste (JWTs, SAS tokens, payloads) never leaves the tab. Until now
+that promise rested on the code being right. It is now enforced by the browser.
+
+- `public/_headers` sends a Content-Security-Policy: `default-src 'self'`,
+  `connect-src 'self'` (a fetch to any other host is blocked, whatever a script tries),
+  `img-src 'self' data:` (the inline favicon), `object-src 'none'`, `base-uri 'none'`,
+  `form-action 'self'`, `frame-ancestors 'none'`, plus `X-Content-Type-Options: nosniff`. Before
+  writing it I inventoried what pages load: no external scripts, styles or fonts, no `eval`, no
+  inline handlers, and Cloudflare injects nothing. So the only concession is `'unsafe-inline'`
+  for the inline `<script>`/`<style>` every page uses; its ceiling is recorded in todo.
+- **Guarded so it cannot silently rot.** The local preview ignores `_headers`, so a future CDN
+  script or outside API call would work locally and break in production. `check.mjs` now fails
+  on a resource element pointing at another host, a cross-origin `fetch`/`EventSource`/`WebSocket`,
+  a remote CSS `url()`, or a missing policy (mutation-tested: an external stylesheet, a fetch
+  to another host and a removed `connect-src` were each reported, then restored).
+  `verify-live.mjs` compares the live policy with `_headers`, because a typo there fails
+  silently. `test-verify.mjs` serves the policy like Pages does and gained a missing-CSP case.
+  The night prompt's hard constraints now say why nothing may load from another host.
+- **Tested under the real policy before production**: deployed to a Pages preview branch
+  (`csp-check.morning-brief-25w.pages.dev`; production untouched) and drove every page there.
+  News (18 stories, filters, theme, tip, deadline banner), radar (14), patch list (9 CVEs and the
+  Patch Tuesday line), changelog (54), archive, tips and the real 404 all render. SHA-256 gives
+  the known digest for "abc" (Web Crypto), and the JSON, JWT, URL, timer, timestamp and SAS
+  tools all work. No CSP violations were reported by a `securitypolicyviolation` listener or
+  the console. **Not clicked:** the three download buttons (calendar, patch backup, saved
+  backup), because that writes files to the owner's disk. They are `<a download>` navigations to
+  `blob:` URLs, which CSP does not govern, so they should be unaffected, but I did not see it.
+  `verify-live.mjs` passed against the preview and correctly failed against production before
+  this deploy.
+- Visible to readers: the Tools hub now says the local-only promise is enforced by the
+  browser. AGENTS.md describes `_headers`; todo records what was left out (HSTS is owned by
+  Cloudflare's edge, no Permissions-Policy because the site uses no device features) and how to
+  test a policy change on a preview branch. No shared CSS/JS changed, so no token bump.

@@ -6,5 +6,15 @@
 # its ETag, so an unchanged file costs a 304 and no body. Every file is a few KB and the
 # site is read once a day, which makes correctness the cheap option. Do not add long
 # max-age values here without a content-hashed filename scheme to go with them.
+#
+# Content-Security-Policy: the tool pages promise that what you paste never leaves the tab.
+# `connect-src 'self'` makes the BROWSER enforce that: a fetch to any other host is blocked,
+# whatever a script tries. Everything the site loads is its own file, so the rest is strict
+# too. 'unsafe-inline' is needed because every page keeps its own script and style inline;
+# there are no external scripts for it to let in. `img-src data:` is the inline favicon.
+# Adding a CDN script, a web font or a call to another API will be blocked in production,
+# and `scripts/check.mjs` fails first if a page references one. Change this deliberately.
 /*
   Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff

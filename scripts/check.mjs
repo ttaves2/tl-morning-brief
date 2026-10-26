@@ -204,6 +204,25 @@ for (const page of pages) {
       errs.push(`${page}: id="${id}" is shadowed by window.${id}, and the page never fetches it explicitly, so \`${id}\` in a script is not the element — rename it`);
 }
 
+// --- nothing loads from another host (the Content-Security-Policy) ----------
+// public/_headers sends a CSP that only allows the site's own files and connections, which is
+// what turns the tool pages' "nothing leaves this tab" into something the browser enforces.
+// A CDN script, web font or cross-origin fetch would be blocked in production but work in the
+// local preview, which does not apply _headers. So catch it here, and catch the policy being
+// dropped. Links (<a href>) are navigation, not loading, and are fine.
+const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+if (!/Content-Security-Policy:.*connect-src 'self'/.test(headers))
+  errs.push("public/_headers: the Content-Security-Policy with connect-src 'self' is missing — the tools' local-only promise depends on it");
+const external = /<(?:script|link|img|iframe|source|audio|video|embed|object)\b[^>]*\b(?:src|href)="(?:https?:)?\/\//i;
+const remoteCall = /\b(?:fetch|EventSource|WebSocket)\(\s*["'`](?:https?|wss?):/;
+const remoteCss = /url\(\s*["']?(?:https?:)?\/\//;
+for (const f of readdirSync(new URL("../public/", import.meta.url)).filter(f => /\.(html|js|css)$/.test(f))) {
+  const text = readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+  if (f.endsWith(".html") && external.test(text)) errs.push(`${f}: loads a resource from another host, which the CSP in _headers blocks — serve it from public/ instead`);
+  if (remoteCall.test(text)) errs.push(`${f}: calls another host, which connect-src 'self' blocks — and the tools promise not to`);
+  if (remoteCss.test(text)) errs.push(`${f}: a CSS url() points at another host, which the CSP blocks`);
+}
+
 // --- every test is actually run --------------------------------------------
 // A test file that is written but never added to `npm run check` reports nothing and looks
 // like coverage. Four agents add tests here; this is the hand-kept list that would drift.

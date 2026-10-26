@@ -58,6 +58,21 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 }
 // This catches Pages' SPA fallback: a missing URL must serve our real 404, not index.html.
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
+
+// The security headers ship with the deploy too, and a typo in _headers fails silently: Pages
+// just does not send the header. Compare the live policy with the one on disk.
+const wantCsp = /^\s*Content-Security-Policy:\s*(.+)$/m
+  .exec(readFileSync(new URL("../public/_headers", import.meta.url), "utf8"))?.[1].trim();
+if (wantCsp) {
+  let liveCsp;
+  const ok = await settled(async () => {
+    const res = await fetch(`${BASE}/?csp=${Date.now()}`).catch(() => null);
+    liveCsp = res?.headers.get("content-security-policy");
+    return liveCsp === wantCsp;
+  });
+  if (!ok) problems.push(`Content-Security-Policy: live is ${liveCsp ? `"${liveCsp}"` : "missing"}, public/_headers says "${wantCsp}"`);
+  else note.push("Content-Security-Policy: live matches public/_headers");
+}
 note.push(`${codeFiles.length} page/script/style files checked, including the real 404 response`);
 
 // Every content file. The archive can legitimately be empty, so its minimum is 0; its

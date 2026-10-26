@@ -286,3 +286,14 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   the angular/angular GitHub releases, and NgRx and other ecosystem releases.
 - `eosl.date` is still the source for the Angular version story. It is an aggregator;
   swap it for the angular/angular GitHub release page when a run has the URL to hand.
+
+- **Security headers (2026-10-26).** `_headers` sends a CSP (`default-src 'self'`,
+  `connect-src 'self'`, `frame-ancestors 'none'`, `object-src`/`base-uri 'none'`) and
+  `nosniff`. Its ceiling is `'unsafe-inline'` for scripts and styles, because every page keeps
+  its script inline; moving those into files would let it go, which would make an injected
+  inline script inert too. Not done: it touches every page for no visible change. HSTS and
+  Permissions-Policy were left out: Cloudflare's edge settings own HSTS, and the site uses no
+  device features for a Permissions-Policy to restrict. The local preview ignores `_headers`;
+  to test a policy change for real, deploy a preview branch first
+  (`npx wrangler pages deploy public --project-name=morning-brief --branch=<name>`), then run
+  `node scripts/verify-live.mjs https://<name>.morning-brief-25w.pages.dev`.

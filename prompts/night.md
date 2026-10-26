@@ -64,6 +64,12 @@ your own ideas are welcome and preferred when they are better.
      go here. (If an idea needs one, write it in `todo.md` under "needs a backend" and
      pick something else.)
    - Everything must work when served as plain files from Cloudflare Pages.
+   - **Nothing loads from another host.** `public/_headers` sends a Content-Security-Policy
+     that allows only the site's own scripts, styles, images and connections, which is what
+     makes the tools' "nothing leaves this tab" true. A CDN script, web font or call to an
+     outside API is blocked in production even though the local preview (which ignores
+     `_headers`) shows it working. `npm run check` fails on one; do not loosen the policy to
+     get past it without deciding that on purpose and saying so in the devlog.
    - `npm run check` must pass.
    - If you change any shared `.css` or `.js` file in `public/`, **bump the `?v=` token on
      every page in the same commit**. See `AGENTS.md`. Skipping it ships a page whose HTML

@@ -7,12 +7,15 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 const exec = promisify(execFile);
 let fault = "";
+// Like Pages, send the policy from public/_headers, unless the "csp" fault drops it.
+const csp = /^\s*Content-Security-Policy:\s*(.+)$/m.exec(readFileSync(new URL("../public/_headers", import.meta.url), "utf8"))[1].trim();
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const missing = path.startsWith("/__verify_missing__/");
   const file = missing ? (fault === "404" ? "index.html" : "404.html") : path === "/" ? "index.html" : path.slice(1);
   res.statusCode = missing && fault !== "404" ? 404 : 200;
   res.setHeader("cache-control", "no-cache");
+  if (fault !== "csp") res.setHeader("content-security-policy", csp);
   try {
     res.end(fault === "deadline" && file === "deadlines.js" ? "stale script" :
       readFileSync(new URL(`../public/${file}`, import.meta.url)));
@@ -23,9 +26,10 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const verify = () => exec(process.execPath, [fileURLToPath(new URL("./verify-live.mjs", import.meta.url)), base], { timeout: 30000 });
 try {
   assert.match((await verify()).stdout, /Live site OK/);
-  for (const [mode, expected] of [["deadline", /deadlines\.js: live code differs/], ["404", /expected 404/]]) {
+  for (const [mode, expected] of [["deadline", /deadlines\.js: live code differs/], ["404", /expected 404/],
+                                  ["csp", /Content-Security-Policy: live is missing/]]) {
     fault = mode;
     await assert.rejects(verify(), e => { assert.match(e.stderr, expected); return true; });
   }
-  console.log("live verifier OK — complete deployment, stale shared script, soft 404");
+  console.log("live verifier OK — complete deployment, stale shared script, soft 404, missing CSP");
 } finally { await new Promise(resolve => server.close(resolve)); }
