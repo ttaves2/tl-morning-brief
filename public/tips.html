@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One thing a day — Morning Brief</title>
+<meta name="description" content="One short .NET, Angular, Azure, security or AI tip a day, each linked to its official documentation.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261026a">
+<script src="theme.js?v=20261026a"></script>
+<script src="tips.js?v=20261026a"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>One thing a day</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav aria-label="Main">
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html">Patch list</a>
+    <a href="tools.html">Tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="tip-list" id="tiplist"></div>
+  </main>
+
+  <footer>A new tip each morning, newest first. Each links to the documentation it comes from.</footer>
+</div>
+<script>
+const stamp = document.getElementById("stamp"), list = document.getElementById("tiplist");
+fetch("tips.json?" + Date.now()).then(r => r.json()).then(d => {
+  const tips = (Array.isArray(d.tips) ? d.tips : []).slice().reverse();
+  stamp.textContent = `${tips.length} tip${tips.length === 1 ? "" : "s"} · newest first`;
+  list.replaceChildren(...tips.map(t => Tips.card(t, "h2")));
+}).catch(() => { stamp.textContent = "Could not load the tips."; });
+</script>
+</body>
+</html>

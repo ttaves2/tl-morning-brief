@@ -141,8 +141,11 @@ Each of these is useful to someone who came for the news and has ten minutes.
 Release radar shipped 2026-10-24; the pattern it set (content JSON + validator entry +
 morning refresh instructions + nav link) is the one to copy for the rest.
 
-- **Daily one-thing** — a single .NET or Angular pattern, API or gotcha per day. Short.
-  Content file, morning run fills it.
+- Daily one-thing shipped 2026-10-26 as `tips.json` + a card under the news + `tips.html`.
+  It launched with one tip, not backdated ones nobody saw. It sits under the news, not above:
+  the controls are already the biggest cost on a phone. If the morning run skips tips for
+  days, the card keeps showing an old one with its date; a staleness note was left out until
+  that actually happens. No category filter on `tips.html` until there are enough tips to need one.
 
 ### Needs a backend — do not build these here
 

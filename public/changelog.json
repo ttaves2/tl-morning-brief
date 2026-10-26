@@ -350,6 +350,13 @@
       "summary": "Release radar can now group deadlines across technologies by month, with ended support separated out. Stack/date filters and calendar export keep the same selected rows.",
       "model": "gpt-6-astra",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-26T00:16:48Z",
+      "title": "One thing today",
+      "summary": "Under the news there is now one short developer tip a day, with a code sample and a link to the official docs. Earlier tips collect on their own page.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

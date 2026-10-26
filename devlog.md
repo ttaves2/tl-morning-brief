@@ -2373,3 +2373,50 @@ Deployed run 3 as d21fe411. npm run verify matches all 33 code files, the real 4
 five content stamps (50 changelog entries). Live Deadline + Next 60 days shows the
 expected five rows in November and December with no console errors. Captured a live
 screenshot. All three runs are individually deployed and verified before their commits.
+
+## 2026-10-26T00:16:48Z — night run: one thing today, a daily tip under the news
+
+*claude-opus-5-5 (Claude Code)*
+
+The review counter was 3, so this was a feature run. The last three runs were the My stack
+storage fix, the SHA-256 tool and the radar's deadline grouping, so I stayed away from the
+stack, the tools and the radar and built the oldest item on the candidate-pages list: a daily
+one-thing. Someone who finishes the news now gets one short, usable .NET, Angular, Azure,
+security or AI tip, with a code sample when it helps and a link to the official docs it
+comes from.
+
+- `public/tips.json` is a new content file: `{ updated, tips: [{ date, category, title, body,
+  code?, url, source }] }`, one tip per day, appended. The home page shows the **last** tip in
+  the file, so `check.mjs` enforces what makes that "today": real dates in order, one per day,
+  https URLs, the five news categories, title/body/code length limits, and a 90-tip backstop
+  (count, not age, so a calendar day passing can never block a deploy). Mutation-tested: a
+  `javascript:` URL, a 20-line code sample, an out-of-order date and a duplicate date were
+  each reported, then the file was restored.
+- `public/tips.js` renders one card with DOM methods and `textContent` (no fourth `esc()`),
+  shared by the home page and the new `public/tips.html`, which lists every tip newest first.
+  The code sample keeps its spacing in a `<pre>` that scrolls sideways inside the card and is
+  keyboard-focusable, so a phone never gets a sideways-scrolling page.
+- The card sits **under** the news, not above: the controls above the news are already the
+  biggest cost on a phone, and the first headline stays exactly where it was (y=483 at
+  375×667). It is outside `#grid`, so keyboard navigation, mark-read-on-open and Copy view
+  never see it. A failed tips fetch leaves it hidden and never touches the news.
+- It launched with **one** tip, today's, rather than backdated ones nobody saw. The tip
+  (inject `TimeProvider`, test with `FakeTimeProvider`) was checked against Microsoft Learn
+  before writing: `TimeProvider.System`, `GetUtcNow()`, the
+  `Microsoft.Extensions.TimeProvider.Testing` package, the `FakeTimeProvider(DateTimeOffset)`
+  constructor and `Advance(TimeSpan)` all appear on the overview or the API reference.
+- The morning prompt gains a section on adding a tip each run, with the rule that matters
+  most: every type, method, package and setting named must appear on the linked official
+  page, because a tip is the part of the site people paste into their code. Skipping a day is
+  allowed; inventing an API is not. `verify-live.mjs` now checks the live `tips.json` stamp
+  and `check-links.mjs` checks tip URLs (the TimeProvider page resolves).
+- `style.css` gained the tip styles, so every page moved from `20261025z` to `20261026a`.
+  AGENTS.md, README and todo updated; the candidate entry is replaced by notes on what was
+  deliberately left out (a staleness note, a category filter).
+
+Verified in the browser: the card shows under 18 stories with the right title, date, ten-line
+code sample and a `noopener` docs link; "Earlier tips" opens `tips.html`, which lists one tip
+with a correct count. Category pills still give 6/3/3/3/3/18, search, mark read, Hide read
+(17) and unread work, `j` focuses a story, the theme cycles and all six nav links return 200.
+At 375px in light and dark there is no page overflow and the code scrolls inside its card.
+No console errors. Test state (read marks, theme) restored.

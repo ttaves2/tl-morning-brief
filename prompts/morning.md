@@ -181,6 +181,31 @@ instructions for refreshing it.
 | `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
 | `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 4, not a refresh |
 | `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
+| `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
+
+### Adding to `public/tips.json`
+
+One tip per run, **appended at the end** of `tips`, with `date` set to today's UTC date
+(`date -u +%Y-%m-%d`). If a tip for today is already there, leave the file alone. The home
+page shows the last tip in the file, so order is what makes "today" true; `npm run check`
+fails on dates out of order or two tips on one day.
+
+    { "date": "YYYY-MM-DD", "category": "dotnet", "title": "...", "body": "...",
+      "code": "optional, \n between lines", "url": "https://...", "source": "Microsoft Learn" }
+
+- **Something a working developer can use today**: an API, a setting, a pattern, a gotcha.
+  Not news (that is the rest of the page) and not a definition. Same five categories as the
+  news. Do not repeat the previous tip's category, so all five come round.
+- **The `url` is official documentation you actually read** (Microsoft Learn, angular.dev,
+  OWASP, the vendor's own docs), never a blog or a guessed URL. **Every name in the tip — type,
+  method, package, setting, version — must appear on that page or its API reference.** A tip
+  with an invented method is worse than no tip: it is the one part of the site people copy
+  into their code. If you cannot verify one today, skip it and say so in the devlog; the
+  home page keeps showing the last tip.
+- `title` at most 120 characters, `body` at most 600, `code` optional and at most 15 lines.
+  No secrets, keys or real tenant names in code.
+- Keep the last 60 tips; remove older ones from the top. Set `updated`.
+- `npm run links` checks tip URLs along with the stories.
 
 ### Refreshing `public/stack.json`
 

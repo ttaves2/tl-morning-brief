@@ -17,6 +17,7 @@ filters and Save buttons. `public/changelog.html` lists every change
 and which model made it, marking entries new since your last visit. `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
+`public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
 meanings, expiry in local time — and never verifies a signature, because it has no keys.
 `public/time-tools.html` converts Unix seconds, milliseconds and ISO timestamps to UTC

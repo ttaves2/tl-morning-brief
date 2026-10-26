@@ -134,6 +134,29 @@ for (const [i, s] of (archive.stories ?? []).entries()) {
 if ((archive.stories?.length ?? 0) > 500)
   errs.push(`archive.json has ${archive.stories.length} stories — prune anything published more than 8 weeks ago`);
 
+// --- tips.json -------------------------------------------------------------
+// One short tip a day; the home page shows the last one in the file, tips.html all of them.
+// So "last" must mean "newest": dates are appended in order, one tip per day.
+const tips = load("tips.json");
+if (!Date.parse(tips.updated)) errs.push("tips.updated: not a parseable date");
+if (!Array.isArray(tips.tips) || !tips.tips.length) errs.push("tips.tips: need at least 1");
+for (const [i, t] of (tips.tips ?? []).entries()) {
+  const at = `tips.tips[${i}] ${t.title?.slice(0, 40) ?? "?"}`;
+  req(t, at, ["date", "category", "title", "body", "url", "source"]);
+  if (!isDate(t.date)) errs.push(`${at}: date must be a real YYYY-MM-DD`);
+  if (!CATS.includes(t.category)) errs.push(`${at}: bad category "${t.category}"`);
+  if (!isUrl(t.url)) errs.push(`${at}: url must be https`);
+  if ((t.title?.length ?? 0) > 120) errs.push(`${at}: title over 120 characters — a tip is short`);
+  if ((t.body?.length ?? 0) > 600) errs.push(`${at}: body over 600 characters — a tip is short`);
+  if (t.code !== undefined && (typeof t.code !== "string" || !t.code.trim() || t.code.split("\n").length > 15))
+    errs.push(`${at}: code must be a non-empty string of at most 15 lines`);
+}
+const tipDates = (tips.tips ?? []).map(t => t.date);
+ordered(tipDates, "tips.json");
+if (new Set(tipDates).size !== tipDates.length) errs.push("tips.json: two tips share a date — one a day");
+// Same backstop as the archive: count, not age, so a passing calendar day never blocks a deploy.
+if (tipDates.length > 90) errs.push(`tips.json has ${tipDates.length} tips — keep the last 60`);
+
 // --- cache-busting token ---------------------------------------------------
 // The custom domain once rewrote Cache-Control for .css and .js to a 4-hour max-age,
 // overriding public/_headers. It is now fixed; the ?v= tokens remain insurance against

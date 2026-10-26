@@ -1,0 +1,14 @@
+{
+  "updated": "2026-10-26T00:12:31Z",
+  "tips": [
+    {
+      "date": "2026-10-26",
+      "category": "dotnet",
+      "title": "Inject TimeProvider instead of reading DateTime.UtcNow",
+      "body": "Code that reads DateTime.UtcNow directly can only be tested at the moment it runs. Since .NET 8, TimeProvider is built in: take one in the constructor and pass TimeProvider.System in production. In tests, FakeTimeProvider from the Microsoft.Extensions.TimeProvider.Testing package sets and advances the clock. Task.Delay and CancellationTokenSource accept a TimeProvider too.",
+      "code": "public sealed class Token(DateTimeOffset expires, TimeProvider time)\n{\n    public bool IsExpired => time.GetUtcNow() >= expires;\n}\n\n// In a test\nvar clock = new FakeTimeProvider(DateTimeOffset.Parse(\"2026-10-26T08:00:00Z\"));\nvar token = new Token(clock.GetUtcNow().AddMinutes(30), clock);\nclock.Advance(TimeSpan.FromMinutes(31));\nAssert.True(token.IsExpired);",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview",
+      "source": "Microsoft Learn"
+    }
+  ]
+}
