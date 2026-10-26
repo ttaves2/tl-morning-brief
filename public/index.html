@@ -6,15 +6,15 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET, Angular, Azure and AI news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261026a">
-<script src="stack.js?v=20261026a"></script>
-<script src="saved.js?v=20261026a"></script>
-<script src="deadlines.js?v=20261026a"></script>
-<script src="theme.js?v=20261026a"></script>
-<script src="story-groups.js?v=20261026a"></script>
-<script src="freshness.js?v=20261026a"></script>
-<script src="brief-copy.js?v=20261026a"></script>
-<script src="tips.js?v=20261026a"></script>
+<link rel="stylesheet" href="style.css?v=20261026b">
+<script src="stack.js?v=20261026b"></script>
+<script src="saved.js?v=20261026b"></script>
+<script src="deadlines.js?v=20261026b"></script>
+<script src="theme.js?v=20261026b"></script>
+<script src="story-groups.js?v=20261026b"></script>
+<script src="freshness.js?v=20261026b"></script>
+<script src="brief-copy.js?v=20261026b"></script>
+<script src="tips.js?v=20261026b"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -70,6 +70,7 @@
   <a class="deadlines" id="deadlines" href="releases.html" hidden></a>
   <div class="story-groups" id="grid"></div>
   <p class="empty" id="empty" hidden>Nothing matches.</p>
+  <p class="sub" id="archivehint" hidden><a id="archivelink" href="archive.html">Search the archive</a></p>
   <p class="view-tools"><button class="pill" id="shareview" type="button" title="Copy or share the stories on screen as a markdown note">Copy view</button> <span id="sharestatus"></span></p>
 
   <section class="tip-today" id="tipbox" aria-labelledby="tiphead" hidden>
@@ -297,6 +298,11 @@ function render() {
   exportSaved.disabled = saved.size === 0;
   empty.textContent = savedOnly && !saved.size ? "No saved stories yet. Use Save on a news card to keep it for later." : "Nothing matches.";
   empty.hidden = list.length > 0;
+  // A search that finds nothing live may still find last week's story, which has retired.
+  const term = query.trim();
+  archivehint.hidden = list.length > 0 || !term || savedOnly;
+  archivelink.href = `archive.html?q=${encodeURIComponent(term)}`;
+  archivelink.textContent = `Search the archive for “${term}”`;
   if (focusedCard) {
     const cards = [...grid.querySelectorAll("article")];
     const next = cards.find(a => a.dataset.url === focusedCard.dataset.url) || cards[Math.min(focusIndex, cards.length - 1)];

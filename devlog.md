@@ -2588,3 +2588,37 @@ that promise rested on the code being right. It is now enforced by the browser.
   browser. AGENTS.md describes `_headers`; todo records what was left out (HSTS is owned by
   Cloudflare's edge, no Permissions-Policy because the site uses no device features) and how to
   test a policy change on a preview branch. No shared CSS/JS changed, so no token bump.
+
+## 2026-10-26T01:29:35Z — night run: a dead-end search leads to the archive, and tip code copies
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The last two runs were the security headers and the SAS tool, so this stays
+off the tools and headers and works where readers actually are, the news page. Two small,
+visible items, both about not leaving someone at a dead end.
+
+1. **A search that finds nothing live now offers the archive.** Stories rotate off the front
+   page after a day or two, so "I read about that supply-chain thing yesterday" finds nothing.
+   Under "Nothing matches." the page now offers "Search the archive for “supply”", which opens
+   the archive with that search filled in. The archive reads `?q=` only from an explicit link
+   (capped at 200 characters); a plain visit still starts unfiltered, as todo requires. The hint
+   is hidden inside Saved, which is not what the archive holds. The search term goes into the
+   link URL-encoded and into the text with `textContent`.
+2. **The tip's code sample has a Copy code button.** That code exists to be pasted. It copies
+   with the clipboard API; where that is refused, it selects the code and says "press Ctrl+C".
+   The card's meta row already styled a trailing button, so no CSS changed. `tips.js` is
+   shared, so every page moved from `20261026a` to `20261026b`.
+
+Tests: `test-saved.mjs` (the real home script) now asserts the hint stays hidden in Saved, and
+that a live no-match search for "zero & day" offers `archive.html?q=zero%20%26%20day` with the
+right text. Removing the Saved exclusion fails it. `test-archive.mjs` gained `URLSearchParams`
+and `location.search` in its fake page, asserts a plain visit is unfiltered, and asserts that
+`?q=Service%20Bus` opens with the search filled and one story shown. Removing the archive's
+`?q=` line fails it.
+
+Verified in the browser: searching the news for "supply" (only in an archived story) shows the
+hint; following it opens `archive.html?q=supply` with 1 of 2 stories and Reset enabled, and
+Reset restores both. Copy code wrote the 10-line sample to the clipboard and showed "Copied". With
+the clipboard forced to fail, it selected all 10 lines and showed the Ctrl+C prompt. At 375px the
+tip's link and button share one row, nothing overflows and the first headline is still at
+y=483. Category filters still give 18 cards. No console errors.

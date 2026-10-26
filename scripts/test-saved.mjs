@@ -57,7 +57,7 @@ async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
     "theme", "greet", "stamp", "letterkeys", "deadlines", "stalenote",
-    "copyview", "shareview", "sharestatus"].map(id => [id,
+    "copyview", "shareview", "sharestatus", "archivehint", "archivelink"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},
@@ -98,6 +98,13 @@ assert.doesNotMatch(copied, /javascript:/);
 assert.match(refreshed.elements.savestatus.textContent, /Copied 1 story/);
 vm.runInContext('query = "does not match"; render()', refreshed.ctx);
 assert.equal(refreshed.elements.grid.innerHTML, "");
+// No archive hint inside Saved (the archive does not hold your saved list), but a live search
+// that finds nothing offers the same words in the archive, safely encoded.
+assert.equal(refreshed.elements.archivehint.hidden, true);
+vm.runInContext('savedOnly = false; query = "zero & day"; render(); savedOnly = true; query = "does not match"', refreshed.ctx);
+assert.equal(refreshed.elements.archivehint.hidden, false);
+assert.equal(refreshed.elements.archivelink.href, "archive.html?q=zero%20%26%20day");
+assert.match(refreshed.elements.archivelink.textContent, /Search the archive for “zero & day”/);
 copied = "";
 await vm.runInContext("copyCurrentView()", refreshed.ctx);
 assert.equal(copied, "");

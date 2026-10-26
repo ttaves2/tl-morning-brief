@@ -69,7 +69,7 @@ fair game, as long as it stays static.
     public/changelog.json short public history; the long one is devlog.md
     public/changelog-seen.js marks changelog entries new since this browser's last visit
     public/tips.html      "One thing a day": every tip, newest first; linked from under the news
-    public/tips.js        renders one tip card (DOM methods only); used by index.html and tips.html
+    public/tips.js        renders one tip card with a Copy code button (DOM methods only); index + tips pages
     public/tips.json      tips content; the morning run appends one a day
     public/_headers       Cloudflare Pages cache rules and security headers (a CSP that allows only
                           the site's own files and connections; check.mjs and verify-live guard it)

@@ -26,8 +26,25 @@ window.Tips = (() => {
     }
     const meta = el("div", { className: "meta" });
     meta.append(el("a", { href: tip.url, target: "_blank", rel: "noopener noreferrer" }, `Read more: ${tip.source}`));
+    if (tip.code) meta.append(copyButton(tip.code, a.querySelector("code")));
     a.append(meta);
     return a;
+  }
+
+  // The code sample is the part people paste into their own code. Without clipboard access
+  // (an insecure context, or permission refused) select it instead, so Ctrl+C still works.
+  function copyButton(text, code) {
+    const button = el("button", { type: "button" }, "Copy code");
+    button.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+      catch {
+        const range = document.createRange(); range.selectNodeContents(code);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        button.textContent = "Selected: press Ctrl+C";
+      }
+      setTimeout(() => { button.textContent = "Copy code"; }, 2500);
+    };
+    return button;
   }
 
   return { card };

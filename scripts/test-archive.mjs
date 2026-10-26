@@ -180,7 +180,8 @@ const elements = Object.fromEntries(
 const pageStore = new Map();
 const page = {
   ...elements,
-  location: { href: "archive.html" },
+  location: { href: "archive.html", search: "" },
+  URLSearchParams,
   localStorage: {
     getItem: k => pageStore.get(k) ?? null,
     setItem: (k, v) => pageStore.set(k, v),
@@ -216,6 +217,7 @@ assert.match(elements.stamp.textContent, /2 archived stories · 2 weeks/);
 assert.match(elements.archivestatus.textContent, /2 of 2 stories · 2 weeks · all categories · by published week/);
 assert.equal(elements.out.querySelectorAll("article").length, 2);
 assert.match(elements.out.allText(), /Published 2026-10-22 · Retired 2026-10-25/);
+assert.equal(elements.q.value, "", "a plain visit starts unfiltered");
 
 // Clicking Mine with no stack configured sends the reader to the stack picker.
 elements.mineonly.onclick();
@@ -241,6 +243,19 @@ assert.equal(JSON.parse(pageStore.get("saved-stories")).length, 1);
 elements.archivereset.onclick();
 assert.equal(elements.out.querySelectorAll("article").length, 2);
 assert.equal(elements.archivereset.disabled, true);
+
+// The news page links here with ?q= when a live search finds nothing; the archive opens filtered.
+const linked = vm.createContext({ ...page, location: { href: "archive.html", search: "?q=Service%20Bus" } });
+linked.window = linked;
+for (const file of ["stack", "saved", "archive-weeks"]) {
+  vm.runInContext(readFileSync(new URL(`../public/${file}.js`, import.meta.url), "utf8"), linked);
+  Object.assign(linked, linked.window);
+}
+vm.runInContext(archiveScript, linked);
+await new Promise(r => setImmediate(r));
+await new Promise(r => setImmediate(r));
+assert.equal(elements.q.value, "Service Bus");
+assert.equal(elements.out.querySelectorAll("article").length, 1);
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("archive weeks OK — Monday start, Sunday and year boundaries, ordering, filters and saves");

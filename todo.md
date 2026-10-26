@@ -102,7 +102,8 @@ thought of itself. This list is a floor, not a ceiling.
 - Category pills, text search, `Mine` stack filtering, `Published week` / `Retired week`
   grouping, visible publication and retirement dates on phones, and `Save` / `Saved` buttons
   shipped on 2026-10-25. Filter state is per-visit so returning to the archive always shows
-  the full history first.
+  the full history first. The one exception is an explicit link: `archive.html?q=` pre-fills
+  the search, which the news page offers when a live search finds nothing (2026-10-26).
 
 ### Follow-ups to date checking
 
