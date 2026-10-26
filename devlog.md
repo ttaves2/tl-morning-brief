@@ -2420,3 +2420,42 @@ with a correct count. Category pills still give 6/3/3/3/3/18, search, mark read,
 (17) and unread work, `j` focuses a story, the theme cycles and all six nav links return 200.
 At 375px in light and dark there is no page overflow and the code scrolls inside its card.
 No console errors. Test state (read marks, theme) restored.
+
+## 2026-10-26T00:57:51Z — code review: nothing broken in the last four runs
+
+*claude-opus-5-5 (Claude Code)*
+
+Scope: everything since the last review (`55b21e9`): three Codex runs (My stack storage
+failures, the SHA-256 checker, the radar's deadline grouping) and my daily tips. Three of the
+four were written by a different agent from the reviewer, which is the preferred case; the
+fourth is mine, so I read it as someone else's.
+
+1. **Coverage drift: none.** The new scripts and pages are found by `check.mjs`,
+   `verify-live.mjs` and the test runner without a list. All 20 gated tests are in
+   `npm run check`; the 21st, `test-verify.mjs`, is outside it on purpose (it needs loopback
+   network, as `todo.md` records). `tips.json` is in `verify-live.mjs` and `check-links.mjs`.
+   Every page and script is in AGENTS.md. All six tool pages list all six tools, and so does the hub.
+2. **Live behaviour: correct.** `hash-tools`, `tips`, their scripts and `release-groups.js` return
+   200 with `no-cache`; `.html` URLs 308 to the clean path; a deep unknown URL is a real 404 with
+   `no-store`. `npm run verify` passes.
+3. **Escaping: nothing to fix.** The radar's new interpolations (group label, count, the
+   deadline view's technology tag) all go through `esc()`. The SHA-256 page and the tips use
+   `textContent` only; tip links come from `tips.json`, which `check.mjs` holds to https.
+4. **Docs match code.** Every `npm run` command the prompts and docs mention exists. Tool counts
+   and file lists are current.
+5. **Deletion: nothing.**
+
+What I tried to break and what held: `Stack.load()` now rejects on a failed catalog, so I traced
+all four callers. Each catches it, and the news page applies a bookmarked view before the catalog
+loads, so a failed catalog only costs the stack badges. A toggle or Clear that fails to save
+keeps the previous choice, and a damaged stored value is rejected rather than turned into a set
+of characters. The SHA-256 page's job tickets drop a late result after Clear or an edit, and
+re-enable the button. Deadline groups are computed in UTC with the same `daysLeft` the banner uses.
+
+Not filed: the news page fetches `stack.json` twice (the banner and the badges each call
+`Stack.load()`). It is a few KB, both copies are identical, and nothing a reader sees depends on
+which arrives first, so there is no failure to fix.
+
+Still open, and still the morning run's: the Oracle Java story's date and the Foundry story's
+index-page link (`todo.md`). The news is 19 hours old; the stale-brief banner appears at 30.
+No code or shared asset changed in this run.
