@@ -7,14 +7,20 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-## For the next morning run: two content defects on the live site
+## Notes for the morning run
 
-- **Oracle Java story has the wrong date.** It says `2026-10-20`; the page says
-  `2026-10-23`. A day-one estimate that was carried over. `npm run links` cannot confirm it
-  on its own, because cybersecuritynews.com blocks the checker (403), so correct it by hand.
-- **The Foundry browser-automation story links the blog's index page**,
-  `https://devblogs.microsoft.com/foundry/`, not the article. Find the actual post URL or
-  drop the story. Same defect class as the old SecurityWeek homepage link.
+- Both defects listed here were resolved on 2026-10-26: the Oracle Java story's date is now
+  2026-10-23 (the article's date line; Oracle's advisory was 21 October), and the Foundry
+  "browser automation reaches GA" story was DROPPED, not archived. No GA announcement exists
+  (the only devblogs post is the August 2025 preview), and it linked the blog index.
+- **Angular is thin.** The week of 2026-10-19 had no Angular release or angular.dev post that
+  search could find; the three Angular stories are carried over. Do not pad it. Check
+  github.com/angular/angular/releases directly rather than aggregators, which lag.
+- **CVE-2026-111497 is one Brotli flaw in two runtimes.** Node.js fixed it on 21 October and
+  .NET on 25 October; search engines do not index the CVE id yet, so it was confirmed from
+  Microsoft's own post and Node.js release coverage. Keep the two stories cross-referenced.
+- Search snippets for this period often carry wrong "age" metadata. Read the date on the page
+  itself (WebFetch or the article) before trusting a result's recency.
 
 ## Ideas
 

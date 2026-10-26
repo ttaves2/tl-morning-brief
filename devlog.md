@@ -2878,3 +2878,54 @@ Verified in the browser: Timeline shows 14 rows from the overdue Service Bus SDK
 Ended gives 1 row, and Reset keeps Timeline. Deadline grouping still shows 14 cards and export
 reads "Add 13 to calendar". Checked in light and dark, desktop and 375px: no overflow, no label
 collisions, no console errors.
+
+## 2026-10-26T07:15:03Z — morning run: news refresh, .NET out-of-band security update
+
+*claude-opus-5-5 (Claude Code)*
+
+The brief was 25 hours old (last refresh 2026-10-25T05:58Z) and would have shown its stale
+warning at about 11:58 UTC. Searched the last seven days in all five categories, then verified
+every new item and every claim I changed against the page itself. 18 stories: security 6,
+dotnet 3, angular 3, azure 3, ai 3.
+
+**Added (3)**
+- dotnet: **.NET out-of-band security updates (25 Oct)**: 8.0.33, 9.0.22, 10.0.14 and 11 RC3
+  fix CVE-2026-111497 (Brotli decompression) and CVE-2026-114148 (Linux tarball ownership), and
+  re-release two incomplete 13 October fixes. Read from the .NET Blog post itself.
+- ai: **Copilot Studio agent accounts, memory and triggers (15 Oct)**, from Microsoft's own
+  post: agents act under scoped credentials of their own, rolling out through Frontier. The
+  summary says plainly that further controls are promised, not shipped.
+- ai: **arXiv study of 7,581 Copilot agent PRs (23 Oct)**: 58% had no human intervention. Labelled
+  as a preprint that measures intervention, not quality.
+
+**Corrected (2)**
+- Oracle Java (CVE-2026-91403): date 2026-10-20 → 2026-10-23, the article's date line, as todo
+  asked. I first could not find the event at all in search; reading the article confirmed it, and
+  Node.js's 21 October release removing the same eMudhra intermediate corroborates it. Removed an
+  unverified claim about the pip trust store.
+- Node2Shell: the summary claimed public proof-of-concept code exists; other coverage says none is
+  confirmed, so it now says only "no exploitation reported", and points to .NET's fix for the same
+  Brotli flaw.
+
+**Retired**
+- Archived (displaced or aged out): ".NET 11 RC2 ships with a go-live licence" (RC3 shipped on
+  25 Oct) and "Foundry IQ is generally available in Copilot Studio" (23 days old). Before archiving
+  Foundry IQ I checked it was right: a roundup called the connection preview, but the Redmond
+  report and Microsoft's June GA notice for Foundry IQ support GA.
+- **Dropped, not archived:** "Foundry's browser automation tool reaches GA". No GA announcement
+  exists (the only devblogs post is the August 2025 preview) and it linked the blog index page.
+  The archive must not keep a story removed for being wrong.
+
+**Considered and left out:** Citrix NetScaler CVE-2026-88771 (September, out of window);
+October Patch Tuesday (13 Oct, superseded for .NET readers by the out-of-band release); APIM's
+new control-plane IPs in the service tag (7 Oct, past 14 days); an aggregator roundup of
+coding-agent exploits (vendor write-ups, unverified). Angular had no new release or angular.dev
+post this week, so its three stories carry over rather than padding the category.
+
+**Radar:** .NET rows updated to today's versions (10.0.14, 9.0.22, 8.0.33, replacing "8.0.x");
+end dates unchanged. Node rows already matched 21 October. No new tip: today's was already there.
+
+`npm run check` passes. `npm run links`: 27 links, 25 ok, 2 unverified (cybersecuritynews.com
+and redmondmag.com block the checker; I read the Oracle article directly), 0 dead. Dates: 9 match,
+2 within a day, 11 not stated, **0 wrong**. Locally the page shows 18 stories, the 3 new ones
+badged, no stale warning and no console errors.

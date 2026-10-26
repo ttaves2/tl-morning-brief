@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T05:58:32Z",
+  "updated": "2026-10-26T07:13:25Z",
   "stories": [
     {
       "category": "security",
@@ -38,7 +38,7 @@
       "title": "Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution",
       "url": "https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026",
       "source": "Rescana",
-      "summary": "Public proof-of-concept code now exists, though no attacks are confirmed. Fixed in 22.23.4, 24.22.1 and 26.12.1; Azure WAF users have an interim rule (see Azure).",
+      "summary": "No exploitation reported. Fixed in 22.23.4, 24.22.1 and 26.12.1; .NET shipped its own fix for the same Brotli flaw on 25 October (see .NET), and Azure WAF users have an interim rule (see Azure).",
       "published": "2026-10-23"
     },
     {
@@ -46,16 +46,8 @@
       "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
       "url": "https://cybersecuritynews.com/emergency-java-update/",
       "source": "Cybersecurity News",
-      "summary": "CVE-2026-91403 covers Java SE and GraalVM, blocking affected eMudhra intermediate CA certificates. Same root cause touches Node.js and the pip trust store.",
-      "published": "2026-10-20"
-    },
-    {
-      "category": "dotnet",
-      "title": ".NET 11 RC2 ships with a go-live licence",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-11-rc-2/",
-      "source": ".NET Blog",
-      "published": "2026-10-13",
-      "summary": "The last release candidate before GA is supported in production. Notable additions: incremental CBOR reading, experimental ML-KEM and HPKE APIs, and HTTP/2 concurrency settings."
+      "summary": "CVE-2026-91403 in Java SE and GraalVM: Oracle now distrusts eMudhra intermediate CA certificates issued with weak keys. Node.js dropped trust in the same intermediate in its 21 October release.",
+      "published": "2026-10-23"
     },
     {
       "category": "dotnet",
@@ -130,20 +122,28 @@
       "summary": "CVE-2026-111770: a server sharing one transport or instance could deliver one client's replies to another, because responses were matched by JSON-RPC id alone. Upgrade @modelcontextprotocol/server to 2.3.0 or later."
     },
     {
-      "category": "ai",
-      "title": "Foundry's browser automation tool reaches GA",
-      "url": "https://devblogs.microsoft.com/foundry/",
-      "source": "Microsoft Foundry Blog",
-      "summary": "Agents can drive public and private websites through managed browsers, with Live View and a human-in-the-loop control. The obvious use is the internal app with no API.",
-      "published": "2026-10-19"
+      "category": "dotnet",
+      "title": ".NET ships out-of-band security updates for a Brotli memory flaw",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/",
+      "source": ".NET Blog",
+      "published": "2026-10-25",
+      "summary": "8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too."
     },
     {
       "category": "ai",
-      "title": "Foundry IQ is generally available in Copilot Studio",
-      "url": "https://redmondmag.com/blogs/redmond-dispatch/2026/10/microsoft-makes-foundry-iq-available.aspx",
-      "source": "Redmond Magazine",
-      "summary": "Copilot Studio agents can now use reusable knowledge bases built in Azure AI Foundry. GA adds the things that decide whether RAG is allowed in production: enterprise auth, Private Link, VNet support and retrieval tracing.",
-      "published": "2026-10-03"
+      "title": "Copilot Studio agents get their own accounts, memory and triggers",
+      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/",
+      "source": "Microsoft Copilot Blog",
+      "published": "2026-10-15",
+      "summary": "Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped."
+    },
+    {
+      "category": "ai",
+      "title": "Study of 7,581 Copilot agent pull requests: 58% had no human intervention",
+      "url": "https://arxiv.org/abs/2610.32313",
+      "source": "arXiv preprint (Sohail et al.)",
+      "published": "2026-10-23",
+      "summary": "When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged."
     }
   ]
 }

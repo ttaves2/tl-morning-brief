@@ -441,6 +441,13 @@
       "summary": "The release radar has a Timeline view: one bar per version from today to its end of support, so you can see what goes first and how long you have.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T07:15:03Z",
+      "title": "Refreshed the news",
+      "summary": "Refreshed the news: an out-of-band .NET security update, Copilot Studio agents with their own accounts, a study of Copilot agent PRs, and two corrected stories.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

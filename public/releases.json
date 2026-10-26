@@ -1,11 +1,11 @@
 {
-  "updated": "2026-10-24T19:00:00Z",
+  "updated": "2026-10-26T07:14:02Z",
   "runtimes": [
     {
       "stack": "dotnet",
       "name": ".NET 10",
       "track": "LTS",
-      "version": "10.0.13",
+      "version": "10.0.14",
       "eol": "2028-11-14",
       "url": "https://endoflife.date/dotnet",
       "note": "Current LTS. Where you want to be."
@@ -14,7 +14,7 @@
       "stack": "dotnet",
       "name": ".NET 9",
       "track": "STS",
-      "version": "9.0.21",
+      "version": "9.0.22",
       "eol": "2026-11-10",
       "url": "https://endoflife.date/dotnet",
       "note": "Upgrade to 10. Same-major jump, mostly a TFM bump."
@@ -23,7 +23,7 @@
       "stack": "dotnet",
       "name": ".NET 8",
       "track": "LTS",
-      "version": "8.0.x",
+      "version": "8.0.33",
       "eol": "2026-11-10",
       "url": "https://endoflife.date/dotnet",
       "note": "The old LTS expires the same day as 9. Nothing left behind it."
