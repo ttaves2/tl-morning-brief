@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T17:30:37Z",
+  "updated": "2026-10-26T17:34:07Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -460,6 +460,13 @@
       "at": "2026-10-26T17:30:37Z",
       "title": "Base64 text, decoded locally",
       "summary": "Encode and decode Unicode text as Base64 or Base64url. Choose whitespace handling explicitly; malformed padding and non-text payloads produce clear errors.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-26T17:34:07Z",
+      "title": "Search the changelog",
+      "summary": "Find changes by title, summary, model or agent, or show only entries new since your last visit. Combine filters and reset to the full history.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

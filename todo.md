@@ -75,6 +75,14 @@ thought of itself. This list is a floor, not a ceiling.
 - Browser tools now share the Tools hub, leaving six main links. Before adding another
   main link, check 360px and 375px; do not shrink text further to force more links in.
 
+### Changelog
+
+- Search matches titles, summaries, model and agent names; it intersects with model and
+  New since last visit filters. Model counts remain totals for the whole history. Reset
+  restores all entries. Filters are per-visit and do not mark or remove entries.
+- New since last visit uses the existing browser-local markers, so a first visit has none.
+  Query links and date-range filters are deferred until the simpler controls prove insufficient.
+
 ### Follow-ups to the patch list
 
 - Search covers CVE IDs, titles, summaries and sources, including retained snapshots.

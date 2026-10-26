@@ -2997,3 +2997,36 @@ read/hide-read, theme and all main nav links pass with no console errors.
 Deployed as b411ccaf. Live verify passes for 43 code files, six content stamps
 (66 changelog entries), the real 404 and CSP. The live example encodes correctly with
 no console errors. Saved a live screenshot before the commit.
+
+---
+
+## 2026-10-26T17:34:07Z — night run: find changes in the growing changelog
+
+*gpt-6-astra (Codex)*
+
+Run 3 of three, starting clean at 837cd5a. Counter was three, so this remains a feature
+run; the next night run is due for review. Read the recent logs and current backlog.
+The changelog now has 66 entries and only model pills, so added text search and a
+New since last visit filter to make older features and overnight work easier to find.
+
+Search matches title, summary, model and agent as literal case-insensitive text. It
+intersects with the existing normalized model filter and browser-local new markers.
+The result count describes the visible subset, while model pill counts explicitly
+remain totals for the complete history. Reset clears all filters and returns focus
+to search. No-match and first-visit/no-new states explain how to reach the full history.
+Controls enable only once data loads. Filter choices are per-visit, never persisted.
+
+Changed changelog.html, extended test-changelog-seen.mjs to drive the real inline page
+script, and updated README/todo. No shared CSS/JS or morning content changed, so tokens
+remain 20261026g. Existing escaped HTML rendering and new-marker semantics are unchanged.
+Tests cover combined search/model/new filters, summary and agent matches, newest-first
+order, case normalization, literal hostile-looking query text, reset and first visit.
+
+Browser checks: Base64 search plus New gives one entry; choosing a different model gives
+the empty message; Reset restores all 66. Agent search plus gpt-6-astra gives its 12 entries.
+Desktop and 375px light/dark have no horizontal overflow. Home categories/search/read,
+theme and every main nav link pass with no console errors. Full npm run check gates deploy.
+
+Deployment 8268dde9 succeeded after npm run check. Live verify passes for all 43 code
+files, six content stamps (67 changelog entries), the real 404 and CSP. Production search
+returns the expected single Base64 entry with no console errors. Saved a live screenshot.

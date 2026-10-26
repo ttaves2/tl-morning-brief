@@ -48,8 +48,15 @@
 
   <main id="main" tabindex="-1">
 
+  <div class="bar" role="search" aria-label="Find changes">
+    <input id="logquery" type="search" placeholder="Search changes, models or agents…" aria-label="Search changes, models or agents" disabled>
+    <button class="pill" id="lognew" aria-pressed="false" disabled>New since last visit</button>
+    <button class="pill" id="logreset" disabled>Reset filters</button>
+  </div>
   <div class="bar" id="models" role="toolbar" aria-label="Filter by model"></div>
+  <p class="sub" id="logcount" role="status"></p>
   <div class="log" id="log"></div>
+  <p class="empty" id="logempty" hidden></p>
 
   </main>
 
@@ -91,12 +98,27 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
     (newSince.size ? ` · ${newSince.size} new since your last visit` : "");
 
   let only = null;
+  let onlyNew = false;
+  logquery.disabled = false;
+  lognew.disabled = false;
+  lognew.textContent = `New since last visit (${entries.filter(e => newSince.has(e.at)).length})`;
   const draw = () => {
+    const term = logquery.value.trim().toLowerCase();
+    const visible = entries.filter(e => (!only || key(e.model) === only) &&
+      (!onlyNew || newSince.has(e.at)) &&
+      (!term || [e.title, e.summary, e.model, e.agent].some(v => String(v || "").toLowerCase().includes(term))));
+    lognew.setAttribute('aria-pressed', String(onlyNew));
+    logreset.disabled = !only && !onlyNew && !logquery.value;
+    logcount.textContent = `Showing ${visible.length} of ${entries.length} changes. Model counts cover the full history.`;
+    logempty.hidden = visible.length > 0;
+    logempty.textContent = onlyNew && !newSince.size
+      ? "No new changes since this browser's previous visit. A first visit has no new markers. Reset filters to browse the full history."
+      : "No changes match these filters. Reset filters to browse the full history.";
     models.innerHTML = [["", { label: "All", count: entries.length }], ...ranked].map(([k, g]) =>
       `<button class="pill" data-model="${esc(k)}" aria-pressed="${(only || "") === k}">` +
       `${esc(g.label)} (${g.count})</button>`).join("");
 
-    log.innerHTML = entries.filter(e => !only || key(e.model) === only).map(e => `
+    log.innerHTML = visible.map(e => `
     <article class="entry">
       <span class="when" title="${esc(e.at)}">${esc(when(e.at))}</span>
       <span class="what">${esc(e.title)}</span>
@@ -116,6 +138,9 @@ fetch("changelog.json?" + Date.now()).then(r => r.json()).then(d => {
     draw();
     models.querySelector(`[data-model="${CSS.escape(b.dataset.model)}"]`)?.focus();
   });
+  logquery.oninput = draw;
+  lognew.onclick = () => { onlyNew = !onlyNew; draw(); };
+  logreset.onclick = () => { only = null; onlyNew = false; logquery.value = ''; draw(); logquery.focus(); };
   draw();
 }).catch(() => { stamp.textContent = "Could not load changelog.json"; });
 

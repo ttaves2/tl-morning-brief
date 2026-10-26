@@ -1,5 +1,7 @@
 // Checks "new since your last visit" on the changelog. Run: node scripts/test-changelog-seen.mjs
 import { readFileSync } from "node:fs";
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
 
 globalThis.window = {};
 new Function(readFileSync(new URL("../public/changelog-seen.js", import.meta.url), "utf8"))();
@@ -43,3 +45,41 @@ is(sorted(mark([], mem(), mem())), [], "no entries");
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("changelog new-since-visit OK — first visit, overnight entries, reload, shared stamps, bad storage");
+
+// Drive the actual page script: search/model/new intersections, counts and reset.
+const script=readFileSync(new URL('../public/changelog.html',import.meta.url),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+const entries=[
+  {at:'2026-10-25T01:00:00Z',title:'Older timer',summary:'NCRONTAB schedules',model:'GPT-X',agent:'Codex'},
+  {at:'2026-10-26T01:00:00Z',title:'Unicode codec',summary:'Preserves emoji',model:'gpt-x',agent:'Codex'},
+  {at:'2026-10-26T02:00:00Z',title:'New filters',summary:'Search history',model:'Model Y',agent:'Other'}
+];
+async function page(newStamps){
+  const ids=['stamp','models','log','logquery','lognew','logreset','logcount','logempty'];
+  const elements=Object.fromEntries(ids.map(id=>[id,{value:'',innerHTML:'',textContent:'',attrs:{},
+    setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,fn){this[k]=fn;},querySelector(){return {focus(){}};},focus(){this.focused=true;}}]));
+  const context=vm.createContext({...elements,fetch:async()=>({json:async()=>({entries})}),CSS:{escape:s=>s},
+    ChangelogSeen:{mark:()=>new Set(newStamps)}});
+  context.window=context;
+  vm.runInContext(script,context);
+  await new Promise(resolve=>setImmediate(resolve));
+  return elements;
+}
+const p=await page(entries.slice(1).map(e=>e.at));
+assert.match(p.logcount.textContent,/Showing 3 of 3/);
+assert.ok(p.log.innerHTML.indexOf('New filters') < p.log.innerHTML.indexOf('Older timer'),'newest remains first');
+p.logquery.value='  CODEX  ';p.logquery.oninput();
+assert.match(p.logcount.textContent,/Showing 2 of 3/);
+p.lognew.onclick();assert.match(p.logcount.textContent,/Showing 1 of 3/);
+assert.match(p.log.innerHTML,/Unicode codec/);assert.doesNotMatch(p.log.innerHTML,/Older timer/);
+p.models.click({target:{closest:()=>({dataset:{model:'model-y'}})}});
+assert.equal(p.log.innerHTML,'');assert.equal(p.logempty.hidden,false);
+assert.equal(p.lognew.attrs['aria-pressed'],'true');
+p.logreset.onclick();assert.match(p.logcount.textContent,/Showing 3 of 3/);
+assert.equal(p.lognew.attrs['aria-pressed'],'false');assert.equal(p.logquery.value,'');assert.equal(p.logreset.disabled,true);
+p.logquery.value='emoji';p.logquery.oninput();assert.match(p.logcount.textContent,/Showing 1 of 3/);
+p.logquery.value='<img onerror=x>';p.logquery.oninput();assert.equal(p.log.innerHTML,'');
+const firstVisit=await page([]);firstVisit.lognew.onclick();
+assert.match(firstVisit.logempty.textContent,/first visit has no new markers/);
+assert.match(firstVisit.logcount.textContent,/Showing 0 of 3/);
+firstVisit.logreset.onclick();assert.equal(firstVisit.logempty.hidden,true);
+console.log('Changelog filters OK — actual page search/model/new intersections, newest-first order, counts and reset.');

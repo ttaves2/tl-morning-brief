@@ -15,7 +15,8 @@ a complete CVE ID selects that row alone. These snapshots and marks belong to th
 `public/archive.html` keeps stories that rolled off the
 front page for eight weeks, grouped by published or retired week, with category/search/stack
 filters and Save buttons. `public/changelog.html` lists every change
-and which model made it, marking entries new since your last visit. `public/json-tools.html` formats,
+and which model made it, with search, model filtering and a New since last visit view.
+`public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
