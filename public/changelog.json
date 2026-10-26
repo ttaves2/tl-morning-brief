@@ -434,6 +434,13 @@
       "summary": "A review of the last four changes, including the new CIDR calculator and patch list search, found nothing broken.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T07:06:35Z",
+      "title": "Release timeline",
+      "summary": "The release radar has a Timeline view: one bar per version from today to its end of support, so you can see what goes first and how long you have.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

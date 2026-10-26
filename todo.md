@@ -233,6 +233,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   Grouping changes presentation only: stack/date filters and calendar export keep the same
   rows. Reset filters leaves grouping intact; a new visit starts with Technology. A separate
   calendar page was rejected because it would duplicate the radar's data and controls.
+- Timeline (2026-10-26) is a third view of the same filtered rows: one accent-coloured bar per
+  runtime from today to end of support, soonest first, axis to the 1 January after the latest
+  date. Deliberately ONE colour: the stack colours fail a categorical-palette check (teal vs
+  blue too close; green vs pink indistinguishable with deuteranopia), so identity is carried
+  by each row's text, never by colour. Do not colour the bars by stack without a validated
+  palette. Ended rows have no bar. Release history (when support began) is not drawn: the
+  data has no start dates, and inventing them would be worse than leaving them out.
 
 - News filters live in the page link (`?cat=&q=&hide=read&mine=1&saved=1`), not in
   localStorage. A plain visit shows every story. Do not persist filters silently — a later

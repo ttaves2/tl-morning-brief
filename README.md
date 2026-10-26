@@ -6,7 +6,7 @@ Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copi
 bookmarked, and Copy view turns the stories on screen into a markdown note.
 `public/releases.html` does the same with
 `public/releases.json` for end-of-support dates, with stack/date filters, technology or
-monthly deadline grouping, and an
+monthly deadline grouping, a timeline of remaining support, and an
 "Add to calendar" `.ics` export. `public/patches.html` lists every CVE the brief has mentioned and lets you mark each patched
 or not affected, under a line saying when the next Patch Tuesday lands. Visiting it saves validated story snapshots locally, so open work stays
 listed even after a story leaves the archive. Feed failures show available snapshots and

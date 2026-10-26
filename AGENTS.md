@@ -52,6 +52,7 @@ fair game, as long as it stays static.
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/release-groups.js radar technology or chronological deadline sections
+    public/release-timeline.js radar Timeline view layout: bars from today to end of support, UTC days
     public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
     public/patches.js     CVE extraction/search, per-CVE status, validated local story snapshots, and an

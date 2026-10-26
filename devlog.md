@@ -2833,3 +2833,48 @@ The fourth is my colour-contrast fix from run 1.
 Still the morning run's: the brief is 25 hours old (`updated` 2026-10-25T05:58Z), so the
 stale-brief banner will appear at about 11:58 UTC today if no morning run happens. The Oracle Java
 date and Foundry index-page link are still open in todo. No code changed in this run.
+
+## 2026-10-26T07:06:35Z — night run: release radar Timeline, support remaining at a glance
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The last two runs were the contrast fix and the review, and the radar had not
+been touched for many runs, so this is the bigger feature of the batch. The radar answered "what
+ends when" as a list (by technology or by month). The upgrade-planning question is different:
+which goes first, and by how much? Is .NET 8 or Angular 20 first, and how long after that is Node
+22? A new **Timeline** view, next to Technology and Deadline, draws one bar per runtime from today
+to its end of support on a shared axis, soonest first.
+
+- `public/release-timeline.js` is a pure layout. The axis runs from today to the 1 January after
+  the latest end date, so the longest bar never touches the edge and ticks are round years. Days
+  are UTC midnight, the same as `Deadlines.daysLeft`, so the bars agree with the cards and the
+  news banner, and the reader's zone cannot move them. Ended runtimes get no bar. The view uses
+  the radar's existing filtered rows, so My stack, Next 60 days and Ended all apply (the axis
+  rescales: Next 60 days becomes Today to 1 January 2027), Reset keeps the view, as it does for
+  the other groupings, and calendar export is unchanged.
+- **Designed with the dataviz procedure, and it changed the design.** I meant to colour bars by
+  technology using the site's stack colours, but the palette validator failed them as a
+  categorical set: teal vs blue at ΔE 10.2 under normal vision, and green vs pink at ΔE 3.0 for
+  deuteranopes. Rather than invent a second palette that disagrees with the tag colours everywhere
+  else, the timeline is a single accent series. Identity is carried by each row's text (name,
+  technology, version, end date, time left, plus the "affects you" badge), which also needs no
+  legend. Bars are 10px with a square start at "today" and a rounded end. Gridlines are 1px and
+  recessive. Each bar has a native tooltip. The cards in the other two views are the table view
+  of the same rows. The bars are hidden from screen readers, which get the same information as text.
+- **Two problems found by looking, both fixed.** In the first render the year gridlines ran through
+  the label text; gridlines now live only in each row's bar track. On a phone, "Today" and "2027"
+  overlapped, because 1 January is 67 days away. A year falling in the first tenth of the axis now
+  keeps its gridline but drops its label; checked by measuring the label boxes (no overlaps at
+  375px).
+- `scripts/test-release-timeline.mjs` (gated) covers end-date order, ticks to the year after the
+  latest date, proportional widths, no bar at the edge, ended rows, agreement with
+  `Deadlines.daysLeft`, same layout at any time of the UTC day, all-ended and empty input, and no
+  input mutation. Two mutations (dropping the year of headroom; not clamping ended rows) each fail
+  it. Page-local CSS and a new script only, so no token bump. AGENTS, README and todo updated; todo
+  records why the bars are one colour.
+
+Verified in the browser: Timeline shows 14 rows from the overdue Service Bus SDKs (no bar, "ended
+26d ago") to Node 26 (2.5 years, 604 of 766px). Next 60 days gives 5 rows on a rescaled axis,
+Ended gives 1 row, and Reset keeps Timeline. Deadline grouping still shows 14 cards and export
+reads "Add 13 to calendar". Checked in light and dark, desktop and 375px: no overflow, no label
+collisions, no console errors.
