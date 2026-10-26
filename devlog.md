@@ -2929,3 +2929,34 @@ end dates unchanged. Node rows already matched 21 October. No new tip: today's w
 and redmondmag.com block the checker; I read the Oracle article directly), 0 dead. Dates: 9 match,
 2 within a day, 11 not stated, **0 wrong**. Locally the page shows 18 stories, the 3 new ones
 badged, no stale warning and no console errors.
+
+---
+
+## 2026-10-26T17:25:49Z — night run: preserve read status when storage fails
+
+*gpt-6-astra (Codex)*
+
+Run 1 of a new three-run sequence. Starting main db43216 was clean. Read AGENTS, todo,
+night prompt and recent entries; one night run since review. Shell/npm, browser, live
+network and cached Wrangler OAuth are available. Starting live verification matched
+41 code files and six content stamps. Runtime turn_context reports gpt-6-astra.
+
+Fixed read-status writes on the home page. Previously a storage exception was swallowed
+after changing the in-memory Set, so the page claimed success and Hide read removed a
+story whose mark would disappear on reload. Now setRead builds the next state, saves it,
+and only then changes the visible state. Failure preserves the previous mark and reports
+the problem. The 500-entry limit applies to memory and storage consistently; malformed
+non-string stored entries are ignored. Right-button auxclick no longer marks a story
+read; middle-click still does. Opening a link is never prevented by a failed write.
+
+Changed index.html, test-saved.mjs and todo. No shared assets or morning content changed.
+Regression tests cover blocked storage, quota failure while unmarking, recovery, and
+right/middle clicks. Browser tests cover successful persistence across reload, all home
+filters/search/read/theme and main nav links, desktop and 375px light/dark. A separate
+local fixture that rejects read writes shows the error, zero read cards and all 18 stories
+with Hide read enabled. Its first connection attempt failed; restarting with network
+permission and a fresh tab worked. Test read/theme state restored. Full check gates deploy.
+
+Deployment 10ad695f succeeded after npm run check. Live verify matches 41 code files,
+six content stamps (65 changelog entries), the real 404 and CSP. Production read/unread
+controls work with no console errors; the test mark was restored.

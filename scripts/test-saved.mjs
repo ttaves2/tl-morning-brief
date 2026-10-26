@@ -115,6 +115,27 @@ assert.match(offline.elements.stamp.textContent, /Saved stories are still availa
 const blocked = await home({ updated: "2026-10-25T00:00:00Z", stories: [story] }, true);
 vm.runInContext("savedOnly = false; render()", blocked.ctx);
 assert.match(blocked.elements.grid.innerHTML, /Test story/);
+assert.equal(vm.runInContext('setRead("https://example.com/story", true)', blocked.ctx), false);
+assert.equal(vm.runInContext('read.has("https://example.com/story")', blocked.ctx), false, 'blocked write does not mark read in memory');
+assert.match(blocked.elements.savestatus.textContent, /Could not save the read status/);
+assert.equal(vm.runInContext('setRead("https://example.com/story", true)', refreshed.ctx), true);
+const writeBefore = browserStorage.setItem;
+browserStorage.setItem = () => { throw Error('quota'); };
+assert.equal(vm.runInContext('setRead("https://example.com/story", false)', refreshed.ctx), false);
+assert.equal(vm.runInContext('read.has("https://example.com/story")', refreshed.ctx), true, 'failed unread preserves read mark');
+browserStorage.setItem = writeBefore;
+assert.equal(vm.runInContext('setRead("https://example.com/story", false)', refreshed.ctx), true);
+assert.deepEqual(JSON.parse(storeData.get('read')), [], 'retry persists the unread state');
+let rendersScheduled = 0;
+refreshed.ctx.setTimeout = () => { rendersScheduled++; };
+refreshed.ctx.openEvent = {type:'auxclick', button:2, target:{closest:()=>({closest:()=>({dataset:{url:story.url}})})}};
+vm.runInContext('markOnOpen(openEvent)', refreshed.ctx);
+assert.equal(vm.runInContext('read.has("https://example.com/story")', refreshed.ctx), false, 'right click does not mark read');
+refreshed.ctx.openEvent.button = 1;
+vm.runInContext('markOnOpen(openEvent)', refreshed.ctx);
+assert.equal(vm.runInContext('read.has("https://example.com/story")', refreshed.ctx), true, 'middle click marks read');
+assert.equal(rendersScheduled, 1);
+vm.runInContext('setRead("https://example.com/story", false)', refreshed.ctx);
 // The deadline banner is wired into this page but its data comes from the radar, so the
 // maths lives in test-deadlines.mjs and only the wiring is checked here.
 const soon = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);

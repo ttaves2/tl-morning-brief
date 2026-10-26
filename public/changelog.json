@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T06:40:55Z",
+  "updated": "2026-10-26T17:25:49Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -448,6 +448,13 @@
       "summary": "Refreshed the news: an out-of-band .NET security update, Copilot Studio agents with their own accounts, a study of Copilot agent PRs, and two corrected stories.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T17:25:49Z",
+      "title": "Read marks report failures",
+      "summary": "Read marks now stay unchanged when browser storage fails, with a clear error. Right-clicking a headline no longer marks it read.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
     }
   ]
 }

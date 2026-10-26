@@ -91,7 +91,7 @@ const LABEL = {security:"Security", dotnet:".NET", angular:"Angular", azure:"Azu
 const read = (() => {
   try {
     const rows = JSON.parse(localStorage.getItem("read") || "[]");
-    return new Set(Array.isArray(rows) ? rows : []);
+    return new Set(Array.isArray(rows) ? rows.filter(u => typeof u === "string").slice(-500) : []);
   } catch { return new Set(); }
 })();
 // Defer access to localStorage so the save control can report blocked storage.
@@ -128,9 +128,20 @@ function freshFor(feed, urls) {
   return new Set(out);
 }
 
-const saveRead = () => {
-  try { localStorage.setItem("read", JSON.stringify([...read].slice(-500))); } catch {}
-};
+function setRead(url, value) {
+  if (read.has(url) === value) return true;
+  const next = new Set(read);
+  value ? next.add(url) : next.delete(url);
+  const retained = [...next].slice(-500);
+  try { localStorage.setItem("read", JSON.stringify(retained)); }
+  catch {
+    savestatus.textContent = "Could not save the read status. Browser storage may be full or unavailable; the previous status is unchanged.";
+    return false;
+  }
+  read.clear();
+  retained.forEach(u => read.add(u));
+  return true;
+}
 const hits = s => Stack.hits(`${s.title} ${s.summary} ${s.source}`);
 const ago = d => {
   const days = Math.floor((Date.now() - Date.parse(d + "T12:00:00Z")) / 864e5);
@@ -332,15 +343,16 @@ grid.addEventListener("click", e => {
     (replacement?.querySelector('[data-action="save"]') || savedonly).focus();
     return;
   }
-  read.has(url) ? read.delete(url) : read.add(url);
+  if (!setRead(url, !read.has(url))) return;
   savestatus.textContent = read.has(url) ? "Story marked read." : "Story marked unread.";
-  saveRead(); render();
+  render();
 });
 grid.addEventListener("auxclick", markOnOpen);
 grid.addEventListener("click", markOnOpen);
 function markOnOpen(e) {
+  if (e.type === "auxclick" && e.button !== 1) return;
   const a = e.target.closest("a"); if (!a) return;
-  read.add(a.closest("article").dataset.url); saveRead();
+  if (!setRead(a.closest("article").dataset.url, true)) return;
   setTimeout(render, 100);
 }
 

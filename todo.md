@@ -29,6 +29,8 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Home page polish
 
+- Read marks now change only after storage succeeds. Failed writes retain the previous
+  status and report the failure; right-clicking a story no longer marks it read.
 - ~~Collapse read stories into a count~~: rejected on 2026-10-25 (code review). The existing
   **Hide read** toggle already removes read stories, and a second way to do it would be
   more code for the same outcome. Reopen only if there is evidence that people want read
