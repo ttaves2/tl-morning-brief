@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T06:26:17Z",
+  "updated": "2026-10-26T06:36:18Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -404,6 +404,13 @@
       "at": "2026-10-26T06:26:17Z",
       "title": "Stricter SAS input checks",
       "summary": "SAS explanations now reject impossible dates, duplicate parameters and broken encoding. Long pasted tokens stay intact and report a limit error instead of being truncated.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-26T06:36:18Z",
+      "title": "IPv4 ranges at a glance",
+      "summary": "Calculate IPv4 network boundaries, masks and address counts, and check range membership. Tool pages now have a compact All tools link for phones.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

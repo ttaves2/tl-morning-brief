@@ -2695,3 +2695,37 @@ every main navigation link pass; no console errors. Test read/theme state restor
 Deployed as 00009586. Live verification passes for 38 code files, the real 404, six
 content stamps (58 changelog entries), and CSP. The live parser rejects duplicate fields
 with no console errors. Captured a live screenshot before committing.
+
+---
+
+## 2026-10-26T06:36:18Z — night run: IPv4 CIDR calculator and compact tool navigation
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three consecutive runs. Starting HEAD 80ca391; one night run since review.
+Added an IPv4 CIDR calculator linked from Tools, with network normalization, first/last
+addresses, subnet and wildcard masks, address count, and optional range membership.
+Copy returns the normalized CIDR; edits invalidate results and Clear removes both inputs.
+No inputs are saved or sent. Deliberately reports mathematical boundaries, not usable
+host counts or firewall reachability. RFC 4632 and RFC 3021 were consulted for prefix
+semantics and /31 point-to-point handling. IPv6 and subnet splitting are deferred.
+
+Adding the eighth tool triggered the navigation work recorded in todo: all eight tool
+pages now link back through a single All tools link. At 375px this occupies 44px instead
+of the earlier 110px. All tools remain reachable from the hub and six-item main nav.
+
+Added cidr-tools.html/js and a gated test suite, updated Tools, README, AGENTS and todo.
+Tokens advanced 20261026c to 20261026d on every page. No morning content changed.
+All 33 prefixes are tested against an independent BigInt mask oracle, including unsigned
+IPv4 endpoints, membership and strict decimal input. The test caught internal whitespace
+being accepted; that is now rejected. npm run check and node --check pass.
+
+Browser checks cover example, copy, stale-result invalidation, outside membership, /0,
+/31, /32, invalid octets and Clear. Desktop and 375px light/dark layouts work without
+horizontal overflow. Traversed all eight tool routes and return links. Home categories,
+search, read/hide-read, theme and every main nav link pass with no console errors.
+Deployment and live verification follow this pre-deploy log.
+
+Deployed as e01130bf. Live verification matches all 40 code files, six content stamps
+(59 changelog entries), the real 404 and CSP. The live calculator returns the expected
+/24 network and membership result with no console errors; saved a live screenshot.

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IPv4 CIDR calculator — Morning Brief</title>
+<meta name="description" content="Calculate IPv4 subnet boundaries, masks and address counts, and check range membership locally.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261026d">
+<script src="theme.js?v=20261026d"></script>
+<script src="cidr-tools.js?v=20261026d"></script>
+<style>
+.cidr-inputs,.cidr-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.cidr-field label{display:block;font-weight:600;margin-bottom:8px}
+.cidr-field input{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font: .9rem ui-monospace,SFMono-Regular,Consolas,monospace}
+.cidr-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cidr-results div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.cidr-results dt{color:var(--muted);font-size:.8rem;margin-bottom:6px}
+.cidr-results dd{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.cidr-output[hidden]{display:none}
+#cidrmember[data-inside=true]{color:var(--ok)}
+#cidrmember[data-inside=false]{color:var(--warn)}
+.cidr-help a{color:var(--accent)}
+@media(max-width:600px){.cidr-inputs,.cidr-results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>IPv4 CIDR calculator</h1><div class="sub">See the range behind a network prefix.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Calculations stay in this tab. No addresses are contacted, uploaded or saved. IPv4 only.</p>
+    <form id="cidrform">
+      <div class="cidr-inputs">
+        <div class="cidr-field"><label for="cidrinput">IPv4 address / prefix</label><input id="cidrinput" type="text" autocomplete="off" spellcheck="false" placeholder="10.20.30.40/24"></div>
+        <div class="cidr-field"><label for="cidrprobe">Address to check · optional</label><input id="cidrprobe" type="text" autocomplete="off" spellcheck="false" placeholder="10.20.30.200"></div>
+      </div>
+      <div class="bar"><button class="pill" type="submit">Calculate</button><button class="pill" type="button" id="cidrexample">Load example</button><button class="pill" type="button" id="cidrclear">Clear</button><button class="pill" type="button" id="cidrcopy" disabled>Copy network CIDR</button></div>
+    </form>
+    <p class="tool-status" id="cidrstatus" role="status">Enter an IPv4 address and prefix, then choose Calculate.</p>
+    <div class="cidr-output" id="cidroutput" hidden>
+      <p class="tool-status" id="cidrmember" role="status"></p>
+      <dl class="cidr-results" id="cidrfields"></dl>
+      <p class="tool-note" id="cidrnote"></p>
+    </div>
+    <p class="tool-note cidr-help">These are mathematical range boundaries, including reserved addresses, not a count of deployable hosts. Membership does not prove routing or firewall access. Prefix notation: <a href="https://www.rfc-editor.org/rfc/rfc4632" target="_blank" rel="noopener noreferrer">RFC 4632</a>; /31 point-to-point links: <a href="https://datatracker.ietf.org/doc/html/rfc3021" target="_blank" rel="noopener noreferrer">RFC 3021</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const cidrInput=document.getElementById('cidrinput'), cidrProbe=document.getElementById('cidrprobe');
+const cidrStatus=document.getElementById('cidrstatus'), cidrOutput=document.getElementById('cidroutput');
+const cidrFields=document.getElementById('cidrfields'), cidrCopy=document.getElementById('cidrcopy');
+let currentCidr='';
+function cidrMessage(text,error=false){cidrStatus.textContent=text;cidrStatus.dataset.error=String(error);}
+function invalidateCidr(){currentCidr='';cidrCopy.disabled=true;cidrOutput.hidden=true;cidrFields.replaceChildren();cidrMessage('Choose Calculate to update the results.');}
+function calculateCidr(){
+  invalidateCidr();
+  try{
+    const r=CidrTools.calculate(cidrInput.value,cidrProbe.value);
+    for(const [label,value] of [['Network CIDR',r.cidr],['Subnet mask',r.mask],['First address',r.first],['Last address',r.last],['Total addresses',r.total.toLocaleString()],['Wildcard mask',r.wildcard]]){
+      const group=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
+      term.textContent=label;detail.textContent=value;group.append(term,detail);cidrFields.append(group);
+    }
+    const membership=document.getElementById('cidrmember');
+    membership.textContent=r.contains===null?'Enter an optional address to test range membership.':`${r.probe} is ${r.contains?'inside':'outside'} ${r.cidr}.`;
+    membership.dataset.inside=String(r.contains);
+    document.getElementById('cidrnote').textContent=r.prefix===32?'A /32 contains one address (a host route).':r.prefix===31?'A /31 contains two addresses. RFC 3021 allows both endpoints on a point-to-point link.':'The first and last addresses are included in this range. Host reservations depend on the network and platform.';
+    currentCidr=r.cidr;cidrCopy.disabled=false;cidrOutput.hidden=false;
+    cidrMessage(r.normalized?`Host bits removed: ${r.address}/${r.prefix} belongs to ${r.cidr}.`:`Calculated ${r.cidr}.`);
+  }catch(error){cidrMessage(error.message,true);}
+}
+document.getElementById('cidrform').onsubmit=e=>{e.preventDefault();calculateCidr();};
+[cidrInput,cidrProbe].forEach(input=>input.addEventListener('input',invalidateCidr));
+document.getElementById('cidrexample').onclick=()=>{cidrInput.value='10.20.30.40/24';cidrProbe.value='10.20.30.200';calculateCidr();};
+document.getElementById('cidrclear').onclick=()=>{cidrInput.value='';cidrProbe.value='';invalidateCidr();cidrMessage('Cleared. Enter a network to calculate.');cidrInput.focus();};
+cidrCopy.onclick=async()=>{
+  const value=currentCidr;if(!value)return;
+  try{await navigator.clipboard.writeText(value);if(currentCidr===value)cidrMessage('Network CIDR copied.');}
+  catch{if(currentCidr===value)cidrMessage(`Copy unavailable. Network CIDR: ${value}`);}
+};
+</script>
+</body>
+</html>

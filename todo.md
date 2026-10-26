@@ -136,10 +136,12 @@ thought of itself. This list is a floor, not a ceiling.
 - SAS inputs now reject impossible dates, duplicate parameter names and malformed percent
   encoding/UTF-8. Oversized pastes remain intact and get a length error rather than being
   silently truncated by the input field. These checks are parser safeguards, not verification.
-- **The tool sub-nav is full on a phone.** At seven tools it wraps to three rows at 375px (110px,
-  up from 77px with six), pushing each tool's input down 33px. Accepted for tool pages, which are
-  not the landing page. Before an eighth tool: replace the per-page list with one "All tools"
-  link back to the hub, rather than shrinking text or adding a sideways scroller.
+- Tool pages now use one All tools link back to the hub. The eighth tool, IPv4 CIDR,
+  triggered the planned replacement of the three-row phone sub-navigation. Keep new tools
+  on the hub; do not restore a growing list on every page.
+- CIDR shows mathematical IPv4 boundaries and optional address membership, not deployable
+  host counts or network reachability. IPv6, subnet splitting and provider-specific reserved
+  addresses are deferred to keep the first slice precise. All /0–/32 ranges are supported.
 - SHA-256 checks text or file bytes locally, up to 50 MiB, with an optional expected hash.
   Larger files and extra algorithms were deferred: Web Crypto reads the whole input into
   memory, and a desktop checksum tool is the better fit for large downloads. Text uses

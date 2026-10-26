@@ -43,6 +43,8 @@ fair game, as long as it stays static.
     public/hash-tools.js  Web Crypto hashing, exact byte handling and size/compare rules
     public/sas-tools.html explains an Azure Storage SAS or Service Bus token: grants, scope, expiry, revocation
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them
+    public/cidr-tools.html IPv4 CIDR boundaries, masks, counts and address membership
+    public/cidr-tools.js  exact unsigned IPv4 arithmetic and strict decimal parsing
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)

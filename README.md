@@ -26,7 +26,9 @@ parameters, showing encoded and decoded values without opening the URL.
 `public/hash-tools.html` computes SHA-256 for text or files up to 50 MiB and compares a
 pasted checksum without uploading anything. `public/sas-tools.html` explains what an Azure
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it. These tools are linked from `public/tools.html`,
-the Tools navigation entry.
+the Tools navigation entry. `public/cidr-tools.html` calculates IPv4 CIDR ranges and checks
+address membership. Tool pages use one All tools link back to the hub so their navigation
+stays compact on a phone.
 
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
