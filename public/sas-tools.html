@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAS explainer — Morning Brief</title>
+<meta name="description" content="Explain an Azure Storage SAS or a Service Bus token: permissions, scope, expiry, HTTP and how to revoke it. Runs in your browser; the signature is never verified or shown.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261026a">
+<script src="theme.js?v=20261026a"></script>
+<script src="sas-tools.js?v=20261026a"></script>
+<style>
+.sas-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.sas-input label{font-size:.9rem;font-weight:600}
+.sas-input textarea{width:100%;min-height:90px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:10px;font:inherit;font-size:.9rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;overflow-wrap:anywhere}
+.sas-input textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sas-notes{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sas-notes li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:10px;padding:8px 12px;font-size:.88rem}
+.sas-notes li[data-level="high"]{border-left-color:var(--sec)}
+.sas-notes li[data-level="warn"]{border-left-color:var(--warn)}
+.sas-notes b{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.sas-notes li[data-level="high"] b{color:var(--sec)} .sas-notes li[data-level="warn"] b{color:var(--warn)}
+.sas-fields{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:16px 0;font-size:.88rem}
+.sas-fields dt{color:var(--muted)}
+.sas-fields dd{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;overflow-wrap:anywhere}
+.sas-perms{width:100%;border-collapse:collapse;font-size:.88rem}
+.sas-perms th,.sas-perms td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sas-perms td:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media (max-width:520px){ .sas-fields{grid-template-columns:1fr;gap:2px} .sas-fields dd{margin-bottom:8px} }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>SAS explainer</h1><div class="sub">What an Azure shared access signature actually grants.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="json-tools.html">JSON tools</a><a href="jwt-tools.html">JWT decoder</a><a href="time-tools.html">Timestamps</a><a href="url-tools.html">URL inspector</a><a href="cron-tools.html">Timer schedules</a><a href="hash-tools.html">SHA-256</a><a href="sas-tools.html" aria-current="page">SAS explainer</a></nav>
+    <p class="tool-note">Paste a Storage SAS URL or query string, or a Service Bus / Event Hubs token. It is read in this
+    tab only: never sent, saved or put in the address bar, and the signature is neither shown nor verified. A live SAS is a
+    credential, so prefer an expired one or remove <code>sig=</code> first; the explanation does not need it.</p>
+
+    <form id="sasform">
+      <div class="sas-input"><label for="sasinput">SAS or token</label>
+        <textarea id="sasinput" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="8192"
+          placeholder="https://account.blob.core.windows.net/container/file?sv=…&amp;sp=r&amp;se=…&amp;sig=…"></textarea></div>
+      <div class="bar">
+        <button class="pill" type="submit">Explain</button>
+        <button class="pill" type="button" data-example="https://contoso.blob.core.windows.net/?sv=2022-11-02&amp;ss=bf&amp;srt=sco&amp;sp=rwdlac&amp;se=2031-01-01T00:00:00Z&amp;sig=REDACTED">Broad account SAS</button>
+        <button class="pill" type="button" data-example="https://contoso.blob.core.windows.net/reports/q3.pdf?sv=2022-11-02&amp;sr=b&amp;sp=r&amp;spr=https&amp;sip=198.51.100.10&amp;st=2026-10-01T08:00:00Z&amp;se=2026-10-01T09:00:00Z&amp;sig=REDACTED">Tight blob SAS</button>
+        <button class="pill" type="button" data-example="SharedAccessSignature sr=https%3A%2F%2Fcontoso.servicebus.windows.net%2F&amp;sig=REDACTED&amp;se=1924992000&amp;skn=RootManageSharedAccessKey">Service Bus token</button>
+      </div>
+    </form>
+    <p class="tool-status" id="sasresult" role="status">Paste a SAS, or try an example.</p>
+    <ul class="sas-notes" id="sasnotes"></ul>
+    <dl class="sas-fields" id="sasfields"></dl>
+    <div id="sasperms"></div>
+    <p class="tool-note">Letters mean different things in different kinds of SAS (<code>p</code> is Process on a queue but
+    Permissions on a blob), so each is read with Microsoft's table for that kind. A Service Bus token does not carry its
+    rights: they belong to the rule it names. Microsoft recommends Microsoft Entra ID over SAS where possible, and a
+    user delegation SAS where a SAS is needed.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("sasinput"), result = document.getElementById("sasresult");
+const notes = document.getElementById("sasnotes"), fields = document.getElementById("sasfields");
+const permBox = document.getElementById("sasperms");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function clearOutput() { notes.replaceChildren(); fields.replaceChildren(); permBox.replaceChildren(); }
+
+function explain() {
+  clearOutput();
+  let sas;
+  try { sas = SasTools.explain(input.value); }
+  catch (error) { report(error.message, true); return; }
+
+  // Most serious first: a reviewer should not have to scroll to find the risk.
+  const order = { high: 0, warn: 1, info: 2 };
+  for (const n of sas.notes.slice().sort((a, b) => order[a.level] - order[b.level])) {
+    const li = el("li"); li.dataset.level = n.level;
+    li.append(el("b", LEVEL[n.level]), n.text);
+    notes.append(li);
+  }
+  for (const [label, value] of [["Kind", sas.kind], ["Resource", sas.resource], ...sas.rows])
+    fields.append(el("dt", label), el("dd", value));
+  if (sas.perms.length) {
+    const table = el("table"); table.className = "sas-perms";
+    const head = el("tr"); head.append(el("th", "Letter"), el("th", "Permission"), el("th", "Allows"));
+    table.append(head);
+    for (const p of sas.perms) { const tr = el("tr"); tr.append(el("td", p.letter), el("td", p.name), el("td", p.does)); table.append(tr); }
+    permBox.append(table);
+  }
+  const risks = sas.notes.filter(n => n.level === "high").length;
+  report(`${sas.kind}. ${risks ? `${risks} risk${risks === 1 ? "" : "s"} found.` : "No high risks found."}`);
+}
+
+document.getElementById("sasform").onsubmit = e => { e.preventDefault(); explain(); };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; explain(); });
+input.addEventListener("input", () => { clearOutput(); report("Choose Explain to update."); });
+</script>
+</body>
+</html>

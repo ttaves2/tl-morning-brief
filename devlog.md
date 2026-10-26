@@ -2499,3 +2499,51 @@ your time) … Last: Tue, Oct 13." That is right, since it is still 25 October l
 Open/Patched/All filters and marking a CVE patched work as before (test mark removed). At 375px
 I shortened the wording after the first version took 124px; it now takes 102px, the first CVE
 is still on screen at y=517 and the page does not overflow. No console errors.
+
+## 2026-10-26T01:11:24Z — night run: SAS explainer, what an Azure shared access signature grants
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three requested. The last two runs were the code review and Patch Tuesday on the
+patch list; the last three were small, so this is a bigger piece, aimed at the owner's Azure
+and security interests. A new tool on the hub takes a pasted Azure Storage SAS (URL, query
+string or connection string) or a Service Bus / Event Hubs token and says what it grants, to
+what, until when, whether it works over plain HTTP, from which IPs, and how it would be
+revoked, with the risks listed first. That is the question a reviewer has when a SAS turns up
+in a config file, a ticket or a log.
+
+- **Every table and rule is from Microsoft Learn, read before writing:** Create an account
+  SAS, Create a service SAS, Create a user delegation SAS, and Service Bus access control with
+  SAS. That mattered: the letters mean different things by kind (`p` is Process on a queue but
+  Permissions on a blob; `f` is Filter in an account SAS but Find in a service SAS), so each
+  kind has its own table and an undocumented letter shows as Unknown rather than being guessed.
+- **The warnings are the docs' own facts:** an omitted `spr` defaults to `https,http`, so it
+  flags plain HTTP; an account SAS cannot use a stored access policy, and a service SAS without one can only be
+  revoked by regenerating the account key; a user delegation SAS is revoked through its
+  delegation key; a Service Bus token does not carry its rights (they are the named rule's),
+  `RootManageSharedAccessKey` has Manage over the whole namespace, and a token works for every
+  URI starting with `sr`. The one judgement of mine, flagging lifetimes over 30 days, is labelled
+  as such in the code and todo; Microsoft's guidance is only "keep it short".
+- It reads, never verifies: verifying needs the key, and a key does not belong in a web page. A
+  connection string that contains a key (`SharedAccessKey=` or `AccountKey=`) is refused with
+  "treat it as leaked, rotate the key". The signature is never echoed, and nothing is stored or
+  put in the URL (checked in the browser: no query, no hash, no storage keys after explaining).
+- `public/sas-tools.js` + `public/sas-tools.html`, rendered with `textContent` only.
+  `scripts/test-sas-tools.mjs` (gated) uses Microsoft's documented example tokens, so the
+  expected readings are theirs. It covers all four kinds, per-kind letters, the HTTP default,
+  seven-digit fractional times, stored policies, expired and not-yet-valid, a SAS inside a
+  connection string, and rejections. It passed first time, so I mutated it twice: treating a
+  missing `spr` as HTTPS-only, and reading every service SAS with the blob table. Both failed
+  the test, then were reverted.
+- Linked from the hub and all seven tool pages' sub-nav; AGENTS.md, README and todo updated.
+  Page-local CSS and a new script only, so no token bump.
+
+Verified in the browser: the hub link opens the page. "Broad account SAS" gives 2 risks
+(delete, plain HTTP) plus breadth, write and 1528-day lifetime checks. "Tight blob SAS" gives
+no risks and reads as expired. "Service Bus token" flags the root rule and the namespace-wide
+scope. A key-bearing connection string shows the rotate message as an error. At 375px there is
+no overflow. **One cost found and accepted:** the seventh sub-nav link wraps the tool pages' nav
+to a third row on phones (77px to 110px). That is a tool page, not the news, so it is recorded
+in todo with the plan for an eighth tool (one "All tools" link instead of the list). The home
+page is unchanged (6/3/3/3/3/18, search, tip card), all 14 pages return 200, and the console
+has no errors.

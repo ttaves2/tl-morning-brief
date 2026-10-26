@@ -41,6 +41,8 @@ fair game, as long as it stays static.
     public/cron-tools.js  NCRONTAB rules as read from the NCrontab source: 6 fields, AND day matching
     public/hash-tools.html SHA-256 checker for local text/files and expected checksums
     public/hash-tools.js  Web Crypto hashing, exact byte handling and size/compare rules
+    public/sas-tools.html explains an Azure Storage SAS or Service Bus token: grants, scope, expiry, revocation
+    public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)

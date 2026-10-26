@@ -123,8 +123,19 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules and SHA-256. Tool pages have
+  timer schedules, SHA-256 and SAS. Tool pages have
   their own small sub-navigation. Keep new tools in this hub instead of adding main-nav pills.
+- SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
+  Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for
+  each kind, because they differ (`p`, `f`). It never verifies (that needs the key) and never
+  echoes `sig`. Connection strings: one carrying a SAS is read; one carrying a key is refused
+  with a rotate-the-key message. Left out: service SAS letter ORDER checking (Azure rejects a misordered SAS itself); the 30-day "long-lived" threshold is
+  this page's judgement, not a Microsoft limit. If Microsoft adds letters, they show as Unknown
+  rather than being guessed, which is the signal to update the tables from Learn.
+- **The tool sub-nav is full on a phone.** At seven tools it wraps to three rows at 375px (110px,
+  up from 77px with six), pushing each tool's input down 33px. Accepted for tool pages, which are
+  not the landing page. Before an eighth tool: replace the per-page list with one "All tools"
+  link back to the hub, rather than shrinking text or adding a sideways scroller.
 - SHA-256 checks text or file bytes locally, up to 50 MiB, with an optional expected hash.
   Larger files and extra algorithms were deferred: Web Crypto reads the whole input into
   memory, and a desktop checksum tool is the better fit for large downloads. Text uses

@@ -24,7 +24,8 @@ meanings, expiry in local time — and never verifies a signature, because it ha
 and local time. `public/url-tools.html` inspects HTTP(S) URL components and ordered query
 parameters, showing encoded and decoded values without opening the URL.
 `public/hash-tools.html` computes SHA-256 for text or files up to 50 MiB and compares a
-pasted checksum without uploading anything. These tools are linked from `public/tools.html`,
+pasted checksum without uploading anything. `public/sas-tools.html` explains what an Azure
+Storage SAS or Service Bus token grants and how to revoke it, without verifying it. These tools are linked from `public/tools.html`,
 the Tools navigation entry.
 
     npm run dev      # local preview
