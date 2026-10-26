@@ -69,6 +69,12 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
+- Patch Tuesday line shipped 2026-10-26: computed (second Tuesday, 10:00 Pacific), never
+  stored, so nothing to refresh. Left out on purpose: a calendar download (would need
+  recurring-event support in `ics.js`, and most people who care already have it in their
+  calendar), and other vendors' cycles (Oracle's quarterly CPU, Chrome) until one is asked for.
+  It says when updates land, not what is in them; Microsoft does not publish that in advance.
+
 - Retention is fixed: visiting the page stores validated snapshots in `patch-stories`,
   alongside existing `patch-state` marks. Current stories supersede cached copies, including
   corrections removing a CVE. Missing feeds show cached work with an incomplete-list notice.

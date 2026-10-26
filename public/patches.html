@@ -10,6 +10,7 @@
 <script src="theme.js?v=20261026a"></script>
 <script src="stack.js?v=20261026a"></script>
 <script src="patches.js?v=20261026a"></script>
+<script src="patch-tuesday.js?v=20261026a"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -19,6 +20,10 @@
 #patchload:empty{display:none}
 .cve.done{background:var(--bg)}
 .state{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--ok)}
+.ptue{margin:14px 0 0;padding:8px 12px;background:var(--card);border:1px solid var(--line);
+  border-left:3px solid var(--sec);border-radius:10px;font-size:.88rem}
+.ptue[hidden]{display:none}
+.ptue a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -44,6 +49,7 @@
   <main id="main" tabindex="-1">
   <p class="sub" style="margin:14px 0 0">CVEs from the brief and this browser’s saved snapshots.
   Visiting this page keeps a local copy, so open work stays here even after a story leaves the archive.</p>
+  <p class="ptue" id="ptue" hidden></p>
 
   <div class="bar" role="group" aria-label="Show">
     <button class="pill" data-show="open" aria-pressed="true">Open</button>
@@ -195,6 +201,27 @@ Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(r
   if (!merged.saved) notices.push("Could not retain new snapshots: browser storage is blocked, full, or has too much unresolved work. Existing snapshots are still shown.");
   document.getElementById("patchload").textContent = notices.join(" ");
 });
+
+// The next Patch Tuesday, worked out rather than stored, so it can never go stale. Placed
+// above the list because it answers the question this page exists for: when does the next
+// batch arrive? textContent only; the one link is a constant.
+try {
+  const { previous, next } = PatchTuesday.around();
+  // The date is Pacific's, since that is where it is Tuesday. 10:00 Pacific is 17:00 or 18:00
+  // UTC, so from about UTC+6 eastward it lands on Wednesday: "your time" carries its own weekday.
+  const date = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
+  const time = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const days = PatchTuesday.daysUntil(next);
+  const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+  const strong = document.createElement("strong");
+  strong.textContent = `Next Patch Tuesday: ${date.format(next)}, ${when}.`;
+  const link = Object.assign(document.createElement("a"), {
+    href: "https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle",
+    target: "_blank", rel: "noopener noreferrer", textContent: "Schedule" });
+  ptue.append(strong, ` Microsoft's updates usually land at 10:00 Pacific (${time.format(next)} your time); ` +
+    `.NET ships the same day when it has a release. Last: ${date.format(previous)}. `, link);
+  ptue.hidden = false;
+} catch {}   // no time-zone data: leave the line out rather than show a wrong time
 </script>
 </body>
 </html>

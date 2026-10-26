@@ -8,7 +8,7 @@ bookmarked, and Copy view turns the stories on screen into a markdown note.
 `public/releases.json` for end-of-support dates, with stack/date filters, technology or
 monthly deadline grouping, and an
 "Add to calendar" `.ics` export. `public/patches.html` lists every CVE the brief has mentioned and lets you mark each patched
-or not affected. Visiting it saves validated story snapshots locally, so open work stays
+or not affected, under a line saying when the next Patch Tuesday lands. Visiting it saves validated story snapshots locally, so open work stays
 listed even after a story leaves the archive. Feed failures show available snapshots and
 an explicit notice. These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the

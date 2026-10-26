@@ -364,6 +364,13 @@
       "summary": "A review of the last four changes, including the new SHA-256 checker and deadline grouping, found nothing broken.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-26T01:03:44Z",
+      "title": "Next Patch Tuesday",
+      "summary": "The patch list now shows when Microsoft’s next monthly security updates land, how many days away that is, and the time where you are.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }

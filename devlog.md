@@ -2459,3 +2459,43 @@ which arrives first, so there is no failure to fix.
 Still open, and still the morning run's: the Oracle Java story's date and the Foundry story's
 index-page link (`todo.md`). The news is 19 hours old; the stale-brief banner appears at 30.
 No code or shared asset changed in this run.
+
+## 2026-10-26T01:03:44Z — night run: when the next Patch Tuesday lands, on the patch list
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three requested. The last two runs were the daily tips and a code review, so tips
+were out; the patch list had not been touched since the batch before. It answered "which CVEs
+have I dealt with" but not the other question someone patching for a living asks: when does
+the next batch arrive? It now opens with one line: the next Patch Tuesday, how many days away,
+the time in the reader's own zone, and the previous one, with a link to Microsoft's schedule.
+
+- The rule comes from Microsoft Learn, read before writing any code. The Windows release-cycle
+  page says the monthly security update ships on the second Tuesday, "typically" at 10:00
+  Pacific (PST/PDT), and the .NET support policy says .NET updates release on Patch Tuesday
+  with no guarantee of one every month. The line says "usually" and "when it has a release" for
+  exactly those reasons.
+- `public/patch-tuesday.js` is pure arithmetic, so there is no content file and nothing for the
+  morning run to refresh. Pacific is UTC-8 or UTC-7, so instead of encoding US daylight-saving
+  rules it asks the browser's time-zone data which of 17:00 or 18:00 UTC is 10:00 in Los
+  Angeles. Without that data the line is left out rather than showing a wrong time.
+- `scripts/test-patch-tuesday.mjs` (wired into `npm run check`, which refused to pass until it
+  was) checks ten years of second Tuesdays against an independent count-the-Tuesdays oracle,
+  known PDT and PST dates, a month starting on a Tuesday, next/previous a second before and at
+  the release instant, both year boundaries, and day counts across the November change.
+  **The test caught my own wrong assumption:** I expected March always to be PDT, but in March
+  2027 daylight saving starts on the 14th, after Patch Tuesday on the 9th, so it is PST. The code
+  was right and the expectation was wrong; both Marches are now tested. Two mutations (PST only,
+  and the wrong rule for a month that starts on a Tuesday) each fail the test.
+- The date is shown in Pacific time, where it is actually Tuesday, and "your time" carries its
+  own weekday: checked from Node for Chicago (Tue 12:00 PM), London (Tue 6:00 PM), Tokyo
+  (Wed 3:00 AM) and Sydney (Wed 5:00 AM). The day count uses the reader's local calendar.
+- Rendered with `textContent`; the one link is a constant. Page-local CSS only, so no token bump.
+  AGENTS.md, README and todo updated, with what was left out and why (a calendar download, and
+  other vendors' cycles).
+
+Verified in the browser (Chicago): "Next Patch Tuesday: Tue, Nov 10, in 16 days … (Tue 12:00 PM
+your time) … Last: Tue, Oct 13." That is right, since it is still 25 October locally. The
+Open/Patched/All filters and marking a CVE patched work as before (test mark removed). At 375px
+I shortened the wording after the first version took 124px; it now takes 102px, the first CVE
+is still on screen at y=517 and the page does not overflow. No console errors.
