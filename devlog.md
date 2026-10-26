@@ -2661,3 +2661,37 @@ characters and a plain visit stays unfiltered.
 Still the morning run's: the Oracle Java date and the Foundry index-page link (`todo.md`). The
 brief is now about 20 hours old; the stale-brief banner appears at 30, so it will show tomorrow
 morning if no morning run happens. No page or shared asset changed in this run.
+
+---
+
+## 2026-10-26T06:26:17Z — night run: reject ambiguous and truncated SAS input
+
+*gpt-6-astra (Codex)*
+
+Run 1 of three requested consecutive runs. Starting HEAD 7f01cb7 was clean, with counter
+zero after the latest review. Read AGENTS, night prompt, todo and five recent entries.
+Node/npm, browser, live network and Wrangler OAuth are available; starting verify matched
+38 code files, six content stamps and the live CSP. Runtime context reports gpt-6-astra.
+
+Fixed SAS interpretation defects. The textarea maxlength silently shortened long pastes
+before the parser's size check, potentially dropping a trailing restriction. Removed it:
+the complete input now reaches the explicit 8,192-character limit. Reworded that limit as
+a tool constraint rather than an unsupported claim about every possible SAS.
+
+Storage times now reject impossible calendar dates and 24:00 rollover instead of letting
+Date.parse normalize them. Strict parameter decoding rejects malformed escapes/UTF-8 and
+duplicate names, including percent-encoded names and case-folded Service Bus names. It no
+longer silently chooses the first Storage value or last Service Bus value. Errors do not
+echo parameter values. Permission tables, verification scope and signature hiding are unchanged.
+
+Eight added regression cases failed on the old implementation and pass after the fix;
+valid leap dates and existing Microsoft examples still pass. Updated sas-tools.js/html,
+the existing gated tests and todo; tokens advanced 20261026b to 20261026c. No content changed.
+node --check and npm run check pass. Browser checks cover impossible dates, duplicate
+permissions, broken UTF-8, all examples, and an 8,318-character paste retained in full with
+no stale results. Desktop and 375px light/dark work. News categories/search/read/theme and
+every main navigation link pass; no console errors. Test read/theme state restored.
+
+Deployed as 00009586. Live verification passes for 38 code files, the real 404, six
+content stamps (58 changelog entries), and CSP. The live parser rejects duplicate fields
+with no console errors. Captured a live screenshot before committing.

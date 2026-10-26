@@ -88,8 +88,28 @@ window.SasTools = (() => {
     if (value == null) return null;
     const m = /^(\d{4}-\d{2}-\d{2})(T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,7})?)?Z)?$/.exec(value);
     const t = m ? Date.parse(m[2] ? value.replace(/(\.\d{3})\d+Z$/, "$1Z") : `${m[1]}T00:00:00Z`) : NaN;
-    if (!Number.isFinite(t)) throw new Error(`${label} "${value}" is not a UTC time Azure Storage accepts.`);
+    if (!Number.isFinite(t) || Number(m[1].slice(0,4)) < 1 || new Date(t).toISOString().slice(0,10) !== m[1])
+      throw new Error(`${label} is not a UTC time Azure Storage accepts. Check the calendar date and time.`);
     return t;
+  }
+
+  // Do not silently pick a first/last value or replace broken UTF-8 in a credential.
+  function parameters(query, serviceBus = false) {
+    const values = new Map();
+    for (const part of query.split('&').filter(Boolean)) {
+      const i = part.indexOf('=');
+      if (serviceBus && i < 1) throw new Error('Each token field must be a key=value pair.');
+      let key, value;
+      try {
+        const decode = raw => decodeURIComponent(serviceBus ? raw : raw.replace(/\+/g,' '));
+        key = decode(i < 0 ? part : part.slice(0,i));
+        value = decode(i < 0 ? '' : part.slice(i+1));
+      } catch { throw new Error('A parameter has invalid percent-encoding or UTF-8. Paste the original token.'); }
+      if (serviceBus) key = key.toLowerCase();
+      if (values.has(key)) throw new Error('Duplicate parameters make this token ambiguous. Use a token with each parameter only once.');
+      values.set(key,value);
+    }
+    return values;
   }
 
   function letters(sp, table, notes) {
@@ -117,7 +137,7 @@ window.SasTools = (() => {
   function storage(text, now) {
     let url = null, query = text;
     if (/^https?:\/\//i.test(text)) { url = new URL(text); query = url.search; }
-    const q = new URLSearchParams(query.replace(/^\?/, ""));
+    const q = parameters(query.replace(/^\?/, ""));
     if (!q.has("sv") && !q.has("se") && !q.has("si"))
       throw new Error("This does not look like a SAS: there is no sv, se or si parameter.");
     const host = url ? url.hostname.toLowerCase() : "";
@@ -177,13 +197,7 @@ window.SasTools = (() => {
   function serviceBus(text, now) {
     const at = text.search(/SharedAccessSignature\s+(?=\S*=)/i);
     const token = text.slice(at).replace(/^SharedAccessSignature\s+/i, "").replace(/;.*$/, "");
-    const fields = {};
-    for (const part of token.split("&")) {
-      const i = part.indexOf("=");
-      if (i < 1) throw new Error(`"${part}" is not a key=value pair.`);
-      try { fields[part.slice(0, i).toLowerCase()] = decodeURIComponent(part.slice(i + 1)); }
-      catch { throw new Error(`The value of ${part.slice(0, i)} is not valid percent-encoding.`); }
-    }
+    const fields = Object.fromEntries(parameters(token, true));
     for (const k of ["sr", "se", "skn"]) if (!fields[k]) throw new Error(`A Service Bus token needs ${k}=; it is missing.`);
     if (!/^\d{1,12}$/.test(fields.se)) throw new Error("se must be a Unix time in seconds.");
     const expiry = Number(fields.se) * 1000, notes = [];
@@ -210,7 +224,7 @@ window.SasTools = (() => {
   function explain(input, now = Date.now()) {
     const text = String(input ?? "").trim();
     if (!text) throw new Error("Paste a SAS URL, a SAS query string, or a Service Bus token.");
-    if (text.length > LIMIT) throw new Error(`That is over ${LIMIT} characters, longer than any SAS.`);
+    if (text.length > LIMIT) throw new Error(`That is over ${LIMIT} characters, the limit for this tool. Input has not been shortened.`);
     if (/(^|;)\s*SharedAccessKey\s*=/i.test(text) || /AccountKey\s*=/i.test(text))
       throw new Error("This is a connection string containing the key itself, not a SAS. Anyone with it has every right " +
         "of that key with no expiry. Treat it as leaked if it was shared, and rotate the key.");

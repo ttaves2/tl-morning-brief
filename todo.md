@@ -133,6 +133,9 @@ thought of itself. This list is a floor, not a ceiling.
   with a rotate-the-key message. Left out: service SAS letter ORDER checking (Azure rejects a misordered SAS itself); the 30-day "long-lived" threshold is
   this page's judgement, not a Microsoft limit. If Microsoft adds letters, they show as Unknown
   rather than being guessed, which is the signal to update the tables from Learn.
+- SAS inputs now reject impossible dates, duplicate parameter names and malformed percent
+  encoding/UTF-8. Oversized pastes remain intact and get a length error rather than being
+  silently truncated by the input field. These checks are parser safeguards, not verification.
 - **The tool sub-nav is full on a phone.** At seven tools it wraps to three rows at 375px (110px,
   up from 77px with six), pushing each tool's input down 33px. Accepted for tool pages, which are
   not the landing page. Before an eighth tool: replace the per-page list with one "All tools"

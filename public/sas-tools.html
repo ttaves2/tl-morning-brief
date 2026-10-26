@@ -6,9 +6,9 @@
 <title>SAS explainer — Morning Brief</title>
 <meta name="description" content="Explain an Azure Storage SAS or a Service Bus token: permissions, scope, expiry, HTTP and how to revoke it. Runs in your browser; the signature is never verified or shown.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261026b">
-<script src="theme.js?v=20261026b"></script>
-<script src="sas-tools.js?v=20261026b"></script>
+<link rel="stylesheet" href="style.css?v=20261026c">
+<script src="theme.js?v=20261026c"></script>
+<script src="sas-tools.js?v=20261026c"></script>
 <style>
 .sas-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
 .sas-input label{font-size:.9rem;font-weight:600}
@@ -45,7 +45,7 @@
 
     <form id="sasform">
       <div class="sas-input"><label for="sasinput">SAS or token</label>
-        <textarea id="sasinput" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="8192"
+        <textarea id="sasinput" spellcheck="false" autocomplete="off" autocapitalize="off"
           placeholder="https://account.blob.core.windows.net/container/file?sv=…&amp;sp=r&amp;se=…&amp;sig=…"></textarea></div>
       <div class="bar">
         <button class="pill" type="submit">Explain</button>
@@ -54,7 +54,7 @@
         <button class="pill" type="button" data-example="SharedAccessSignature sr=https%3A%2F%2Fcontoso.servicebus.windows.net%2F&amp;sig=REDACTED&amp;se=1924992000&amp;skn=RootManageSharedAccessKey">Service Bus token</button>
       </div>
     </form>
-    <p class="tool-status" id="sasresult" role="status">Paste a SAS, or try an example.</p>
+    <p class="tool-status" id="sasresult" role="status">Paste a SAS, or try an example. Limit: 8,192 characters; oversized input is rejected, never truncated.</p>
     <ul class="sas-notes" id="sasnotes"></ul>
     <dl class="sas-fields" id="sasfields"></dl>
     <div id="sasperms"></div>

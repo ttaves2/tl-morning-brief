@@ -92,5 +92,15 @@ rejects("sv=2022-11-02&se=tomorrow&sig=x", /not a UTC time/, "a bad expiry");
 rejects("SharedAccessSignature sr=x&sig=y&skn=z", /needs se=/, "a token without expiry");
 rejects("x".repeat(9000), /over 8192/, "oversized input");
 
+rejects('sv=2022-11-02&sr=b&se=2026-02-30', /not a UTC time/, 'impossible calendar date');
+rejects('sv=2022-11-02&sr=b&se=2026-10-26T24:00:00Z', /not a UTC time/, 'normalized next-day time');
+rejects('sv=2022-11-02&sp=r&sp=d&se=2030-01-01', /Duplicate/, 'conflicting permissions');
+rejects('sv=2022-11-02&sp=r&%73p=d&se=2030-01-01', /Duplicate/, 'encoded duplicate name');
+rejects('sv=2022-11-02&sp=r&se=2030-01-01&sig=%ZZ', /percent-encoding/, 'malformed percent escape');
+rejects('sv=2022-11-02&si=%C3%28', /percent-encoding/, 'invalid UTF-8');
+rejects(SB+'&se=1924992000', /Duplicate/, 'ambiguous Service Bus expiry');
+rejects(SB+'&SKN=OtherRule', /Duplicate/, 'case-folded duplicate rule');
+ok(row(explain('sv=2022-11-02&sr=b&se=2028-02-29', NOW),'Expires') === '2028-02-29T00:00:00.000Z', 'valid leap day');
+
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("SAS explainer OK — account, service, user delegation and Service Bus tokens, per-service letters, HTTP default, revocation");
