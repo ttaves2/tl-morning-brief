@@ -85,6 +85,15 @@ async function home(feed, blocked = false) {
   vm.runInContext("savedOnly = true; render()", ctx);
   return { elements, ctx };
 }
+// CVE ids in a summary link to the patch list; the rest of the summary stays escaped text.
+const cveStory = { ...story, url: "https://example.com/cve", title: "CVE story",
+  summary: 'Fixes CVE-2026-111497 <img src=x onerror=alert(1)> and "CVE-2026-1" (too short).' };
+const cveHome = await home({ updated: "2026-10-25T00:00:00Z", stories: [cveStory] });
+vm.runInContext("savedOnly = false; render()", cveHome.ctx);
+assert.match(cveHome.elements.grid.innerHTML,
+  /<a class="cve-link" href="patches\.html\?q=CVE-2026-111497" title="Track CVE-2026-111497 on the patch list">CVE-2026-111497<\/a>/);
+assert.match(cveHome.elements.grid.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+assert.doesNotMatch(cveHome.elements.grid.innerHTML, /q=CVE-2026-1"/);
 const refreshed = await home({ updated: "2026-10-25T00:00:00Z", stories: [] });
 assert.match(refreshed.elements.grid.innerHTML, /Test story/);
 assert.equal(typeof refreshed.elements.copyview.onclick, "function");

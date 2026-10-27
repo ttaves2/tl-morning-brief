@@ -376,3 +376,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   gaming one header and ignoring the finding that matters), and a full CSP parser (it flags
   the script-source weaknesses that defeat a CSP; the rest is in OWASP's CSP cheat sheet). The
   `.findings` / `.fields` styles moved to `style.css` when this second tool needed them.
+
+- **CVE links from the news (2026-10-27).** CVE ids in story summaries link to
+  `patches.html?q=CVE-…`; the patch list pre-fills its search only from such an explicit link and,
+  for a complete id, shows every status so an already-patched CVE still appears. Only the story
+  TITLE marks a story read now; a CVE link is a side trip. Titles are not linkified (a title is
+  already the link to the source, and nested links are invalid).

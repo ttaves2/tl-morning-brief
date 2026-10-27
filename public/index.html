@@ -6,16 +6,16 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET, Angular, Azure and AI news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261027c">
+<link rel="stylesheet" href="style.css?v=20261027d">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief" href="feed.xml">
-<script src="stack.js?v=20261027c"></script>
-<script src="saved.js?v=20261027c"></script>
-<script src="deadlines.js?v=20261027c"></script>
-<script src="theme.js?v=20261027c"></script>
-<script src="story-groups.js?v=20261027c"></script>
-<script src="freshness.js?v=20261027c"></script>
-<script src="brief-copy.js?v=20261027c"></script>
-<script src="tips.js?v=20261027c"></script>
+<script src="stack.js?v=20261027d"></script>
+<script src="saved.js?v=20261027d"></script>
+<script src="deadlines.js?v=20261027d"></script>
+<script src="theme.js?v=20261027d"></script>
+<script src="story-groups.js?v=20261027d"></script>
+<script src="freshness.js?v=20261027d"></script>
+<script src="brief-copy.js?v=20261027d"></script>
+<script src="tips.js?v=20261027d"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -156,6 +156,11 @@ const ago = d => {
   return Math.floor(days / 30) + "mo ago";
 };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// A CVE named in a summary links to its row on the patch list, where it can be marked patched.
+// Applied AFTER escaping, and the pattern matches only letters, digits and hyphens, so nothing
+// from the story can become markup.
+const cveLinks = s => esc(s).replace(/\bCVE-\d{4}-\d{4,}\b/g, id =>
+  `<a class="cve-link" href="patches.html?q=${id}" title="Track ${id} on the patch list">${id}</a>`);
 
 function visibleStories() {
   const term = query.trim().toLowerCase();
@@ -292,7 +297,7 @@ function render() {
         ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
       </div>
       <h2><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h2>
-      <p class="sum">${esc(s.summary)}</p>
+      <p class="sum">${cveLinks(s.summary)}</p>
       <div class="meta"><span>${esc(s.source)}</span><span title="${esc(s.published)}">${esc(ago(s.published))}</span>
       </div>
       <div class="story-actions">
@@ -353,7 +358,8 @@ grid.addEventListener("auxclick", markOnOpen);
 grid.addEventListener("click", markOnOpen);
 function markOnOpen(e) {
   if (e.type === "auxclick" && e.button !== 1) return;
-  const a = e.target.closest("a"); if (!a) return;
+  // Only opening the story itself marks it read; a CVE link in the summary is a side trip.
+  const a = e.target.closest("h2 a"); if (!a) return;
   if (!setRead(a.closest("article").dataset.url, true)) return;
   setTimeout(render, 100);
 }

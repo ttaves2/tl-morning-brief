@@ -6,11 +6,11 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261027c">
-<script src="theme.js?v=20261027c"></script>
-<script src="stack.js?v=20261027c"></script>
-<script src="patches.js?v=20261027c"></script>
-<script src="patch-tuesday.js?v=20261027c"></script>
+<link rel="stylesheet" href="style.css?v=20261027d">
+<script src="theme.js?v=20261027d"></script>
+<script src="stack.js?v=20261027d"></script>
+<script src="patches.js?v=20261027d"></script>
+<script src="patch-tuesday.js?v=20261027d"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -204,6 +204,14 @@ const get = async f => {
   if (!Array.isArray(data.stories)) throw Error("Invalid " + f);
   return data.stories;
 };
+// The news page links each CVE here as ?q=CVE-…. Only an explicit link pre-fills the search; a
+// plain visit starts empty. For a complete CVE id, show every status, so one already marked
+// patched still appears rather than an empty Open list.
+{
+  const linked = (new URLSearchParams(location.search).get("q") || "").trim().slice(0, 200);
+  patchquery.value = linked;
+  if (/^CVE-\d{4}-\d{4,}$/i.test(linked)) show = "all";
+}
 Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(results => {
   const feeds = results.slice(0, 2);
   current = feeds.flatMap(r => r.status === "fulfilled" ? r.value : []);

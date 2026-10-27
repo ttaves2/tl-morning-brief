@@ -3277,3 +3277,34 @@ value hidden as `ASP.NET_SessionId=… (value hidden)`. "Hardened response" give
 check and 5 OK. Fixed "1 risks" to "1 risk". At 375px there is no overflow. **Regression check of
 the refactor:** the SAS explainer renders as before (risk border, rounded cards, monospace values,
 one column on a phone). No console errors.
+
+## 2026-10-27T04:34:37Z — night run: CVEs in the news link to the patch list
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The last two runs were the security headers tool and the Atom feed, so this
+stays out of the tools and the feed. It connects two existing parts. Reading a story that names
+a CVE is the moment someone asks "do I need to patch this?", but nothing led from the story to
+the patch list, where that CVE is tracked.
+
+- **CVE ids in story summaries are links** to `patches.html?q=CVE-…`. They are added *after* the
+  summary is HTML-escaped, and the pattern only matches `CVE-`, digits and hyphens, so nothing from
+  a story can become markup. Titles are not linkified: a title is already the link to the source,
+  and a link inside a link is invalid.
+- **The patch list reads `?q=`** from an explicit link only (a plain visit still starts empty and on
+  Open, as before), capped at 200 characters. For a complete CVE id it selects **All**, so a CVE you
+  already marked patched still appears instead of an empty Open list.
+- **Only the title marks a story read now.** Opening any link in a card used to mark it read, so a
+  CVE link would have marked the story read without it being read. The handler now only reacts
+  to the title link.
+- `p.sum a` uses the accent colour (browser-default link blue would fail contrast in dark mode), so
+  `style.css` changed and every page moved from `20261027c` to `20261027d`.
+
+Tests: `test-saved.mjs` runs the real home script on a summary containing a CVE, an
+`<img onerror>` and a too-short id. It asserts the exact link, the escaped tag, and no link for the
+short id. Linkifying before escaping fails it.
+
+Verified in the browser: the news shows 11 CVE links in the accent colour. Clicking one leaves the
+story unread; clicking the title still marks it read (state restored). `patches.html?q=CVE-2026-114625`
+opens showing just that CVE on All ("Showing 1 of 10"), and marking it patched keeps it on screen
+(test mark reopened, marks restored). A plain visit shows all 10 on Open. No console errors.
