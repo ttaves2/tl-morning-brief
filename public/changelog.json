@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-27T18:36:48Z",
+  "updated": "2026-10-27T20:42:37Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -581,6 +581,13 @@
       "summary": "The release radar now marks a new patch version, a moved end-of-support date or a new row since your last visit, so a quiet update is no longer missed.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-27T20:42:37Z",
+      "title": "Stronger deployment verification",
+      "summary": "Deployment checks now catch stale content even when its update time is unchanged, including exploitation flags added by a night run.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
     }
   ]
 }

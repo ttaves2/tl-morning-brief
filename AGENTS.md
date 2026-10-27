@@ -239,8 +239,8 @@ deployed it by hand.
 ### Verifying
 
 `npm run verify` checks the live site from the command line: every page and content file
-loads, and the live `updated` stamp matches the local one, which is the only real proof a
-deploy carried your changes. It needs no browser. If you have a browser, use it as well —
+loads, and the complete live JSON matches local, including its `updated` stamp. This catches
+night-time schema changes that deliberately keep the morning freshness stamp. It needs no browser. If you have a browser, use it as well —
 it catches layout and console errors that `verify` cannot see.
 
 ### Attribution

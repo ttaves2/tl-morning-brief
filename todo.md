@@ -324,6 +324,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   absent API-token environment variables alone do not mean credentials are unavailable.
 - `npm run verify` now compares deployed HTML, CSS and JS bytes to local files with
   cache-busting requests, so code changes are verified even when news stamps are unchanged.
+  It also compares complete parsed JSON, so schema fields added without moving the morning
+  freshness stamp cannot silently fail to deploy. The loopback suite covers same-stamp drift,
+  malformed JSON and a stale response that catches up on retry.
 
 - Prompts are agent-neutral as of 2026-10-25 (Claude Code / ChatGPT-Codex / Copilot).
   `AGENTS.md` is the only real instruction file; `CLAUDE.md` and

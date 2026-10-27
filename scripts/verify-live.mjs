@@ -3,21 +3,16 @@
 //
 // Every agent that runs the morning or night prompt can run this. A clean `wrangler`
 // exit is not proof the site updated, and not every agent has a browser to go and look.
-// The important check is the last one: the `updated` stamp live must match the local
-// file, which is the only way to know the deploy carried your changes and not a cache.
+// Content is compared in full too: a schema-only night run can change a story without
+// moving its morning freshness stamp. Matching timestamps alone would miss that deploy.
 import { readFileSync, readdirSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 
 const BASE = (process.argv[2] || process.env.SITE_URL || "https://mb.taveslabs.com").replace(/\/+$/, "");
 const local = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url)));
 
 const problems = [];
 const note = [];
-
-async function get(path) {
-  const res = await fetch(`${BASE}${path}`, { headers: { "cache-control": "no-cache" } });
-  if (!res.ok) { problems.push(`${path}: HTTP ${res.status}`); return null; }
-  return res;
-}
 
 // A deploy takes a few seconds to propagate, so running this straight after `npm run
 // deploy` can report the previous version. One false "did not land" would teach an
@@ -94,35 +89,31 @@ if (wantCsp) {
 }
 note.push(`${codeFiles.length} page/script/style files checked, including the real 404 response`);
 
-// Every content file. The archive can legitimately be empty, so its minimum is 0; its
-// `updated` stamp is still compared, which is what proves the deploy carried it.
+// Every content file, including values changed without a new freshness stamp. Object
+// key order and JSON whitespace do not matter; array order and every value do.
 for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "runtimes", 1],
                                 ["stack.json", "items", 1], ["changelog.json", "entries", 1],
                                 ["archive.json", "stories", 0], ["tips.json", "tips", 1],
                                 ["hardening.json", "items", 1]]) {
-  const res = await get(`/${file}`);
-  if (!res) continue;
-  let live;
-  try { live = await res.json(); } catch { problems.push(`${file}: live copy is not valid JSON`); continue; }
-
-  const rows = live[key] ?? [];
-  if (rows.length < min) problems.push(`${file}: only ${rows.length} ${key} live`);
-
-  // The deploy actually landed only if the live stamp matches what is on disk.
   const mine = local(file);
-  if (live.updated !== mine.updated) {
-    let last = live.updated;
-    const ok = await settled(async () => {
-      const again = await get(`/${file}?settle=${Date.now()}`);
-      if (!again) return false;
-      last = (await again.json()).updated;
-      return last === mine.updated;
-    });
-    if (!ok) problems.push(`${file}: live says updated=${last}, local file says ${mine.updated} — this deploy did not land`);
-    else note.push(`${file}: ${rows.length} ${key}, in sync (after waiting for propagation)`);
-  } else {
-    note.push(`${file}: ${rows.length} ${key}, in sync`);
-  }
+  let live, res, failure;
+  const ok = await settled(async () => {
+    try {
+      res = await fetch(`${BASE}/${file}?verify=${Date.now()}`, {
+        headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(15000)
+      });
+      if (!res.ok) { failure = `HTTP ${res.status}`; return false; }
+      try { live = await res.json(); }
+      catch { failure = "live copy is not valid JSON"; return false; }
+      const rows = live?.[key];
+      failure = !Array.isArray(rows) ? `${key} is not an array`
+        : rows.length < min ? `only ${rows.length} ${key} live`
+        : !isDeepStrictEqual(live, mine) ? "live content differs from the local file (including its updated stamp)" : null;
+    } catch (error) { failure = error.message; }
+    return !failure;
+  });
+  if (!ok) { problems.push(`${file}: ${failure}`); continue; }
+  note.push(`${file}: ${live[key].length} ${key}, full content in sync`);
 
   // Not fatal, but it is why a CSS or JS change can look like it failed to deploy.
   const cc = res.headers.get("cache-control") || "";

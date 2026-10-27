@@ -171,7 +171,7 @@ made-up news is not. See the capability table in `AGENTS.md`.
    (a dead feed, a category that is consistently thin, a deploy problem).
 
 6. **Deploy**: `npm run deploy`, then `npm run verify`. Verify is what proves the deploy
-   landed — it compares the live `updated` stamp with your local one. A clean `wrangler`
+   landed — it compares complete live content and code with your local files. A clean `wrangler`
    exit does not. If you also have a browser, look at the page too.
 
    No Cloudflare credentials? Do not fake it: commit, and record "not deployed" in both

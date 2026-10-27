@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 const exec = promisify(execFile);
 let fault = "";
+let contentRequests = 0;
 // Like Pages, send the policy from public/_headers, unless the "csp" fault drops it.
 const csp = /^\s*Content-Security-Policy:\s*(.+)$/m.exec(readFileSync(new URL("../public/_headers", import.meta.url), "utf8"))[1].trim();
 // Like Pages, answer the _redirects aliases, unless the "alias" fault breaks the first one.
@@ -25,6 +26,15 @@ const server = createServer((req, res) => {
   res.setHeader("cache-control", "no-cache");
   if (fault !== "csp") res.setHeader("content-security-policy", csp);
   try {
+    if (file === "news.json" && ["content", "invalid-json", "recover"].includes(fault)) {
+      contentRequests++;
+      if (fault === "invalid-json") return res.end("{broken");
+      if (fault !== "recover" || contentRequests === 1) {
+        const news = JSON.parse(readFileSync(new URL("../public/news.json", import.meta.url)));
+        news.stories[0].summary = "An older summary with exactly the same updated timestamp.";
+        return res.end(JSON.stringify(news));
+      }
+    }
     res.end(fault === "deadline" && file === "deadlines.js" ? "stale script" :
       readFileSync(new URL(`../public/${file}`, import.meta.url)));
   } catch { res.statusCode = 404; res.end("missing"); }
@@ -36,9 +46,14 @@ try {
   assert.match((await verify()).stdout, /Live site OK/);
   for (const [mode, expected] of [["deadline", /deadlines\.js: live code differs/], ["404", /expected 404/],
                                   ["csp", /Content-Security-Policy: live is missing/],
-                                  ["alias", /expected 302 to \/json-tools, got 404/]]) {
+                                  ["alias", /expected 302 to \/json-tools, got 404/],
+                                  ["content", /news\.json: live content differs/],
+                                  ["invalid-json", /news\.json: live copy is not valid JSON/]]) {
     fault = mode;
     await assert.rejects(verify(), e => { assert.match(e.stderr, expected); return true; });
   }
-  console.log("live verifier OK — complete deployment, stale shared script, soft 404, missing CSP, broken short address");
+  fault = "recover"; contentRequests = 0;
+  assert.match((await verify()).stdout, /Live site OK/);
+  assert.ok(contentRequests > 1, "same-stamp stale content is retried until the full file lands");
+  console.log("live verifier OK — code, 404, CSP, aliases, same-stamp content drift, malformed JSON and propagation recovery");
 } finally { await new Promise(resolve => server.close(resolve)); }

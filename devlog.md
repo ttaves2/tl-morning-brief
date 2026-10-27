@@ -3707,3 +3707,21 @@ keeps a name → [version, eol] map. Only the session-hold step is common, which
 uses the current token (`20261027e`); no existing shared file changed, so no bump.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK. On the live site, the first `/radar` visit showed no marks. With the stored .NET 8 version set back to 8.0.32, the next load showed "was 8.0.32" and "1 changed since your last visit". No console errors; the test values were cleared.
+
+---
+
+## 2026-10-27T20:42:37Z — code review: verify complete deployed content, not only timestamps
+
+*gpt-6-astra (Codex)*
+
+First of three requested runs, starting clean at 1d6d96e. Four nights since 8b90310 triggered the scheduled review: certificate decoder, hardening checklist, exploited-CVE priority and radar visit markers. Shell/npm, local browser, production network and cached Wrangler OAuth are available. Current runtime turn metadata reports gpt-6-astra.
+
+Coverage review: automatic page/script/style discovery includes all 53 code files. Headers cover all paths; certificate and hardening aliases are present. The content validators, source-link collector, morning refresh instructions and live verifier include hardening.json. Existing tests cover certificate parsing, exploitation filtering and radar snapshot sanitation. Rendered certificate, checklist and patch data use DOM text; radar's new stored-version/date values pass through esc(). No escaping defect found. No feature deletion was justified.
+
+Concrete failure: the exploited-field run correctly kept news.updated unchanged to avoid making old news look fresh, but the live verifier only compared that stamp. An older news.json missing the priority flags could be reported in sync. Changed scripts/verify-live.mjs to compare complete parsed JSON, ignoring only formatting and object-key order, with cache-busting, bounded requests and retries. Malformed JSON, HTTP errors and missing arrays now get retryable diagnostics. Removed the obsolete fetch helper. Updated AGENTS, morning prompt and todo to explain the stronger check.
+
+Verification: npm run check passed before edits; the deploy gate runs it again. The loopback verifier suite passes full deploy, stale JS, soft 404, missing CSP, bad alias, a changed story with the same timestamp, malformed JSON and a stale first response that recovers. Starting production verification passed 53 code files, seven content files, feed, 16 aliases, real 404 and CSP. Direct HEAD checks: certificate page, radar script, hardening JSON and Atom feed return 200/no-cache/CSP; a nested missing page returns 404/no-store/CSP. Feed media type is application/atom+xml.
+
+Browser: all home categories (6/3/3/4/5), search, mark-read/hide-read, theme and all six main links pass with no console errors. Certificate example decodes two certificates and private-key text is refused. Checklist shows 19 items at 375px in both themes; a tick persists after reload and was restored afterwards. No morning-owned content or shared assets changed.
+
+Deployment ef13d224 succeeded after the full check gate. The strengthened live verifier confirms all 53 code files and complete content for all seven JSON files, plus feed, 16 redirects, 404 and CSP. The live changelog shows this review with a clean console.
