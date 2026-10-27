@@ -59,6 +59,23 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 // This catches Pages' SPA fallback: a missing URL must serve our real 404, not index.html.
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
 
+// Short addresses: each alias in _redirects must answer 302 to its target. Pages skips a rule it
+// cannot parse without saying so, so only a live request proves the file did what it says.
+const rules = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8").split(/\r?\n/)
+  .map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => l.split(/\s+/));
+let aliasesOk = 0;
+for (const [from, to] of rules) {
+  let got;
+  const ok = await settled(async () => {
+    const res = await fetch(`${BASE}${from}`, { redirect: "manual" }).catch(() => null);
+    const where = res && res.headers.get("location");
+    got = res ? `${res.status} ${where || ""}`.trim() : "no response";
+    return res && res.status === 302 && where && new URL(where, BASE).pathname === to;
+  });
+  if (ok) aliasesOk++; else problems.push(`${from}: expected 302 to ${to}, got ${got}`);
+}
+if (rules.length) note.push(`${aliasesOk} of ${rules.length} short addresses redirect correctly`);
+
 // The security headers ship with the deploy too, and a typo in _headers fails silently: Pages
 // just does not send the header. Compare the live policy with the one on disk.
 const wantCsp = /^\s*Content-Security-Policy:\s*(.+)$/m

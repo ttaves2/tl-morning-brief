@@ -81,6 +81,8 @@ fair game, as long as it stays static.
     public/tips.json      tips content; the morning run appends one a day
     public/_headers       Cloudflare Pages cache rules and security headers (a CSP that allows only
                           the site's own files and connections; check.mjs and verify-live guard it)
+    public/_redirects     short addresses (/jwt → /jwt-tools, /radar → /releases), 302; every tool
+                          page needs one, enforced by check.mjs and tested live by verify-live
     scripts/check.mjs     validates every content file; gates deploy
     scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`
                           except test-verify.mjs (needs network); check.mjs fails if a new

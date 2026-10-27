@@ -223,6 +223,26 @@ for (const f of readdirSync(new URL("../public/", import.meta.url)).filter(f => 
   if (remoteCss.test(text)) errs.push(`${f}: a CSS url() points at another host, which the CSP blocks`);
 }
 
+// --- short addresses (public/_redirects) -------------------------------------
+// Pages applies these at the edge and the local preview does not, so a typo here would only
+// show up as a broken link in production. Every target must be a page, no alias may hide a
+// page, and every tool page gets an alias, so the list cannot fall behind the Tools hub.
+const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8")
+  .split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+const aliased = new Set();
+for (const line of redirects) {
+  const m = /^\/([a-z0-9-]+)\s+\/([a-z0-9-]*)\s+302$/.exec(line);
+  if (!m) { errs.push(`_redirects: "${line}" is not "/alias /target 302"`); continue; }
+  const [, from, to] = m;
+  if (pages.includes(`${from}.html`)) errs.push(`_redirects: /${from} would hide the real page ${from}.html`);
+  if (to && !pages.includes(`${to}.html`)) errs.push(`_redirects: /${from} points at /${to}, which is not a page`);
+  if (aliased.has(from)) errs.push(`_redirects: /${from} is listed twice`);
+  aliased.add(from);
+}
+for (const page of pages.filter(p => p.endsWith("-tools.html")))
+  if (!redirects.some(l => l.split(/\s+/)[1] === `/${page.replace(/\.html$/, "")}`))
+    errs.push(`_redirects: ${page} has no short address — add "/${page.replace(/-tools\.html$/, "")} /${page.replace(/\.html$/, "")} 302"`);
+
 // --- form fields never carry a name ------------------------------------------
 // Tool forms are handled by script and preventDefault. If that script ever fails to load (a
 // stale cache, a typo), Enter submits the form as a plain GET, and every NAMED field goes into

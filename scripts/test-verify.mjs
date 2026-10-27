@@ -9,8 +9,16 @@ const exec = promisify(execFile);
 let fault = "";
 // Like Pages, send the policy from public/_headers, unless the "csp" fault drops it.
 const csp = /^\s*Content-Security-Policy:\s*(.+)$/m.exec(readFileSync(new URL("../public/_headers", import.meta.url), "utf8"))[1].trim();
+// Like Pages, answer the _redirects aliases, unless the "alias" fault breaks the first one.
+const aliases = new Map(readFileSync(new URL("../public/_redirects", import.meta.url), "utf8").split(/\r?\n/)
+  .map(l => l.trim()).filter(l => l && !l.startsWith("#")).map(l => l.split(/\s+/).slice(0, 2)));
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
+  if (aliases.has(path)) {
+    const broken = fault === "alias" && path === [...aliases.keys()][0];
+    res.writeHead(broken ? 404 : 302, broken ? {} : { location: aliases.get(path) });
+    return res.end();
+  }
   const missing = path.startsWith("/__verify_missing__/");
   const file = missing ? (fault === "404" ? "index.html" : "404.html") : path === "/" ? "index.html" : path.slice(1);
   res.statusCode = missing && fault !== "404" ? 404 : 200;
@@ -27,9 +35,10 @@ const verify = () => exec(process.execPath, [fileURLToPath(new URL("./verify-liv
 try {
   assert.match((await verify()).stdout, /Live site OK/);
   for (const [mode, expected] of [["deadline", /deadlines\.js: live code differs/], ["404", /expected 404/],
-                                  ["csp", /Content-Security-Policy: live is missing/]]) {
+                                  ["csp", /Content-Security-Policy: live is missing/],
+                                  ["alias", /expected 302 to \/json-tools, got 404/]]) {
     fault = mode;
     await assert.rejects(verify(), e => { assert.match(e.stderr, expected); return true; });
   }
-  console.log("live verifier OK — complete deployment, stale shared script, soft 404, missing CSP");
+  console.log("live verifier OK — complete deployment, stale shared script, soft 404, missing CSP, broken short address");
 } finally { await new Promise(resolve => server.close(resolve)); }

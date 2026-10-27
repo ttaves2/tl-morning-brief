@@ -3138,3 +3138,32 @@ anything appended. `test-patch-tuesday.mjs` covers rows ending on 10 November, n
 Verified in the browser: 10 CVEs, each heading linking to its CVE.org record (new tab, noopener).
 The line names the three rows with the version list linking to the radar. Searching
 "CVE-2026-114148" still finds one row. 375px: no overflow. No console errors.
+
+## 2026-10-27T04:14:32Z — night run: short addresses for every tool
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The last two runs were the patch list and a tool page, so this is site-wide.
+The site now has ten tools with addresses like `/cidr-tools` and `/base64-tools`, and a typed or
+remembered `/jwt` or `/radar` landed on the 404 page. Cloudflare Pages has a native answer, a
+`_redirects` file applied at the edge, so this is configuration, not code.
+
+- `public/_redirects`: `/json /jwt /time /url /cron /hash /sas /cidr /base64 /diff` go to their
+  tool pages, and `/radar` and `/patch` to the radar and patch list. **302, not 301**: a browser
+  caches a 301 forever, which would make a real page added at one of these addresses later
+  unreachable for anyone who had used the alias.
+- **Guarded, because the local preview ignores `_redirects`.** `check.mjs` fails on a malformed
+  rule, a target that is not a page, an alias that would hide a real page, a duplicate, or a
+  `*-tools` page with no alias, so the list cannot fall behind the Tools hub. Mutation-tested: a
+  wrong target, `/tips` (a real page) as an alias and a missing `/diff` were each reported.
+  `verify-live.mjs` requests every alias with redirects off and requires a 302 to the right
+  target, because Pages skips a rule it cannot parse without saying so. `test-verify.mjs` now
+  serves the aliases like Pages and has a broken-alias case.
+- **Tested on the real platform before production:** deployed to a Pages preview branch
+  (`redirects-check`; production untouched). `/jwt`, `/radar`, `/patch` and `/diff` answered 302 to
+  the right pages, `/tips` and `/jwt-tools` still answered 200, an unknown path still 404, and
+  `/_redirects` itself is not served (404). `verify-live.mjs` against the preview: 12 of 12 aliases
+  correct, live site OK.
+- Visible: the Tools hub lists the short addresses. AGENTS, README and todo updated; todo records
+  why news, archive, tips and changelog get no alias (already short) and how to test a change on
+  a preview branch. No page script or shared asset changed, so no token bump.

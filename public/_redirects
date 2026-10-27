@@ -1,0 +1,20 @@
+# Short addresses: mb.taveslabs.com/jwt instead of /jwt-tools. Typed and remembered addresses
+# used to land on the 404 page. Cloudflare Pages applies this file at the edge; the local
+# preview ignores it, which is why scripts/check.mjs validates it and verify-live tests it live.
+#
+# 302, not 301: a browser caches a 301 forever, so a real page added at one of these addresses
+# later would be unreachable for anyone who had used the alias. Every *-tools page needs an
+# alias here, every target must be a real page, and no alias may hide a real page; check.mjs
+# enforces all three.
+/json     /json-tools     302
+/jwt      /jwt-tools      302
+/time     /time-tools     302
+/url      /url-tools      302
+/cron     /cron-tools     302
+/hash     /hash-tools     302
+/sas      /sas-tools      302
+/cidr     /cidr-tools     302
+/base64   /base64-tools   302
+/diff     /diff-tools     302
+/radar    /releases       302
+/patch    /patches        302

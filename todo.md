@@ -355,3 +355,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   CVEs and code samples sit on the page), the page-coloured text on pressed pills and the
   "affects you" badge, and that the two copies of the dark palette are identical. Page-local
   colours (a tool's own `<style>`) are not covered; they all use these variables today.
+
+- **Short addresses (2026-10-27).** `public/_redirects` maps `/jwt`, `/json`, `/sas` and the rest
+  to their tool pages, plus `/radar` and `/patch`, all 302. A new tool page fails `npm run check`
+  until it gets an alias. The local preview ignores `_redirects`; test changes on a preview branch
+  (`--branch=<name>`) and run `node scripts/verify-live.mjs https://<name>.morning-brief-25w.pages.dev`.
+  Not added: aliases for news, archive, tips or changelog, whose addresses are already short.
