@@ -118,7 +118,13 @@ thought of itself. This list is a floor, not a ceiling.
   them; `prompts/morning.md` now asks for that. A story that says "a critical flaw" without
   its id will never appear.
 - There is no severity sort: the stories give CVSS inconsistently, and inventing an order
-  would be worse than ordering by date. If the morning run starts recording severity, use it.
+  would be worse than ordering by date. **Exploitation is recorded (2026-10-27):** a story's
+  optional `exploited` array names the CVEs its source reports attacked in the wild, and those
+  sort first with an Exploited badge. The night run that added it seeded three stories from
+  their own summaries; the morning run fills it from then on. Not done: an exploited badge on
+  the home page (the patch list is where triage happens, and the home page is short of room) and
+  reading exploitation from story text (negations like "no exploitation reported" make that a
+  badge nobody could trust).
 - An "N open" count on the home page would make it visible without a visit. It was left
   out because the home page controls are already the biggest cost on a phone.
 

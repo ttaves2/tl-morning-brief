@@ -58,12 +58,20 @@ made-up news is not. See the capability table in `AGENTS.md`.
      Azure retirement notices are the common exception — a breaking change that already
      took effect stays worth showing while people are still unknowingly broken by it.
    - Keep the shape exactly: `{ "updated": <ISO 8601 now>, "stories": [...] }`, each story
-     `{ category, title, url, source, summary, published }`.
+     `{ category, title, url, source, summary, published }`, plus `exploited` where it applies (below).
    - `summary` is 1–2 sentences, written for someone with coffee and five minutes:
      what happened and whether they need to act. No marketing voice, no hype.
    - **Name the CVE id** (`CVE-2026-12345`) in the title or summary whenever a story has one.
      The patch list is built by reading them from there; a story that says "a critical
      flaw" without its id never reaches it, and the reader cannot track whether they patched it.
+   - **Add `"exploited": ["CVE-…"]`** to a story when its source (the vendor, CISA's KEV
+     catalog, a national CERT) says that CVE is exploited in the wild. List only ids the story
+     names, and only the ones attacked: a story about two CVEs may have one exploited. Leave the
+     field out otherwise; "could be exploited", a public proof of concept or "attempts" do not
+     count. The patch list badges these and puts them first, so a wrong one sends the reader to
+     the wrong patch. When a later story reports exploitation of a CVE already in the brief,
+     the new story carries the field; there is no need to edit the old one. Keep the field when
+     a story moves to the archive.
    - `published` is `YYYY-MM-DD`. `url` must be `https` and must be a URL you actually
      saw in search results — never guess or construct one.
    - If a search result's claim looks shaky (aggregator pages, inconsistent dates),

@@ -16,6 +16,18 @@ const ordered = (list, label) => {
       errs.push(`${label}: ${list[i]} comes after ${list[i - 1]} in the file — entries must be appended in time order`);
 };
 
+// Optional `exploited`: the CVEs this story's source reports exploited in the wild. The patch
+// list badges and sorts them first, so every id must be one the story itself names: a typo
+// would otherwise flag nothing, silently, and the reader would trust the absence.
+const checkExploited = (s, at) => {
+  if (s.exploited === undefined) return;
+  const named = new Set(`${s.title} ${s.summary}`.match(/\bCVE-\d{4}-\d{4,}\b/g) ?? []);
+  if (!Array.isArray(s.exploited) || !s.exploited.length) return errs.push(`${at}: exploited must be a non-empty array of CVE ids, or left out`);
+  if (new Set(s.exploited).size !== s.exploited.length) errs.push(`${at}: exploited lists a CVE twice`);
+  for (const id of s.exploited)
+    if (!named.has(id)) errs.push(`${at}: exploited lists ${id}, which the title and summary do not name`);
+};
+
 // --- news.json -------------------------------------------------------------
 const CATS = ["security", "dotnet", "angular", "azure", "ai"];
 const news = load("news.json");
@@ -32,6 +44,7 @@ for (const [i, s] of (news.stories ?? []).entries()) {
   if (!isDate(s.published)) errs.push(`${at}: published must be a real YYYY-MM-DD`);
   if (seen.has(s.url)) errs.push(`${at}: duplicate url`);
   seen.add(s.url);
+  checkExploited(s, at);
 }
 for (const c of CATS)
   if (!news.stories?.some(s => s.category === c)) errs.push(`news: no stories in category "${c}"`);
@@ -137,6 +150,7 @@ for (const [i, s] of (archive.stories ?? []).entries()) {
   if (isDate(s.published) && isDate(s.retired) && s.retired < s.published)
     errs.push(`${at}: retired ${s.retired} is before it was published ${s.published}`);
   if (archived.has(s.url)) errs.push(`${at}: duplicate url in the archive`);
+  checkExploited(s, at);
   if (seen.has(s.url)) errs.push(`${at}: is still live in news.json — archiving moves a story, it does not copy it`);
   archived.add(s.url);
 }

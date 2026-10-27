@@ -3579,3 +3579,71 @@ page) and npm audit (no page read).
 asset changed, so the cache token is unchanged.
 
 **Deploy:** succeeded. `npm run verify` reported every file in sync, including `hardening.json` (19 items), and the live site OK. On the live site, `/harden` redirects to the page, which loads all 19 items with no console errors.
+
+## 2026-10-27T18:33:23Z — night run: exploited CVEs first on the patch list
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** exploited CVEs come first on the patch list. A story can now carry an optional
+`exploited` array: the CVEs its source reports attacked in the wild. The patch list gives those
+CVEs a red **Exploited** badge and sorts them above everything else, and the header counts them
+("10 open, 4 exploited · …").
+
+**Why:** the patch list answers "what have I not patched?", but it ordered everything by date.
+"What do I patch first?" mattered more, and the honest signal for it was sitting in the
+summaries as prose ("now on CISA's KEV list", "exploited in the wild"), where nothing could use
+it. A previous run left out a severity sort because CVSS is quoted inconsistently, and that
+still holds. Exploitation is a yes/no the sources state plainly, and it is the better signal
+anyway: an exploited 8.1 matters more today than an unexploited 10.0 (GitLab's is in the brief
+right now with "no in-the-wild exploitation").
+
+**Why not read it from the text:** negations. The brief says "No in-the-wild exploitation
+reported yet" and "No exploitation reported". A phrase matcher would flag those, or would need
+negation rules that a later wording breaks. A badge nobody can trust is worse than none, so the
+field is structured and the morning run fills it.
+
+**Content touched (deliberately limited):** the field was seeded on the three current stories
+whose own summaries already state exploitation, with no new claims:
+- CVE-2026-114625 (Arista, CISA KEV);
+- CVE-2026-76519 (Cisco, "exploited in the wild");
+- CVE-2026-109618 and CVE-2026-109619 (PHP2Shell, CISA KEV).
+
+The archived PHP2Shell story says "exploitation attempts", which the rules do not count, so it
+was left alone. Story text is unchanged. `news.json`'s `updated` was NOT moved: it drives the
+"refresh has stopped" warning, and moving it would make yesterday's news look fresh. So
+`npm run verify` cannot prove `news.json` landed; I checked the live file for the field by hand
+instead (below). From tomorrow the morning run owns the field: `prompts/morning.md` says when to
+set it (vendor, KEV or national CERT says exploited in the wild; not "could be", a PoC or
+"attempts"), to list only ids the story names, and to keep it on archive moves.
+
+**Safety:**
+- `patches.js` keeps the field on stored snapshots, so exploited open work keeps its place after
+  the story leaves both feeds.
+- Ids the story does not name are dropped, from the feed, localStorage and imported backups
+  alike, so a tampered value cannot flag some other CVE.
+- `check.mjs` validates news and archive: a non-empty array, no duplicates, every id named in
+  the title or summary.
+
+**Verified:**
+- `node scripts/test-patches.mjs` has new cases: sort order, a sibling CVE not flagged, an
+  unnamed id ignored, a string instead of an array, and the flag surviving a snapshot round trip
+  minus the unnamed id. Five mutations to the new code each fail it.
+- Four validator mutations (an unnamed id, a duplicate, an empty array, a string) each fail
+  `npm run check` with a specific message.
+- In the browser at 375px:
+  - four exploited CVEs come first with the badge;
+  - marking one patched moves it to Patched with its badge and drops the header to
+    "9 open, 3 exploited"; reopening restores it;
+  - no horizontal scroll and no console errors;
+  - the news page (21 stories, 11 CVE links, tip card) and the radar still render.
+- The heredoc-backslash trap from `todo.md` struck again: `\b` arrived in `check.mjs` as literal
+  backspace bytes. Found by reading the bytes; fixed through a file-written script.
+  `npm run check` passed throughout, because the regex still matched without word boundaries.
+
+**Cache token:** `patches.js` is shared JS, so every page moves from `20261027d` to `20261027e`.
+
+**Files:** `public/patches.js`, `public/patches.html`, `public/news.json` (field only),
+`scripts/check.mjs`, `scripts/test-patches.mjs`, `prompts/morning.md`, `AGENTS.md`, `todo.md`, and
+every page for the token.
+
+**Deploy:** succeeded, and `npm run verify` reported the live site OK. The live `news.json` carries the field on 3 stories (checked with curl, since its stamp did not move). On the live site, `/patch` lists the four exploited CVEs first with the badge, and the header reads "10 open, 4 exploited". No console errors.

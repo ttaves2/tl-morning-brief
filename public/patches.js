@@ -27,10 +27,21 @@ window.Patches = (() => {
     if (s.retired !== undefined && (!realDate(s.retired) || s.retired < s.published)) return null;
     const clean = {category:s.category, title:s.title, summary:s.summary, source:s.source, url:s.url, published:s.published};
     if (s.retired) clean.retired = s.retired;
+    const exploited = exploitedIn(s);
+    if (exploited.length) clean.exploited = exploited;
     return clean;
   }
 
-  // → [{ id, stories }], CVEs ordered by their newest story, newest first.
+  // `exploited` lists the CVEs a story's source says are exploited in the wild. Only ids the
+  // story itself names count, so a stray or hostile entry cannot flag some other CVE.
+  function exploitedIn(s) {
+    if (!Array.isArray(s.exploited)) return [];
+    const named = ids(s);
+    return [...new Set(s.exploited.filter(id => typeof id === "string" && named.includes(id)))];
+  }
+
+  // → [{ id, stories, exploited }]. Exploited CVEs first, since they are the ones to patch
+  // today; then by newest story, newest first.
   function collect(stories) {
     const by = new Map();
     for (const s of stories || []) {
@@ -40,8 +51,10 @@ window.Patches = (() => {
       }
     }
     return [...by]
-      .map(([id, list]) => ({ id, stories: list.sort((a, b) => b.published.localeCompare(a.published)) }))
-      .sort((a, b) => b.stories[0].published.localeCompare(a.stories[0].published)
+      .map(([id, list]) => ({ id, stories: list.sort((a, b) => b.published.localeCompare(a.published)),
+                              exploited: list.some(s => exploitedIn(s).includes(id)) }))
+      .sort((a, b) => b.exploited - a.exploited
+                   || b.stories[0].published.localeCompare(a.stories[0].published)
                    || b.id.localeCompare(a.id, undefined, { numeric: true }));
   }
 

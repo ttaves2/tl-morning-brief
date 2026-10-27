@@ -6,11 +6,11 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261027d">
-<script src="theme.js?v=20261027d"></script>
-<script src="stack.js?v=20261027d"></script>
-<script src="patches.js?v=20261027d"></script>
-<script src="patch-tuesday.js?v=20261027d"></script>
+<link rel="stylesheet" href="style.css?v=20261027e">
+<script src="theme.js?v=20261027e"></script>
+<script src="stack.js?v=20261027e"></script>
+<script src="patches.js?v=20261027e"></script>
+<script src="patch-tuesday.js?v=20261027e"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -20,6 +20,7 @@
 #patchload:empty{display:none}
 .cve.done{background:var(--bg)}
 .state{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--ok)}
+.exploited{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--sec)}
 .ptue{margin:14px 0 0;padding:8px 12px;background:var(--card);border:1px solid var(--line);
   border-left:3px solid var(--sec);border-radius:10px;font-size:.88rem}
 .ptue[hidden]{display:none}
@@ -73,7 +74,8 @@
   <p class="empty" id="empty" hidden></p>
   </main>
 
-  <footer>CVE ids come from story titles and summaries. Marks and snapshots stay in this browser only.
+  <footer>CVE ids come from story titles and summaries; Exploited means a story's source reports attacks in the wild.
+  Marks and snapshots stay in this browser only.
   Clearing site data removes them. Resolved history may be trimmed after 500 stories.</footer>
 </div>
 
@@ -94,7 +96,7 @@ function el(tag, props = {}, text) {
   return node;
 }
 
-function card({ id, stories }) {
+function card({ id, stories, exploited }) {
   const state = marks.get(id);
   const a = el("article", { className: `cve${state === "open" ? "" : " done"}` });
   a.dataset.cve = id;
@@ -104,6 +106,8 @@ function card({ id, stories }) {
     row.append(el("span", { className: `tag ${c}` }, LABEL[c] || c));
   const mine = Stack.hits(stories.map(s => `${s.title} ${s.summary}`).join(" "));
   if (mine.length) row.append(el("span", { className: "mine", title: `Matches your stack: ${mine.join(", ")}` }, "affects you"));
+  if (exploited) row.append(el("span", { className: "exploited",
+    title: "A story in the brief reports this CVE exploited in the wild. Listed first for that reason." }, "Exploited"));
   if (state !== "open") row.append(el("span", { className: "state" }, NAMES[state]));
   const heading = el("h2");
   const record = Patches.recordUrl(id);
@@ -136,7 +140,8 @@ function draw() {
   const matched = Patches.search(rows, patchquery.value);
   const count = (list, s) => list.filter(r => marks.get(r.id) === s).length;
   const n = { open: count(matched, "open"), patched: count(matched, "patched"), na: count(matched, "na"), all: matched.length };
-  stamp.textContent = `${count(rows, "open")} open · ${count(rows, "patched")} patched · ${count(rows, "na")} not affected`;
+  const hot = rows.filter(r => r.exploited && marks.get(r.id) === "open").length;
+  stamp.textContent = `${count(rows, "open")} open${hot ? `, ${hot} exploited` : ""} · ${count(rows, "patched")} patched · ${count(rows, "na")} not affected`;
   document.querySelectorAll("[data-show]").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.show === show));
     b.textContent = `${b.dataset.show === "all" ? "All" : NAMES[b.dataset.show]} (${n[b.dataset.show]})`;

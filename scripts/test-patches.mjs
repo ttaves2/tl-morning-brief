@@ -26,6 +26,19 @@ is(rows.map(r => r.id), ["CVE-2026-76519", "CVE-2026-111497", "CVE-2026-109619",
 is(rows.find(r => r.id === "CVE-2026-111497").stories.map(s => s.title),
    ["Node Brotli CVE-2026-111497", "Azure WAF rule"], "one CVE groups every story that mentions it");
 is(rows.find(r => r.id === "CVE-2026-76519").stories.length, 1, "a CVE named twice in one story counts once");
+// --- exploited first ---------------------------------------------------------------------
+const hot = collect([
+  story("2026-10-24", "New and quiet", "CVE-2026-50001 has no known exploitation."),
+  { ...story("2026-10-10", "Older but attacked", "CVE-2026-40001 and CVE-2026-40002."), exploited: ["CVE-2026-40002"] },
+  { ...story("2026-10-12", "Typo in the field", "CVE-2026-30001."), exploited: ["CVE-2026-39999", 7, null] },
+  story("2026-10-20", "Second story, same CVE", "CVE-2026-40002 again, no field here."),
+]);
+is(hot.map(r => [r.id, r.exploited]), [["CVE-2026-40002", true], ["CVE-2026-50001", false],
+   ["CVE-2026-30001", false], ["CVE-2026-40001", false]],
+   "exploited sorts first; the rest stay newest first; a sibling CVE in the same story is not flagged; an id the story does not name flags nothing");
+is(collect([{ ...story("2026-10-10", "Not an array", "CVE-2026-20001."), exploited: "CVE-2026-20001" }])[0].exploited,
+   false, "a string instead of an array flags nothing");
+
 is(collect([]), [], "no stories");
 is(collect(undefined), [], "missing stories");
 
@@ -85,6 +98,14 @@ is(open(storage).get('CVE-2026-99999'), 'patched', 'old mark format remains read
 is(cache.sync([{...original, summary:'Corrected current summary.'}]).stories[0].summary,
   'Corrected current summary.', 'current feed overrides stale snapshot of the same URL');
 is(cache.sync([original]).stories[0].localSnapshot, undefined, 'live stories lose the snapshot label');
+{
+  // The flag must survive the story leaving both feeds, or open exploited work would drop down the list.
+  const mem = new Map(), st = {getItem:k => mem.get(k) || null, setItem:(k,v) => mem.set(k,v)};
+  open(st).sync([{...original, exploited:['CVE-2026-99999', 'CVE-2026-11111']}]);
+  const kept = open(st).sync([]).stories[0];
+  is([kept.localSnapshot, kept.exploited], [true, ['CVE-2026-99999']], 'exploited survives as a snapshot, minus ids the story does not name');
+  is(collect([kept])[0].exploited, true, 'and still sorts and badges from the snapshot');
+}
 is(cache.sync([{...original,title:'Correction: issue withdrawn',summary:'No CVE applies.'}]).stories.length,
   0, 'current correction removing a CVE supersedes its cached version');
 
