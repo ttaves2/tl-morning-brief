@@ -3461,3 +3461,57 @@ yesterday. It is not a defect, and once browsers cache it, it is hard to undo.
 
 **Files:** `scripts/check.mjs`, `prompts/night.md`, `prompts/morning.md`, `todo.md`. No site
 code changed, so the cache token is unchanged.
+
+## 2026-10-27T14:06:42Z — night run: certificate decoder
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** a certificate decoder (`/cert`). Paste a PEM certificate, a whole chain, or one Base64
+DER blob. It shows subject, issuer, validity, SANs, key, signature algorithm, key usage, extended
+key usage, CA flag, serial, and SHA-1 and SHA-256 thumbprints. Findings come most serious first.
+
+**Why:** "when does this certificate expire, and is it the right one?" comes up every time a Front
+Door, App Gateway, APIM or Key Vault certificate is renewed. The usual answer is pasting it into a
+third-party website. The SHA-1 thumbprint is the value Azure shows and asks for. The checks are the
+mistakes that actually break a renewal:
+- expired, not yet valid, or expiring within 30 days;
+- SHA-1 or MD5 signature on anything but a self-signed root;
+- RSA under 2048 bits (Baseline Requirements 6.1.5);
+- no SAN on a leaf;
+- a chain pasted in the wrong order.
+
+It also tells the reader that public CA certificates now last at most 200 days, falling to 100 from
+15 March 2027 and 47 from 15 March 2029. I read those dates from the Baseline Requirements text
+itself (`cabforum/servercert` BR.md 6.3.2), not the news coverage. A leaf longer than its issue
+date's limit gets a note, since it is normal for a private CA.
+
+**Security:**
+- Any `PRIVATE KEY` block, alone or bundled with a certificate, is refused before anything is
+  read, with a message to treat a shared key as compromised.
+- Output is `textContent` only. Nothing is fetched; thumbprints use Web Crypto.
+- It decodes and does not validate: no signature check, revocation or trust store. Those need the
+  issuer and the network, and the page says so.
+
+**How:** a strict DER walker. It allows definite lengths only, rejects trailing bytes, reads
+UTCTime and GeneralizedTime per RFC 5280, and writes IPv6 SANs per RFC 5952. About 250 lines,
+with no ASN.1 library.
+
+**Verified:**
+- The test (`scripts/test-cert-tools.mjs`, gated) uses real certificates I generated with
+  OpenSSL 3.2 (keys discarded): an EC P-256 leaf with DNS, wildcard, IPv4 and IPv6 SANs; its
+  RSA-2048 root; a SHA-1, RSA-1024, SAN-less leaf with a high-bit serial; and a SHA-1 self-signed
+  root. Every expected value (subject, issuer, serial, dates, SANs, both thumbprints) is what
+  `openssl x509` printed.
+- Byte-patched copies cover a 1999 UTCTime, an IPv6 tie and trailing bytes.
+- Fuzzing: 20,000 randomly corrupted or truncated DER inputs. Every failure was a plain error
+  message, with no TypeError and no hang.
+- Mutations: 17 tried. The first pass let six through; I added tests for four. I simplified the
+  RSA bit count, since real keys fill their top byte. One is left untested: OID first-arc
+  decoding for `2.40` and above, which no certificate field this page reads uses.
+- In the browser at 375px: the example chain decodes with the thumbprint matching OpenSSL, no
+  horizontal scroll, no console errors, and the private key refused.
+
+**Files:** `public/cert-tools.html` and `public/cert-tools.js` (new) and
+`scripts/test-cert-tools.mjs` (new). Also changed: `public/tools.html` (hub card),
+`public/_redirects` (`/cert`), `package.json`, `AGENTS.md`, `README.md` and `todo.md`. No shared
+asset changed, so the cache token is unchanged.

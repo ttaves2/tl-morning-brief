@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate decoder — Morning Brief</title>
+<meta name="description" content="Decode a PEM certificate or chain in your browser: expiry, SANs, key, signature algorithm, chain order and the SHA-1 thumbprint Azure shows. Private keys are refused; nothing is sent.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027d">
+<script src="theme.js?v=20261027d"></script>
+<script src="cert-tools.js?v=20261027d"></script>
+<style>
+.cert-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.cert-input label{font-size:.9rem;font-weight:600}
+.cert-input textarea{width:100%;min-height:170px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:10px;font:inherit;font-size:.8rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.cert-input textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#certlist h2{font-size:1rem;margin:22px 0 0}
+#certlist dd{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Certificate decoder</h1><div class="sub">When does it expire, and what is it actually for?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a certificate (<code>-----BEGIN CERTIFICATE-----</code>), a whole chain, or one Base64
+    DER blob, for example from <code>openssl s_client -showcerts</code>, a Key Vault download or a <code>.cer</code>
+    file. It is read in this tab only: never sent or saved. A private key is refused without being read.</p>
+
+    <form id="certform">
+      <div class="cert-input"><label for="certinput">Certificate or chain</label>
+        <textarea id="certinput" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="-----BEGIN CERTIFICATE-----&#10;MIIC…&#10;-----END CERTIFICATE-----"></textarea></div>
+      <div class="bar">
+        <button class="pill" type="submit">Decode</button>
+        <button class="pill" type="button" data-example="-----BEGIN CERTIFICATE-----&#10;MIIC+DCCAeCgAwIBAgIUDh98QU4dOtPmRQU8Rt/nccrHsFowDQYJKoZIhvcNAQEL&#10;BQAwQDELMAkGA1UEBhMCVVMxFTATBgNVBAoMDENvbnRvc28gVGVzdDEaMBgGA1UE&#10;AwwRQ29udG9zbyBUZXN0IFJvb3QwHhcNMjYxMDI3MTQwMTM2WhcNMjcxMDI3MTQw&#10;MTM2WjAyMRkwFwYDVQQDDBBhcGkuY29udG9zby50ZXN0MRUwEwYDVQQKDAxDb250&#10;b3NvIFRlc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASRYw1QqrFmJ42vIjsq&#10;oHxDq4btH1VTmN2ShNVewDx+s3bO0PNnHIOd4axZ75xiY+Zw7Y8FwVW2Ql6nj72N&#10;20gCo4HCMIG/MEMGA1UdEQQ8MDqCEGFwaS5jb250b3NvLnRlc3SCDiouY29udG9z&#10;by50ZXN0hwQKAAAEhxAgAQ24AAAAAAAAAAAAAAABMB0GA1UdJQQWMBQGCCsGAQUF&#10;BwMBBggrBgEFBQcDAjAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIHgDAdBgNVHQ4E&#10;FgQUaQV88LjRl8pzYDxj0B+96E/3lkEwHwYDVR0jBBgwFoAUtS9Jz9Ys8kGYuC7B&#10;/KYIIo5dFHMwDQYJKoZIhvcNAQELBQADggEBACnYGFC9dBtO/zwzfAry8bY58a1c&#10;dO2ByWfuYMtlKaCUEFLxnJhquMpmgYy9qyrTck/eTNs6I2nNV0rAeptQJz14T+X9&#10;Ajc+vNwBbZsGB4nAbDC9j3opNJpmHzPwNQC34cqwnB0a54D9jm/TwiTZYYOv+tE4&#10;FN0IVW8ipNoHRM5D6YDSPHf8aUt81Fdfqf51MI5RVNp9qJuxdjZg4yYre2+h3zrl&#10;pwn5SybWwcL/GIfQRF8F5oL/Zpvv1nlbF+x969jZaM6I6MbbdGw5iPV0/RhPpF2G&#10;RZI8ahShS2u3xzCTOG8K3lDzImofK6fCYynRYDksYcDlCsXPnA3C0bqoAzw=&#10;-----END CERTIFICATE-----&#10;-----BEGIN CERTIFICATE-----&#10;MIIDcTCCAlmgAwIBAgIUB32r6VoXFIxTod8Ef3qfK0kzYQAwDQYJKoZIhvcNAQEL&#10;BQAwQDELMAkGA1UEBhMCVVMxFTATBgNVBAoMDENvbnRvc28gVGVzdDEaMBgGA1UE&#10;AwwRQ29udG9zbyBUZXN0IFJvb3QwHhcNMjYxMDI3MTQwMTM2WhcNMzYxMDI0MTQw&#10;MTM2WjBAMQswCQYDVQQGEwJVUzEVMBMGA1UECgwMQ29udG9zbyBUZXN0MRowGAYD&#10;VQQDDBFDb250b3NvIFRlc3QgUm9vdDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCC&#10;AQoCggEBAKsTWK2/1hIiVs74jGt+G844BUGsirClqWCpR46mD38yVQX4mmK/5wFf&#10;IrRZ1bo6AtZNoXdnwhdYllO45lCWZLBNIhBfrkV3hWDwIleQiF7BiuB/R6uCa0c6&#10;HwUO4uLJgycE0BZlItWjzAAcnA4PFxyKiY1Sfo00BWBRGS41k0vJschzB48N6t00&#10;LUxOQ7QkNlsDZmxOq39qA6Iz/W698LwDqF+j+93qA78GXoLI2eUg32sExNu6iJRd&#10;eaXsgWzSn4NyWRdEfet2iLXtNuYggzZT+4w1UX6W32WEPdZJwXy9U1teNF9l55gR&#10;6PY2rsIweAMM1DBt3APwUCMZImnjjmsCAwEAAaNjMGEwHQYDVR0OBBYEFLUvSc/W&#10;LPJBmLguwfymCCKOXRRzMB8GA1UdIwQYMBaAFLUvSc/WLPJBmLguwfymCCKOXRRz&#10;MA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUA&#10;A4IBAQCOJrEfuwSjjyIjuAu67RLmVTog6PZnpIKf4ecHbP2m1M8qIiwOvRnQmE/X&#10;TlNQ2zUOhHwsegCTAmCzNwZZBRO/oG2u8H6hmboEaxNE6Kuy6/dEw0/bWasWJ61p&#10;Is3aJEtPUMb8UOoeEcKxcTxNd8ZnWxfY1FT6y8nugaWum6JJuIfJC+ulT28dFSuh&#10;m2qCNvOydG2J++b3onIlG4b30B4qgvBDjTsF/K/Xb94yLblT9iDg5Pct21tnNrH+&#10;YRo9lumrW1gMTNuzl3ssE/H6Q6gdXxAQF8fE6MrhenQ2puwcixXFGicvqiTDUhzY&#10;+t1m1RVSCvZ7k7bvME3XWPFNJdY7&#10;-----END CERTIFICATE-----">Example chain</button>
+      </div>
+    </form>
+    <p class="tool-status" id="certresult" role="status">Paste a certificate, or try the example.</p>
+    <ul class="findings" id="certfindings"></ul>
+    <div id="certlist"></div>
+    <p class="tool-note">Decoding is not validation: the signature, revocation and whether a device trusts the root
+    are not checked, because that needs the issuer and the network. Thumbprints are of the exact bytes pasted.
+    The validity limits for public CAs are from the CA/Browser Forum Baseline Requirements, section 6.3.2.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("certinput"), result = document.getElementById("certresult");
+const findings = document.getElementById("certfindings"), list = document.getElementById("certlist");
+const LEVEL = { high: "Risk", warn: "Check", ok: "OK", info: "Note" };
+const ORDER = { high: 0, warn: 1, info: 2, ok: 3 };
+let run = 0;
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function clearOutput() { findings.replaceChildren(); list.replaceChildren(); }
+const stamp = t => new Date(t).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+
+async function decode() {
+  clearOutput();
+  const mine = ++run;
+  let certs;
+  try { certs = CertTools.read(input.value); }
+  catch (error) { report(error.message, true); return; }
+  const out = CertTools.check(certs);
+  for (const f of out.slice().sort((a, b) => ORDER[a.level] - ORDER[b.level])) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), f.text);
+    findings.append(li);
+  }
+  for (const [i, c] of certs.entries()) {
+    const prints = await CertTools.thumbprints(c.der);
+    if (mine !== run) return;                  // a newer decode started while hashing
+    const dl = el("dl"); dl.className = "fields";
+    const rows = [["Subject", c.subject], ["Issuer", c.issuer], ["Valid from", stamp(c.notBefore)], ["Valid until", stamp(c.notAfter)],
+      ["Names (SAN)", c.names.join(", ") || "none"], ["Key", c.key.label], ["Signature", c.signature.name],
+      ["Key usage", c.keyUsage.join(", ") || "not restricted"], ["Extended key usage", c.eku.join(", ") || "not restricted"],
+      ["Certificate authority", c.ca === true ? "yes" : "no"], ["Serial", c.serial],
+      ["SHA-1 thumbprint", prints.sha1], ["SHA-256 thumbprint", prints.sha256]];
+    for (const [k, v] of rows) dl.append(el("dt", k), el("dd", v));
+    list.append(el("h2", certs.length > 1 ? `#${i + 1} ${c.subject}` : c.subject), dl);
+  }
+  const n = level => out.filter(f => f.level === level).length;
+  const risks = n("high");
+  report(`${certs.length} certificate${certs.length === 1 ? "" : "s"} · ${risks} risk${risks === 1 ? "" : "s"} · ${n("warn")} to check`);
+}
+
+document.getElementById("certform").onsubmit = e => { e.preventDefault(); decode(); };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; decode(); });
+input.addEventListener("input", () => { run++; clearOutput(); report("Choose Decode to update."); });
+</script>
+</body>
+</html>

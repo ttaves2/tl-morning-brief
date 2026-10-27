@@ -18,5 +18,6 @@
 /diff     /diff-tools     302
 /headers  /header-tools   302
 /project  /project-tools  302
+/cert     /cert-tools     302
 /radar    /releases       302
 /patch    /patches        302

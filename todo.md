@@ -165,7 +165,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers and Project checker. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker and Certificate decoder. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for
@@ -394,3 +394,11 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   and pasting several files at once (one file at a time keeps the JSON detection honest).
   When the radar gains a retirement that a file can show (a package or a resource type), add
   a rule to `RETIRED` with its Learn source.
+
+- **Certificate decoder (2026-10-27).** `cert-tools.html` (`/cert`) decodes X.509 locally and refuses
+  private keys. Left out on purpose: signature/chain verification, revocation and trust-store checks
+  (need the issuer and the network), PFX/PKCS#12 input (password-protected and carries the private
+  key, which this page refuses by design), CSR decoding (a different structure; add it if asked) and
+  fetching a live site's certificate (needs a server). The example chain's leaf expires 2027-10-27;
+  after that the example shows an "expired" finding, which is still a fair demo. Regenerate it with
+  OpenSSL then if a cleaner example is wanted, and update `scripts/test-cert-tools.mjs` with it.
