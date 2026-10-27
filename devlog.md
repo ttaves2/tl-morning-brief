@@ -3167,3 +3167,35 @@ remembered `/jwt` or `/radar` landed on the 404 page. Cloudflare Pages has a nat
 - Visible: the Tools hub lists the short addresses. AGENTS, README and todo updated; todo records
   why news, archive, tips and changelog get no alias (already short) and how to test a change on
   a preview branch. No page script or shared asset changed, so no token bump.
+
+## 2026-10-27T04:16:46Z — code review: nothing broken in the last four runs
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three; the counter reached 4. Scope: everything since the last review (`d5c62ef`). Two
+runs are Codex's (archive copy-to-notes, the text comparison tool), reviewed by a different agent
+from the author, the preferred case. Two are mine from this batch (CVE record links with the Patch
+Tuesday join, and short addresses), so for those I looked for ways they could break.
+
+1. **Coverage drift: none.** `diff-tools.html/js` and its test are discovered and gated; every
+   file in `public/` and `scripts/` is in AGENTS.md; the new tool has a short address (the
+   check would have failed otherwise) and a hub card; the archive copy reuses the shared
+   `BriefCopy` module rather than a second copy.
+2. **Live behaviour: correct.** `npm run verify` passes, including all 12 short addresses (302 to
+   the right page) and the CSP. `/diff` and `/base64` redirect; `/diff-tools` and `/base64-tools`
+   answer 200 with the policy header.
+3. **Escaping: nothing to fix.** The diff page renders with `textContent` only; the archive note
+   goes through `BriefCopy.markdown`, whose `inline()` escaping keeps story text from becoming
+   live Markdown; CVE record links are built only from ids that pass the strict pattern. Colour
+   coverage is complete: no page hard-codes a colour in its own `<style>`, so the contrast test
+   sees every colour the site uses.
+4. **Logic read closely, no defects.** The comparison is a bounded LCS: at most 2,000 lines gives a
+   4M-entry `Uint16Array` (8 MB), and lengths cannot exceed 2,000, so 16 bits never overflow; a
+   difference only in the final newline is reported explicitly rather than as "identical". The
+   archive copy guards against a late clipboard result overwriting a newer view with a revision
+   counter, the same pattern the SHA-256 tool uses. `endingOn` matches exact dates only (`<=`
+   fails its test), and the alias guard rejects aliases that would hide real pages.
+5. **Deletion: nothing.**
+
+The news is 21 hours old (refreshed 2026-10-26T07:13Z); the stale-brief banner appears at about
+13:13 UTC today if no morning run happens. No code changed in this run.

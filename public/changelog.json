@@ -504,6 +504,13 @@
       "summary": "Every tool now has a short address to type or bookmark, such as mb.taveslabs.com/jwt or /sas, and /radar and /patch go to the radar and the patch list.",
       "model": "claude-opus-5-5",
       "agent": "Claude Code"
+    },
+    {
+      "at": "2026-10-27T04:16:46Z",
+      "title": "Code review",
+      "summary": "A review of the last four changes, including the text compare tool, archive notes and short addresses, found nothing broken.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code"
     }
   ]
 }
