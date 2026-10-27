@@ -3085,3 +3085,17 @@ Changed archive.html, brief-copy.js, the archive test, README and todo. All HTML
 Verification: npm run check passed. The actual archive script harness checks stack-filtered output, date labels, displayed order, clipboard denial, empty views and a delayed failure after filtering. Browser checks confirmed four-story and filtered one-story copying, both themes at 375px without horizontal overflow, and the home category/search/read/theme controls plus all six main links. Console remained clean.
 
 Deployment: logged before deploying; production deployment and byte/stamp verification are completed before this run's commit.
+
+---
+
+## 2026-10-27T03:53:30Z — night run: compare text snippets locally
+
+*gpt-6-astra (Codex)*
+
+Added Text compare to the Tools hub for checking configuration snippets and logs without sending them to a paste service. Before/After editors, Compare, Swap sides, Load example and Clear produce a unified line table with both line numbers and explicit Added/Removed labels. Spaces, tabs and case matter. Final-newline changes are reported separately; CR/CRLF normalize to LF, so this is explicitly not a file-byte comparison. Input edits remove stale results immediately. Inputs are never persisted or submitted.
+
+The bounded longest-common-subsequence algorithm accepts at most 2,000 lines and 100,000 characters per side, using at most about 8 MB for its matrix. Oversized input gets an error without truncation. Text renders through textContent, including markup-looking input. New diff-tools.html/js and test-diff-tools.mjs; updated the Tools hub, package check gate, AGENTS, README and todo. No new content schema or morning data changes. No shared asset changed; tokens stay 20261027a.
+
+Tests reconstruct both inputs and compare the edit count to an independent brute-force oracle for all 1,600 pairs of sequences up to three lines (including duplicate and blank lines). Also checked empty text, Unicode, whitespace/case, terminal newline, maximum sizes and errors. The actual page-script harness checks swap, stale-result invalidation, inert markup, size errors and clearing. npm run check passed. Browser checks covered the example, swap, final newline, edits and literal HTML-looking text, then desktop and 375px light/dark. The first phone inspection caught crowded headings; corrected widths and rechecked. A 1,000-character line wraps without widening the page. Home categories/search/read/theme and all six main links pass; console clean.
+
+Deployment fba00cc2 succeeded after the full check gate. Live verification matches all 45 code files and six content stamps (70 changelog entries), the real 404 and CSP. The production example shows two added, one removed and two unchanged lines, with a clean console. Saved a live screenshot before committing.

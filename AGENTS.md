@@ -47,6 +47,8 @@ fair game, as long as it stays static.
     public/cidr-tools.js  exact unsigned IPv4 arithmetic and strict decimal parsing
     public/base64-tools.html local UTF-8 Base64/Base64url text encoder and decoder
     public/base64-tools.js strict alphabet, padding and Unicode handling
+    public/diff-tools.html local line comparison for snippets, with additions/removals and line numbers
+    public/diff-tools.js  bounded line matching and explicit final-newline differences
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher (localStorage, no network)

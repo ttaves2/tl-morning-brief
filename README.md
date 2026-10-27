@@ -32,6 +32,9 @@ the Tools navigation entry. `public/cidr-tools.html` calculates IPv4 CIDR ranges
 address membership. Tool pages use one All tools link back to the hub so their navigation
 stays compact on a phone. `public/base64-tools.html` encodes and decodes UTF-8 text as
 Base64 or Base64url, with explicit padding and whitespace rules and no stored inputs.
+`public/diff-tools.html` compares two snippets line by line, showing additions, removals,
+line numbers and final-newline differences. It normalizes line endings to LF and keeps
+spaces and case significant, with a 2,000-line/100,000-character limit per input.
 
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)

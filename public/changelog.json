@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-27T03:46:54Z",
+  "updated": "2026-10-27T03:53:30Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -481,6 +481,13 @@
       "at": "2026-10-27T03:46:54Z",
       "title": "Copy an archive view",
       "summary": "Copy the archived stories on screen into a note with source links, publication and retirement dates, and your stack matches.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-27T03:53:30Z",
+      "title": "Compare two text snippets",
+      "summary": "Text compare shows added, removed and unchanged lines with line numbers and final-newline changes. Paste snippets locally; nothing is uploaded or saved.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

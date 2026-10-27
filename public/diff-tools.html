@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text compare — Morning Brief</title>
+<meta name="description" content="Compare two text snippets locally, with line numbers and explicit additions and removals. Nothing is uploaded or saved.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027a">
+<script src="theme.js?v=20261027a"></script>
+<script src="diff-tools.js?v=20261027a"></script>
+<style>
+.editor textarea{min-height:180px;tab-size:4}
+.diff-scroll{max-height:540px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.diff-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.diff-table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.8rem}
+.diff-table caption{text-align:left;padding:12px;font-weight:600}
+.diff-table th{text-align:left;color:var(--muted);border-bottom:1px solid var(--line)}
+.diff-table th,.diff-table td{padding:6px;vertical-align:top}
+.diff-table .line-number{width:4.5em;text-align:right;color:var(--muted)}
+.diff-table .change-kind{width:6em}
+.diff-text{white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;tab-size:4}
+.diff-table tr[data-kind="same"]{color:var(--muted)}
+.diff-table tr[data-kind="added"] .change-kind{color:var(--accent);font-weight:700}
+.diff-table tr[data-kind="removed"] .change-kind{color:var(--sec);font-weight:700}
+.diff-table tr[data-kind]:not([data-kind="same"]){outline:1px solid var(--line);outline-offset:-1px}
+@media(max-width:500px){.diff-table{font-size:.78rem}.diff-table th,.diff-table td{padding:5px 3px}.diff-table .line-number{width:4.4em}.diff-table .change-kind{width:6.5em}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Text compare</h1><div class="sub">Find what changed between two snippets.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Nothing is uploaded or saved. Compare configuration snippets, logs or plain text: up to 2,000 lines and 100,000 characters per side.</p>
+    <div class="editors">
+      <div class="editor"><label for="diffbefore">Before</label><textarea id="diffbefore" spellcheck="false" autocomplete="off" placeholder="Paste the original text"></textarea></div>
+      <div class="editor"><label for="diffafter">After</label><textarea id="diffafter" spellcheck="false" autocomplete="off" placeholder="Paste the changed text"></textarea></div>
+    </div>
+    <div class="bar"><button class="pill" id="diffcompare">Compare</button><button class="pill" id="diffswap">Swap sides</button><button class="pill" id="diffexample">Load example</button><button class="pill" id="diffclear">Clear</button></div>
+    <p class="tool-status" id="diffstatus" role="status">Paste text on either side, then compare.</p>
+    <p class="tool-note" id="diffending" hidden></p>
+    <div class="diff-scroll" id="diffresult" tabindex="0" role="region" aria-label="Line comparison" hidden>
+      <table class="diff-table"><caption>Line comparison</caption><thead><tr><th class="line-number" scope="col">Before</th><th class="line-number" scope="col">After</th><th class="change-kind" scope="col">Change</th><th scope="col">Text</th></tr></thead><tbody id="diffrows"></tbody></table>
+    </div>
+    <p class="tool-note">Spaces, tabs and letter case matter. Line endings are normalized to LF; this is a text comparison, not a byte comparison. Final-newline changes are reported separately. A changed line counts as one removal and one addition.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const beforeInput=document.getElementById('diffbefore'),afterInput=document.getElementById('diffafter');
+const diffStatus=document.getElementById('diffstatus'),diffEnding=document.getElementById('diffending');
+const diffResult=document.getElementById('diffresult'),diffRows=document.getElementById('diffrows');
+function invalidate(){
+  diffRows.replaceChildren();diffResult.hidden=true;diffEnding.hidden=true;
+  diffStatus.dataset.error='false';diffStatus.textContent='Text changed. Compare again to update the result.';
+}
+function runComparison(){
+  invalidate();
+  try{
+    const result=DiffTools.compare(beforeInput.value,afterInput.value);
+    const unchanged=result.rows.length-result.added-result.removed;
+    diffStatus.textContent=result.identical?'Texts are identical.':`${result.added} added · ${result.removed} removed · ${unchanged} unchanged ${unchanged===1?'line':'lines'}.`;
+    if(result.beforeNewline!==result.afterNewline) diffStatus.textContent+=' Final newline '+(result.afterNewline?'added.':'removed.');
+    diffEnding.textContent=`Final newline — before: ${result.beforeNewline?'yes':'no'}; after: ${result.afterNewline?'yes':'no'}.`;
+    diffEnding.hidden=false;
+    const nodes=result.rows.map(row=>{
+      const tr=document.createElement('tr');tr.dataset.kind=row.kind;
+      for(const [value,className] of [[row.before??'','line-number'],[row.after??'','line-number'],
+        [row.kind==='added'?'+ Added':row.kind==='removed'?'− Removed':'Same','change-kind'],[row.text,'diff-text']]){
+        const td=document.createElement('td');td.className=className;td.textContent=String(value);tr.append(td);
+      }
+      return tr;
+    });
+    diffRows.replaceChildren(...nodes);diffResult.hidden=!nodes.length;
+  }catch(error){diffStatus.dataset.error='true';diffStatus.textContent=error.message;}
+}
+document.getElementById('diffcompare').onclick=runComparison;
+beforeInput.addEventListener('input',invalidate);afterInput.addEventListener('input',invalidate);
+document.getElementById('diffswap').onclick=()=>{[beforeInput.value,afterInput.value]=[afterInput.value,beforeInput.value];runComparison();};
+document.getElementById('diffexample').onclick=()=>{
+  beforeInput.value='service: orders\nretries: 3\ntimeout: 10\n';
+  afterInput.value='service: orders\nretries: 5\ntimeout: 10\ntracing: enabled\n';
+  runComparison();
+};
+document.getElementById('diffclear').onclick=()=>{
+  beforeInput.value='';afterInput.value='';invalidate();diffStatus.textContent='Cleared.';beforeInput.focus();
+};
+</script>
+</body>
+</html>
