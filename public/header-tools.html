@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security headers — Morning Brief</title>
+<meta name="description" content="Paste HTTP response headers and check them against OWASP: HSTS, CSP, framing, nosniff, cookies, CORS and headers that reveal your stack. Runs in your browser; nothing is fetched or sent.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027c">
+<script src="theme.js?v=20261027c"></script>
+<script src="header-tools.js?v=20261027c"></script>
+<style>
+.hdr-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.hdr-input label{font-size:.9rem;font-weight:600}
+.hdr-input textarea{width:100%;min-height:150px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:10px;font:inherit;font-size:.85rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.hdr-input textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Security headers</h1><div class="sub">What your response headers do, and what they leave open.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste response headers, for example from <code>curl -sI https://your.app/</code> or your browser's
+    network panel. They are read in this tab only: nothing is fetched, sent or saved, so it works on internal APIs and
+    staging slots too. Cookie values and Authorization are never shown back.</p>
+
+    <form id="hdrform">
+      <div class="hdr-input"><label for="hdrinput">Response headers</label>
+        <textarea id="hdrinput" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="HTTP/2 200&#10;content-type: text/html&#10;strict-transport-security: max-age=63072000"></textarea></div>
+      <div class="bar">
+        <button class="pill" type="submit">Check</button>
+        <button class="pill" type="button" data-example="HTTP/1.1 200 OK&#10;Content-Type: text/html; charset=utf-8&#10;Server: Microsoft-IIS/10.0&#10;X-Powered-By: ASP.NET&#10;X-AspNet-Version: 4.0.30319&#10;X-XSS-Protection: 1; mode=block&#10;Set-Cookie: ASP.NET_SessionId=REDACTED; path=/&#10;Access-Control-Allow-Origin: *&#10;Access-Control-Allow-Credentials: true">Leaky ASP.NET site</button>
+        <button class="pill" type="button" data-example="HTTP/2 200&#10;content-type: text/html; charset=utf-8&#10;strict-transport-security: max-age=63072000; includeSubDomains&#10;content-security-policy: default-src 'self'; script-src 'self' 'nonce-REDACTED'; frame-ancestors 'none'&#10;x-content-type-options: nosniff&#10;referrer-policy: strict-origin-when-cross-origin&#10;set-cookie: __Host-session=REDACTED; Path=/; Secure; HttpOnly; SameSite=Strict&#10;permissions-policy: geolocation=(), camera=(), microphone=()&#10;cross-origin-opener-policy: same-origin&#10;cross-origin-resource-policy: same-site">Hardened response</button>
+      </div>
+    </form>
+    <p class="tool-status" id="hdrresult" role="status">Paste headers, or try an example.</p>
+    <ul class="findings" id="hdrfindings"></ul>
+    <dl class="fields" id="hdrlist"></dl>
+    <p class="tool-note">Recommendations come from OWASP's HTTP Headers and Session Management cheat sheets, and the CORS
+    rules from MDN. Headers describe one response: check the pages and API routes that matter, since gateways such as Front
+    Door and API Management can add or strip headers per route.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("hdrinput"), result = document.getElementById("hdrresult");
+const findings = document.getElementById("hdrfindings"), list = document.getElementById("hdrlist");
+const LEVEL = { high: "Risk", warn: "Check", ok: "OK", info: "Note" };
+const ORDER = { high: 0, warn: 1, info: 2, ok: 3 };
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function clearOutput() { findings.replaceChildren(); list.replaceChildren(); }
+
+function run() {
+  clearOutput();
+  let parsed;
+  try { parsed = HeaderTools.parse(input.value); }
+  catch (error) { report(error.message, true); return; }
+  const out = HeaderTools.check(parsed);
+  // Most serious first: a reviewer should not have to scroll to find the risk.
+  for (const f of out.slice().sort((a, b) => ORDER[a.level] - ORDER[b.level])) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `${f.header}: ${f.text}`);
+    findings.append(li);
+  }
+  for (const [name, value] of HeaderTools.display(parsed)) list.append(el("dt", name), el("dd", value));
+  const n = level => out.filter(f => f.level === level).length;
+  const risks = n("high");
+  report(`${parsed.headers.size} header${parsed.headers.size === 1 ? "" : "s"}${parsed.status ? ` · ${parsed.status}` : ""} · ${risks} risk${risks === 1 ? "" : "s"} · ${n("warn")} to check · ${n("ok")} OK` +
+    (parsed.skipped ? ` · ${parsed.skipped} line${parsed.skipped === 1 ? "" : "s"} skipped (not Name: value)` : ""));
+}
+
+document.getElementById("hdrform").onsubmit = e => { e.preventDefault(); run(); };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; run(); });
+input.addEventListener("input", () => { clearOutput(); report("Choose Check to update."); });
+</script>
+</body>
+</html>

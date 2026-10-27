@@ -368,3 +368,11 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   carried over unchanged is not re-announced. Not done: a feed for the archive, the changelog or
   tips (one feed of the brief is what a reader subscribes to), and full article content (the
   summary is what the brief adds; the link goes to the source).
+
+- **Security headers checker (2026-10-27).** Rules are OWASP's HTTP Headers and Session Management
+  cheat sheets plus MDN's CORS page; each finding says which. It never fetches a URL (that would
+  need a server, and would leak internal hostnames to one), and never echoes cookie values or
+  Authorization. Left out: grading the whole response with a score (a letter grade invites
+  gaming one header and ignoring the finding that matters), and a full CSP parser (it flags
+  the script-source weaknesses that defeat a CSP; the rest is in OWASP's CSP cheat sheet). The
+  `.findings` / `.fields` styles moved to `style.css` when this second tool needed them.

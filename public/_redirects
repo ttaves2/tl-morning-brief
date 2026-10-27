@@ -16,5 +16,6 @@
 /cidr     /cidr-tools     302
 /base64   /base64-tools   302
 /diff     /diff-tools     302
+/headers  /header-tools   302
 /radar    /releases       302
 /patch    /patches        302

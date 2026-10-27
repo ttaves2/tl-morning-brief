@@ -3238,3 +3238,42 @@ the CSP. The browser's `DOMParser` parsed it with no error as an Atom `feed` wit
 escaped text decoded correctly, and the home page showed the discovery link and footer link with no
 console errors. Not done: an external feed validator (that would mean sending the feed to a third
 party); the required Atom elements were checked by hand. No shared CSS/JS changed, so no token bump.
+
+## 2026-10-27T04:31:38Z — night run: security headers checker
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The last two runs were the Atom feed and the short addresses, so this is a
+bigger feature in a different area: a tool for the security side of the owner's work. You paste
+the response headers of a site or API (`curl -sI`, or the browser's network panel), and it says
+what they do and what they leave open, most serious first. That covers anything behind Front Door
+or API Management, where headers are added or stripped per route.
+
+- **Every rule is sourced, read before writing:** OWASP's HTTP Headers cheat sheet (HSTS
+  `max-age=63072000; includeSubDomains`, `nosniff`, `X-Frame-Options: DENY` or preferably CSP
+  `frame-ancestors`, `Referrer-Policy: strict-origin-when-cross-origin`, X-XSS-Protection unset or
+  `0`, and remove `Server` versions, `X-Powered-By`, `X-AspNet-Version` and `X-AspNetMvc-Version`,
+  with the web.config and Global.asax fixes OWASP gives), OWASP's Session Management cheat sheet
+  (Secure, HttpOnly, `SameSite=Strict` or `Lax`, never `SameSite=None` without Secure, the `__Host-`
+  rules, leave `Domain` unset), and MDN on CORS (`*` with credentials is an error, never `null`,
+  `Vary: Origin` for a specific origin). Each finding names its source.
+- CSP checks are deliberately limited to what defeats a policy: `'unsafe-inline'` without a nonce or
+  hash (browsers ignore it when one is present, and the test pins that), `'unsafe-eval'`, any-host
+  script sources, no script restriction at all, and report-only that blocks nothing.
+- **Nothing is fetched**, so it works on internal APIs and staging slots and leaks no hostnames;
+  the CSP would block a fetch anyway. Cookie values and Authorization are never shown back, in
+  findings or in the header list.
+- `public/header-tools.js` + `header-tools.html`, `textContent` only. `scripts/test-header-tools.mjs`
+  (gated) uses a realistic leaky IIS/ASP.NET response and a hardened one (no warnings), then each
+  rule's edges, line folding, skipped lines and secret hiding. It passed first time, so two
+  mutations: dropping the nonce exception, and echoing the raw cookie. Both failed the test.
+- The findings and label/value styles were page-local in the SAS explainer; this second tool
+  needed them, so they moved to `style.css` as `.findings` and `.fields` (with an "ok" level),
+  per the extract-on-second-use rule. Every page moved from `20261027b` to `20261027c`. Short address
+  `/headers`, a hub card, AGENTS, README and todo.
+
+Verified in the browser: "Leaky ASP.NET site" gives 1 risk (CORS) and 9 to check, with the cookie
+value hidden as `ASP.NET_SessionId=… (value hidden)`. "Hardened response" gives 0 risks, 0 to
+check and 5 OK. Fixed "1 risks" to "1 risk". At 375px there is no overflow. **Regression check of
+the refactor:** the SAS explainer renders as before (risk border, rounded cards, monospace values,
+one column on a phone). No console errors.
