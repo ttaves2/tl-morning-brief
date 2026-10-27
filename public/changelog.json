@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T17:34:07Z",
+  "updated": "2026-10-27T03:40:51Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -467,6 +467,13 @@
       "at": "2026-10-26T17:34:07Z",
       "title": "Search the changelog",
       "summary": "Find changes by title, summary, model or agent, or show only entries new since your last visit. Combine filters and reset to the full history.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-27T03:40:51Z",
+      "title": "Decoded text copies faithfully",
+      "summary": "Fixed Base64 copying that changed CR and CRLF line endings to LF. Reviewed recent features, deployment coverage and security headers.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

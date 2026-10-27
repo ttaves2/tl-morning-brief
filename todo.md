@@ -44,7 +44,7 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to link checking
 
-- `npm run links` covers `news.json`, `releases.json` and `archive.json`. If a new content file
+- `npm run links` covers `news.json`, `releases.json`, `archive.json` and `tips.json`. If a new content file
   carries URLs, add it to the collector in `scripts/check-links.mjs`.
 - "Unverified" is honest but unactionable at scale. If the same domain is unverified on
   every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
@@ -140,6 +140,8 @@ thought of itself. This list is a floor, not a ceiling.
 - Base64 text supports standard padded Base64 and padded/unpadded Base64url, with strict
   UTF-8 and canonical padding bits. Optional whitespace removal is explicit. Binary files
   and data URLs are deferred: this is a text tool, not a file converter. Inputs are not saved.
+- Base64 Copy output preserves decoded CR/CRLF from the original result. The textarea
+  preview normalizes these to LF; the manual-copy fallback now explicitly explains that.
 - **Signature verification was deliberately left out of the JWT decoder.** HS256 would
   need the shared secret pasted into a web page, which is exactly the habit the page exists
   to break; RS256 against the issuer's JWKS needs a network fetch to a third party, and

@@ -3030,3 +3030,44 @@ theme and every main nav link pass with no console errors. Full npm run check ga
 Deployment 8268dde9 succeeded after npm run check. Live verify passes for all 43 code
 files, six content stamps (67 changelog entries), the real 404 and CSP. Production search
 returns the expected single Base64 entry with no console errors. Saved a live screenshot.
+
+---
+
+## 2026-10-27T03:40:51Z — code review: preserve decoded line endings when copying Base64 text
+
+*gpt-6-astra (Codex)*
+
+Run 1 of three requested runs, starting clean at f8ab81d. Counter four triggered review
+of everything since 5ceaccb: timeline, read-status persistence, Base64, changelog filters,
+and the intervening morning content refresh. Read instructions, backlog and recent logs.
+Shell/npm, browser, live network and cached Wrangler OAuth work. Runtime reports gpt-6-astra.
+
+Coverage: code discovery, cache tokens, CSP/form guards and test gating include all new
+files. The link collector and live verifier cover all six content files as appropriate.
+The verifier's fixture suite passes complete deploy, stale JS, soft 404 and missing CSP.
+Live: starting verify matched 43 code files and six stamps. Direct requests for Base64
+page/script and news return 200/no-cache/nosniff/CSP; a deep missing URL returns 404,
+no-store/nosniff/CSP. No policy was loosened.
+
+Concrete defect: decoding YQ0KYg1j yields a CRLF and a standalone CR. The pure decoder
+returned these correctly, but assigning the text to a textarea normalized them to LF,
+and Copy output read that normalized value. Browser clipboard character codes before:
+97,10,98,10,99; after: 97,13,10,98,13,99. Copy now uses the original result, cleared with
+every invalidation. The manual-selection fallback explicitly warns about its LF conversion.
+Extended the existing gated test with the real page script and a normalizing textarea
+fixture, checking exact copying, fallback wording and stale-copy prevention.
+
+Escaping: timeline values and changelog fields remain escaped, arithmetic style values
+are numeric, and Base64 output uses textarea values. Read-status state changes only after
+successful writes. No other concrete defects found. Docs match the implemented features;
+corrected the stale todo statement omitting tips.json from link coverage. No deletion
+was justified. No shared assets or morning content changed, so no token bump.
+
+Browser regression: all home categories/search/read/theme and six nav routes pass;
+timeline shows 14 rows and Next 60 days gives five. Tested Base64 and timeline at 375px
+with light/dark themes, no overflow or console errors. Original clipboard line endings
+are now observed in the browser, not merely inferred from unit tests. Full check gates deploy.
+
+Deployed as db7f1e92 after npm run check passed. Live verify matches 43 code files, six
+content stamps (68 changelog entries), the real 404 and CSP. The live clipboard returns
+the exact CR/CRLF test string and reports no console errors.
