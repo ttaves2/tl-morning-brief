@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T07:13:25Z",
+  "updated": "2026-10-27T07:53:33Z",
   "stories": [
     {
       "category": "security",
@@ -16,14 +16,6 @@
       "source": "Canadian Centre for Cyber Security",
       "published": "2026-10-14",
       "summary": "CVE-2026-76519 (CVSS 9.8) is exploited in the wild when File Reputation is enabled. Update Content Scanner Tools to 25.3.0.5525 or later; it needs no AsyncOS upgrade or reboot."
-    },
-    {
-      "category": "security",
-      "title": "PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix",
-      "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities",
-      "source": "Qualys",
-      "published": "2026-10-20",
-      "summary": "CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch."
     },
     {
       "category": "security",
@@ -144,6 +136,38 @@
       "source": "arXiv preprint (Sohail et al.)",
       "published": "2026-10-23",
       "summary": "When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged."
+    },
+    {
+      "category": "security",
+      "title": "PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA",
+      "summary": "The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.",
+      "published": "2026-10-26"
+    },
+    {
+      "category": "azure",
+      "title": "Front Door Premium WAF can match custom rules on Azure service tags (GA)",
+      "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/service-tag-match-condition",
+      "source": "Microsoft Learn",
+      "summary": "Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.",
+      "published": "2026-10-20"
+    },
+    {
+      "category": "ai",
+      "title": "MCP C# SDK 2.0 makes HTTP servers stateless by default",
+      "url": "https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless",
+      "source": "InfoQ",
+      "summary": "It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.",
+      "published": "2026-10-26"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry: Routines and Tool Search reach GA",
+      "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.",
+      "published": "2026-10-15"
     }
   ]
 }

@@ -3308,3 +3308,39 @@ Verified in the browser: the news shows 11 CVE links in the accent colour. Click
 story unread; clicking the title still marks it read (state restored). `patches.html?q=CVE-2026-114625`
 opens showing just that CVE on All ("Showing 1 of 10"), and marking it patched keeps it on screen
 (test mark reopened, marks restored). A plain visit shows all 10 on Open. No console errors.
+
+
+## 2026-10-27T07:54:53Z — morning run: news refresh, PHP2Shell now exploited
+
+*claude-opus-5-5 (Claude Code)*
+
+21 stories: security 6, dotnet 3, angular 3, azure 4, ai 5. `npm run check` passes; `npm run links`
+checked 31 links (30 ok, 1 unverified: Redmond Magazine's 403 on an archived story, bot-blocking)
+and 26 dates (11 match, 3 within a day, 12 not stated, 0 wrong).
+
+**New (4)**
+- Security: CISA added the two PHP2Shell flaws (CVE-2026-109618, CVE-2026-109619) to KEV on
+  26 October, so exploitation is now confirmed. This replaces the Qualys write-up of the same flaws.
+- Azure: Front Door Premium WAF service tag match condition is GA (Azure Updates AZ577156,
+  20 October). Linked the Microsoft Learn page rather than the Azure Updates mirror I found it on.
+- AI: MCP C# SDK 2.0 (InfoQ, 26 October): stateless HTTP by default, stricter OAuth, Tasks moved
+  to their own package. Primary-source details match the SDK's 2026-07-28 spec revision.
+- AI: Foundry's September roundup (published 15 October): Routines and Tool Search are GA.
+
+**Retired**
+- Archived (displaced): "PHP2Shell: public exploits are out for two critical PHP RCEs" (Qualys),
+  superseded by the KEV story. No archived story was old enough to prune.
+
+**Considered and left out:** .NET 11 RC2 (I re-added it, `npm run check` caught that it was
+already archived, and yesterday's run retired it because RC3 shipped on 25 October; the download
+page confirms RC3, but it rides on the out-of-band Brotli release the .NET story already covers);
+FortiMail CVE-2026-104286 (1 October, past 14 days); Brotli in Python packages (Aikido; the
+scanner gap it described has closed, and the flaw already has three stories); vendor MCP server
+press releases. Angular again had no angular.dev post; GitHub shows only 22.2.3 and 20.3.34
+(14 October, prototype-pollution and XSRF hardening, not labelled security fixes), so its three
+stories carry over.
+
+**Tip:** azure, "Front Door WAF allow rules: match on SocketAddr, not RemoteAddr", every name
+checked against the Microsoft Learn service tag page.
+
+**Radar:** not refreshed; the last refresh was yesterday.

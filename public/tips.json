@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T00:12:31Z",
+  "updated": "2026-10-27T07:53:33Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -8,6 +8,15 @@
       "body": "Code that reads DateTime.UtcNow directly can only be tested at the moment it runs. Since .NET 8, TimeProvider is built in: take one in the constructor and pass TimeProvider.System in production. In tests, FakeTimeProvider from the Microsoft.Extensions.TimeProvider.Testing package sets and advances the clock. Task.Delay and CancellationTokenSource accept a TimeProvider too.",
       "code": "public sealed class Token(DateTimeOffset expires, TimeProvider time)\n{\n    public bool IsExpired => time.GetUtcNow() >= expires;\n}\n\n// In a test\nvar clock = new FakeTimeProvider(DateTimeOffset.Parse(\"2026-10-26T08:00:00Z\"));\nvar token = new Token(clock.GetUtcNow().AddMinutes(30), clock);\nclock.Advance(TimeSpan.FromMinutes(31));\nAssert.True(token.IsExpired);",
       "url": "https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-10-27",
+      "category": "azure",
+      "title": "Front Door WAF allow rules: match on SocketAddr, not RemoteAddr",
+      "body": "In Azure Front Door WAF custom rules, RemoteAddr is the original client address taken from X-Forwarded-For, which any caller can set. SocketAddr is the address that actually opened the connection to Front Door. Use SocketAddr for anything that allows traffic, give allow rules a low priority number, and remember an Allow action skips the Default Rule Set and bot protection for that request.",
+      "code": "\"matchConditions\": [{\n  \"matchVariable\": \"SocketAddr\",\n  \"operator\": \"ServiceTagMatch\",\n  \"matchValue\": [\"AzureMonitor\"]\n}],\n\"action\": \"Allow\"",
+      "url": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/service-tag-match-condition",
       "source": "Microsoft Learn"
     }
   ]

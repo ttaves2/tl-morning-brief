@@ -9,12 +9,14 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
-- Both defects listed here were resolved on 2026-10-26: the Oracle Java story's date is now
-  2026-10-23 (the article's date line; Oracle's advisory was 21 October), and the Foundry
-  "browser automation reaches GA" story was DROPPED, not archived. No GA announcement exists
-  (the only devblogs post is the August 2025 preview), and it linked the blog index.
+- **Check the archive before re-adding a story.** On 2026-10-27 .NET 11 RC2 was nearly put back;
+  `npm run check` caught it, and it had been retired because RC3 shipped on 25 October
+  (dotnet.microsoft.com/download/dotnet-core/11.0 confirms). Search engines did not find RC3 at
+  all. .NET 11 GA is due on 10 November, the same day .NET 8 and 9 leave support: expect a big
+  .NET day in that run.
 - **Angular is thin.** The week of 2026-10-19 had no Angular release or angular.dev post that
-  search could find; the three Angular stories are carried over. Do not pad it. Check
+  search could find, nor did the week of 2026-10-26 (GitHub shows only 22.2.3 and 20.3.34 on
+  14 October); the three Angular stories are carried over. v22.3 is due around November. Do not pad it. Check
   github.com/angular/angular/releases directly rather than aggregators, which lag.
 - **CVE-2026-111497 is one Brotli flaw in two runtimes.** Node.js fixed it on 21 October and
   .NET on 25 October; search engines do not index the CVE id yet, so it was confirmed from

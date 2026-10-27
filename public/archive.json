@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-26T07:13:25Z",
+  "updated": "2026-10-27T07:53:33Z",
   "stories": [
     {
       "category": "security",
@@ -36,6 +36,15 @@
       "summary": "Copilot Studio agents can now use reusable knowledge bases built in Azure AI Foundry. GA adds the things that decide whether RAG is allowed in production: enterprise auth, Private Link, VNet support and retrieval tracing.",
       "published": "2026-10-03",
       "retired": "2026-10-26"
+    },
+    {
+      "category": "security",
+      "title": "PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix",
+      "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities",
+      "source": "Qualys",
+      "published": "2026-10-20",
+      "summary": "CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch.",
+      "retired": "2026-10-27"
     }
   ]
 }

@@ -5,7 +5,7 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-10-26T07:13:25Z</updated>
+  <updated>2026-10-27T07:53:33Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog</id>
@@ -24,15 +24,6 @@
     <author><name>Canadian Centre for Cyber Security</name></author>
     <category term="security" label="Security"/>
     <summary type="text">CVE-2026-76519 (CVSS 9.8) is exploited in the wild when File Reputation is enabled. Update Content Scanner Tools to 25.3.0.5525 or later; it needs no AsyncOS upgrade or reboot.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities</id>
-    <title>PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix</title>
-    <link rel="alternate" type="text/html" href="https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities"/>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <author><name>Qualys</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch.</summary>
   </entry>
   <entry>
     <id>https://thehackernews.com/2026/10/critical-gitlab-flaw-cvss-100-could.html</id>
@@ -168,5 +159,41 @@
     <author><name>arXiv preprint (Sohail et al.)</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
+  </entry>
+  <entry>
+    <id>https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
+    <title>PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV</title>
+    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog"/>
+    <updated>2026-10-26T00:00:00Z</updated>
+    <author><name>CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.</summary>
+  </entry>
+  <entry>
+    <id>https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/service-tag-match-condition</id>
+    <title>Front Door Premium WAF can match custom rules on Azure service tags (GA)</title>
+    <link rel="alternate" type="text/html" href="https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/service-tag-match-condition"/>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <author><name>Microsoft Learn</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.</summary>
+  </entry>
+  <entry>
+    <id>https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless</id>
+    <title>MCP C# SDK 2.0 makes HTTP servers stateless by default</title>
+    <link rel="alternate" type="text/html" href="https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless"/>
+    <updated>2026-10-26T00:00:00Z</updated>
+    <author><name>InfoQ</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/</id>
+    <title>Foundry: Routines and Tool Search reach GA</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/"/>
+    <updated>2026-10-15T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.</summary>
   </entry>
 </feed>
