@@ -3647,3 +3647,63 @@ set it (vendor, KEV or national CERT says exploited in the wild; not "could be",
 every page for the token.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK. The live `news.json` carries the field on 3 stories (checked with curl, since its stamp did not move). On the live site, `/patch` lists the four exploited CVEs first with the badge, and the header reads "10 open, 4 exploited". No console errors.
+
+## 2026-10-27T18:36:48Z — night run: the radar marks what changed since your last visit
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** the release radar now says what changed since your last visit. Each browser remembers
+every row's version and end-of-support date. On the next visit a row shows:
+- "was 10.0.13" next to a new patch version;
+- "moved from 2026-11-28" next to an end date that changed;
+- "new on the radar" for a row that was not there.
+
+The header counts them ("3 changed since your last visit").
+
+**Why:** a morning run that moved .NET from 10.0.13 to 10.0.14 left the radar looking exactly
+as it did, so you only noticed a new patch if you remembered yesterday's number. A changed end
+date, rarer and more consequential, was just as silent. The news page and the changelog already
+mark what is new since the last visit; the radar was the one dated page without it. This is a
+different section from the last three runs (hardening checklist, patch list, cert decoder).
+
+**How:** `public/radar-seen.js`, about 50 lines. It follows the same visit rules as the other
+two:
+- a first visit shows nothing, because calling everything new is noise;
+- the result is held in sessionStorage, keyed by the data's `updated` stamp, so a reload does not
+  clear marks you have not read, and a deploy during an open tab is still compared;
+- rows are keyed by name, which `prompts/morning.md` already asks runs to keep stable for the
+  project checker.
+
+Stored values are reader-writable, so only the shapes the module writes are kept. A damaged
+value says nothing: never "everything changed", never "new". The page passes wrapped storage,
+because touching `window.localStorage` throws when storage is blocked, and that would have
+turned into "Could not load releases.json". The marks are escaped with the page's existing
+`esc()`.
+
+**Not shared with the other two:** news keeps a URL set and the changelog keeps one stamp; this
+keeps a name → [version, eol] map. Only the session-hold step is common, which is a few lines.
+`todo.md` notes that a fourth use is the time to extract it.
+
+**Verified:**
+- `scripts/test-radar-seen.mjs` (new, wired into `npm run check`) covers:
+  - a first visit;
+  - an unchanged visit;
+  - a patch, a moved date and a new row together;
+  - a reload in the same visit;
+  - the following visit;
+  - a deploy during an open tab;
+  - three kinds of damaged stored value and a damaged single row;
+  - hostile held values;
+  - blocked storage and malformed rows.
+- Six mutations tried. One (ignoring the `updated` key on the held result) survived the first
+  pass; the open-tab-deploy case was added and now catches it.
+- In the browser at 375px: with the stored snapshot edited to an older .NET 10 patch, a later
+  Angular 20 date and no Node 26, the page showed exactly those three marks. They survive a
+  reload and show in Deadline view, and the Timeline header still counts them. No horizontal
+  scroll, no console errors. The test values were cleared afterwards.
+
+**Files:** `public/radar-seen.js` and `scripts/test-radar-seen.mjs` (new). Also changed:
+`public/releases.html`, `package.json`, `AGENTS.md`, `README.md` and `todo.md`. The new script
+uses the current token (`20261027e`); no existing shared file changed, so no bump.
+
+**Deploy:** succeeded, and `npm run verify` reported the live site OK. On the live site, the first `/radar` visit showed no marks. With the stored .NET 8 version set back to 8.0.32, the next load showed "was 8.0.32" and "1 changed since your last visit". No console errors; the test values were cleared.

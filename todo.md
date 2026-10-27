@@ -276,6 +276,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   Grouping changes presentation only: stack/date filters and calendar export keep the same
   rows. Reset filters leaves grouping intact; a new visit starts with Technology. A separate
   calendar page was rejected because it would duplicate the radar's data and controls.
+- Changed since last visit (2026-10-27): the radar remembers each row's version and end date per
+  browser (`radar-seen`) and marks "was 10.0.13", "moved from <date>" or "new on the radar" on the
+  next visit; the header counts them. Keyed by row NAME, like the project checker, so a renamed
+  row shows as new once. First visit shows nothing. There are now three "since last visit"
+  implementations (news, changelog, radar) with different shapes (url set, stamp, name map); a
+  shared helper for the session-hold part would be the next step if a fourth appears. Not done:
+  a changes list on the home page (the deadline banner is the home page's radar summary).
 - Timeline (2026-10-26) is a third view of the same filtered rows: one accent-coloured bar per
   runtime from today to end of support, soonest first, axis to the 1 January after the latest
   date. Deliberately ONE colour: the stack colours fail a categorical-palette check (teal vs

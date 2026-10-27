@@ -64,6 +64,7 @@ fair game, as long as it stays static.
     public/release-groups.js radar technology or chronological deadline sections
     public/release-timeline.js radar Timeline view layout: bars from today to end of support, UTC days
     public/ics.js         builds the radar's "Add to calendar" .ics file (RFC 5545), in the browser
+    public/radar-seen.js  radar rows whose version or end date moved since this browser's last visit
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
     public/patches.js     CVE extraction/search, exploited-first order (a story's optional `exploited`
                           list), per-CVE status, validated local story snapshots, and an

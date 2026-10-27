@@ -13,6 +13,7 @@
 <script src="release-groups.js?v=20261027e"></script>
 <script src="release-timeline.js?v=20261027e"></script>
 <script src="ics.js?v=20261027e"></script>
+<script src="radar-seen.js?v=20261027e"></script>
 <script src="theme.js?v=20261027e"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
@@ -27,6 +28,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 .rt .track{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);
   border-radius:999px;padding:1px 8px;color:var(--muted)}
 .left{margin-left:auto;font-size:.8rem;font-weight:600;white-space:nowrap}
+.changed{font-size:.75rem;font-weight:600;color:var(--accent)}
 .left.soon{color:var(--warn)} .left.gone{color:var(--sec)} .left.ok{color:var(--ok)}
 .rt .when{font-size:.78rem;color:var(--muted)}
 .rt .when a{color:var(--accent)}
@@ -120,19 +122,26 @@ function left(d) {
   return { cls: "ok", text: (d / 365).toFixed(1) + " years left" };
 }
 
+// Rows whose version or end date moved since this browser's last visit (radar-seen.js).
+let changed = new Map();
+
 function card(r) {
   const l = left(daysLeft(r.eol));
   const mine = ReleaseFilters.matches(r);
+  const c = changed.get(r.name) || {};
   return `<article class="rt">
     ${groupMode === 'deadline' ? `<span class="tag ${esc(r.stack)}">${esc(STACKS.find(([id])=>id===r.stack)?.[1] || r.stack)}</span>` : ''}
     <div class="top">
       <span class="name">${esc(r.name)}</span>
       ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
       <span class="ver">${esc(r.version)}</span>
+      ${c.version ? `<span class="changed" title="The version changed since your last visit">was ${esc(c.version)}</span>` : ""}
+      ${c.added ? `<span class="changed" title="Added to the radar since your last visit">new on the radar</span>` : ""}
       <span class="track">${esc(r.track)}</span>
       <span class="left ${l.cls}">${esc(l.text)}</span>
     </div>
-    <div class="when">Support ends <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a></div>
+    <div class="when">Support ends <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
+      ? ` <span class="changed" title="The end-of-support date changed since your last visit">moved from ${esc(c.eol)}</span>` : ""}</div>
     <p class="note">${esc(r.note || "")}</p>
   </article>`;
 }
@@ -170,7 +179,8 @@ const draw = () => { if (data) paint(data); };
 function paint(d) {
   const all = (d.runtimes || []).slice().sort((a, b) => a.eol.localeCompare(b.eol));
   const rt = ReleaseFilters.select(all, {mineOnly, status:dateFilter});
-  stamp.textContent = `${all.length} runtimes · updated ${new Date(d.updated).toLocaleDateString()}`;
+  stamp.textContent = `${all.length} runtimes · updated ${new Date(d.updated).toLocaleDateString()}` +
+    (changed.size ? ` · ${changed.size} changed since your last visit` : "");
   const dateLabel = {all:"all dates", soon:"ends today or within 60 days", ended:"support ended"}[dateFilter];
   resultStatus.textContent = `${rt.length} of ${all.length} runtimes · ${mineOnly ? "your stack" : "all stacks"} · ${dateLabel} · grouped by ${groupMode}`;
   mineButton.setAttribute("aria-pressed", String(mineOnly));
@@ -236,7 +246,14 @@ icsButton.onclick = () => {
     "Open the file to add them to your calendar; importing it again updates them rather than duplicating.";
 };
 
-fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => { data = d; paint(d); }).catch(() => { stamp.textContent = "Could not load releases.json"; });
+fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
+  data = d;
+  // Wrapped, not passed directly: touching window.localStorage throws when storage is blocked.
+  changed = RadarSeen.changes(d.runtimes, d.updated,
+    { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) },
+    { getItem: k => sessionStorage.getItem(k), setItem: (k, v) => sessionStorage.setItem(k, v) });
+  paint(d);
+}).catch(() => { stamp.textContent = "Could not load releases.json"; });
 
 function drawPicker() {
   const groups = [...new Set(Stack.items.map(i => i.group))];
