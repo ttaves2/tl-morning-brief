@@ -1,0 +1,31 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const html=readFileSync(new URL('../public/tools.html',import.meta.url),'utf8');
+const cards=[...html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/g)].map(([,attrs,body])=>({
+  textContent:body.replace(/<[^>]*>/g,' '),dataset:{keywords:/data-keywords="([^"]*)"/.exec(attrs)?.[1]},hidden:false,
+  href:/href="([^"]*)"/.exec(body)?.[1]
+}));
+const elements=Object.fromEntries(['toolquery','toolreset','toolcount','toolnone','toolsearch'].map(id=>[id,{
+  value:'',textContent:'',hidden:true,disabled:false,addEventListener(event,handler){this[event]=handler;},focus(){this.focused=true;}
+}]));
+vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{getElementById:id=>elements[id],querySelectorAll:()=>cards}});
+const search=q=>{elements.toolquery.value=q;elements.toolquery.input();return cards.filter(c=>!c.hidden).map(c=>c.href);};
+assert.equal(cards.length,14);
+assert.equal(elements.toolsearch.hidden,false);
+assert.equal(elements.toolreset.disabled,true);
+assert.deepEqual(search('  PeM  '),['cert-tools.html']);
+assert.deepEqual(search('sha256'),['hash-tools.html']);
+assert.deepEqual(search('csproj'),['project-tools.html']);
+assert.deepEqual(search('azure certificate'),['cert-tools.html'],'all search words must match the same card');
+assert.deepEqual(search('global.json'),['project-tools.html']);
+assert.deepEqual(search('security'),['hardening.html','header-tools.html']);
+assert.deepEqual(search('<img>.*'),[],'query text is literal, never interpreted as regex or markup');
+assert.equal(elements.toolnone.hidden,false);
+assert.equal(elements.toolcount.textContent,'0 of 14 tools');
+elements.toolreset.onclick();
+assert.equal(cards.filter(c=>!c.hidden).length,14);
+assert.equal(elements.toolnone.hidden,true);
+assert.equal(elements.toolquery.focused,true);
+assert.equal(search(' \t ').length,14);
+console.log('Tool search OK — actual hub cards, aliases, multiword intersection, literal input, empty state and reset.');

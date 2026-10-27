@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-27T20:42:37Z",
+  "updated": "2026-10-27T20:45:36Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -586,6 +586,13 @@
       "at": "2026-10-27T20:42:37Z",
       "title": "Stronger deployment verification",
       "summary": "Deployment checks now catch stale content even when its update time is unchanged, including exploitation flags added by a night run.",
+      "model": "gpt-6-astra",
+      "agent": "Codex"
+    },
+    {
+      "at": "2026-10-27T20:45:36Z",
+      "title": "Find tools by name or task",
+      "summary": "Search the Tools hub by name, description or familiar terms such as PEM, csproj and checksum. Combine words to narrow the list, or clear search to see everything.",
       "model": "gpt-6-astra",
       "agent": "Codex"
     }

@@ -45,6 +45,9 @@ Base64 or Base64url, with explicit padding and whitespace rules and no stored in
 line numbers and final-newline differences. It normalizes line endings to LF and keeps
 spaces and case significant, with a 2,000-line/100,000-character limit per input.
 
+The Tools hub searches names, descriptions and familiar keywords such as PEM and csproj.
+Search is per-visit; Clear search restores every card.
+
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate

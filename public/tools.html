@@ -8,6 +8,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css?v=20261027e">
 <script src="theme.js?v=20261027e"></script>
+<style>
+#toolquery{flex:1;min-width:180px;max-width:460px}
+#toolsearch[hidden]{display:none}
+.category-grid article[hidden]{display:none}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -17,30 +22,54 @@
     <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="page">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
   </nav>
   <main id="main" tabindex="-1">
+    <div class="bar" id="toolsearch" hidden>
+      <label for="toolquery">Find a tool</label>
+      <input type="search" id="toolquery" placeholder="Name or task: PEM, checksum, csproj…" autocomplete="off" maxlength="200" aria-describedby="toolcount">
+      <button class="pill" id="toolreset" type="button" disabled>Clear search</button>
+    </div>
+    <p class="sub" id="toolcount" role="status"></p>
     <p class="tool-note">All processing happens in this browser tab. Inputs are never uploaded or saved, and that is
     enforced, not just promised: the site's security policy tells your browser to block any connection to
     another host, whatever a script tries.</p>
     <p class="tool-note">Each tool has a short address to type or bookmark: <code>mb.taveslabs.com/jwt</code>,
     <code>/json</code>, <code>/sas</code>, <code>/cidr</code>, <code>/diff</code> and so on, after its name.
     <code>/radar</code> and <code>/patch</code> work too.</p>
-    <div class="category-grid">
-      <article><h2><a href="json-tools.html">JSON tools →</a></h2><p class="sum">Format, minify and validate JSON while preserving large IDs, duplicate keys and string escapes.</p></article>
-      <article><h2><a href="jwt-tools.html">JWT decoder →</a></h2><p class="sum">Inspect headers, claims and expiry, with explanations for common Entra ID claims. Decoding does not verify the signature.</p></article>
-      <article><h2><a href="time-tools.html">Timestamp converter →</a></h2><p class="sum">Convert Unix seconds, milliseconds and ISO dates to UTC and local time. Explicit units and offsets keep the result unambiguous.</p></article>
-      <article><h2><a href="url-tools.html">URL inspector →</a></h2><p class="sum">Untangle paths and query strings, keeping duplicate parameters and showing encoded and decoded values. The URL is never opened.</p></article>
-      <article><h2><a href="cron-tools.html">Timer schedules →</a></h2><p class="sum">Explain an Azure Functions timer trigger (NCRONTAB, seconds first) and see its next runs in UTC and your time. Catches the five-field and Sunday-as-7 mistakes.</p></article>
-      <article><h2><a href="hash-tools.html">SHA-256 checker →</a></h2><p class="sum">Hash text or a file locally and compare with an expected checksum. Exact file bytes, no upload, up to 50 MiB.</p></article>
-      <article><h2><a href="sas-tools.html">SAS explainer →</a></h2><p class="sum">Paste an Azure Storage SAS or a Service Bus token to see its permissions, scope, expiry and risks, and how to revoke it. Never verified, never sent.</p></article>
-      <article><h2><a href="cidr-tools.html">IPv4 CIDR calculator →</a></h2><p class="sum">Find network boundaries, masks and address counts. Check whether an address belongs to a range, without contacting it.</p></article>
-      <article><h2><a href="base64-tools.html">Base64 text →</a></h2><p class="sum">Encode or decode UTF-8 text with Base64 or Base64url. Explicit padding and whitespace rules, without uploading the payload.</p></article>
-      <article><h2><a href="diff-tools.html">Text compare →</a></h2><p class="sum">Compare two configuration snippets or logs, with line numbers, additions and removals. Spacing and final-newline changes count too.</p></article>
-      <article><h2><a href="project-tools.html">Project checker →</a></h2><p class="sum">Paste a .csproj, package.json or Bicep file to see which radar deadlines it hits: .NET 8 and 9, Angular, Functions in-process, old Service Bus SDKs, Front Door classic.</p></article>
-      <article><h2><a href="cert-tools.html">Certificate decoder →</a></h2><p class="sum">Paste a PEM certificate or chain to see expiry, SANs, key, signature and the SHA-1 thumbprint Azure shows. Private keys are refused.</p></article>
-      <article><h2><a href="hardening.html">Hardening checklist →</a></h2><p class="sum">Security settings worth checking in ASP.NET Core, Angular, Functions, Service Bus, API Management and AI apps, each from its official page. Tick what you have done.</p></article>
-      <article><h2><a href="header-tools.html">Security headers →</a></h2><p class="sum">Paste response headers and check them against OWASP: HSTS, CSP, framing, cookies, CORS and headers that reveal your stack. Nothing is fetched.</p></article>
+    <div class="category-grid" id="toolcards">
+      <article data-keywords="pretty print formatter minifier syntax"><h2><a href="json-tools.html">JSON tools →</a></h2><p class="sum">Format, minify and validate JSON while preserving large IDs, duplicate keys and string escapes.</p></article>
+      <article data-keywords="token bearer authorization base64url"><h2><a href="jwt-tools.html">JWT decoder →</a></h2><p class="sum">Inspect headers, claims and expiry, with explanations for common Entra ID claims. Decoding does not verify the signature.</p></article>
+      <article data-keywords="epoch datetime timezone"><h2><a href="time-tools.html">Timestamp converter →</a></h2><p class="sum">Convert Unix seconds, milliseconds and ISO dates to UTC and local time. Explicit units and offsets keep the result unambiguous.</p></article>
+      <article data-keywords="uri percent encoding querystring"><h2><a href="url-tools.html">URL inspector →</a></h2><p class="sum">Untangle paths and query strings, keeping duplicate parameters and showing encoded and decoded values. The URL is never opened.</p></article>
+      <article data-keywords="cron crontab recurring"><h2><a href="cron-tools.html">Timer schedules →</a></h2><p class="sum">Explain an Azure Functions timer trigger (NCRONTAB, seconds first) and see its next runs in UTC and your time. Catches the five-field and Sunday-as-7 mistakes.</p></article>
+      <article data-keywords="sha256 digest fingerprint"><h2><a href="hash-tools.html">SHA-256 checker →</a></h2><p class="sum">Hash text or a file locally and compare with an expected checksum. Exact file bytes, no upload, up to 50 MiB.</p></article>
+      <article data-keywords="shared access signature azure storage"><h2><a href="sas-tools.html">SAS explainer →</a></h2><p class="sum">Paste an Azure Storage SAS or a Service Bus token to see its permissions, scope, expiry and risks, and how to revoke it. Never verified, never sent.</p></article>
+      <article data-keywords="subnet netmask ip network"><h2><a href="cidr-tools.html">IPv4 CIDR calculator →</a></h2><p class="sum">Find network boundaries, masks and address counts. Check whether an address belongs to a range, without contacting it.</p></article>
+      <article data-keywords="b64 encode decode"><h2><a href="base64-tools.html">Base64 text →</a></h2><p class="sum">Encode or decode UTF-8 text with Base64 or Base64url. Explicit padding and whitespace rules, without uploading the payload.</p></article>
+      <article data-keywords="diff difference comparison"><h2><a href="diff-tools.html">Text compare →</a></h2><p class="sum">Compare two configuration snippets or logs, with line numbers, additions and removals. Spacing and final-newline changes count too.</p></article>
+      <article data-keywords="global.json csproj dependencies support retirement"><h2><a href="project-tools.html">Project checker →</a></h2><p class="sum">Paste a .csproj, package.json or Bicep file to see which radar deadlines it hits: .NET 8 and 9, Angular, Functions in-process, old Service Bus SDKs, Front Door classic.</p></article>
+      <article data-keywords="x509 x.509 tls ssl der pem certificate"><h2><a href="cert-tools.html">Certificate decoder →</a></h2><p class="sum">Paste a PEM certificate or chain to see expiry, SANs, key, signature and the SHA-1 thumbprint Azure shows. Private keys are refused.</p></article>
+      <article data-keywords="checklist security settings"><h2><a href="hardening.html">Hardening checklist →</a></h2><p class="sum">Security settings worth checking in ASP.NET Core, Angular, Functions, Service Bus, API Management and AI apps, each from its official page. Tick what you have done.</p></article>
+      <article data-keywords="http response security cookies"><h2><a href="header-tools.html">Security headers →</a></h2><p class="sum">Paste response headers and check them against OWASP: HSTS, CSP, framing, cookies, CORS and headers that reveal your stack. Nothing is fetched.</p></article>
     </div>
+    <p class="empty" id="toolnone" hidden>No tools match. Try a shorter term or Clear search to see every tool.</p>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
+<script>
+const toolQuery=document.getElementById('toolquery'),toolReset=document.getElementById('toolreset');
+const toolCount=document.getElementById('toolcount'),toolNone=document.getElementById('toolnone');
+const toolCards=[...document.querySelectorAll('#toolcards article')];
+const toolIndex=toolCards.map(card=>({card,text:(card.textContent+' '+(card.dataset.keywords||'')).toLowerCase()}));
+function filterTools(){
+  const terms=toolQuery.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count=0;
+  for(const {card,text} of toolIndex){card.hidden=!terms.every(term=>text.includes(term));if(!card.hidden)count++;}
+  toolCount.textContent=`${count} of ${toolCards.length} tools`;
+  toolNone.hidden=count!==0;toolReset.disabled=!toolQuery.value;
+}
+toolQuery.addEventListener('input',filterTools);
+toolReset.onclick=()=>{toolQuery.value='';filterTools();toolQuery.focus();};
+document.getElementById('toolsearch').hidden=false;
+filterTools();
+</script>
 </body>
 </html>

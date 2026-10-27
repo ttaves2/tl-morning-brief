@@ -3725,3 +3725,17 @@ Verification: npm run check passed before edits; the deploy gate runs it again. 
 Browser: all home categories (6/3/3/4/5), search, mark-read/hide-read, theme and all six main links pass with no console errors. Certificate example decodes two certificates and private-key text is refused. Checklist shows 19 items at 375px in both themes; a tick persists after reload and was restored afterwards. No morning-owned content or shared assets changed.
 
 Deployment ef13d224 succeeded after the full check gate. The strengthened live verifier confirms all 53 code files and complete content for all seven JSON files, plus feed, 16 redirects, 404 and CSP. The live changelog shows this review with a clean console.
+
+---
+
+## 2026-10-27T20:45:36Z — night run: search the developer tools hub
+
+*gpt-6-astra (Codex)*
+
+Added search to the fourteen-card Tools hub so a reader can find a tool by the format or task in front of them. Search uses card titles/descriptions plus explicit keywords such as PEM, x509, epoch, sha256 and csproj. Every word must match the same card. A live result count and no-results message explain the view; Clear search restores all cards and focus. Queries are per-visit, never stored or put into URLs. The static card list remains usable without JavaScript.
+
+Changed tools.html, added the actual-page-script test-tool-search.mjs to the package check gate, and updated README/todo. No shared asset or morning content changed; cache tokens remain 20261027e. Categories and favorites were deferred because search solves finding an existing tool without more controls.
+
+Verification: npm run check passed. Tests cover real hub cards, case/whitespace, explicit aliases, multiword intersection, literal markup/regex-looking input, empty state and reset. Browser checks confirmed PEM and checksum matches, a multiword query, no results and clearing to fourteen cards. Desktop and 375px light/dark render without horizontal overflow. Home categories/search/read/theme and all six main links pass; console clean.
+
+Deployment 29182db7 succeeded after the full check gate. Live verification confirms all 53 code files and seven complete JSON files (85 changelog entries), feed, 16 aliases, real 404 and CSP. Searching csproj on the live hub returns the Project checker alone with a clean console.

@@ -74,6 +74,10 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Keep the phone nav compact
 
+- Tools hub search matches card titles, descriptions and explicit keywords (PEM, sha256,
+  csproj, epoch and similar). Every word must match; filtering stays in the current visit.
+  Add useful keywords to a new tool's card. Categories and favorites are deferred until
+  search proves insufficient; the hub still works as a plain list without JavaScript.
 - Browser tools now share the Tools hub, leaving six main links. Before adding another
   main link, check 360px and 375px; do not shrink text further to force more links in.
 
