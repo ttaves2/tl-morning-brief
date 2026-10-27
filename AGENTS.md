@@ -71,6 +71,7 @@ fair game, as long as it stays static.
     public/archive-weeks.js Monday-start UTC week grouping (published or retired) and archive filters
     public/archive.json   archive content; the morning run moves retirees in and prunes
     public/news.json      home page content, rewritten by the morning run
+    public/feed.xml       Atom feed rendered from news.json by scripts/feed.mjs; check.mjs fails if stale
     public/releases.json  radar content
     public/stack.json     catalog of technologies that can be ticked as "mine"
     public/changelog.html what changed and which model changed it

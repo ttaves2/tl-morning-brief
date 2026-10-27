@@ -3199,3 +3199,42 @@ Tuesday join, and short addresses), so for those I looked for ways they could br
 
 The news is 21 hours old (refreshed 2026-10-26T07:13Z); the stale-brief banner appears at about
 13:13 UTC today if no morning run happens. No code changed in this run.
+
+## 2026-10-27T04:26:15Z — night run: an Atom feed of the brief
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three requested; the counter was 0, so all three are feature runs. The last two runs were
+the review and the short addresses. Before picking a feature I ran an accessibility sweep of all 18
+pages (lang, title, description, viewport, skip link to `main#main`, one `h1`, a label on every
+input, a name on every button). Nothing is broken: the only gap is the 404 page's description,
+which does not matter for a page that is not indexed. The theme button's glyph-only content looked
+like a nameless button, but `theme.js` sets `aria-label` at runtime.
+
+**What I built: the brief can now be followed in a feed reader.** `public/feed.xml` is an Atom
+feed of the stories, discoverable from the home page head (`<link rel="alternate">`) and linked
+in its footer.
+
+- `scripts/feed.mjs` renders it from `news.json`, deterministically, so the same news always gives
+  the same bytes. Entry ids are the story URLs (already unique by check) and entry dates the
+  published day, so a story carried over unchanged is not re-announced to subscribers. Text is
+  XML-escaped, including `'` and `"`, and the control characters XML 1.0 forbids are removed: one
+  bad summary must not make every reader reject the whole feed.
+- **It stays a static site.** The feed is a committed file. The morning run regenerates it after
+  writing the news (morning prompt step 2 and its content-files table now say so), and
+  `check.mjs` renders it again in memory and **fails if the file is stale**, naming the command.
+  So a run that forgets cannot ship yesterday's feed. `verify-live.mjs` compares the deployed feed
+  with the committed one byte for byte.
+- `_headers` serves it as `application/atom+xml; charset=utf-8`.
+- `scripts/test-feed.mjs` (gated) covers escaping of a hostile title and URL, every ampersand
+  starting an entity, removed control characters with tab and newline kept, one entry per story,
+  ids, dates, categories, the namespace, and stable bytes. Removing the `"` escape fails it. The
+  stale-file guard fires when the committed feed is edited. Writing this I also fixed a crash in
+  the module's "run as a script" check when there is no script path.
+
+**Tested on the real platform before production** (preview branch `feed-check`; production
+untouched): Pages served `/feed.xml` with `Content-Type: application/atom+xml; charset=utf-8` and
+the CSP. The browser's `DOMParser` parsed it with no error as an Atom `feed` with 18 entries, the
+escaped text decoded correctly, and the home page showed the discovery link and footer link with no
+console errors. Not done: an external feed validator (that would mean sending the feed to a third
+party); the required Atom elements were checked by hand. No shared CSS/JS changed, so no token bump.

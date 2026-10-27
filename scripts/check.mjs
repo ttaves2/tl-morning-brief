@@ -157,6 +157,16 @@ if (new Set(tipDates).size !== tipDates.length) errs.push("tips.json: two tips s
 // Same backstop as the archive: count, not age, so a passing calendar day never blocks a deploy.
 if (tipDates.length > 90) errs.push(`tips.json has ${tipDates.length} tips — keep the last 60`);
 
+// --- feed.xml --------------------------------------------------------------
+// The Atom feed is rendered from news.json by scripts/feed.mjs. Render it again here: if the
+// file differs, a run changed the news without regenerating the feed, and readers would get
+// yesterday's stories.
+const { render: renderFeed, feedPath } = await import("./feed.mjs");
+let feedOnDisk = "";
+try { feedOnDisk = readFileSync(feedPath, "utf8").replace(/\r\n/g, "\n"); } catch {}
+if (feedOnDisk !== renderFeed())
+  errs.push("public/feed.xml is out of date with news.json — run `node scripts/feed.mjs`");
+
 // --- cache-busting token ---------------------------------------------------
 // The custom domain once rewrote Cache-Control for .css and .js to a 4-hour max-age,
 // overriding public/_headers. It is now fixed; the ?v= tokens remain insurance against

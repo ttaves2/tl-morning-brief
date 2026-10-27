@@ -361,3 +361,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   until it gets an alias. The local preview ignores `_redirects`; test changes on a preview branch
   (`--branch=<name>`) and run `node scripts/verify-live.mjs https://<name>.morning-brief-25w.pages.dev`.
   Not added: aliases for news, archive, tips or changelog, whose addresses are already short.
+
+- **Atom feed (2026-10-27).** `public/feed.xml` is rendered from `news.json` by
+  `node scripts/feed.mjs` (the morning run does this after writing the news), and `npm run check`
+  fails if it is stale. Entry ids are story URLs and dates are the published day, so a story
+  carried over unchanged is not re-announced. Not done: a feed for the archive, the changelog or
+  tips (one feed of the brief is what a reader subscribes to), and full article content (the
+  summary is what the brief adds; the link goes to the source).

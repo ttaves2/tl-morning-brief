@@ -83,6 +83,10 @@ made-up news is not. See the capability table in `AGENTS.md`.
    `news.json` (archiving moves a story, it does not copy it), if `retired` is before
    `published`, or if the file grows past 500 stories because nobody pruned.
 
+   **Then regenerate the feed: `node scripts/feed.mjs`.** It rewrites `public/feed.xml` (the
+   Atom feed readers subscribe to) from `news.json`. `npm run check` fails if you forget,
+   because a stale feed shows readers yesterday's stories.
+
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
    Then **`npm run links`**, which fetches every URL you are about to publish. `check`
@@ -181,6 +185,7 @@ instructions for refreshing it.
 | `public/stack.json` | Catalog of technologies the owner can tick as "mine" | Rarely — see below |
 | `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 4, not a refresh |
 | `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
+| `public/feed.xml` | Atom feed of the stories, for feed readers | Never by hand: `node scripts/feed.mjs` after step 2 |
 | `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
 
 ### Adding to `public/tips.json`

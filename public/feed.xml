@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://mb.taveslabs.com/</id>
+  <title>Morning Brief</title>
+  <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
+  <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
+  <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
+  <updated>2026-10-26T07:13:25Z</updated>
+  <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog</id>
+    <title>Arista VeloCloud flaw exploited before a patch existed, now on CISA&apos;s KEV list</title>
+    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-114625 (CVSS 9.9) lets any authenticated VeloCloud Orchestrator user, even read-only, become a superuser operator. Fixed in 5.2.3.18, 6.1.3.10 and 6.4.2.12; Arista-hosted instances are already patched.</summary>
+  </entry>
+  <entry>
+    <id>https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042</id>
+    <title>Cisco Secure Email Gateway zero-day gives root through a malicious attachment</title>
+    <link rel="alternate" type="text/html" href="https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042"/>
+    <updated>2026-10-14T00:00:00Z</updated>
+    <author><name>Canadian Centre for Cyber Security</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-76519 (CVSS 9.8) is exploited in the wild when File Reputation is enabled. Update Content Scanner Tools to 25.3.0.5525 or later; it needs no AsyncOS upgrade or reboot.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities</id>
+    <title>PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix</title>
+    <link rel="alternate" type="text/html" href="https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities"/>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <author><name>Qualys</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch.</summary>
+  </entry>
+  <entry>
+    <id>https://thehackernews.com/2026/10/critical-gitlab-flaw-cvss-100-could.html</id>
+    <title>Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases</title>
+    <link rel="alternate" type="text/html" href="https://thehackernews.com/2026/10/critical-gitlab-flaw-cvss-100-could.html"/>
+    <updated>2026-10-22T00:00:00Z</updated>
+    <author><name>The Hacker News</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-110264 affects every self-managed GitLab back to 7.0 (2014). No in-the-wild exploitation reported yet — patch self-hosted runners first.</summary>
+  </entry>
+  <entry>
+    <id>https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026</id>
+    <title>Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution</title>
+    <link rel="alternate" type="text/html" href="https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>Rescana</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">No exploitation reported. Fixed in 22.23.4, 24.22.1 and 26.12.1; .NET shipped its own fix for the same Brotli flaw on 25 October (see .NET), and Azure WAF users have an interim rule (see Azure).</summary>
+  </entry>
+  <entry>
+    <id>https://cybersecuritynews.com/emergency-java-update/</id>
+    <title>Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw</title>
+    <link rel="alternate" type="text/html" href="https://cybersecuritynews.com/emergency-java-update/"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>Cybersecurity News</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-91403 in Java SE and GraalVM: Oracle now distrusts eMudhra intermediate CA certificates issued with weak keys. Node.js dropped trust in the same intermediate in its 21 October release.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/</id>
+    <title>.NET and .NET Framework October 2026 servicing releases</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/"/>
+    <updated>2026-10-13T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">10.0.13, 9.0.21 and 8.0.32 are out, and the release metadata lists 44 CVEs. Worth a patch window this week, especially on anything internet-facing.</summary>
+  </entry>
+  <entry>
+    <id>https://endoflife.date/dotnet</id>
+    <title>.NET 9 and .NET 8 reach end of support on 10 November 2026</title>
+    <link rel="alternate" type="text/html" href="https://endoflife.date/dotnet"/>
+    <updated>2026-10-24T00:00:00Z</updated>
+    <author><name>endoflife.date</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">16 days left, both on the same day. .NET 10 is the current LTS, supported to 14 November 2028. Azure Functions&apos; in-process model goes the same day (see Azure).</summary>
+  </entry>
+  <entry>
+    <id>https://www.infoq.com/news/2026/10/ngrx-22-angular/</id>
+    <title>NgRx 22 adds resource extensions and dynamic deep signals</title>
+    <link rel="alternate" type="text/html" href="https://www.infoq.com/news/2026/10/ngrx-22-angular/"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>InfoQ</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations.</summary>
+  </entry>
+  <entry>
+    <id>https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19</id>
+    <title>Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch</title>
+    <link rel="alternate" type="text/html" href="https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>HeroDevs (sells extended support)</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Fixes landed in 20.3.x, 21.2.x and 22.1.x; the worst is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). On 19 or older the fix is an upgrade. The framing comes from a vendor selling extended support.</summary>
+  </entry>
+  <entry>
+    <id>https://eosl.date/eol/product/angular/</id>
+    <title>Angular 22.2.3 is the current release</title>
+    <link rel="alternate" type="text/html" href="https://eosl.date/eol/product/angular/"/>
+    <updated>2026-10-14T00:00:00Z</updated>
+    <author><name>eosl.date</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">22.2.3 (14 October) is the latest patch. Angular 20 support ends 28 November, 34 days away, so it is two majors behind if you are still on it.</summary>
+  </entry>
+  <entry>
+    <id>https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288</id>
+    <title>Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets</title>
+    <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>Microsoft Tech Community</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">If a Front Door WAF policy is on an older managed rule set, Microsoft&apos;s custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix.</summary>
+  </entry>
+  <entry>
+    <id>https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences</id>
+    <title>Azure Functions .NET in-process model reaches end of support on 10 November 2026</title>
+    <link rel="alternate" type="text/html" href="https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences"/>
+    <updated>2026-10-24T00:00:00Z</updated>
+    <author><name>Microsoft Learn</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">16 days out, the same day as .NET 8 and 9. Migration is FUNCTIONS_WORKER_RUNTIME=dotnet-isolated plus Microsoft.Azure.Functions.Worker packages; Linux Consumption apps must change plan first.</summary>
+  </entry>
+  <entry>
+    <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>
+    <title>Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026</title>
+    <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853"/>
+    <updated>2026-09-30T00:00:00Z</updated>
+    <author><name>Microsoft Tech Community</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and the Java equivalent are done. AMQP apps on the old packages keep working unsupported; anything still on SBMP does not. Move to Azure.Messaging.ServiceBus. WCF Relay is exempt.</summary>
+  </entry>
+  <entry>
+    <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>
+    <title>MCP TypeScript SDK 2.3.0 fixes three high-severity advisories, including cross-client response leaks</title>
+    <link rel="alternate" type="text/html" href="https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp"/>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <author><name>OSV (GitHub Advisory Database)</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">CVE-2026-111770: a server sharing one transport or instance could deliver one client&apos;s replies to another, because responses were matched by JSON-RPC id alone. Upgrade @modelcontextprotocol/server to 2.3.0 or later.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/</id>
+    <title>.NET ships out-of-band security updates for a Brotli memory flaw</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/"/>
+    <updated>2026-10-25T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too.</summary>
+  </entry>
+  <entry>
+    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/</id>
+    <title>Copilot Studio agents get their own accounts, memory and triggers</title>
+    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/"/>
+    <updated>2026-10-15T00:00:00Z</updated>
+    <author><name>Microsoft Copilot Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped.</summary>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2610.32313</id>
+    <title>Study of 7,581 Copilot agent pull requests: 58% had no human intervention</title>
+    <link rel="alternate" type="text/html" href="https://arxiv.org/abs/2610.32313"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>arXiv preprint (Sohail et al.)</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
+  </entry>
+</feed>

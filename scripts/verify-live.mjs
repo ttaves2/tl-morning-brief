@@ -58,6 +58,8 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 }
 // This catches Pages' SPA fallback: a missing URL must serve our real 404, not index.html.
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
+// The Atom feed is rendered from news.json at deploy time; the live copy must be that file.
+await verifyCode("/feed.xml", "feed.xml");
 
 // Short addresses: each alias in _redirects must answer 302 to its target. Pages skips a rule it
 // cannot parse without saying so, so only a live request proves the file did what it says.
