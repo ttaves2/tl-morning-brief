@@ -3405,3 +3405,59 @@ and `todo.md`. No shared CSS or JS changed, so the cache token is unchanged.
 - In the browser at 375px, both examples render with no horizontal scroll and no console errors.
   The empty-input error shows, the hub card and radar link are present, and the home page's
   category filter and theme toggle still work.
+
+## 2026-10-27T13:59:29Z — code review: changelog stamp had stopped moving, radar names now guarded
+
+*claude-opus-5-5 (Claude Code)*
+
+The counter reached 4. I reviewed everything since `f20e200`: the Atom feed, the security headers
+checker, CVE links, a morning refresh and the project checker. Two drift defects found, both fixed.
+
+**1. Coverage drift**
+- **Found: the changelog stamp had stopped moving.** `npm run verify` proves a content file
+  deployed by comparing its `updated` stamp, live against local. From `1db3ece` to `3d4f79b`,
+  six runs in a row appended a changelog entry and left `updated` at 03:53:30. Several of those
+  runs were mine. Failure scenario: a code review that changes only the logs (no code, so no
+  byte-compared files) and whose deploy fails. `verify` would compare two identical stale stamps
+  and report "in sync" for a changelog that never reached the site.
+  **Fix:** `check.mjs` now fails when `changelog.updated` is before the newest entry. Both prompts'
+  logging step now says to set it. Mutation-tested: setting the stamp back to 03:53:30 fails the
+  check with a message saying what to do.
+- **Found: the project checker can drift with the radar.** It finds `.NET N` and `Angular N` rows
+  by name. If a morning run renamed one (`.NET 10 LTS`), the checker would tell a `net10.0` project
+  that it is on a preview. Yesterday's prompt note relied on someone reading it.
+  **Fix:** `check.mjs` now requires those two name shapes. Mutation-tested with both renames.
+- No problems in: `_headers` (one rule covers new pages; `feed.xml` has its own type),
+  cache-token discovery, `verify-live` (finds pages and scripts itself, and has `feed.xml` and 14
+  aliases), `check-links` (no new URL-bearing content file; `feed.xml` is derived from `news.json`),
+  or the gating of every `test-*.mjs` except the documented `test-verify.mjs`.
+
+**2. Live behaviour.** Checked with `curl -sI` and cache-busting queries:
+- `/` returns 200 with `no-cache`.
+- `/nope` and `/tools/nope` return a real 404 with `no-store` and the "Not found" page.
+- `.js`, `.css` and `.json` return `no-cache` with correct types.
+- `/feed.xml` is served as `application/atom+xml`.
+- `/releases.html` redirects with a 308 to `/releases` (the known Pages behaviour), and `/radar`
+  returns a 302.
+- `npm run verify` after run 1 matched every file, the CSP and 14 of 14 aliases.
+
+**3. Escaping.** I read every `innerHTML` write: index, releases, changelog, and the deadline
+banner. Every interpolated value goes through `esc()` or is an internal constant or number. The
+new `cveLinks()` escapes first and then wraps only `CVE-\d{4}-\d{4,}` matches. The three `esc()`
+copies are still identical. The archive, JWT, patch list, headers and project pages use
+`textContent` only. Link URLs remain https-gated by `check.mjs` for news, archive and releases;
+the project checker links only radar rows.
+
+**4. Docs match code.** AGENTS.md lists every public file and script (`test-*.mjs` by glob).
+Every command in the docs exists in `package.json`. The step numbers both prompts reference are
+correct. One stale line was fixed: todo.md's list of hub tools lacked the headers and project
+tools.
+
+**5. Deletion.** Every `public/*.js` is loaded by a page and used there. One "unused" hit was my
+grep cutting `Base64Tools` at the digit. Nothing found to remove.
+
+**Not changed:** HSTS on the site's own responses is still the owner's call, as reported
+yesterday. It is not a defect, and once browsers cache it, it is hard to undo.
+
+**Files:** `scripts/check.mjs`, `prompts/night.md`, `prompts/morning.md`, `todo.md`. No site
+code changed, so the cache token is unchanged.

@@ -165,7 +165,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text and Text compare. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers and Project checker. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for

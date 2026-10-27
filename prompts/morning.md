@@ -147,7 +147,8 @@ made-up news is not. See the capability table in `AGENTS.md`.
             under 200 characters, for someone who does not read the repo.",
             "model": "<id>", "agent": "<your tool>" }
 
-      Same UTC timestamp as the devlog heading, and the same ordering rule. Sentence
+      Same UTC timestamp as the devlog heading, and the same ordering rule. Set the file's
+      top-level `updated` to that timestamp too: it is what `npm run verify` compares. Sentence
       case for the title, like the entries already there. The page shows it in the
       reader's own timezone and keeps the exact UTC value on the tooltip.
 

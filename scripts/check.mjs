@@ -49,6 +49,10 @@ for (const [i, r] of (rel.runtimes ?? []).entries()) {
   if (!STACKS.includes(r.stack)) errs.push(`${at}: bad stack "${r.stack}"`);
   if (!isUrl(r.url)) errs.push(`${at}: url must be https`);
   if (!isDate(r.eol)) errs.push(`${at}: eol must be a real YYYY-MM-DD`);
+  // The project checker finds rows by major version in the name. ".NET 10 LTS" would make it tell
+  // a net10.0 project it is on a preview.
+  if (r.stack === "dotnet" && !/^\.NET \d+$/.test(r.name)) errs.push(`${at}: .NET rows must be named ".NET <major>" — the project checker matches on it`);
+  if (r.stack === "angular" && !/^Angular \d+$/.test(r.name)) errs.push(`${at}: Angular rows must be named "Angular <major>" — the project checker matches on it`);
 }
 for (const s of STACKS)
   if (!rel.runtimes?.some(r => r.stack === s)) errs.push(`releases: no runtimes for stack "${s}"`);
@@ -92,6 +96,14 @@ for (const [i, e] of (log.entries ?? []).entries()) {
 }
 
 ordered((log.entries ?? []).map(e => e.at), "changelog.json");
+
+// `npm run verify` proves a content file deployed by comparing its `updated` stamp, live against
+// local. A run that appends an entry without moving the stamp leaves nothing to compare: from
+// 2026-10-27T04:08 six runs in a row did that, so a failed deploy of a changelog-only change
+// (a code review that found nothing) would still have verified as "in sync".
+const newest = log.entries?.at(-1)?.at;
+if (newest && !(Date.parse(log.updated) >= Date.parse(newest)))
+  errs.push(`changelog.updated is ${log.updated}, before the newest entry (${newest}) — set it to that entry's "at", or verify cannot tell whether the deploy landed`);
 
 // The changelog is the public face of devlog.md. If a run writes one and not the other
 // they drift apart silently, and the drift is invisible until someone goes looking.
