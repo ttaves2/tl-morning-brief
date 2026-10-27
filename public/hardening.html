@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardening checklist — Morning Brief</title>
+<meta name="description" content="Security settings worth checking in ASP.NET Core, Angular, Azure Functions, Service Bus, API Management and AI apps, each linked to the official page that says so.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027d">
+<script src="theme.js?v=20261027d"></script>
+<style>
+.harden{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.harden li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.harden label{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}
+.harden input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--accent)}
+.harden p{margin:6px 0 0 28px;color:var(--muted);font-size:.88rem}
+.harden p a{color:var(--accent)}
+.harden li.done label{color:var(--muted);text-decoration:line-through}
+#checklist h2{font-size:1rem;margin:22px 0 0}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Hardening checklist</h1><div class="sub" id="stamp"></div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Settings that are easy to leave at the default and costly to get wrong, for this site's stack.
+    Each one links to the official page it comes from. Tick what your app already does: ticks stay in this browser
+    only, and there is one list, not one per project.</p>
+    <p class="tool-status" id="status" role="status"></p>
+    <div id="checklist"></div>
+    <p class="bar"><button class="pill" id="clear" type="button">Clear ticks</button></p>
+  </main>
+  <footer>Morning Brief · a checklist, not an audit: it says what to look at, not whether your app is safe</footer>
+</div>
+<script>
+const KEY = "hardening-done";
+const stamp = document.getElementById("stamp"), status = document.getElementById("status");
+const list = document.getElementById("checklist");
+let items = [], done = new Set();
+
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+
+// A stored value is only trusted as an array of strings; anything else counts as no ticks.
+function loadDone() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+    return new Set(Array.isArray(rows) ? rows.filter(r => typeof r === "string") : []);
+  } catch { return new Set(); }
+}
+// Write first, change the page only if the write worked, so a tick on screen is a tick kept.
+function save(next) {
+  try { localStorage.setItem(KEY, JSON.stringify([...next])); }
+  catch { status.textContent = "This browser would not save the tick (storage is blocked or full)."; status.dataset.error = "true"; return false; }
+  done = next;
+  return true;
+}
+function progress() {
+  const n = items.filter(i => done.has(i.id)).length;    // ids no longer in the list do not count
+  stamp.textContent = `${n} of ${items.length} done`;
+  status.dataset.error = "false";
+}
+
+function render() {
+  const areas = new Map();
+  for (const item of items) {
+    if (!areas.has(item.area)) areas.set(item.area, []);
+    areas.get(item.area).push(item);
+  }
+  list.replaceChildren();
+  for (const [area, rows] of areas) {
+    const ul = el("ul"); ul.className = "harden";
+    for (const item of rows) {
+      const li = el("li"), label = el("label"), box = el("input"), why = el("p", item.why + " ");
+      box.type = "checkbox"; box.checked = done.has(item.id);
+      li.classList.toggle("done", box.checked);
+      box.onchange = () => {
+        const next = new Set(done);
+        box.checked ? next.add(item.id) : next.delete(item.id);
+        if (!save(next)) { box.checked = !box.checked; return; }
+        li.classList.toggle("done", box.checked);
+        status.textContent = "";
+        progress();
+      };
+      const link = el("a", `${item.source} →`); link.href = item.url; link.rel = "noopener";
+      label.append(box, el("span", item.title));
+      why.append(link);
+      li.append(label, why);
+      ul.append(li);
+    }
+    list.append(el("h2", area), ul);
+  }
+  progress();
+}
+
+document.getElementById("clear").onclick = () => {
+  if (!items.some(i => done.has(i.id)) || !confirm("Untick every item on this checklist?")) return;
+  if (save(new Set())) { render(); status.textContent = "All ticks cleared."; }
+};
+
+done = loadDone();
+fetch("hardening.json?" + Date.now()).then(r => r.json()).then(d => {
+  items = Array.isArray(d.items) ? d.items : [];
+  render();
+}).catch(() => { stamp.textContent = "Could not load the checklist."; });
+</script>
+</body>
+</html>

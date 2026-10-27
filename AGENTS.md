@@ -86,6 +86,8 @@ fair game, as long as it stays static.
     public/tips.html      "One thing a day": every tip, newest first; linked from under the news
     public/tips.js        renders one tip card with a Copy code button (DOM methods only); index + tips pages
     public/tips.json      tips content; the morning run appends one a day
+    public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser
+    public/hardening.json checklist content, each item sourced from an official page; ids are permanent
     public/_headers       Cloudflare Pages cache rules and security headers (a CSP that allows only
                           the site's own files and connections; check.mjs and verify-live guard it)
     public/_redirects     short addresses (/jwt → /jwt-tools, /radar → /releases), 302; every tool

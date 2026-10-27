@@ -169,6 +169,26 @@ if (new Set(tipDates).size !== tipDates.length) errs.push("tips.json: two tips s
 // Same backstop as the archive: count, not age, so a passing calendar day never blocks a deploy.
 if (tipDates.length > 90) errs.push(`tips.json has ${tipDates.length} tips — keep the last 60`);
 
+// --- hardening.json --------------------------------------------------------
+// The hardening checklist. Readers' ticks are stored by id, so an id must never change or be
+// reused: renaming one silently unticks it for everyone, reusing one ticks something new.
+const AREAS = ["ASP.NET Core", "Angular", "Azure Functions", "Service Bus", "API Management", "AI and MCP", "Dependencies"];
+const hard = load("hardening.json");
+const hardIds = new Set();
+if (!Date.parse(hard.updated)) errs.push("hardening.updated: not a parseable date");
+if (!Array.isArray(hard.items) || !hard.items.length) errs.push("hardening.items: need at least 1");
+for (const [i, h] of (hard.items ?? []).entries()) {
+  const at = `hardening.items[${i}] ${h.id ?? "?"}`;
+  req(h, at, ["id", "area", "title", "why", "url", "source"]);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(h.id ?? "")) errs.push(`${at}: id must be lowercase-with-dashes`);
+  if (hardIds.has(h.id)) errs.push(`${at}: duplicate id`);
+  hardIds.add(h.id);
+  if (!AREAS.includes(h.area)) errs.push(`${at}: area must be one of ${AREAS.join(", ")}`);
+  if (!isUrl(h.url)) errs.push(`${at}: url must be https`);
+  if ((h.title?.length ?? 0) > 100) errs.push(`${at}: title over 100 characters`);
+  if ((h.why?.length ?? 0) > 400) errs.push(`${at}: why over 400 characters`);
+}
+
 // --- feed.xml --------------------------------------------------------------
 // The Atom feed is rendered from news.json by scripts/feed.mjs. Render it again here: if the
 // file differs, a run changed the news without regenerating the feed, and readers would get

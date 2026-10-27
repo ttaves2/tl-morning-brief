@@ -20,6 +20,8 @@ and which model made it, with search, model filtering and a New since last visit
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
+`public/hardening.html` is a hardening checklist for the stack (ASP.NET Core, Angular, Functions,
+Service Bus, API Management, AI), each item linked to its official source; ticks stay in the browser.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
 meanings, expiry in local time — and never verifies a signature, because it has no keys.
 `public/time-tools.html` converts Unix seconds, milliseconds and ISO timestamps to UTC

@@ -1,6 +1,6 @@
 // Checks that every link the site publishes actually resolves, and that each news story's
 // `published` date agrees with the date the page itself states.
-//   node scripts/check-links.mjs              check news.json, releases.json, archive.json and tips.json
+//   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json and hardening.json
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -125,6 +125,8 @@ async function main() {
   // Tips link reference docs, which are revised in place: their dates mean nothing, the link does.
   for (const t of load("tips.json").tips ?? [])
     if (!links.has(t.url)) links.set(t.url, { where: `tip: ${t.title}` });
+  for (const h of load("hardening.json").items ?? [])
+    if (!links.has(h.url)) links.set(h.url, { where: `hardening: ${h.title}` });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

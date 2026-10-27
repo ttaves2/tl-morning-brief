@@ -46,7 +46,7 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to link checking
 
-- `npm run links` covers `news.json`, `releases.json`, `archive.json` and `tips.json`. If a new content file
+- `npm run links` covers `news.json`, `releases.json`, `archive.json`, `tips.json` and `hardening.json`. If a new content file
   carries URLs, add it to the collector in `scripts/check-links.mjs`.
 - "Unverified" is honest but unactionable at scale. If the same domain is unverified on
   every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
@@ -402,3 +402,11 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   fetching a live site's certificate (needs a server). The example chain's leaf expires 2027-10-27;
   after that the example shows an "expired" finding, which is still a fair demo. Regenerate it with
   OpenSSL then if a cleaner example is wanted, and update `scripts/test-cert-tools.mjs` with it.
+- **Hardening checklist (2026-10-27).** `hardening.html` (`/harden`) lists 19 settings in seven areas,
+  each sourced from Microsoft Learn, angular.dev, OWASP or the MCP spec, with ticks stored by item id
+  in this browser (`hardening-done`). Ids are permanent: `prompts/morning.md` says so and why. It sits
+  on the Tools hub because the nav is full. Left out on purpose: per-project lists (one list until
+  someone asks for more; per-project means naming and managing projects), a score or grade (it would
+  invite ticking for the number), Node/npm items (nothing on this stack's radar needed one yet), and
+  items the sources only imply. Possible next step if it earns use: link a news story to the item it
+  is about.

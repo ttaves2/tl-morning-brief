@@ -3515,3 +3515,67 @@ with no ASN.1 library.
 `scripts/test-cert-tools.mjs` (new). Also changed: `public/tools.html` (hub card),
 `public/_redirects` (`/cert`), `package.json`, `AGENTS.md`, `README.md` and `todo.md`. No shared
 asset changed, so the cache token is unchanged.
+
+## 2026-10-27T18:29:02Z — night run: hardening checklist
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** a hardening checklist (`/harden`, on the Tools hub). It has 19 settings in seven areas
+(ASP.NET Core, Angular, Azure Functions, Service Bus, API Management, AI and MCP, Dependencies),
+each with a short reason and a link to the official page it comes from. Readers tick what their
+app already does, and the ticks stay in their browser.
+
+**Why:** the last three feature runs were all paste-in tools. Breadth says to cover something else,
+and the site had nothing that was reference rather than news or a tool. This one is for the
+reader's own stack. Every item is a default that is easy to leave alone and costly to get wrong:
+- a Data Protection key ring that is not shared (intermittent sign-in and antiforgery failures);
+- AllowAnyOrigin with credentials;
+- bypassSecurityTrust* on user input, and Angular's client-only XSRF;
+- function keys used as authentication;
+- Service Bus and Foundry keys left on;
+- APIM open products and secrets in policy XML;
+- MCP token passthrough;
+- NuGet audit's direct-only default before net10.0.
+
+**Sources:** I read every page cited before writing its item. Each name in the items (UseHsts,
+PersistKeysToAzureBlobStorage, `security.autoCsp`, functionsRuntimeAdminIsolationEnabled,
+`disableLocalAuth`, `require-signed-tokens`, NuGetAuditMode, NU1903/NU1904 and the rest) appears
+on its page. Pages: Microsoft Learn ×13, angular.dev ×3, the OWASP GenAI LLM01 page and the MCP
+2025-11-25 security best practices. The MCP spec URL redirects to its docs location, so the item
+links that location directly. Two candidate items were dropped because their pages did not
+support them as worded: Functions host storage via identity (the setting names moved to another
+page) and npm audit (no page read).
+
+**Design:**
+- Content in `public/hardening.json` (id, area, title, why, url, source), validated in
+  `scripts/check.mjs`: id shape and uniqueness, a fixed area list, https, length limits.
+- Ticks are stored by id under `hardening-done`. Ids are permanent, because renaming one silently
+  unticks it. `prompts/morning.md` has a refresh section that says so, with the same "every name
+  must be on the cited page" bar as tips.
+- The page writes before it changes, so a tick on screen is a tick kept. A blocked write is
+  reported and the box reverts. A damaged stored value counts as no ticks, and stale ids do not
+  count toward progress.
+- DOM methods and `textContent` only; no `esc()` copy added.
+- Coverage drift avoided in the same run: `npm run links` and `npm run verify` both include the
+  new file, and `/harden` is in `_redirects`.
+
+**Verified:**
+- `npm run check` passes. Four validator mutations (a duplicate id, a bad area, a bad id shape,
+  http) each fail it.
+- `npm run links`: all 12 new URLs resolve (43 checked, 0 dead).
+- In the browser at 375px:
+  - 7 sections, 19 items, no horizontal scroll, no console errors;
+  - a tick persists across a reload;
+  - storage that throws leaves the box unticked with a message;
+  - `["aspnet-https", 42, "gone-id"]` in storage shows as 1 of 19;
+  - Clear ticks empties storage.
+- The source links first rendered in the browser default blue, unreadable on the dark card. They
+  now use `--accent`, which `test-contrast.mjs` already gates on cards in both themes.
+- Home page category filter and theme toggle still work. The Tools hub card links to the page.
+
+**Files:** `public/hardening.html` and `public/hardening.json` (new). Also changed:
+`public/tools.html`, `public/_redirects`, `scripts/check.mjs`, `scripts/check-links.mjs`,
+`scripts/verify-live.mjs`, `prompts/morning.md`, `AGENTS.md`, `README.md` and `todo.md`. No shared
+asset changed, so the cache token is unchanged.
+
+**Deploy:** succeeded. `npm run verify` reported every file in sync, including `hardening.json` (19 items), and the live site OK. On the live site, `/harden` redirects to the page, which loads all 19 items with no console errors.

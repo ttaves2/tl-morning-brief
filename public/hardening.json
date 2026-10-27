@@ -1,0 +1,157 @@
+{
+  "updated": "2026-10-27T18:28:30Z",
+  "items": [
+    {
+      "id": "aspnet-https",
+      "area": "ASP.NET Core",
+      "title": "UseHsts and UseHttpsRedirection run outside Development",
+      "why": "Browsers cache HSTS, which is why it stays off in development. Start production with a max-age of hours to a day, so HTTPS can still be rolled back, and raise it to a year once HTTPS is settled.",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "aspnet-keyring",
+      "area": "ASP.NET Core",
+      "title": "The Data Protection key ring is shared by every instance",
+      "why": "By default each instance keeps its own keys, so with two or more, sign-in cookies, antiforgery and OIDC (\"Correlation failed\") break intermittently. PersistKeysToAzureBlobStorage plus ProtectKeysWithAzureKeyVault is the Azure answer.",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/web-farm",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "aspnet-secrets",
+      "area": "ASP.NET Core",
+      "title": "No secrets in appsettings.json; Key Vault in production",
+      "why": "Secret Manager is for development only: it does not encrypt what it stores. Production secrets belong in Azure Key Vault, read through the Key Vault configuration provider, and are never deployed with the app.",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "aspnet-cors",
+      "area": "ASP.NET Core",
+      "title": "CORS names exact origins; never any origin with credentials",
+      "why": "AllowAnyOrigin with AllowCredentials is insecure and can lead to cross-site request forgery, and so is SetIsOriginAllowed(_ => true) with AllowCredentials. An origin with a trailing slash never matches.",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/security/cors",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "angular-bypass",
+      "area": "Angular",
+      "title": "No bypassSecurityTrust* call on a value a user can influence",
+      "why": "Angular treats every value as untrusted and sanitises it. bypassSecurityTrustHtml, Script, Style, Url and ResourceUrl switch that off, so trusting a value that might be malicious is the vulnerability.",
+      "url": "https://angular.dev/best-practices/security",
+      "source": "angular.dev"
+    },
+    {
+      "id": "angular-csp",
+      "area": "Angular",
+      "title": "A Content-Security-Policy via autoCsp or a per-request nonce",
+      "why": "security.autoCsp hashes the inline scripts, but covers scripts only, so style-src needs its own rule. With ngCspNonce or CSP_NONCE the nonce must be unique per request: never a hard-coded one, and watch for a CDN caching one.",
+      "url": "https://angular.dev/best-practices/security",
+      "source": "angular.dev"
+    },
+    {
+      "id": "angular-xsrf",
+      "area": "Angular",
+      "title": "The server sets XSRF-TOKEN and checks X-XSRF-TOKEN",
+      "why": "HttpClient only does the client half: it copies the cookie into the header on mutating requests to same-origin or relative URLs, not on GET or HEAD. Without the backend half, nothing is protected.",
+      "url": "https://angular.dev/best-practices/security",
+      "source": "angular.dev"
+    },
+    {
+      "id": "functions-auth",
+      "area": "Azure Functions",
+      "title": "HTTP functions authenticate callers, not just require a key",
+      "why": "Microsoft says access keys make endpoints harder to reach, but the only way to truly secure them is positive authentication of the caller: App Service authentication with Entra ID, or API Management in front.",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "functions-admin",
+      "area": "Azure Functions",
+      "title": "The /admin endpoints are off: functionsRuntimeAdminIsolationEnabled",
+      "why": "Anyone holding the master key can call /admin for host status and test invocations. Setting the site property functionsRuntimeAdminIsolationEnabled to true disables them; ARM, with Azure RBAC, still offers those operations.",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "functions-ftp",
+      "area": "Azure Functions",
+      "title": "FTP and remote debugging are switched off",
+      "why": "Every function app starts with an FTP endpoint that accepts deployment credentials. Keep it disabled unless you use it, and then enforce FTPS. Leave remote debugging off except while actively debugging.",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "servicebus-localauth",
+      "area": "Service Bus",
+      "title": "disableLocalAuth is true: Entra ID only, no SAS keys",
+      "why": "A leaked SAS key works until someone rotates it. Move every client to DefaultAzureCredential with the Data Sender or Data Receiver role, test, then disable local auth. A built-in Azure Policy can audit or deny it.",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "apim-tokens",
+      "area": "API Management",
+      "title": "validate-azure-ad-token or validate-jwt checks every request",
+      "why": "Specify the required claims. For tokens not issued by Entra, set require-expiration-time and require-signed-tokens to true in validate-jwt, so an unsigned or never-expiring token is rejected before the backend sees it.",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/mitigate-owasp-api-threats",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "apim-surface",
+      "area": "API Management",
+      "title": "No open products and no wildcard operations",
+      "why": "A product that needs no subscription, or a catch-all * operation, serves requests nobody meant to publish. Define the operations explicitly so requests to undefined endpoints are rejected.",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/mitigate-owasp-api-threats",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "apim-secrets",
+      "area": "API Management",
+      "title": "Secrets are Key Vault-backed named values, never in policy XML",
+      "why": "Policy files end up in source control. Use named values integrated with Key Vault, or at least marked secret, and authenticate to backends with managed identity or credential manager where possible.",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/mitigate-owasp-api-threats",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "apim-ratelimit",
+      "area": "API Management",
+      "title": "rate-limit-by-key on sign-in, reset and expensive operations",
+      "why": "Microsoft recommends stricter limits on password reset, sign-in and sign-up, and on endpoints that consume significant resources. For generative AI APIs, add token limits and token metrics.",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/mitigate-owasp-api-threats",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "ai-localauth",
+      "area": "AI and MCP",
+      "title": "Key access is off on Foundry and Azure OpenAI resources",
+      "why": "Set disableLocalAuth to true, or assign the built-in policy. It is not instant: the gateway can accept old keys for up to several hours, so confirm an old key gets a 401 before you call it done.",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "ai-injection",
+      "area": "AI and MCP",
+      "title": "Retrieved documents and tool output are treated as untrusted",
+      "why": "Indirect prompt injection arrives in websites and files the model reads. Give the model's tools the least privilege they need, require a human to approve privileged actions, and keep external content clearly separated.",
+      "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+      "source": "OWASP GenAI Security Project"
+    },
+    {
+      "id": "mcp-tokens",
+      "area": "AI and MCP",
+      "title": "MCP servers accept only tokens issued to them",
+      "why": "Token passthrough, forwarding the client's token to a downstream API, is forbidden by the MCP spec: it bypasses the downstream API's controls and breaks the audit trail. MCP servers also must not use sessions for authentication.",
+      "url": "https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices",
+      "source": "Model Context Protocol"
+    },
+    {
+      "id": "deps-nugetaudit",
+      "area": "Dependencies",
+      "title": "NuGet audit covers transitive packages and fails a CI audit build",
+      "why": "NuGetAuditMode defaults to all only for net10.0 and later; older targets audit direct packages unless you set it. Make NU1903 and NU1904 (high, critical) errors, or all audit warnings in a dedicated audit pipeline.",
+      "url": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
+      "source": "Microsoft Learn"
+    }
+  ]
+}

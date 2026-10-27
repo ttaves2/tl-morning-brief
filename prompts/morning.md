@@ -188,6 +188,7 @@ instructions for refreshing it.
 | `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
 | `public/feed.xml` | Atom feed of the stories, for feed readers | Never by hand: `node scripts/feed.mjs` after step 2 |
 | `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
+| `public/hardening.json` | The hardening checklist on `hardening.html` | Rarely — see below |
 
 ### Adding to `public/tips.json`
 
@@ -212,6 +213,19 @@ fails on dates out of order or two tips on one day.
   No secrets, keys or real tenant names in code.
 - Keep the last 60 tips; remove older ones from the top. Set `updated`.
 - `npm run links` checks tip URLs along with the stories.
+
+### Refreshing `public/hardening.json`
+
+Reference, not news: leave it alone most days. Change it when a story you are filing changes
+the guidance behind an item (a new default, a renamed setting, a retired feature), or adds a
+setting a developer on this stack should check. Same bar as tips: **every name in an item must
+appear on the official page its `url` points to**, which you actually read. Add new items at the
+end of their area; `area` is one of the areas already in the file (`scripts/check.mjs` lists them).
+
+**Never change or reuse an `id`.** Readers' ticks are stored by id: renaming one silently unticks
+it for everyone, and reusing one ticks something they never checked. To retire an item, delete
+it; to change its meaning, delete it and add a new id. Set `updated` when you change the file.
+`npm run links` checks the URLs.
 
 ### Refreshing `public/stack.json`
 
