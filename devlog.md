@@ -3344,3 +3344,64 @@ stories carry over.
 checked against the Microsoft Learn service tag page.
 
 **Radar:** not refreshed; the last refresh was yesterday.
+
+## 2026-10-27T13:55:49Z — night run: project checker
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** a project checker (`/project`). Paste a `.csproj`, `Directory.Packages.props`,
+`packages.config`, `global.json`, `package.json`, or a Bicep, ARM or Terraform file. It reports
+which end-of-support dates on the release radar that project hits, most urgent first, each
+linked to its source.
+
+**Why:** the radar has said for days that .NET 8, .NET 9 and the Functions in-process model
+all end on 10 November, 14 days from now. What it could not say is whether *your* repo is on
+any of them. That is the question a reader actually has, and answering it means looking at
+their code. The checker connects the site's content to the reader's project without either
+leaving the browser tab.
+
+**What it recognises** (each checked against Microsoft Learn or the vendor before writing it):
+- Target frameworks, including multi-targeting and OS suffixes (`net9.0-windows`): matched to
+  the radar's `.NET N` rows. Older than every row (`net6.0`, `netcoreapp3.1`) means out of
+  support; newer (`net11.0`) is reported as a preview or release candidate. `netstandard` is a
+  contract, not a runtime, and .NET Framework (`net48`) is not on the radar. Both are reported
+  as notes, not dates. `$(Property)` references are listed as not resolved rather than guessed.
+- `Microsoft.NET.Sdk.Functions` means the in-process model. Learn's comparison table names it
+  as the in-process package, and `Microsoft.Azure.Functions.Worker` as the isolated one.
+- `Microsoft.Azure.ServiceBus` and `WindowsAzure.ServiceBus`, retired 30 September 2026 per
+  Microsoft's retirement notice. The fix is `Azure.Messaging.ServiceBus`.
+- Front Door classic: the `Microsoft.Network/frontDoors` resource type (Bicep/ARM) or
+  `azurerm_frontdoor*` (Terraform). Standard/Premium (`Microsoft.Cdn/profiles`,
+  `azurerm_cdn_frontdoor_*`) and the shared WAF policy type do not match.
+- `@angular/core` in `package.json`, only when the spec names one major (`^20.3.0`, `~19.2`).
+  A range such as `>=19 <23` is reported as unreadable rather than guessed.
+- `global.json`'s `sdk.version`.
+
+**Design decisions:**
+- No dates in the code. They come from `releases.json` through `Deadlines.load()` and
+  `Deadlines.daysLeft()`, the radar's own maths, so a morning run that moves a date moves it
+  here too. Rows are found by name, and `prompts/morning.md` now says to keep those names.
+- If a later run drops a retirement's radar row, the package is still flagged as retired
+  instead of going quiet.
+- An announced retirement is never "OK", however far off. Front Door classic (March 2027)
+  shows as "Plan".
+- Output uses DOM methods and `textContent` like the other tools. A test pastes markup as an
+  Angular version.
+- It reads the file, not the dependency graph. The page says so, and names
+  `dotnet list package --include-transitive` for transitive packages.
+
+**Files:** `public/project-tools.html`, `public/project-tools.js` and
+`scripts/test-project-tools.mjs` (new, gated in `npm run check`). Also changed: `public/tools.html`
+(hub card and description), `public/_redirects` (`/project`), `public/releases.html` (a
+link under the radar), `package.json`, `AGENTS.md`, `README.md`, `prompts/morning.md`
+and `todo.md`. No shared CSS or JS changed, so the cache token is unchanged.
+
+**Verified:**
+- `npm run check` passes.
+- The new test has 31 assertions. Mutation tests: disabling the "retirement is never OK" rule,
+  the OS-suffix match, the Front Door pattern, the severity sort and the package collection
+  were each caught. A dedupe step survived because every input is already deduplicated, so I
+  deleted it instead of keeping untested code.
+- In the browser at 375px, both examples render with no horizontal scroll and no console errors.
+  The empty-input error shows, the hub card and radar link are present, and the home page's
+  category filter and theme toggle still work.

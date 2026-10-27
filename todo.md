@@ -384,3 +384,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   for a complete id, shows every status so an already-patched CVE still appears. Only the story
   TITLE marks a story read now; a CVE link is a side trip. Titles are not linkified (a title is
   already the link to the source, and nested links are invalid).
+
+- **Project checker (2026-10-27).** `project-tools.html` (`/project`) checks a pasted project file
+  against `releases.json`. It finds radar rows by NAME (`.NET N`, `Angular N`, `in-process`,
+  `Service Bus legacy`, `Front Door (classic)`); `prompts/morning.md` says so. Left out on purpose:
+  Node from `engines` (always a range, so any answer would be a guess), Azure OpenAI model
+  versions in Bicep (the deployment's `name` is free text, so false matches), transitive
+  packages (needs the restore graph; the page points at `dotnet list package --include-transitive`),
+  and pasting several files at once (one file at a time keeps the JSON detection honest).
+  When the radar gains a retirement that a file can show (a package or a resource type), add
+  a rule to `RETIRED` with its Learn source.

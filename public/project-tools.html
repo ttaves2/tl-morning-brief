@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project checker — Morning Brief</title>
+<meta name="description" content="Paste a .csproj, packages.config, global.json, package.json or Bicep file to see which end-of-support dates on the release radar it hits: .NET, Angular, Functions in-process, legacy Service Bus SDKs, Front Door classic.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027d">
+<script src="theme.js?v=20261027d"></script>
+<script src="deadlines.js?v=20261027d"></script>
+<script src="project-tools.js?v=20261027d"></script>
+<style>
+.proj-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.proj-input label{font-size:.9rem;font-weight:600}
+.proj-input textarea{width:100%;min-height:170px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:10px;font:inherit;font-size:.85rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.proj-input textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.findings a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Project checker</h1><div class="sub">Which deadlines on the radar does this project hit?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a <code>.csproj</code>, <code>Directory.Packages.props</code>, <code>packages.config</code>,
+    <code>global.json</code>, <code>package.json</code>, or a Bicep, ARM or Terraform file. It checks target frameworks,
+    the Angular version, the Functions in-process model, the retired Service Bus SDKs and Front Door classic against the
+    dates on the <a href="releases.html">release radar</a>. The file is read in this tab only: never sent or saved.</p>
+
+    <form id="projform">
+      <div class="proj-input"><label for="projinput">Project file</label>
+        <textarea id="projinput" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="&lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;"></textarea></div>
+      <div class="bar">
+        <button class="pill" type="submit">Check</button>
+        <button class="pill" type="button" data-example="&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;&#10;  &lt;PropertyGroup&gt;&#10;    &lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;&#10;    &lt;AzureFunctionsVersion&gt;v4&lt;/AzureFunctionsVersion&gt;&#10;  &lt;/PropertyGroup&gt;&#10;  &lt;ItemGroup&gt;&#10;    &lt;PackageReference Include=&quot;Microsoft.NET.Sdk.Functions&quot; Version=&quot;4.5.0&quot; /&gt;&#10;    &lt;PackageReference Include=&quot;Microsoft.Azure.ServiceBus&quot; Version=&quot;5.2.0&quot; /&gt;&#10;  &lt;/ItemGroup&gt;&#10;&lt;/Project&gt;">Functions app (.csproj)</button>
+        <button class="pill" type="button" data-example="{&#10;  &quot;name&quot;: &quot;portal&quot;,&#10;  &quot;dependencies&quot;: {&#10;    &quot;@angular/common&quot;: &quot;^20.3.0&quot;,&#10;    &quot;@angular/core&quot;: &quot;^20.3.0&quot;,&#10;    &quot;rxjs&quot;: &quot;~7.8.0&quot;&#10;  }&#10;}">Angular (package.json)</button>
+      </div>
+    </form>
+    <p class="tool-status" id="projresult" role="status">Loading the radar's dates…</p>
+    <ul class="findings" id="projfindings"></ul>
+    <dl class="fields" id="projread"></dl>
+    <p class="tool-note">It recognises what it is told about, nothing more: a project with no findings here can still
+    depend on something retired. It reads the file, not the dependency graph, so a retired package pulled in by
+    another package does not show; <code>dotnet list package --include-transitive</code> lists those.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("projinput"), result = document.getElementById("projresult");
+const findings = document.getElementById("projfindings"), readList = document.getElementById("projread");
+const LEVEL = { high: "Act", warn: "Plan", ok: "OK", info: "Note" };
+let runtimes = null;
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function clearOutput() { findings.replaceChildren(); readList.replaceChildren(); }
+
+function run() {
+  clearOutput();
+  if (!runtimes) { report("The radar's dates did not load, so there is nothing to check against. Reload to try again.", true); return; }
+  let out;
+  try { out = ProjectTools.scan(input.value, runtimes); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `${f.subject}: ${f.text}`);
+    if (f.url) { const a = el("a", "Source"); a.href = f.url; a.rel = "noopener"; li.append(" ", a); }
+    findings.append(li);
+  }
+  for (const [label, value] of [["Read as", out.found.join(", ")], ...out.read]) readList.append(el("dt", label), el("dd", value));
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(out.findings.length
+    ? `${n("high")} to act on · ${n("warn")} to plan · ${n("ok")} OK`
+    : "Nothing on the radar applies to what was found.");
+}
+
+document.getElementById("projform").onsubmit = e => { e.preventDefault(); run(); };
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; run(); });
+input.addEventListener("input", () => { clearOutput(); report("Choose Check to update."); });
+
+Deadlines.load()
+  .then(data => {
+    if (!Array.isArray(data?.runtimes)) throw new Error("no runtimes");
+    runtimes = data.runtimes;
+    report("Paste a project file, or try an example.");
+  })
+  .catch(() => report("The radar's dates did not load, so there is nothing to check against. Reload to try again.", true));
+</script>
+</body>
+</html>

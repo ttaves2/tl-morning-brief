@@ -44,6 +44,8 @@ fair game, as long as it stays static.
     public/sas-tools.html explains an Azure Storage SAS or Service Bus token: grants, scope, expiry, revocation
     public/header-tools.html pasted response headers checked against OWASP and MDN; nothing fetched
     public/header-tools.js parses headers, checks HSTS/CSP/framing/cookies/CORS/leaks, hides secret values
+    public/project-tools.html pasted .csproj/package.json/global.json/Bicep checked against releases.json
+    public/project-tools.js recognises TFMs, retired packages, Angular majors, Front Door classic; dates from the radar
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them
     public/cidr-tools.html IPv4 CIDR boundaries, masks, counts and address membership
     public/cidr-tools.js  exact unsigned IPv4 arithmetic and strict decimal parsing

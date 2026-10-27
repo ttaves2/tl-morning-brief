@@ -29,7 +29,9 @@ parameters, showing encoded and decoded values without opening the URL.
 pasted checksum without uploading anything. `public/sas-tools.html` explains what an Azure
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it.
 `public/header-tools.html` checks pasted response headers against OWASP (HSTS, CSP, framing,
-cookies, CORS, stack-revealing headers) without fetching anything. Each has a short address (`/jwt`, `/sas`, …) in `public/_redirects`. These tools are linked from `public/tools.html`,
+cookies, CORS, stack-revealing headers) without fetching anything. `public/project-tools.html`
+checks a pasted project file (.csproj, packages.config, global.json, package.json, Bicep, ARM or
+Terraform) against the release radar's end-of-support dates, read from `releases.json`. Each has a short address (`/jwt`, `/sas`, …) in `public/_redirects`. These tools are linked from `public/tools.html`,
 the Tools navigation entry. `public/cidr-tools.html` calculates IPv4 CIDR ranges and checks
 address membership. Tool pages use one All tools link back to the hub so their navigation
 stays compact on a phone. `public/base64-tools.html` encodes and decodes UTF-8 text as
