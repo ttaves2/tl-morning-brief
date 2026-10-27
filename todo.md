@@ -115,6 +115,9 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the archive
 
+- Copy view includes only the displayed stories, in week order, with publication and
+  retirement dates and explainable stack matches. Clipboard denial reveals a manual-copy
+  note. No archive share-link control yet: only explicit search links are supported.
 - **It launched with two stories on purpose.** Of the 17 the first morning run dropped,
   most were removed for being wrong (a homepage link, unverified claims, duplicates of live
   stories) or had day-one dates that could not be verified, and the archive must not quietly

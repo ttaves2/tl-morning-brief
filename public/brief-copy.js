@@ -44,14 +44,14 @@ window.BriefCopy = (() => {
     return parts.join(", ");
   }
 
-  function markdown({ updated, stories, labels, scope, href } = {}) {
+  function markdown({ updated, stories, labels, scope, href, archive = false } = {}) {
     const rows = (Array.isArray(stories) ? stories : []).filter(story => story && typeof story === "object");
     const bits = [`${rows.length} ${rows.length === 1 ? "story" : "stories"}`];
     const when = oneLine(updated);
     if (when) bits.push(`updated ${when}`);
     const scopeLine = oneLine(scope);
     if (scopeLine) bits.push(scopeLine);
-    const lines = ["# Morning brief", bits.join(" · ")];
+    const lines = [archive ? "# Morning brief archive" : "# Morning brief", bits.join(" · ")];
     const page = httpsUrl(href);
     if (page) lines.push(page);
     lines.push("");
@@ -71,7 +71,10 @@ window.BriefCopy = (() => {
       if (url) lines.push(`  ${url}`);
       const summary = inline(story.summary);
       if (summary) lines.push(`  ${summary}`);
-      const meta = [inline(story.source), inline(story.published)].filter(Boolean).join(" · ");
+      const dates = archive
+        ? [story.published && `Published ${inline(story.published)}`, story.retired && `Retired ${inline(story.retired)}`]
+        : [inline(story.published)];
+      const meta = [inline(story.source), ...dates].filter(Boolean).join(" · ");
       if (meta) lines.push(`  ${meta}`);
       const stack = Array.isArray(story.stack) ? story.stack.map(inline).filter(Boolean) : [];
       if (stack.length) lines.push(`  Matches your stack: ${stack.join(", ")}`);

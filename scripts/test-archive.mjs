@@ -131,6 +131,7 @@ function makeNode(tag, props = {}, text) {
       if (fn) fn({ target });
     },
     focus() { node.focused = true; },
+    select() { node.selected = true; },
     closest(sel) {
       let cur = node;
       while (cur) {
@@ -174,7 +175,7 @@ const byButtons = ["published", "retired"].map(bName => {
   return b;
 });
 const elements = Object.fromEntries(
-  ["stamp", "out", "empty", "q", "mineonly", "archivereset", "archivestatus", "savestatus", "theme"]
+  ["stamp", "out", "empty", "q", "mineonly", "archivereset", "archivestatus", "savestatus", "theme", "copyarchive", "copystatus", "copyfallback", "copynote"]
     .map(id => [id, makeNode("div", { id })])
 );
 const pageStore = new Map();
@@ -182,6 +183,8 @@ const page = {
   ...elements,
   location: { href: "archive.html", search: "" },
   URLSearchParams,
+  URL,
+  navigator: {clipboard: {writeText: async text => { page.copied = text; }}},
   localStorage: {
     getItem: k => pageStore.get(k) ?? null,
     setItem: (k, v) => pageStore.set(k, v),
@@ -205,7 +208,7 @@ const page = {
 };
 page.window = page;
 const pageCtx = vm.createContext(page);
-for (const file of ["stack", "saved", "archive-weeks"]) {
+for (const file of ["stack", "saved", "archive-weeks", "brief-copy"]) {
   vm.runInContext(readFileSync(new URL(`../public/${file}.js`, import.meta.url), "utf8"), pageCtx);
   Object.assign(pageCtx, pageCtx.window);
 }
@@ -232,6 +235,11 @@ assert.equal(elements.out.querySelectorAll(".mine")[0]?.title, "Matches your sta
 elements.mineonly.onclick();
 assert.equal(elements.out.querySelectorAll("article").length, 1);
 assert.match(elements.archivestatus.textContent, /1 of 2 stories · 1 week · all categories · your stack · by retired week/);
+await elements.copyarchive.onclick();
+assert.match(page.copied, /^# Morning brief archive\n1 story · matching your stack, ordered by retired week/);
+assert.match(page.copied, /Published 2026-09-30 · Retired 2026-10-25/);
+assert.match(page.copied, /Matches your stack: Service Bus/);
+assert.doesNotMatch(page.copied, /litellm/);
 
 // Save a retired story straight from the archive into SavedStories.
 const saveBtn = elements.out.querySelector('[data-action="save"]');
@@ -243,11 +251,30 @@ assert.equal(JSON.parse(pageStore.get("saved-stories")).length, 1);
 elements.archivereset.onclick();
 assert.equal(elements.out.querySelectorAll("article").length, 2);
 assert.equal(elements.archivereset.disabled, true);
+await elements.copyarchive.onclick();
+assert.ok(page.copied.indexOf("- litellm") < page.copied.indexOf("- outage"), "copy follows displayed week order");
+page.navigator.clipboard.writeText = async () => { throw Error("denied"); };
+await elements.copyarchive.onclick();
+assert.equal(elements.copyfallback.hidden, false);
+assert.equal(elements.copynote.selected, true);
+assert.equal(elements.copynote.value, page.copied);
+elements.q.oninput({target: {value: "no-such-story"}});
+assert.equal(elements.copyarchive.disabled, true);
+assert.equal(elements.copyfallback.hidden, true);
+assert.equal(elements.copynote.value, "");
+elements.archivereset.onclick();
+let rejectCopy;
+page.navigator.clipboard.writeText = () => new Promise((resolve, reject) => { rejectCopy = reject; });
+const pendingCopy = elements.copyarchive.onclick();
+elements.q.oninput({target: {value: "litellm"}});
+rejectCopy(Error("denied"));
+await pendingCopy;
+assert.equal(elements.copyfallback.hidden, true, "late failure cannot restore a stale note after filtering");
 
 // The news page links here with ?q= when a live search finds nothing; the archive opens filtered.
 const linked = vm.createContext({ ...page, location: { href: "archive.html", search: "?q=Service%20Bus" } });
 linked.window = linked;
-for (const file of ["stack", "saved", "archive-weeks"]) {
+for (const file of ["stack", "saved", "archive-weeks", "brief-copy"]) {
   vm.runInContext(readFileSync(new URL(`../public/${file}.js`, import.meta.url), "utf8"), linked);
   Object.assign(linked, linked.window);
 }

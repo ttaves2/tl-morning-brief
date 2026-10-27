@@ -6,11 +6,12 @@
 <title>Archive — Morning Brief</title>
 <meta name="description" content="Stories that have rolled off the front page, grouped by week.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261026g">
-<script src="stack.js?v=20261026g"></script>
-<script src="saved.js?v=20261026g"></script>
-<script src="theme.js?v=20261026g"></script>
-<script src="archive-weeks.js?v=20261026g"></script>
+<link rel="stylesheet" href="style.css?v=20261027a">
+<script src="stack.js?v=20261027a"></script>
+<script src="saved.js?v=20261027a"></script>
+<script src="theme.js?v=20261027a"></script>
+<script src="archive-weeks.js?v=20261027a"></script>
+<script src="brief-copy.js?v=20261027a"></script>
 <style>
 h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--muted)}
 .intro{margin:14px 0 0}
@@ -61,6 +62,16 @@ h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28
   <p class="empty" id="empty" hidden>Nothing archived yet. Stories land here when they roll
   off the front page.</p>
 
+  <div class="bar">
+    <button class="pill" id="copyarchive" type="button" disabled>Copy view</button>
+    <span class="sub">Take these stories into your notes, with both dates and source links.</span>
+  </div>
+  <p class="sub" id="copystatus" role="status"></p>
+  <div class="editor" id="copyfallback" hidden>
+    <label for="copynote">Archive note — select and copy</label>
+    <textarea id="copynote" readonly rows="10" spellcheck="false"></textarea>
+  </div>
+
   </main>
 
   <footer>Kept for eight weeks after leaving the front page. Saved stories stay in this browser.</footer>
@@ -72,7 +83,7 @@ const saved = SavedStories.open({
   getItem: k => localStorage.getItem(k),
   setItem: (k, v) => localStorage.setItem(k, v)
 });
-let allStories = [], loaded = false;
+let allStories = [], loaded = false, archiveUpdated = "", copyRows = [], copyRevision = 0;
 let cat = "all", query = "", mineOnly = false, groupBy = "published";
 
 // Built with DOM methods and textContent rather than innerHTML, so nothing here needs
@@ -127,6 +138,12 @@ function draw() {
 
   const visible = ArchiveWeeks.select(allStories, {cat, query, mineOnly});
   const weeks = ArchiveWeeks.group(visible, groupBy);
+  copyRows = weeks.flatMap(([, list]) => list);
+  copyRevision++;
+  copyarchive.disabled = !copyRows.length;
+  copystatus.textContent = "";
+  copyfallback.hidden = true;
+  copynote.value = "";
   const catLabel = cat === "all" ? "all categories" : (LABEL[cat] || cat);
   const stackLabel = mineOnly ? " · your stack" : "";
   const byLabel = groupBy === "retired" ? "by retired week" : "by published week";
@@ -154,6 +171,29 @@ function draw() {
     ? "Nothing archived yet. Stories land here when they roll off the front page."
     : "No archived stories match these filters. Try All or Reset.";
 }
+
+copyarchive.onclick = async () => {
+  if (!copyRows.length) return;
+  const revision = copyRevision;
+  const count = copyRows.length;
+  const scope = [BriefCopy.scopeText({cat, query, mineOnly}, LABEL),
+    `ordered by ${groupBy} week`].filter(Boolean).join(", ");
+  const note = BriefCopy.markdown({
+    archive: true, updated: archiveUpdated, labels: LABEL, scope,
+    stories: copyRows.map(s => ({...s, stack: ArchiveWeeks.matches(s)}))
+  });
+  try {
+    await navigator.clipboard.writeText(note);
+    if (revision === copyRevision) copystatus.textContent = `Copied ${count} archived ${count === 1 ? "story" : "stories"}.`;
+  } catch {
+    if (revision !== copyRevision) return;
+    copystatus.textContent = "Automatic copy is unavailable. Copy the selected note below.";
+    copyfallback.hidden = false;
+    copynote.value = note;
+    copynote.focus();
+    copynote.select();
+  }
+};
 
 document.querySelectorAll("[data-cat]").forEach(b => {
   b.onclick = () => { cat = b.dataset.cat; savestatus.textContent = ""; draw(); };
@@ -206,6 +246,7 @@ fetch("archive.json?" + Date.now()).then(r => {
   return r.json();
 }).then(d => {
   allStories = Array.isArray(d.stories) ? d.stories : [];
+  archiveUpdated = d.updated || "";
   loaded = true;
   draw();
 }).catch(() => { stamp.textContent = "Could not load archive.json"; });

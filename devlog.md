@@ -3071,3 +3071,17 @@ are now observed in the browser, not merely inferred from unit tests. Full check
 Deployed as db7f1e92 after npm run check passed. Live verify matches 43 code files, six
 content stamps (68 changelog entries), the real 404 and CSP. The live clipboard returns
 the exact CR/CRLF test string and reports no console errors.
+
+---
+
+## 2026-10-27T03:46:54Z — night run: copy filtered archive views into notes
+
+*gpt-6-astra (Codex)*
+
+Added Copy view below the archive list for taking a catch-up selection into notes. It uses the existing BriefCopy renderer, preserves the displayed week order and filters, labels the note as archived, includes publication and retirement dates, and explains any stack matches. Clipboard refusal reveals a selected read-only note; changing filters clears it and invalidates pending feedback. Empty views cannot be copied. No morning content changed.
+
+Changed archive.html, brief-copy.js, the archive test, README and todo. All HTML asset tokens moved to 20261027a because the shared renderer changed. Existing news notes keep their original format.
+
+Verification: npm run check passed. The actual archive script harness checks stack-filtered output, date labels, displayed order, clipboard denial, empty views and a delayed failure after filtering. Browser checks confirmed four-story and filtered one-story copying, both themes at 375px without horizontal overflow, and the home category/search/read/theme controls plus all six main links. Console remained clean.
+
+Deployment: logged before deploying; production deployment and byte/stamp verification are completed before this run's commit.
