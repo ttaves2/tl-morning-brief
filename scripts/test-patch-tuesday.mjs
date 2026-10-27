@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 globalThis.window = {};
 new Function(readFileSync(new URL("../public/patch-tuesday.js", import.meta.url), "utf8"))();
-const { secondTuesday, releaseAt, around, daysUntil } = globalThis.window.PatchTuesday;
+const { secondTuesday, releaseAt, around, daysUntil, endingOn } = globalThis.window.PatchTuesday;
 
 let failed = 0;
 const is = (got, want, label) => {
@@ -44,6 +44,13 @@ const now = Date.parse("2026-10-26T12:00:00Z");
 is(daysUntil(now, now), 0, "today");
 is(daysUntil(now + 864e5, now), 1, "tomorrow");
 is(daysUntil(now + 15 * 864e5, now), 15, "fifteen days, across the November DST change");
+
+// .NET end-of-life dates fall on Patch Tuesday; endingOn names what gets its last update then.
+const radar = [{ name: ".NET 9", eol: "2026-11-10" }, { name: ".NET 8", eol: "2026-11-10" },
+               { name: "Node 22", eol: "2027-04-30" }, { name: "Old", eol: "2026-11-09" }];
+is(endingOn(radar, releaseAt(2026, 10)).map(r => r.name), [".NET 9", ".NET 8"], "rows ending on 10 November 2026");
+is(endingOn(radar, releaseAt(2026, 9)), [], "nothing ends on 13 October");
+is(endingOn(undefined, releaseAt(2026, 10)), [], "no radar data");
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("Patch Tuesday OK — second Tuesday for ten years, 10:00 Pacific in PST and PDT, next/previous at the edges");

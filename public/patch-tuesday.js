@@ -44,5 +44,13 @@ window.PatchTuesday = (() => {
     return Math.round((midnight(t) - midnight(now)) / DAY);
   }
 
-  return { secondTuesday, releaseAt, around, daysUntil };
+  // Radar rows whose support ends on the Patch Tuesday at `t`. .NET aligns its end-of-life dates
+  // with Patch Tuesday by policy, so that day is also the LAST update for those versions. 10:00
+  // Pacific is 17:00 or 18:00 UTC, so the UTC date of `t` is the Pacific date too.
+  function endingOn(runtimes, t) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    return (runtimes || []).filter(r => r && r.eol === day);
+  }
+
+  return { secondTuesday, releaseAt, around, daysUntil, endingOn };
 })();

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 globalThis.window = {};
 new Function(readFileSync(new URL("../public/patches.js", import.meta.url), "utf8"))();
-const { collect, search, open } = globalThis.window.Patches;
+const { collect, search, open, recordUrl } = globalThis.window.Patches;
 
 let failed = 0;
 const is = (got, want, label) => {
@@ -170,6 +170,11 @@ for (const corrupt of ['{broken', '{"version":9,"stories":[]}', 'null']) {
   is(open(flaky).get("CVE-2026-70001"), "open", "and no marks were applied");
   is(open(blocked).importJSON(backup).ok, false, "blocked storage cannot import");
 }
+
+// The official record link: only a validated id becomes a URL, so nothing stored can inject one.
+is(recordUrl("CVE-2026-111497"), "https://www.cve.org/CVERecord?id=CVE-2026-111497", "record link for a real id");
+is(recordUrl("CVE-2026-1"), null, "too-short id gets no link");
+is(recordUrl("CVE-2026-1234&x=javascript:"), null, "anything after the id gets no link");
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("patch list OK — CVE grouping, status migration, snapshots after pruning, corrections, unsafe storage, capacity, backup and restore");

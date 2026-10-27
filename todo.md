@@ -85,6 +85,13 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
+- 2026-10-26: each CVE heading links to its CVE.org record (the official description and the
+  CNA's score), built only from a validated id. The Patch Tuesday line names radar rows whose
+  support ends that day (.NET dates align with Patch Tuesday by policy), read from
+  `releases.json`. The previous Patch Tuesday date was dropped from the line to keep it short
+  on a phone, where it sits above the first CVE. NVD was not linked as well: one record link
+  is enough, and NVD often has no entry yet for a fresh CVE.
+
 - Search covers CVE IDs, titles, summaries and sources, including retained snapshots.
   A full CVE ID selects only that CVE even when a story mentions several. Status counts
   narrow with the query; the header remains the overall workload. Search is per-visit.

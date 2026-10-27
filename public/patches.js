@@ -163,5 +163,10 @@ window.Patches = (() => {
     };
   }
 
-  return { collect, search, open };
+  // The official record, where the CNA's own description and score live: the list has no
+  // severity of its own because the stories quote CVSS inconsistently. Only a validated id
+  // becomes a URL; anything else gets no link.
+  const recordUrl = id => IS_CVE.test(id) ? `https://www.cve.org/CVERecord?id=${id}` : null;
+
+  return { collect, search, open, recordUrl };
 })();

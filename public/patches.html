@@ -6,11 +6,11 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261027a">
-<script src="theme.js?v=20261027a"></script>
-<script src="stack.js?v=20261027a"></script>
-<script src="patches.js?v=20261027a"></script>
-<script src="patch-tuesday.js?v=20261027a"></script>
+<link rel="stylesheet" href="style.css?v=20261027b">
+<script src="theme.js?v=20261027b"></script>
+<script src="stack.js?v=20261027b"></script>
+<script src="patches.js?v=20261027b"></script>
+<script src="patch-tuesday.js?v=20261027b"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -105,7 +105,11 @@ function card({ id, stories }) {
   const mine = Stack.hits(stories.map(s => `${s.title} ${s.summary}`).join(" "));
   if (mine.length) row.append(el("span", { className: "mine", title: `Matches your stack: ${mine.join(", ")}` }, "affects you"));
   if (state !== "open") row.append(el("span", { className: "state" }, NAMES[state]));
-  a.append(row, el("h2", {}, id));
+  const heading = el("h2");
+  const record = Patches.recordUrl(id);
+  heading.append(record ? el("a", { href: record, target: "_blank", rel: "noopener noreferrer",
+    title: `${id} on CVE.org: the official description and score` }, id) : id);
+  a.append(row, heading);
 
   const list = el("ul");
   for (const s of stories) {
@@ -218,7 +222,7 @@ Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(r
 // above the list because it answers the question this page exists for: when does the next
 // batch arrive? textContent only; the one link is a constant.
 try {
-  const { previous, next } = PatchTuesday.around();
+  const { next } = PatchTuesday.around();
   // The date is Pacific's, since that is where it is Tuesday. 10:00 Pacific is 17:00 or 18:00
   // UTC, so from about UTC+6 eastward it lands on Wednesday: "your time" carries its own weekday.
   const date = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "America/Los_Angeles" });
@@ -230,9 +234,18 @@ try {
   const link = Object.assign(document.createElement("a"), {
     href: "https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle",
     target: "_blank", rel: "noopener noreferrer", textContent: "Schedule" });
-  ptue.append(strong, ` Microsoft's updates usually land at 10:00 Pacific (${time.format(next)} your time); ` +
-    `.NET ships the same day when it has a release. Last: ${date.format(previous)}. `, link);
+  // Kept short: on a phone this box sits above the first CVE. The previous date was dropped for that.
+  ptue.append(strong, ` Updates usually land at 10:00 Pacific (${time.format(next)} your time), .NET's too when it has one. `, link);
   ptue.hidden = false;
+  // .NET end-of-life dates fall on Patch Tuesday, so name what gets its last update that day.
+  // The radar's data says which; if it cannot load, the line simply stays as it is.
+  fetch(`releases.json?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+    const ending = PatchTuesday.endingOn(d && d.runtimes, next).map(r => r.name);
+    if (!ending.length) return;
+    const list = ending.length === 1 ? ending[0] : `${ending.slice(0, -1).join(", ")} and ${ending[ending.length - 1]}`;
+    const radar = Object.assign(document.createElement("a"), { href: "releases.html", textContent: list });
+    link.before("That day is also the last of support for ", radar, ". ");
+  });
 } catch {}   // no time-zone data: leave the line out rather than show a wrong time
 </script>
 </body>

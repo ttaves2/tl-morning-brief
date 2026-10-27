@@ -3099,3 +3099,42 @@ The bounded longest-common-subsequence algorithm accepts at most 2,000 lines and
 Tests reconstruct both inputs and compare the edit count to an independent brute-force oracle for all 1,600 pairs of sequences up to three lines (including duplicate and blank lines). Also checked empty text, Unicode, whitespace/case, terminal newline, maximum sizes and errors. The actual page-script harness checks swap, stale-result invalidation, inert markup, size errors and clearing. npm run check passed. Browser checks covered the example, swap, final newline, edits and literal HTML-looking text, then desktop and 375px light/dark. The first phone inspection caught crowded headings; corrected widths and rechecked. A 1,000-character line wraps without widening the page. Home categories/search/read/theme and all six main links pass; console clean.
 
 Deployment fba00cc2 succeeded after the full check gate. Live verification matches all 45 code files and six content stamps (70 changelog entries), the real 404 and CSP. The production example shows two added, one removed and two unchanged lines, with a clean console. Saved a live screenshot before committing.
+
+## 2026-10-27T04:08:42Z — night run: patch list links each CVE's record and names what loses support
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three requested. Another agent's six runs landed since my last batch (read status
+under storage failure, a Base64 tool, changelog search, a review, archive copy-to-notes and a
+text comparison tool), leaving the counter at 2: this run and the next are features, the third
+is the review. The last two runs were the archive and the tools, so this works on the patch list,
+untouched for nine runs. todo lists nothing broken, and the gates and live checks pass.
+
+1. **Each CVE heading links to its official CVE.org record.** The list deliberately shows no
+   severity because the stories quote CVSS inconsistently; the record has the CNA's own description
+   and score, one click away. `Patches.recordUrl(id)` builds the link only from an id that passes
+   the strict CVE pattern, so a stored or imported value can never become an arbitrary URL. One
+   record link, not NVD as well: NVD often has no entry yet for a fresh CVE.
+2. **The Patch Tuesday line names what loses support that day.** .NET aligns its end-of-life
+   dates with Patch Tuesday by policy, so 10 November is also the last day of support for .NET 9,
+   .NET 8 and Functions .NET in-process, joined from the radar's `releases.json` rather than typed.
+   `PatchTuesday.endingOn(runtimes, at)` returns the rows; if the radar data cannot load, the line
+   stays as it was.
+
+**Two mistakes caught in the browser before shipping.** I first loaded `releases.json` through
+the page's `get()` helper, which only accepts a `stories` array, so the join would have failed
+silently every time; it now uses its own fetch. The first wording put the new sentence after the
+Schedule link and said "It", right after "Last: Tue, Oct 13", which could be read as October. The
+line also grew to 145px on a phone, pushing the first CVE to the bottom edge. It was reworded,
+dropping the previous date: now "That day is also the last of support for …", 124px, with the
+first CVE starting on screen.
+
+Tests: `test-patches.mjs` covers the record link for a real id, a too-short id and an id with
+anything appended. `test-patch-tuesday.mjs` covers rows ending on 10 November, nothing on
+13 October, and missing radar data. Mutating `recordUrl` to skip validation, and `endingOn` to
+`<=`, each fail. `patches.js` and `patch-tuesday.js` changed, so every page moved from
+`20261027a` to `20261027b`. AGENTS and todo updated.
+
+Verified in the browser: 10 CVEs, each heading linking to its CVE.org record (new tab, noopener).
+The line names the three rows with the version list linking to the radar. Searching
+"CVE-2026-114148" still finds one row. 375px: no overflow. No console errors.

@@ -61,7 +61,8 @@ fair game, as long as it stays static.
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
     public/patches.js     CVE extraction/search, per-CVE status, validated local story snapshots, and an
                           all-or-nothing backup/restore for moving marks between browsers
-    public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list
+    public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list,
+                          and which radar rows lose support that day
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
