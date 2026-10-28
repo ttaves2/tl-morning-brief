@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-25T05:58:32Z",
+  "updated": "2026-10-28T13:26:32Z",
   "items": [
     {
       "id": "net10",
@@ -239,6 +239,14 @@
         "citrix",
         "check point",
         "fortisiem"
+      ]
+    },
+    {
+      "id": "firefox",
+      "label": "Firefox",
+      "group": "Infra",
+      "match": [
+        "firefox"
       ]
     }
   ]

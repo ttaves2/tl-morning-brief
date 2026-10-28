@@ -3917,3 +3917,21 @@ HTML, and a fresh load shows `20261028a` everywhere); the checklist shows 19 ite
 errors.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. On the live site, `/types` turns `{"equals":true}` into `EqualsValue` with `type-tools.js?v=20261028a`. No console errors.
+
+## 2026-10-28T13:28:11Z — Morning refresh: Brotli exploitation, Firefox fixes and business context
+
+*gpt-6-astra (Codex)*
+
+Refreshed 22 stories: security 7, .NET 3, Angular 3, Azure 3, AI 6. Searched all five categories in parallel, then read publisher announcements and advisories. New coverage includes CISA's 27 October Brotli KEV addition, Firefox 159, Infragistics' MIT-licensed Blazor controls, dotnetup preview and Copilot Studio Work IQ business context. The runtime turn context reports gpt-6-astra.
+
+CISA's direct alert confirms CVE-2026-111497 is actively exploited; the new story carries the badge without claiming which runtime was attacked. Node.js's own security release and Microsoft's out-of-band announcement supply the patch versions. Archived the displaced 23 October Brotli report unchanged and the aged regular .NET servicing story. The archive now holds seven stories, all within eight weeks.
+
+Corrected carried coverage: GitLab now links its vendor advisory and tells readers to patch servers, not runners; Oracle links its own dated alert; Angular 22.2.3 links the exact GitHub release. Simplified Arista and Cisco to claims supported by the cited national advisories. The MCP TypeScript fix also requires changing unsafe shared server/transport lifetime, which the summary now explains.
+
+Removed the .NET support-schedule and Functions comparison-page news entries without archiving: neither supports the invented 24 October publication date. Their deadlines remain in the release radar. Corrected the Service Bus notice to its real 11 October 2023 publication date (publisher JSON-LD and postTime), retaining it under the explicit active-retirement exception. Front Door service-tag GA now links the dated Azure Updates message archive, checked against the official Learn capability documentation; Learn's 8 October revision was not the announcement date. No invented countdowns remain. Angular is still thin; no newer stable release was found.
+
+Added today's Angular tip about passing DestroyRef to takeUntilDestroyed outside an injection context, verified against angular.dev. Added the unambiguous Firefox stack keyword. Regenerated the Atom feed. Release radar (refreshed 26 October) and hardening guidance stay unchanged: no new tracked version/support date or checklist setting required an update. No site code changed.
+
+Validation: npm run check passed. Network link check: 50 URLs, 49 OK, one archived Redmond Magazine article blocked with 403, zero dead; 13 story dates matched, three differed by one timezone day, 13 lacked machine-readable dates, zero wrong. Read source dates manually where needed, including CISA, GitHub, OSV, arXiv and the Service Bus post metadata. The initial sandbox-only check could not resolve any host; rerunning with network access succeeded.
+
+Deployment: succeeded at https://a7ef0619.morning-brief-25w.pages.dev. `npm run verify` confirms the custom domain's complete content and code match locally, including 90 changelog entries, all 17 aliases, CSP and the true 404. In the live browser, the home page shows 22 stories and today's Angular tip; filtering Brotli shows the three relevant categories, and its patch-list entry displays EXPLOITED with the CISA source. No console errors. Screenshot saved as morning-oct28.png in this chat's visualization folder.

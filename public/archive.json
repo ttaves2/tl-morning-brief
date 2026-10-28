@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-27T07:53:33Z",
+  "updated": "2026-10-28T13:26:32Z",
   "stories": [
     {
       "category": "security",
@@ -45,6 +45,24 @@
       "published": "2026-10-20",
       "summary": "CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch.",
       "retired": "2026-10-27"
+    },
+    {
+      "category": "security",
+      "title": "Node2Shell: Node.js Brotli flaw CVE-2026-111497 allows remote code execution",
+      "url": "https://www.rescana.com/post/nodejs-cve-2026-111497-node2shell-brotli-rce-october-2026",
+      "source": "Rescana",
+      "summary": "No exploitation reported. Fixed in 22.23.4, 24.22.1 and 26.12.1; .NET shipped its own fix for the same Brotli flaw on 25 October (see .NET), and Azure WAF users have an interim rule (see Azure).",
+      "published": "2026-10-23",
+      "retired": "2026-10-28"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET and .NET Framework October 2026 servicing releases",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/",
+      "source": ".NET Blog",
+      "summary": "10.0.13, 9.0.21 and 8.0.32 are out, and the release metadata lists 44 CVEs. Worth a patch window this week, especially on anything internet-facing.",
+      "published": "2026-10-13",
+      "retired": "2026-10-28"
     }
   ]
 }

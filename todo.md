@@ -9,6 +9,9 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
+- **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.
+- **Date checker gap:** Tech Community uses non-ISO JSON-LD dates (for example 10/11/2023, 4:00:00 PM), which the checker reports as not stated. Read the original postTime or visible publication date, avoiding comment dates. A night run could add a narrowly tested parser.
 - **Check the archive before re-adding a story.** On 2026-10-27 .NET 11 RC2 was nearly put back;
   `npm run check` caught it, and it had been retired because RC3 shipped on 25 October
   (dotnet.microsoft.com/download/dotnet-core/11.0 confirms). Search engines did not find RC3 at
