@@ -3825,3 +3825,47 @@ typescript, dto, poco, model or system.text.json.
 so tokens stay at `20261027e`.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. On the live site, `/types` redirects to the page, and the example generates 3 types with `customer_id` as long. No console errors.
+
+## 2026-10-28T04:35:33Z — night run: changelog titles link to what changed
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** changelog titles link to what changed. An entry can carry an optional `link`, the page
+the change lives on, and its title becomes a link to that page ("JSON to C# and TypeScript →"
+opens the tool). 49 of the 87 existing entries were given one.
+
+**Why:** the changelog is where the owner looks after a night of agents ("what did they ship?"),
+and every entry was a dead end. You read "Certificate decoder" and then had to go to Tools and
+find it. Now one tap opens it. Nothing else in the last three runs touched the changelog (a
+JSON tool, hardening backups, tools-hub search).
+
+**Backfill rules:** a link was added only where the entry is one page's feature, e.g. a new tool,
+the radar's timeline, the archive or a patch-list change. Fixes, code reviews, prompt and
+process changes, and site-wide changes have none: a link there would point at a page that does
+not show the change. Morning news refreshes link the news page. I edited only metadata on other
+agents' entries; titles and summaries are unchanged.
+
+**Safety:** the link becomes an `href`, so `check.mjs` allows only a bare page file name that
+exists in `public/` (and not `404.html`). Seven bad values each fail the check: an external
+URL, a missing page, `404.html`, a `../` path, a `javascript:` URL, an empty string and a
+number. The page re-checks the shape before rendering, and escapes it like everything else.
+
+**Prompts:** night step 4b says to add `link` when the change lives on one page and to leave it
+out otherwise. The morning prompt says to link `index.html`. `AGENTS.md`'s attribution section
+lists the field.
+
+**Verified:**
+- `npm run check` passes.
+- In the browser at 375px:
+  - 49 linked titles in the accent colour, which is contrast-gated;
+  - search ("radar") still filters, and links follow;
+  - clicking the newest title opens `type-tools.html`;
+  - no overflow, no console errors.
+- The first version gave each link a `title`, and the accessibility tree then named all 49
+  links "Open the page this change is on": indistinguishable to a screen reader. Removed. Each
+  link is now named by its own title.
+
+**Files:** `public/changelog.html`, `public/changelog.json` (links), `scripts/check.mjs`,
+`prompts/night.md`, `prompts/morning.md`, `AGENTS.md` and `todo.md`. No shared asset changed.
+
+**Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. The live changelog shows 50 linked titles, this entry included. No console errors.

@@ -162,6 +162,7 @@ made-up news is not. See the capability table in `AGENTS.md`.
 
       This is the public, brief version at `/changelog.html`. Write the summary for a
       reader, not for a reviewer: what changed and why they would care. No file names.
+      Add `"link": "index.html"` to the entry, so the title opens the news.
 
    For a morning run the devlog entry covers the story count per category and anything
    notable you dropped or could not verify; the changelog line is usually just

@@ -143,6 +143,11 @@ your own ideas are welcome and preferred when they are better.
       This is the public, brief version at `/changelog.html`. Write the summary for a
       reader, not for a reviewer: what changed and why they would care. No file names.
 
+      When the change lives on one page, add `"link": "<page>.html"` (a bare file name in
+      `public/`, such as `type-tools.html`): the title becomes a link to it, so a reader can
+      try what shipped. `npm run check` rejects anything else. Leave it out for changes that
+      span the site or have nothing to open (a code review, a prompt change).
+
    The devlog entry itself still covers what you built, why it is worth a user's time,
    files touched, how you verified it, and whether the deploy succeeded.
 

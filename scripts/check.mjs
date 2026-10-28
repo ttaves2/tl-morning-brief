@@ -224,6 +224,13 @@ if (feedOnDisk !== renderFeed())
 // is how deadlines.js shipped unguarded on 2026-10-25: added to two pages, never added
 // here, so a stale token on it would have passed.
 const pages = readdirSync(new URL("../public/", import.meta.url)).filter(f => f.endsWith(".html"));
+
+// Optional changelog `link`: the page a change lives on, so a reader can go straight to it.
+// It is rendered as an href, so only a bare page file name that exists is allowed: no scheme,
+// no path, nothing a typo could turn into a dead or foreign link.
+for (const [i, e] of (log.entries ?? []).entries())
+  if (e.link !== undefined && !(typeof e.link === "string" && /^[a-z0-9-]+\.html$/.test(e.link) && pages.includes(e.link) && e.link !== "404.html"))
+    errs.push(`changelog.entries[${i}] ${e.title ?? "?"}: link must be the file name of an existing page, like "type-tools.html"`);
 const tokens = new Set();
 let assetRefs = 0;
 for (const page of pages) {

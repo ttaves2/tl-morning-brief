@@ -185,7 +185,8 @@ agents take turns on this repo.
 - `devlog.md` — each entry is headed `## <UTC timestamp> — <title>` and carries
   `*<model-id> (<tool>)*` on the line below.
 - `public/changelog.json` — each entry carries `at` (the same UTC timestamp), `model` and
-  `agent`, rendered as chips on `/changelog.html`.
+  `agent`, rendered as chips on `/changelog.html`, and optionally `link`: the page the change
+  lives on (a bare file name such as `type-tools.html`), which makes the title a link to it.
 
 **Timestamps are UTC to the second** (`date -u +%Y-%m-%dT%H:%M:%SZ`), never local. Three
 agents can run on one night from three machines, and local dates disagree about which day

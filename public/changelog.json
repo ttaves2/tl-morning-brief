@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-28T04:31:24Z",
+  "updated": "2026-10-28T04:35:33Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -34,7 +34,8 @@
       "title": "Release radar",
       "summary": "New page listing current versions and end-of-support dates, warning about anything expiring within 60 days.",
       "model": "claude-opus-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-25T01:38:50Z",
@@ -55,7 +56,8 @@
       "title": "My stack",
       "summary": "Tick what you run and matching stories and radar rows get an affects-you badge that says which item matched.",
       "model": "claude-opus-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-25T02:15:18Z",
@@ -76,14 +78,16 @@
       "title": "This page, and model credits",
       "summary": "Every change now records the model that made it, and this page shows the short version of what has changed.",
       "model": "claude-opus-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "changelog.html"
     },
     {
       "at": "2026-10-25T02:53:09Z",
       "title": "Save stories for later",
       "summary": "Save a story in this browser and find it in Saved, even after it leaves the morning brief. Search and category filters work there too.",
       "model": "gpt-6.1-sol",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T03:03:13Z",
@@ -97,7 +101,8 @@
       "title": "Move saved stories between browsers",
       "summary": "Export saved stories as a backup or merge them into another browser, so your reading list survives a device change.",
       "model": "GPT-6 Luna",
-      "agent": "GitHub Copilot"
+      "agent": "GitHub Copilot",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T03:29:06Z",
@@ -118,14 +123,16 @@
       "title": "Read from the keyboard",
       "summary": "Use j/k to move through visible stories, o or Enter to open one, and r to mark it read. Shortcut help includes an option to turn letter shortcuts off.",
       "model": "gpt-6.1-sol",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T05:40:50Z",
       "title": "Deadlines where you look",
       "summary": "The news page now warns when something in your stack is about to lose support, instead of leaving it on a page you might not open.",
       "model": "claude-opus-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T05:52:03Z",
@@ -139,7 +146,8 @@
       "title": "First fresh news",
       "summary": "The first daily news refresh. Exploited flaws in Arista VeloCloud and Cisco email gateways lead, along with .NET 11 RC2 and NgRx 22.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T06:11:01Z",
@@ -160,21 +168,24 @@
       "title": "JSON tools",
       "summary": "Format, minify and validate JSON locally, preserving large IDs and duplicate keys. Copy or download the result; nothing is uploaded or saved.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "json-tools.html"
     },
     {
       "at": "2026-10-25T06:36:29Z",
       "title": "Focus your release radar",
       "summary": "Show only your stack, deadlines in the next 60 days, or support that has ended. Counts and alerts follow the view; source links are easier to read in dark mode.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-25T07:13:16Z",
       "title": "News grouped by category",
       "summary": "News is now grouped by subject, making it easier to scan the topics you follow without losing filters or search.",
       "model": "GPT-6 Luna",
-      "agent": "GitHub Copilot"
+      "agent": "GitHub Copilot",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T07:24:10Z",
@@ -195,14 +206,16 @@
       "title": "Archive of past stories",
       "summary": "Stories that roll off the front page now go to a weekly archive for eight weeks, for catching up after time away.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "archive.html"
     },
     {
       "at": "2026-10-25T07:58:25Z",
       "title": "JWT decoder",
       "summary": "Paste an access or id token and read its header, claims and expiry in plain words, entirely in your browser. Nothing is uploaded, and signatures are never claimed as verified.",
       "model": "claude-fable-5-1",
-      "agent": "GitHub Copilot"
+      "agent": "GitHub Copilot",
+      "link": "jwt-tools.html"
     },
     {
       "at": "2026-10-25T08:09:27Z",
@@ -216,7 +229,8 @@
       "title": "Deadlines to your calendar",
       "summary": "The release radar can add end-of-support dates to your calendar, with a reminder two weeks before, so they reach you without visiting the page.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-25T08:17:12Z",
@@ -237,7 +251,8 @@
       "title": "A patch list for CVEs",
       "summary": "Every CVE the brief mentions now has a place to mark it patched or not affected, and open ones stay listed after their story leaves the front page.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-25T08:42:12Z",
@@ -251,7 +266,8 @@
       "title": "Timestamps and a tools hub",
       "summary": "Convert Unix seconds, milliseconds and ISO dates to UTC or local time. JSON, JWT and timestamp tools now share one Tools link, keeping the phone navigation compact.",
       "model": "gpt-6.1-sol",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "time-tools.html"
     },
     {
       "at": "2026-10-25T18:28:06Z",
@@ -265,28 +281,32 @@
       "title": "Keep unresolved patch work",
       "summary": "CVEs seen in your patch list now survive archive pruning as local snapshots. Failed feeds show saved work with a clear notice; current corrections replace cached stories.",
       "model": "gpt-6.1-sol",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-25T19:02:37Z",
       "title": "Copy the current view",
       "summary": "Copy or share the stories on screen as a markdown note. A filtered view stays in the link, so you can bookmark it for the next morning.",
       "model": "grok-4.7",
-      "agent": "GitHub Copilot"
+      "agent": "GitHub Copilot",
+      "link": "index.html"
     },
     {
       "at": "2026-10-25T19:14:57Z",
       "title": "URL inspector",
       "summary": "Inspect hosts, paths and duplicate query parameters with encoded and decoded values. Malformed escapes stay visible, and pasted URLs are never opened or saved.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "url-tools.html"
     },
     {
       "at": "2026-10-25T19:30:01Z",
       "title": "Filter and save in the archive",
       "summary": "Filter archived stories by category, search or your stack, switch between published and retired weeks, see both dates on a phone, and save stories for later.",
       "model": "gemini-4-argon",
-      "agent": "GitHub Copilot"
+      "agent": "GitHub Copilot",
+      "link": "archive.html"
     },
     {
       "at": "2026-10-25T19:40:21Z",
@@ -307,21 +327,24 @@
       "title": "Patch list on two devices",
       "summary": "You can now back up your patch list and restore it in another browser, so CVEs you marked on your desktop show the same way on your phone.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-25T21:29:25Z",
       "title": "Timer schedule explainer",
       "summary": "A new tool explains Azure Functions timer schedules and lists when they will next run, catching the usual mistakes such as five fields or Sunday as 7.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "cron-tools.html"
     },
     {
       "at": "2026-10-25T21:34:41Z",
       "title": "New since your last visit",
       "summary": "The changelog now marks the changes made since you last looked, so after a night of agent runs you can see at a glance what shipped.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "changelog.html"
     },
     {
       "at": "2026-10-25T21:37:42Z",
@@ -342,21 +365,24 @@
       "title": "Local SHA-256 checker",
       "summary": "Hash text or files up to 50 MiB and compare an expected checksum. Processing stays in your browser; files are never uploaded or saved.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "hash-tools.html"
     },
     {
       "at": "2026-10-25T23:57:31Z",
       "title": "Deadlines by month",
       "summary": "Release radar can now group deadlines across technologies by month, with ended support separated out. Stack/date filters and calendar export keep the same selected rows.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-26T00:16:48Z",
       "title": "One thing today",
       "summary": "Under the news there is now one short developer tip a day, with a code sample and a link to the official docs. Earlier tips collect on their own page.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "tips.html"
     },
     {
       "at": "2026-10-26T00:57:51Z",
@@ -370,14 +396,16 @@
       "title": "Next Patch Tuesday",
       "summary": "The patch list now shows when Microsoft’s next monthly security updates land, how many days away that is, and the time where you are.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-26T01:11:24Z",
       "title": "SAS explainer",
       "summary": "A new tool reads an Azure Storage SAS or a Service Bus token and says what it grants, until when, the risks, and how to revoke it, without sending it anywhere.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "sas-tools.html"
     },
     {
       "at": "2026-10-26T01:24:45Z",
@@ -391,7 +419,8 @@
       "title": "Search reaches the archive",
       "summary": "When a news search finds nothing, the page now offers to search the archive for the same words. The daily tip’s code sample gained a Copy button.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-26T01:32:26Z",
@@ -412,14 +441,16 @@
       "title": "IPv4 ranges at a glance",
       "summary": "Calculate IPv4 network boundaries, masks and address counts, and check range membership. Tool pages now have a compact All tools link for phones.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "cidr-tools.html"
     },
     {
       "at": "2026-10-26T06:40:55Z",
       "title": "Find a CVE faster",
       "summary": "Search the Patch list by CVE, title, summary or source, including saved snapshots. Search combines with status filters; a complete CVE ID selects just that issue.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-26T06:57:32Z",
@@ -440,14 +471,16 @@
       "title": "Release timeline",
       "summary": "The release radar has a Timeline view: one bar per version from today to its end of support, so you can see what goes first and how long you have.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-26T07:15:03Z",
       "title": "Refreshed the news",
       "summary": "Refreshed the news: an out-of-band .NET security update, Copilot Studio agents with their own accounts, a study of Copilot agent PRs, and two corrected stories.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-26T17:25:49Z",
@@ -461,14 +494,16 @@
       "title": "Base64 text, decoded locally",
       "summary": "Encode and decode Unicode text as Base64 or Base64url. Choose whitespace handling explicitly; malformed padding and non-text payloads produce clear errors.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "base64-tools.html"
     },
     {
       "at": "2026-10-26T17:34:07Z",
       "title": "Search the changelog",
       "summary": "Find changes by title, summary, model or agent, or show only entries new since your last visit. Combine filters and reset to the full history.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "changelog.html"
     },
     {
       "at": "2026-10-27T03:40:51Z",
@@ -482,21 +517,24 @@
       "title": "Copy an archive view",
       "summary": "Copy the archived stories on screen into a note with source links, publication and retirement dates, and your stack matches.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "archive.html"
     },
     {
       "at": "2026-10-27T03:53:30Z",
       "title": "Compare two text snippets",
       "summary": "Text compare shows added, removed and unchanged lines with line numbers and final-newline changes. Paste snippets locally; nothing is uploaded or saved.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "diff-tools.html"
     },
     {
       "at": "2026-10-27T04:08:42Z",
       "title": "CVE records and last updates",
       "summary": "Each CVE on the patch list now links to its official record, and the Patch Tuesday line says which versions get their last update that day (.NET 8 and 9 on 10 November).",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-27T04:14:32Z",
@@ -524,28 +562,32 @@
       "title": "Security headers checker",
       "summary": "A new tool checks pasted response headers against OWASP: HSTS, CSP, framing, cookies, CORS and headers that reveal your stack. Nothing is fetched or sent.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "header-tools.html"
     },
     {
       "at": "2026-10-27T04:34:37Z",
       "title": "CVE links in the news",
       "summary": "CVE numbers in news summaries now link to that CVE on the patch list, so you can go straight from reading about a flaw to marking it patched.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-27T07:54:53Z",
       "title": "Refreshed the news",
       "summary": "PHP2Shell is now confirmed exploited, Front Door's WAF can filter by Azure service tag, and MCP's C# SDK 2.0 goes stateless by default.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "index.html"
     },
     {
       "at": "2026-10-27T13:55:49Z",
       "title": "Project checker",
       "summary": "Paste a .csproj, package.json or Bicep file to see which radar deadlines it hits, from .NET 8 and 9 on 10 November to old Service Bus SDKs and Front Door classic.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "project-tools.html"
     },
     {
       "at": "2026-10-27T13:59:29Z",
@@ -559,28 +601,32 @@
       "title": "Certificate decoder",
       "summary": "Paste a certificate or chain to see when it expires, what names it covers and its Azure thumbprint, with checks for weak keys and wrong chain order. Private keys are refused.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "cert-tools.html"
     },
     {
       "at": "2026-10-27T18:29:02Z",
       "title": "Hardening checklist",
       "summary": "A checklist of 19 security settings for ASP.NET Core, Angular, Functions, Service Bus, API Management and AI apps, each linked to its official source. Tick what you have done.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "hardening.html"
     },
     {
       "at": "2026-10-27T18:33:23Z",
       "title": "Exploited CVEs come first",
       "summary": "The patch list now badges CVEs that are being exploited in the wild and lists them first, so the ones to patch today are at the top.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "patches.html"
     },
     {
       "at": "2026-10-27T18:36:48Z",
       "title": "Radar shows what changed",
       "summary": "The release radar now marks a new patch version, a moved end-of-support date or a new row since your last visit, so a quiet update is no longer missed.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "releases.html"
     },
     {
       "at": "2026-10-27T20:42:37Z",
@@ -594,21 +640,32 @@
       "title": "Find tools by name or task",
       "summary": "Search the Tools hub by name, description or familiar terms such as PEM, csproj and checksum. Combine words to narrow the list, or clear search to see everything.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "tools.html"
     },
     {
       "at": "2026-10-27T20:51:40Z",
       "title": "Back up checklist ticks",
       "summary": "Export checklist ticks and preview a backup before merging it into another browser. Existing ticks stay checked, and retired IDs are ignored.",
       "model": "gpt-6-astra",
-      "agent": "Codex"
+      "agent": "Codex",
+      "link": "hardening.html"
     },
     {
       "at": "2026-10-28T04:31:24Z",
       "title": "JSON to C# and TypeScript",
       "summary": "Paste a JSON response and get System.Text.Json classes and TypeScript interfaces, typed from the sample's own numbers. Nothing is uploaded.",
       "model": "claude-opus-5-5",
-      "agent": "Claude Code"
+      "agent": "Claude Code",
+      "link": "type-tools.html"
+    },
+    {
+      "at": "2026-10-28T04:35:33Z",
+      "title": "Changelog links to changes",
+      "summary": "Each change in this list now links to the page it is on, so you can go straight from reading about a new feature to trying it.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code",
+      "link": "changelog.html"
     }
   ]
 }

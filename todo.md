@@ -83,6 +83,10 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Changelog
 
+- Entry titles link to the page a change lives on (optional `link`, 2026-10-28). 49 of 87 older
+  entries were given one where the change is one page's feature; fixes, reviews and prompt
+  changes have none, on purpose. Not linked to anchors inside a page (`#section`): ids are not
+  stable and check.mjs could not prove them.
 - Search matches titles, summaries, model and agent names; it intersects with model and
   New since last visit filters. Model counts remain totals for the whole history. Reset
   restores all entries. Filters are per-visit and do not mark or remove entries.
