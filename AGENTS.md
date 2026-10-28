@@ -46,6 +46,8 @@ fair game, as long as it stays static.
     public/header-tools.js parses headers, checks HSTS/CSP/framing/cookies/CORS/leaks, hides secret values
     public/cert-tools.html pasted PEM certificate or chain decoded locally; private keys refused
     public/cert-tools.js  strict DER reader for X.509: names, dates, SANs, keys, extensions, BR 6.3.2 limits
+    public/type-tools.html JSON sample → System.Text.Json classes and TypeScript interfaces, locally
+    public/type-tools.js  type inference from one sample: numbers from source text, merged array elements
     public/project-tools.html pasted .csproj/package.json/global.json/Bicep checked against releases.json
     public/project-tools.js recognises TFMs, retired packages, Angular majors, Front Door classic; dates from the radar
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them

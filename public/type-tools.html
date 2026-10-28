@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON to C# and TypeScript — Morning Brief</title>
+<meta name="description" content="Paste a JSON sample and get C# classes for System.Text.Json and TypeScript interfaces, in your browser. Nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261027e">
+<script src="theme.js?v=20261027e"></script>
+<script src="type-tools.js?v=20261027e"></script>
+<style>
+.root-name{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.root-name input{width:12em;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.outputs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:760px){.outputs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div><h1>JSON to C# and TypeScript</h1><div class="sub">Types for the payload in front of you.</div></div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+  <nav aria-label="Main">
+    <a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+  <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+  <p class="tool-note">Paste a JSON response and get C# classes for System.Text.Json and TypeScript interfaces. It is read in
+  this tab only, never uploaded or saved, so a real API response is fine to paste.</p>
+
+  <form id="typeform">
+    <div class="editor"><label for="source">JSON sample</label><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"orderId": 42, "lines": [{"sku": "A-1", "qty": 2}]}'></textarea></div>
+    <div class="bar">
+      <label class="root-name" for="rootname">Root type <input id="rootname" value="Root" spellcheck="false" autocomplete="off" maxlength="60"></label>
+      <button class="pill" type="submit">Generate</button>
+      <button class="pill" type="button" id="example">Example</button>
+    </div>
+  </form>
+  <p id="status" class="tool-status" role="status">Paste a JSON object or an array of objects, then choose Generate.</p>
+
+  <div class="outputs">
+    <div class="editor"><label for="csout">C# (System.Text.Json)</label><textarea id="csout" spellcheck="false" readonly wrap="off"></textarea>
+      <div class="bar"><button class="pill" type="button" data-copy="csout" disabled>Copy C#</button></div></div>
+    <div class="editor"><label for="tsout">TypeScript</label><textarea id="tsout" spellcheck="false" readonly wrap="off"></textarea>
+      <div class="bar"><button class="pill" type="button" data-copy="tsout" disabled>Copy TypeScript</button></div></div>
+  </div>
+
+  <p class="tool-note">Types are inferred from this one sample, so treat them as a first draft. A field the sample leaves
+  out does not appear, a field that is only ever null becomes <code>JsonElement?</code> / <code>unknown</code>, and a
+  key missing from some array elements is optional. Numbers with a decimal point or exponent become <code>double</code>;
+  whole numbers become <code>int</code>, or <code>long</code> past int's range. Change <code>double</code> to
+  <code>decimal</code> for money. Every C# property whose name differs from its JSON key carries
+  <code>[JsonPropertyName]</code>, which overrides any naming policy, so the classes bind with default
+  <code>JsonSerializerOptions</code> too. Under ASP.NET Core's web defaults (camelCase, case-insensitive), the
+  attributes that only change the first letter can go. Lists use collection expressions (<code>= []</code>), so C# 12
+  (.NET 8) or later.</p>
+  </main>
+
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const source = document.getElementById("source"), rootname = document.getElementById("rootname");
+const status = document.getElementById("status");
+const csout = document.getElementById("csout"), tsout = document.getElementById("tsout");
+const copies = document.querySelectorAll("[data-copy]");
+function report(text, error = false) { status.textContent = text; status.dataset.error = String(error); }
+function clearOutput() { csout.value = tsout.value = ""; copies.forEach(b => b.disabled = true); }
+
+function run() {
+  clearOutput();
+  try {
+    const r = TypeTools.generate(source.value, rootname.value.trim());
+    csout.value = r.csharp; tsout.value = r.typescript;
+    copies.forEach(b => b.disabled = false);
+    report(`${r.types} type${r.types === 1 ? "" : "s"} generated.` + (r.exact ? "" :
+      " This browser does not expose number source text, so a value like 10.0 was read as a whole number: check int against double."));
+  } catch (e) { report(e.message, true); }
+}
+
+document.getElementById("typeform").onsubmit = e => { e.preventDefault(); run(); };
+document.getElementById("example").onclick = () => {
+  source.value = JSON.stringify({ orderId: "ord-1042", customer_id: 3000000001, total: 49.90, paid: true,
+    shippedAt: null, lines: [{ sku: "A-1", qty: 2, price: 12.5 }, { sku: "B-7", qty: 1, price: 24.9, giftNote: "Happy birthday" }],
+    address: { city: "Leeds", postcode: "LS1 4AP" } }, null, 2);
+  run();
+};
+[source, rootname].forEach(el => el.addEventListener("input", () => { clearOutput(); report("Choose Generate to update."); }));
+copies.forEach(b => b.onclick = async () => {
+  const box = document.getElementById(b.dataset.copy);
+  try { await navigator.clipboard.writeText(box.value); report(`${b.textContent.replace("Copy ", "")} copied.`); }
+  catch { box.focus(); box.select(); report("Copy unavailable. Output selected — use your device’s copy command."); }
+});
+</script>
+</body>
+</html>

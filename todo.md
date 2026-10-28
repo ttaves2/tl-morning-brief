@@ -175,7 +175,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker and Certificate decoder. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker, Certificate decoder and JSON to C#/TypeScript. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for
@@ -436,3 +436,13 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   remains a separate explicit action. Backups carry IDs only, never checklist content.
   Long setting names in checklist labels wrap on phones; functionsRuntimeAdminIsolationEnabled
   previously widened the page by one pixel at 375px with a desktop scrollbar.
+- **JSON to C# and TypeScript (2026-10-28).** `type-tools.html` (`/types`) infers types from one pasted
+  sample. Numbers are typed from their source text via `JSON.parse`'s reviver `context.source`
+  (Chrome/Node; where a browser lacks it the page says 10.0 may have read as a whole number).
+  Output: sealed classes with `{ get; set; }`, `[JsonPropertyName]` on every renamed member, `= []`
+  collection expressions (C# 12), `JsonElement` for anything it cannot type. Left out on purpose:
+  records/`required`/`init` styles and a decimal toggle (one honest default beats a settings
+  panel; the page says to swap double for decimal on money), singularising array names
+  (`OrdersItem`, never a wrong English guess), merging identical nested shapes into one type,
+  enums from repeated strings and DateTime detection from ISO strings (both guesses from one
+  sample), and TypeScript unions for mixed types (`unknown`, matching C#'s `JsonElement`).

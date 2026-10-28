@@ -3757,3 +3757,71 @@ Changed hardening.html; added hardening-backup.js and gated test-hardening-backu
 Verification: full npm run check passed. The helper and actual page harness cover export round trip, invalid schema, duplicate/obsolete IDs, preview/cancel, atomic failed writes, a tick added after preview, overlapping file reads, file-read/size errors and unavailable content. Browser: imported one recognized ID while preserving a separate tick; exported and inspected a real downloaded two-ID backup; unticked, previewed that download and restored both; reload retained them. Test ticks were then restored to zero. Desktop and 375px light/dark previews checked; no horizontal overflow after the label fix. Home categories/search/read/theme and all six main links pass with a clean console.
 
 Deployment ce0dfa27 succeeded after the full check gate. Live verification confirms all 54 code files, seven complete JSON files (86 changelog entries), feed, 16 aliases, real 404 and CSP. The production backup preview recognizes both exported IDs with a clean console; no production ticks were changed. After a long browser-tool delay, repository HEAD was still 7924c5b and live verification passed again before committing. Saved a live preview screenshot.
+
+## 2026-10-28T04:31:24Z — night run: JSON to C# and TypeScript
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built:** JSON to C# and TypeScript (`/types`, on the Tools hub). Paste a JSON response and get
+C# classes for System.Text.Json and TypeScript interfaces, with a Copy button for each. You can
+choose the root type's name. It runs locally like the other tools.
+
+**Why:** turning an API response into a DTO is a daily job for exactly this reader, a .NET
+backend plus an Angular front end. The usual answer is pasting a production payload into a
+third-party website. The last three runs were a code review, the tools-hub search and hardening
+backups, so this is not an extension of anything recent. The hub's search finds it under c#,
+typescript, dto, poco, model or system.text.json.
+
+**What makes it right rather than plausible:**
+- **Numbers come from their source text.** `JSON.parse` hands a reviver each number's original
+  text (`context.source`), so `10.0` is a double, not an int. Integers past int's range become
+  long, and past long's become double. A browser without source access is detected, and the
+  page warns that 10.0 may have read as a whole number.
+- **Array elements are merged:**
+  - a key missing from some elements is optional (C# nullable, TS `?`);
+  - int and double merge to double;
+  - a null element makes the element type nullable (`List<int?>`, `(number | null)[]`);
+  - incompatible types become `JsonElement` / `unknown` rather than a guess.
+- **`[JsonPropertyName]` on every member whose name differs from its key.** I confirmed on
+  Microsoft Learn that the attribute overrides any naming policy, so the classes bind under
+  default options (case-sensitive) and under ASP.NET Core's web defaults alike. The page says
+  which attributes can go under web defaults.
+- **C# naming hazards handled:**
+  - a member named like its class (CS0542) becomes `RootValue`;
+  - colliding members get `2`, `3`;
+  - a type never takes `JsonElement`, `List` or a TS built-in's name;
+  - a leading digit gets `_`.
+
+**Verified:**
+- **Compiled for real:** a scratch .NET 10 console app built the generated C# for four samples
+  with `-warnaserror` (nullable enabled). Each sample was deserialized with System.Text.Json,
+  serialized back, and compared with the original. The samples were mixed types, a top-level
+  array with nested arrays, name collisions with a Unicode key and an empty key, and an
+  APIM-style list response. All four round-tripped. This lives in the scratchpad: the gate
+  stays Node-only so it runs anywhere.
+- `scripts/test-type-tools.mjs` (new, gated) covers:
+  - int/long/double boundaries;
+  - merging;
+  - nullability of members and elements;
+  - names and collisions;
+  - TS key quoting;
+  - root names;
+  - refusals: empty, invalid, a bare value, an array of numbers, oversized and 200,000-deep
+    nesting.
+- Nine mutations tried; all nine fail the test.
+- `test-tool-search.mjs` now expects 15 cards, and "typescript dto" finds only this tool.
+- In the browser at 375px:
+  - the example yields 3 types (`customer_id` long, `giftNote` optional);
+  - invalid JSON and `[1,2]` give plain messages;
+  - the code boxes scroll sideways (`wrap="off"`) rather than wrapping C# mid-line, with no
+    page overflow;
+  - hub search "c# dto" shows only this card;
+  - home categories (6/3/3/4/5), search and nav are fine;
+  - no console errors.
+
+**Files:** `public/type-tools.html`, `public/type-tools.js` and `scripts/test-type-tools.mjs`
+(new). Also changed: `public/tools.html`, `public/_redirects` (`/types`), `package.json`,
+`scripts/test-tool-search.mjs`, `AGENTS.md`, `README.md` and `todo.md`. No shared asset changed,
+so tokens stay at `20261027e`.
+
+**Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. On the live site, `/types` redirects to the page, and the example generates 3 types with `customer_id` as long. No console errors.

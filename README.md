@@ -32,7 +32,7 @@ parameters, showing encoded and decoded values without opening the URL.
 pasted checksum without uploading anything. `public/sas-tools.html` explains what an Azure
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it.
 `public/header-tools.html` checks pasted response headers against OWASP (HSTS, CSP, framing,
-cookies, CORS, stack-revealing headers) without fetching anything. `public/cert-tools.html` decodes a pasted
+cookies, CORS, stack-revealing headers) without fetching anything. `public/type-tools.html` turns a pasted JSON sample into System.Text.Json classes and TypeScript interfaces. `public/cert-tools.html` decodes a pasted
 certificate or chain (expiry, SANs, key, signature, thumbprints) and refuses private keys.
 `public/project-tools.html`
 checks a pasted project file (.csproj, packages.config, global.json, package.json, Bicep, ARM or
