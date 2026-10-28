@@ -8,15 +8,21 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="stylesheet" href="style.css?v=20261027e">
 <script src="theme.js?v=20261027e"></script>
+<script src="hardening-backup.js?v=20261027e"></script>
 <style>
 .harden{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .harden li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .harden label{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}
+.harden label span{min-width:0;overflow-wrap:anywhere}
 .harden input{margin-top:3px;flex:none;width:18px;height:18px;accent-color:var(--accent)}
 .harden p{margin:6px 0 0 28px;color:var(--muted);font-size:.88rem}
 .harden p a{color:var(--accent)}
 .harden li.done label{color:var(--muted);text-decoration:line-through}
 #checklist h2{font-size:1rem;margin:22px 0 0}
+.backup-panel{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.backup-panel h2{margin:0;font-size:1rem}
+#backupfile{max-width:100%;font:inherit;font-size:.85rem;color:var(--fg)}
+#backupitems{padding-left:22px;font-size:.88rem;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -31,6 +37,20 @@
     <p class="tool-note">Settings that are easy to leave at the default and costly to get wrong, for this site's stack.
     Each one links to the official page it comes from. Tick what your app already does: ticks stay in this browser
     only, and there is one list, not one per project.</p>
+    <div class="bar">
+      <button class="pill" id="backupexport" type="button" disabled>Export ticks</button>
+      <label for="backupfile">Preview a backup</label>
+      <input type="file" id="backupfile" accept=".json,application/json" disabled>
+    </div>
+    <p class="tool-note">Export a backup before clearing browser data, or take it to another browser.
+    Import adds recognized ticks and keeps your current ticks. Files are read locally; nothing is uploaded.</p>
+    <section class="backup-panel" id="backuppreview" aria-labelledby="backupheading" hidden>
+      <h2 id="backupheading">Review backup</h2>
+      <p class="tool-note" id="backupsummary"></p>
+      <ul id="backupitems"></ul>
+      <div class="bar"><button class="pill" id="backupapply" type="button" disabled>Import ticks</button>
+        <button class="pill" id="backupcancel" type="button">Cancel</button></div>
+    </section>
     <p class="tool-status" id="status" role="status"></p>
     <div id="checklist"></div>
     <p class="bar"><button class="pill" id="clear" type="button">Clear ticks</button></p>
@@ -41,7 +61,11 @@
 const KEY = "hardening-done";
 const stamp = document.getElementById("stamp"), status = document.getElementById("status");
 const list = document.getElementById("checklist");
+const exportButton = document.getElementById("backupexport"), backupFile = document.getElementById("backupfile");
+const previewPanel = document.getElementById("backuppreview"), previewSummary = document.getElementById("backupsummary");
+const previewItems = document.getElementById("backupitems"), applyButton = document.getElementById("backupapply");
 let items = [], done = new Set();
+let preview = null, fileRevision = 0;
 
 function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
 
@@ -102,10 +126,64 @@ document.getElementById("clear").onclick = () => {
   if (save(new Set())) { render(); status.textContent = "All ticks cleared."; }
 };
 
+function cancelPreview() {
+  fileRevision++; preview = null; previewPanel.hidden = true; applyButton.disabled = true;
+  previewItems.replaceChildren(); backupFile.value = "";
+}
+document.getElementById("backupcancel").onclick = () => {
+  cancelPreview(); status.textContent = "Import cancelled. No ticks changed."; status.dataset.error = "false";
+  backupFile.focus();
+};
+exportButton.onclick = () => {
+  const backup = HardeningBackup.snapshot(done, items);
+  let url;
+  try {
+    url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2) + "\n"], {type: "application/json"}));
+    const link = el("a"); link.href = url; link.download = `morning-brief-hardening-${backup.exportedAt.slice(0,10)}.json`;
+    document.body.append(link); link.click(); link.remove();
+    status.textContent = `Backup download started with ${backup.done.length} checked ${backup.done.length === 1 ? "item" : "items"}.`; status.dataset.error = "false";
+  } catch { status.textContent = "Could not create the backup download. Your ticks are unchanged."; status.dataset.error = "true"; }
+  finally { if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); }
+};
+backupFile.onchange = async () => {
+  const file = backupFile.files?.[0];
+  cancelPreview();
+  if (!file) return;
+  const revision = fileRevision;
+  status.textContent = "Reading backup…"; status.dataset.error = "false";
+  try {
+    if (file.size > HardeningBackup.LIMIT) throw Error("Choose a checklist backup under 128 KiB.");
+    const text = await file.text();
+    if (revision !== fileRevision) return;
+    preview = HardeningBackup.read(text, items);
+    previewSummary.textContent = `${preview.ids.length} checked ${preview.ids.length === 1 ? "item matches" : "items match"} today's checklist. ${preview.ignored} unknown or retired ${preview.ignored === 1 ? "ID" : "IDs"} will be ignored. Existing ticks will stay checked.`;
+    previewItems.replaceChildren(...items.filter(item => preview.ids.includes(item.id)).map(item => el("li", item.title)));
+    previewPanel.hidden = false; applyButton.disabled = !preview.ids.length;
+    status.textContent = "Preview ready. No ticks changed.";
+  } catch (error) {
+    if (revision !== fileRevision) return;
+    status.textContent = error.message; status.dataset.error = "true";
+  }
+};
+applyButton.onclick = () => {
+  if (!preview || !preview.ids.length) return;
+  const {next, added} = HardeningBackup.merge(done, preview, items);
+  if (!save(next)) return;
+  const ignored = preview.ignored;
+  cancelPreview(); render();
+  status.textContent = `${added} new ${added === 1 ? "tick" : "ticks"} imported. Existing ticks kept.` + (ignored ? ` ${ignored} unknown or retired ${ignored === 1 ? "ID" : "IDs"} ignored.` : "");
+  exportButton.focus();
+};
+
 done = loadDone();
-fetch("hardening.json?" + Date.now()).then(r => r.json()).then(d => {
-  items = Array.isArray(d.items) ? d.items : [];
+fetch("hardening.json?" + Date.now()).then(r => {
+  if (!r.ok) throw Error("Could not load the checklist.");
+  return r.json();
+}).then(d => {
+  if (!Array.isArray(d.items) || !d.items.length) throw Error("Could not load the checklist.");
+  items = d.items;
   render();
+  exportButton.disabled = false; backupFile.disabled = false;
 }).catch(() => { stamp.textContent = "Could not load the checklist."; });
 </script>
 </body>

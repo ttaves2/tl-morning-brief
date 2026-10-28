@@ -430,3 +430,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   invite ticking for the number), Node/npm items (nothing on this stack's radar needed one yet), and
   items the sources only imply. Possible next step if it earns use: link a news story to the item it
   is about.
+- Hardening ticks now have Export and preview-before-import JSON backups. Import merges
+  current IDs, preserves existing ticks and reports unknown/retired IDs; a blocked write
+  leaves the old state intact. No replacement mode or cross-device sync: clearing ticks
+  remains a separate explicit action. Backups carry IDs only, never checklist content.
+  Long setting names in checklist labels wrap on phones; functionsRuntimeAdminIsolationEnabled
+  previously widened the page by one pixel at 375px with a desktop scrollbar.

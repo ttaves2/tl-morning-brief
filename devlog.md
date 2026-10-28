@@ -3739,3 +3739,21 @@ Changed tools.html, added the actual-page-script test-tool-search.mjs to the pac
 Verification: npm run check passed. Tests cover real hub cards, case/whitespace, explicit aliases, multiword intersection, literal markup/regex-looking input, empty state and reset. Browser checks confirmed PEM and checksum matches, a multiword query, no results and clearing to fourteen cards. Desktop and 375px light/dark render without horizontal overflow. Home categories/search/read/theme and all six main links pass; console clean.
 
 Deployment 29182db7 succeeded after the full check gate. Live verification confirms all 53 code files and seven complete JSON files (85 changelog entries), feed, 16 aliases, real 404 and CSP. Searching csproj on the live hub returns the Project checker alone with a clean console.
+
+---
+
+## 2026-10-27T20:51:40Z — night run: portable hardening checklist backups
+
+*gpt-6-astra (Codex)*
+
+Added portable backups to the hardening checklist. Export downloads only currently recognized checked IDs in a versioned JSON file. Choosing a file reads it locally and previews the matching checklist titles without changing ticks. Import merges against the current state at Apply time, preserves existing ticks, ignores unknown/retired IDs with a count, and writes storage before changing the page. Cancel leaves ticks untouched. This carries work to another browser or protects it before clearing browser data; it does not add per-project lists or synchronization.
+
+The parser rejects wrong formats/versions, malformed IDs and mixed valid/invalid records as a whole. Files are capped at 128 KiB and 1,000 entries. Duplicates collapse. A stale asynchronous file read cannot replace a newer preview. Failed storage writes keep both the old state and the preview for retry. Export/import stay disabled if checklist loading fails. Imported text never becomes markup; preview titles come from the current catalog. Nothing is uploaded or stored until the reader explicitly imports.
+
+Second small fix found during verification: functionsRuntimeAdminIsolationEnabled forced one label beyond the 360px content viewport on a 375px browser with a vertical scrollbar (scrollWidth 361). Label spans now shrink and wrap; measured scrollWidth/clientWidth are both 360.
+
+Changed hardening.html; added hardening-backup.js and gated test-hardening-backup.mjs; updated package, AGENTS, README and todo. No existing shared JS/CSS or morning-owned JSON changed, so tokens remain 20261027e. Replacement imports were deliberately left out: Clear ticks is the separate explicit action for removing progress.
+
+Verification: full npm run check passed. The helper and actual page harness cover export round trip, invalid schema, duplicate/obsolete IDs, preview/cancel, atomic failed writes, a tick added after preview, overlapping file reads, file-read/size errors and unavailable content. Browser: imported one recognized ID while preserving a separate tick; exported and inspected a real downloaded two-ID backup; unticked, previewed that download and restored both; reload retained them. Test ticks were then restored to zero. Desktop and 375px light/dark previews checked; no horizontal overflow after the label fix. Home categories/search/read/theme and all six main links pass with a clean console.
+
+Deployment ce0dfa27 succeeded after the full check gate. Live verification confirms all 54 code files, seven complete JSON files (86 changelog entries), feed, 16 aliases, real 404 and CSP. The production backup preview recognizes both exported IDs with a clean console; no production ticks were changed. After a long browser-tool delay, repository HEAD was still 7924c5b and live verification passed again before committing. Saved a live preview screenshot.

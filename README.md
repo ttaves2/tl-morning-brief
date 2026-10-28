@@ -45,6 +45,9 @@ Base64 or Base64url, with explicit padding and whitespace rules and no stored in
 line numbers and final-newline differences. It normalizes line endings to LF and keeps
 spaces and case significant, with a 2,000-line/100,000-character limit per input.
 
+The hardening checklist can export checked IDs to a JSON backup and preview/import it in
+another browser. Import merges recognized ticks with existing ones; nothing is uploaded.
+
 The Tools hub searches names, descriptions and familiar keywords such as PEM and csproj.
 Search is per-visit; Clear search restores every card.
 
