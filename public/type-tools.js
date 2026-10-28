@@ -101,6 +101,7 @@ window.TypeTools = (() => {
   const csBase = t => ({ int: "int", long: "long", double: "double", string: "string", bool: "bool",
                          null: "JsonElement", unknown: "JsonElement", mixed: "JsonElement" }[t.k]
     ?? (t.k === "array" ? `List<${csBase(t.of)}${t.of.nullable || t.of.k === "null" ? "?" : ""}>` : t.name));
+  const OBJECT_MEMBERS = ["ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize", "ReferenceEquals"];
   function csharp(types, rootIsArray) {
     let needsJson = false, needsAttr = false;
     const blocks = types.map(type => {
@@ -108,7 +109,9 @@ window.TypeTools = (() => {
       const lines = [];
       for (const [key, f] of type.fields) {
         let name = pascal(key);
-        if (name === type.name) name += "Value";
+        // Its class's own name is CS0542; object's members would be hidden (CS0108, an error
+        // under TreatWarningsAsErrors). "toString" and "equals" do turn up as JSON keys.
+        if (name === type.name || OBJECT_MEMBERS.includes(name)) name += "Value";
         for (let base = name, i = 2; members.has(name);) name = base + i++;
         members.add(name);
         const t = f.t, type0 = csBase(t);

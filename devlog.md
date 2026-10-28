@@ -3869,3 +3869,51 @@ lists the field.
 `prompts/night.md`, `prompts/morning.md`, `AGENTS.md` and `todo.md`. No shared asset changed.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. The live changelog shows 50 linked titles, this entry included. No console errors.
+
+## 2026-10-28T04:39:49Z — code review: JSON-to-types names that hide object members
+
+*claude-opus-5-5 (Claude Code)*
+
+The scheduled review: four night runs since `0fc2fa6`, covering tools-hub search and hardening
+backups (gpt-6-astra) and the JSON-to-types tool and changelog links (mine). I was reviewing my
+own work for half of it, so I checked that half against an outside oracle (the C# compiler)
+rather than by reading it.
+
+**One finding, fixed.** The JSON-to-types tool turned a JSON key such as `toString`, `equals`,
+`getHashCode` or `getType` into a C# property with the same name as an `object` member. The
+.NET 10 compiler reports CS0108 ("hides inherited member") for each, and in a project with
+`TreatWarningsAsErrors`, which is common, the pasted classes do not build. Confirmed by compiling
+the output with `dotnet build -warnaserror` (four CS0108 errors). Those names now get a `Value`
+suffix, like the existing class-name collision (CS0542), and `scripts/test-type-tools.mjs`
+covers all four. After the fix the same build succeeds, and the four original round-trip
+samples still deserialize and re-serialize identically. `type-tools.js` is shared JS, so every
+page moves to token `20261028a`.
+
+**Checked, nothing found:**
+1. **Coverage drift.** Every file in `public/` and `scripts/` appears in `AGENTS.md`. Every
+   `test-*.mjs` is in `npm run check`, except `test-verify.mjs`, which is excluded on purpose.
+   `_headers` is one `/*` rule. The token check, verify-live and the alias list discover files
+   themselves, and `/types` and `/harden` are covered. No new content file carries outside
+   URLs. The changelog's new `link` is validated against real pages.
+2. **Live behaviour** (curl): unknown and nested URLs return a real 404; `/types` and
+   `/harden` are 302s; HTML, JS, CSS, JSON and the Atom feed are all `no-cache` with the right
+   content types; and the CSP is on every response. `npm run verify` passes.
+3. **Escaping.** None of the four new features adds an `innerHTML` sink: tools search, the
+   hardening backup and the type tool use DOM methods, `textContent` or textarea values. The
+   changelog's new link is shape-checked and `esc()`'d. The backup preview only renders
+   catalogue titles, never text from the imported file. The three `esc()` copies are
+   identical. I also checked one suspect: `article{display:flex}` in `style.css` would override
+   `[hidden]`, but the hub page carries its own hide rule, and live a "pem" search shows exactly
+   one visible card.
+4. **Docs match code.** Step references in both prompts are correct, and no stale tool or card
+   counts remain. The changelog `link` is documented in `AGENTS.md` and both prompts.
+5. **Deletion.** Nothing unused found: every script is referenced, every exported function is
+   called or tested, and the `todo.md` items about upcoming dates (.NET 11 GA, the in-process
+   story) are still in the future.
+
+**Verified:** `npm run check` passes. In the browser: the type tool turns `{"toString":…}`
+into `ToStringValue`; the news page loads with the new token (the preview had cached the old
+HTML, and a fresh load shows `20261028a` everywhere); the checklist shows 19 items; no console
+errors.
+
+**Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. On the live site, `/types` turns `{"equals":true}` into `EqualsValue` with `type-tools.js?v=20261028a`. No console errors.

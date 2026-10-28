@@ -53,6 +53,12 @@ has(r.typescript, "grid: number[][];", "TS nested array");
 // --- members, attributes and collisions ---------------------------------------------------
 r = generate('{"root":1,"Name":"x","first_name":"a","firstName":"b","jsonElement":{"a":1},"list":[{"b":true}],"user":{"id":1},"owner":{"user":{"id":2}}}');
 has(r.csharp, "public int RootValue { get; set; }", "a member may not share its class's name");
+{
+  // Found in the 2026-10-28 code review: these compiled with CS0108, an error under -warnaserror.
+  const o = generate('{"toString":"a","equals":true,"getHashCode":1,"getType":"x"}').csharp;
+  for (const n of ["ToStringValue", "EqualsValue", "GetHashCodeValue", "GetTypeValue"])
+    ok(new RegExp(`public \\S+ ${n} \\{`).test(o), `a key that would hide object.${n.replace("Value", "")} gets a suffix`);
+}
 ok(!/\[JsonPropertyName\("Name"\)\]/.test(r.csharp), "no attribute when the name already equals the key");
 has(r.csharp, '[JsonPropertyName("first_name")]', "attribute when the name differs");
 has(r.csharp, "public string FirstName2 { get; set; } = \"\";", "colliding member names get a suffix");
