@@ -12,7 +12,9 @@ monthly deadline grouping, a timeline of remaining support, and an
 or not affected, under a line saying when the next Patch Tuesday lands. Visiting it saves validated story snapshots locally, so open work stays
 listed even after a story leaves the archive. Feed failures show available snapshots and
 an explicit notice. Search by CVE, title, summary or source intersects the status filters;
-a complete CVE ID selects that row alone. These snapshots and marks belong to this browser only.
+a complete CVE ID selects that row alone. Copy view makes a markdown work note of the visible
+CVEs, local statuses, exploitation flags and source links; Export backup still moves the saved data.
+These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the
 front page for eight weeks, grouped by published or retired week, with category/search/stack
 filters, Save buttons and Copy view notes with both dates. `public/feed.xml` is an Atom feed of the stories, rendered by `node scripts/feed.mjs`. `public/changelog.html` lists every change

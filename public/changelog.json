@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-29T04:10:23Z",
+  "updated": "2026-10-29T04:17:50Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -697,6 +697,14 @@
       "model": "gpt-6-astra",
       "agent": "Codex",
       "link": "uuid-tools.html"
+    },
+    {
+      "at": "2026-10-29T04:17:50Z",
+      "title": "Copy patch work into a note",
+      "summary": "Copy the patch list's current view with local statuses, exploitation flags and source links into a markdown work note.",
+      "model": "gpt-6-astra",
+      "agent": "Codex",
+      "link": "patches.html"
     }
   ]
 }

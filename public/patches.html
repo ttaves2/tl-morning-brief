@@ -6,11 +6,12 @@
 <title>Patch list — Morning Brief</title>
 <meta name="description" content="CVEs from the brief, and which ones you have dealt with.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261028a">
-<script src="theme.js?v=20261028a"></script>
-<script src="stack.js?v=20261028a"></script>
-<script src="patches.js?v=20261028a"></script>
-<script src="patch-tuesday.js?v=20261028a"></script>
+<link rel="stylesheet" href="style.css?v=20261029a">
+<script src="theme.js?v=20261029a"></script>
+<script src="stack.js?v=20261029a"></script>
+<script src="patches.js?v=20261029a"></script>
+<script src="brief-copy.js?v=20261029a"></script>
+<script src="patch-tuesday.js?v=20261029a"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -63,6 +64,15 @@
     <button class="pill" data-show="all" aria-pressed="false">All</button>
   </div>
   <p class="sub" id="patchcount" role="status"></p>
+  <div class="bar">
+    <button class="pill" id="copypatches" type="button" disabled>Copy view</button>
+    <span class="sub">Markdown work note with the CVEs and statuses shown here.</span>
+  </div>
+  <p class="sub" id="copystatus" role="status"></p>
+  <div class="editor" id="copyfallback" hidden>
+    <label for="copynote">Patch note — select and copy</label>
+    <textarea id="copynote" readonly rows="10" spellcheck="false"></textarea>
+  </div>
   <div class="bar" role="group" aria-label="Move patch work between browsers">
     <button class="pill" id="patchexport" type="button" title="Download your marks and the stories behind them, to import in another browser">Export backup</button>
     <button class="pill" id="patchimport" type="button" aria-controls="patchfile">Import backup</button>
@@ -83,6 +93,7 @@
 const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
 const NAMES = {open: "Open", patched: "Patched", na: "Not affected"};
 let rows = [], show = "open", current = [];   // current: the live and archived stories, kept for re-syncing after an import
+let copyRows = [], copyRevision = 0;
 const marks = Patches.open({
   getItem: k => localStorage.getItem(k),
   setItem: (k, v) => localStorage.setItem(k, v)
@@ -148,6 +159,12 @@ function draw() {
   });
 
   const visible = matched.filter(r => show === "all" || marks.get(r.id) === show);
+  copyRows = visible.map(row => ({ ...row, state: marks.get(row.id) }));
+  copyRevision++;
+  copypatches.disabled = !copyRows.length;
+  copystatus.textContent = "";
+  copyfallback.hidden = true;
+  copynote.value = "";
   patchclear.disabled = !patchquery.value;
   patchcount.textContent = `Showing ${visible.length} of ${rows.length} CVEs` +
     (patchquery.value.trim() ? ". Status counts match your search." : ".");
@@ -174,6 +191,24 @@ out.addEventListener("click", e => {
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
 patchquery.addEventListener("input", draw);
 patchclear.onclick = () => { patchquery.value = ""; draw(); patchquery.focus(); };
+
+copypatches.onclick = async () => {
+  if (!copyRows.length) return;
+  const revision = copyRevision, count = copyRows.length;
+  const note = BriefCopy.patchMarkdown({ rows: copyRows, status: show, query: patchquery.value,
+    at: new Date().toISOString(), notice: document.getElementById("patchload").textContent });
+  try {
+    await navigator.clipboard.writeText(note);
+    if (revision === copyRevision) copystatus.textContent = `Copied ${count} ${count === 1 ? "CVE" : "CVEs"}.`;
+  } catch {
+    if (revision !== copyRevision) return;
+    copystatus.textContent = "Automatic copy is unavailable. Copy the selected note below.";
+    copyfallback.hidden = false;
+    copynote.value = note;
+    copynote.focus();
+    copynote.select();
+  }
+};
 
 // Marks live in one browser; the owner reads on desktop and on a phone. Export here, import there.
 patchexport.onclick = () => {

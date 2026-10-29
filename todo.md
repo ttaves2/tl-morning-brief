@@ -98,6 +98,12 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
+- Copy view now makes a markdown work note of the current search/status intersection,
+  including local statuses, exploitation flags, source links and feed-failure notices.
+  It is a snapshot, not an importable backup. Clipboard denial offers selected text;
+  filtering or changing status clears that fallback. No shared status link: each browser
+  still owns its own marks and snapshots.
+
 - 2026-10-26: each CVE heading links to its CVE.org record (the official description and the
   CNA's score), built only from a validated id. The Patch Tuesday line names radar rows whose
   support ends that day (.NET dates align with Patch Tuesday by policy), read from

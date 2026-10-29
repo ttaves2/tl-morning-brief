@@ -83,6 +83,33 @@ window.BriefCopy = (() => {
     return lines.join("\n").trimEnd() + "\n";
   }
 
+  // The caller supplies only visible CVEs, in their displayed order, with local statuses.
+  function patchMarkdown({ rows = [], status = "open", query = "", at = "", notice = "" } = {}) {
+    const names = { open: "Open", patched: "Patched", na: "Not affected", all: "All" };
+    const visible = rows.filter(row => row && /^CVE-\d{4}-\d{4,}$/.test(row.id));
+    const lines = ["# Morning brief patch list",
+      `${visible.length} ${visible.length === 1 ? "CVE" : "CVEs"} · ${names[status] || "All"}${query.trim() ? ` · matching "${inline(query)}"` : ""}`];
+    if (at) lines.push(`Copied ${inline(at)}`);
+    lines.push("Statuses are local to this browser. This note is a snapshot, not a backup.",
+      "Exploited means a story reports attacks in the wild; no flag does not mean no exploitation.");
+    if (notice) lines.push(`Notice: ${inline(notice)}`);
+    lines.push("");
+    if (!visible.length) lines.push("Nothing in this view.");
+    for (const row of visible) {
+      lines.push(`## ${row.id} — ${names[row.state] || "Open"}${row.exploited === true ? " · Exploited" : ""}`, "");
+      for (const story of row.stories || []) {
+        lines.push(`- ${inline(story.title) || "Untitled"}`);
+        const url = httpsUrl(story.url);
+        if (url) lines.push(`  ${url}`);
+        const meta = [inline(story.source), inline(story.published),
+          story.localSnapshot ? "saved locally" : story.retired ? "archived" : ""].filter(Boolean).join(" · ");
+        if (meta) lines.push(`  ${meta}`);
+      }
+      lines.push("");
+    }
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
   // The link is the only memory of a filtered view. It is not written to localStorage:
   // a later visit to the plain page must not silently hide stories.
   function readView(search, options = {}) {
@@ -116,5 +143,5 @@ window.BriefCopy = (() => {
     return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `morning-brief-${day}.md` : "morning-brief.md";
   }
 
-  return { markdown, readView, writeView, scopeText, filename, httpsUrl };
+  return { markdown, patchMarkdown, readView, writeView, scopeText, filename, httpsUrl };
 })();
