@@ -4126,3 +4126,32 @@ a guide. Home page: 7/3/3/3/6 by category, All 22, Arista search 1, mark read to
 restores. No console errors.
 
 **Deploy:** Cloudflare Pages deployment `bd4ed0f9` succeeded; `npm run verify` reports "Live site OK" with full JSON agreement. Live, `/radar` shows 8 "How to move off it" links on token `20261029b` with no console messages. `npm run links` now checks 65 URLs (the 6 new distinct guide pages added): 64 OK, 1 unverified (the Redmond article that blocks bots), 0 dead.
+
+
+## 2026-10-29T06:36:08Z — night run: Coming up — conferences, launches and Patch Tuesday
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three. The code-review counter was 1, so this is a feature run. Breadth: the last three runs were a tool (version ranges), a code review and the release radar, so this one is a new page under the news.
+
+**Coming up.** The site said *when support ends*, but not *when the things this stack's news comes from happen*. In the next three weeks: .NET Conf (10-12 November, launching .NET 11), Patch Tuesday (10 November, also the last day of .NET 8, .NET 9 and Functions in-process), and Microsoft Ignite (17-20 November). The new `events.html` lists these soonest first. Each card shows the dates in the reader's own date style, how soon ("in 12 days", "on now", "today"), where, one line on why it matters, and the organiser's link. The next three also show as a short "Coming up" list under the news, below the daily tip, so it costs nothing above the fold on a phone. That list is how the page is reached from the home page; the nav stays at six links.
+
+- **New content file, `events.json`:** two events. The dates were read on the organisers' own pages: the .NET Blog post "It's that time of year again: .NET Conf is back November 10-12, 2026", and the Moscone Center's Ignite listing ("November 17 - November 20, 2026"). ignite.microsoft.com renders its dates in script, but it is still the event's link. Left out: GitHub Universe (28-29 October), which ends today.
+- **Patch Tuesday is computed, not stored.** It reuses `patch-tuesday.js`, so the page always has at least one row and the home list still shows if `events.json` fails to load. On `events.html` it also names the radar rows that lose support that day, via `PatchTuesday.endingOn`.
+- **Past events drop out** the day after their last day, in the reader's own calendar. Pruning the file is housekeeping, so `check.mjs` has a count backstop (40), not an age rule, like the archive. A passing day never blocks a deploy.
+- **Validation (`check.mjs`):** required fields, real dates, end not before start, one of the five categories, https url, about at most 300 characters, and the file sorted by start.
+- **Wiring:** `npm run links` checks event URLs, and `verify-live.mjs` compares `events.json` live. `prompts/morning.md` says when to add an event: organiser dates only, never aggregators, no webinars. AGENTS.md, README and todo.md are updated.
+- **Rendering:** `events.js` is shared by both pages and uses DOM methods and textContent only, like `tips.js`.
+- **Cache token:** `style.css` changed, so every page moves to `20261029c`.
+
+**Not done (in todo.md):** "Add to calendar" per event (`ics.js` is built for end-of-support events), and mixing support deadlines into the list (the radar owns them).
+
+**Verified:**
+
+- **Tests:** `npm run check` passes. The new `scripts/test-events.mjs` covers ordering, the last-day rule, the Patch Tuesday row with and without the radar or the events file, "in N days / tomorrow / today / on now", and both date shapes. All six mutations fail it.
+- **Browser at 375px:**
+  - `events.html` shows .NET Conf, Patch Tuesday (naming .NET 9, .NET 8 and Functions in-process) and Ignite, with no horizontal overflow. External links open in a new tab with `noopener noreferrer`.
+  - The home page shows the three lines and an All dates link under the tip.
+  - Home regression: 7/3/3/3/6 by category, All 22, Arista search 1, the theme toggle cycles, and mark read toggles both ways. Preview-only storage was cleaned up afterwards. No console errors.
+
+**Deploy:** deployment b83f45a5. `npm run verify` reports "Live site OK", with `events.json` (2 events) in sync. Live in the browser: `events.html` and the home page's Coming up list render the three rows, with no console errors. `npm run links`: 67 checked, 0 dead, 4 unverified (redmondmag's known 403 and three rfc-editor.org timeouts).

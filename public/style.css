@@ -90,6 +90,9 @@ p.sum a{color:var(--accent)}
 .tip-today{margin-top:28px}
 .tip-today h2{margin:0 0 10px;color:var(--muted);font-size:.8rem;font-weight:600}
 .tip-more{display:inline-block;margin-top:8px;font-size:.85rem;color:var(--accent)}
+.coming{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted)}
+.coming a{color:var(--accent);font-weight:600}
+.event-where{margin:0;font-size:.85rem;color:var(--fg)}
 .tip-list{display:flex;flex-direction:column;gap:14px}
 .tip h2,.tip h3{margin:0;font-size:1rem;line-height:1.35}
 .tip-date{font-size:.75rem;color:var(--muted)}

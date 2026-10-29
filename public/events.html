@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coming up — Morning Brief</title>
+<meta name="description" content="Conferences and launches for .NET, Angular, Azure, security and AI, plus the next Patch Tuesday, soonest first.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261029c">
+<script src="theme.js?v=20261029c"></script>
+<script src="patch-tuesday.js?v=20261029c"></script>
+<script src="events.js?v=20261029c"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Coming up</h1>
+      <div class="sub" id="stamp"></div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav aria-label="Main">
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html">Patch list</a>
+    <a href="tools.html">Tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="tip-list" id="eventlist"></div>
+  </main>
+
+  <footer>Conferences and launches for this stack, plus the next Patch Tuesday. End-of-support dates are on the <a href="releases.html">release radar</a>.</footer>
+</div>
+<script>
+const stamp = document.getElementById("stamp"), list = document.getElementById("eventlist");
+const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+// The radar only adds a line to the Patch Tuesday row, so the page does not wait on it failing.
+Promise.all([json("events.json"), json("releases.json")]).then(([ev, rel]) => {
+  const rows = Events.agenda(ev && ev.events, Date.now(), rel && rel.runtimes);
+  stamp.textContent = ev ? `${rows.length} date${rows.length === 1 ? "" : "s"} · soonest first`
+                         : "Could not load the events; showing the next Patch Tuesday only.";
+  list.replaceChildren(...rows.map(e => Events.card(e)));
+});
+</script>
+</body>
+</html>

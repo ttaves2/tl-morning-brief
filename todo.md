@@ -65,6 +65,18 @@ thought of itself. This list is a floor, not a ceiling.
   retirement schedule, already names the replacement model). Not added to the home page's
   deadline banner: it is one flowing line on a phone and a link per name would crowd it.
 
+### Follow-ups to "Coming up"
+
+- Shipped 2026-10-29: `events.json` (.NET Conf 2026, Ignite 2026) plus the next Patch Tuesday,
+  computed, on `events.html` and as three lines under the news. Dates came from the organisers'
+  own pages (the .NET Blog post; Ignite's from the Moscone Center listing, since ignite.microsoft.com
+  renders its dates in script). GitHub Universe (28-29 October) was left out: it ends today.
+- Not done: "Add to calendar" per event. `ics.js` builds end-of-support events (its summary and
+  two-week alarm say so); generalising it is the next step if readers want events in a calendar.
+- Not done: support deadlines on the same list. The radar owns them: a separate calendar page of
+  deadlines was rejected when the radar gained its Deadline grouping, as a copy of its data.
+- Under the news, not above it: the controls are already the biggest cost on a phone.
+
 ### Follow-ups to the deadline banner
 
 - It shows three items. If `releases.json` ever carries a lot more, consider a threshold

@@ -94,6 +94,9 @@ fair game, as long as it stays static.
     public/tips.html      "One thing a day": every tip, newest first; linked from under the news
     public/tips.js        renders one tip card with a Copy code button (DOM methods only); index + tips pages
     public/tips.json      tips content; the morning run appends one a day
+    public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
+    public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
+    public/events.json    dated events; the morning run adds them as they are announced
     public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser
     public/hardening-backup.js validates portable tick backups and merges only current checklist IDs
     public/hardening.json checklist content, each item sourced from an official page; ids are permanent

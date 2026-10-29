@@ -198,6 +198,7 @@ instructions for refreshing it.
 | `public/feed.xml` | Atom feed of the stories, for feed readers | Never by hand: `node scripts/feed.mjs` after step 2 |
 | `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
 | `public/hardening.json` | The hardening checklist on `hardening.html` | Rarely — see below |
+| `public/events.json` | "Coming up": conferences and launches on `events.html` and under the news | When one is announced — see below |
 
 ### Adding to `public/tips.json`
 
@@ -222,6 +223,27 @@ fails on dates out of order or two tips on one day.
   No secrets, keys or real tenant names in code.
 - Keep the last 60 tips; remove older ones from the top. Set `updated`.
 - `npm run links` checks tip URLs along with the stories.
+
+### Refreshing `public/events.json`
+
+Dated events a developer on this stack would plan around: .NET Conf, Microsoft Ignite and
+Build, an Angular major's release day, a dated GA such as .NET 11's. Add one when a story you
+are filing announces it, or when the organiser publishes its dates; most weeks, leave the file
+alone.
+
+    { "name": "Microsoft Ignite 2026", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD",
+      "category": "azure", "where": "San Francisco (Moscone Center) and online",
+      "about": "One or two sentences, at most 300 characters.", "url": "https://...", "source": "Microsoft" }
+
+- **Dates from the organiser's own page or post**, read on the page, never from a travel guide
+  or an events aggregator. If only third parties give the dates, leave the event out.
+- Keep the file **sorted by `start`**; `npm run check` fails otherwise. `end` equals `start` for
+  a one-day event.
+- Not support deadlines (those are `releases.json`) and not Patch Tuesday (computed). No
+  vendor webinars or regional meetups: an event earns a row when it is where this stack's news
+  will come from.
+- The page hides events once their last day is over; remove them when you next touch the file.
+  Set `updated` whenever you change it.
 
 ### Refreshing `public/hardening.json`
 

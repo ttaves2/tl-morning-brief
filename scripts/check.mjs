@@ -186,6 +186,25 @@ if (new Set(tipDates).size !== tipDates.length) errs.push("tips.json: two tips s
 // Same backstop as the archive: count, not age, so a passing calendar day never blocks a deploy.
 if (tipDates.length > 90) errs.push(`tips.json has ${tipDates.length} tips — keep the last 60`);
 
+// --- events.json -----------------------------------------------------------
+// "Coming up": conferences and launches. Sorted by start so the file reads like the page; past
+// events are hidden by the page itself, so pruning them is housekeeping, and the backstop is a
+// count for the same reason as the archive's.
+const events = load("events.json");
+if (!Date.parse(events.updated)) errs.push("events.updated: not a parseable date");
+if (!Array.isArray(events.events)) errs.push("events.events: must be an array");
+for (const [i, e] of (events.events ?? []).entries()) {
+  const at = `events.events[${i}] ${e.name?.slice(0, 40) ?? "?"}`;
+  req(e, at, ["name", "start", "end", "category", "where", "about", "url", "source"]);
+  if (!isDate(e.start) || !isDate(e.end)) errs.push(`${at}: start and end must be real YYYY-MM-DD dates`);
+  else if (e.end < e.start) errs.push(`${at}: ends before it starts`);
+  if (!CATS.includes(e.category)) errs.push(`${at}: bad category "${e.category}"`);
+  if (!isUrl(e.url)) errs.push(`${at}: url must be https`);
+  if ((e.about?.length ?? 0) > 300) errs.push(`${at}: about over 300 characters`);
+}
+ordered((events.events ?? []).map(e => e.start), "events.json");
+if ((events.events?.length ?? 0) > 40) errs.push(`events.json has ${events.events.length} events — remove the ones that are over`);
+
 // --- hardening.json --------------------------------------------------------
 // The hardening checklist. Readers' ticks are stored by id, so an id must never change or be
 // reused: renaming one silently unticks it for everyone, reusing one ticks something new.

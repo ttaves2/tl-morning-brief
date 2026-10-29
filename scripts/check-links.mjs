@@ -1,6 +1,6 @@
 // Checks that every link the site publishes actually resolves, and that each news story's
 // `published` date agrees with the date the page itself states.
-//   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json
+//   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
@@ -175,6 +175,8 @@ async function main() {
     if (!links.has(t.url)) links.set(t.url, { where: `tip: ${t.title}` });
   for (const h of load("hardening.json").items ?? [])
     if (!links.has(h.url)) links.set(h.url, { where: `hardening: ${h.title}` });
+  for (const e of load("events.json").events ?? [])
+    if (!links.has(e.url)) links.set(e.url, { where: `event: ${e.name}` });
   // Reference links written into the pages themselves: tool sources and the Patch Tuesday note.
   // Found by scanning, so a new page's links are covered without editing this list.
   const pagesDir = new URL("../public/", import.meta.url);

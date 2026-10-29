@@ -6,16 +6,18 @@
 <title>Morning Brief</title>
 <meta name="description" content="IT security, .NET, Angular, Azure and AI news for the morning coffee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261029b">
+<link rel="stylesheet" href="style.css?v=20261029c">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief" href="feed.xml">
-<script src="stack.js?v=20261029b"></script>
-<script src="saved.js?v=20261029b"></script>
-<script src="deadlines.js?v=20261029b"></script>
-<script src="theme.js?v=20261029b"></script>
-<script src="story-groups.js?v=20261029b"></script>
-<script src="freshness.js?v=20261029b"></script>
-<script src="brief-copy.js?v=20261029b"></script>
-<script src="tips.js?v=20261029b"></script>
+<script src="stack.js?v=20261029c"></script>
+<script src="saved.js?v=20261029c"></script>
+<script src="deadlines.js?v=20261029c"></script>
+<script src="patch-tuesday.js?v=20261029c"></script>
+<script src="events.js?v=20261029c"></script>
+<script src="theme.js?v=20261029c"></script>
+<script src="story-groups.js?v=20261029c"></script>
+<script src="freshness.js?v=20261029c"></script>
+<script src="brief-copy.js?v=20261029c"></script>
+<script src="tips.js?v=20261029c"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -78,6 +80,12 @@
     <h2 id="tiphead">One thing today</h2>
     <div id="tipcard"></div>
     <a class="tip-more" href="tips.html">Earlier tips</a>
+  </section>
+
+  <section class="tip-today" id="comingbox" aria-labelledby="cominghead" hidden>
+    <h2 id="cominghead">Coming up</h2>
+    <ul class="coming" id="cominglist"></ul>
+    <a class="tip-more" href="events.html">All dates</a>
   </section>
 
   </main>
@@ -468,6 +476,14 @@ if (window.Deadlines) Promise.all([Stack.load().catch(() => null), Deadlines.loa
     `<span class="dl-go">Release radar →</span>`;
   deadlines.hidden = false;
 }).catch(() => {});   // No radar data is not a reason to fail the news page.
+
+// The next few dated events. Patch Tuesday is computed, so this shows even without events.json.
+if (window.Events) fetch("events.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+  const rows = Events.agenda(d && d.events).slice(0, 3);
+  if (!rows.length) return;
+  document.getElementById("cominglist").replaceChildren(...rows.map(e => Events.line(e)));
+  document.getElementById("comingbox").hidden = false;
+});
 
 fetch("news.json?" + Date.now()).then(r => r.json()).then(d => {
   stories = d.stories || [];

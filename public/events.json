@@ -1,0 +1,25 @@
+{
+  "updated": "2026-10-29T06:36:08Z",
+  "events": [
+    {
+      "name": ".NET Conf 2026",
+      "start": "2026-11-10",
+      "end": "2026-11-12",
+      "category": "dotnet",
+      "where": "Online, free",
+      "about": "Three days of sessions launching .NET 11. It opens on the day .NET 8 and .NET 9 leave support, so it is also where the upgrade advice lands.",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-conf-2026/",
+      "source": ".NET Blog"
+    },
+    {
+      "name": "Microsoft Ignite 2026",
+      "start": "2026-11-17",
+      "end": "2026-11-20",
+      "category": "azure",
+      "where": "San Francisco (Moscone Center) and online",
+      "about": "Microsoft's flagship technical conference for developers and IT professionals, in person or through its digital attendance option.",
+      "url": "https://ignite.microsoft.com/",
+      "source": "Microsoft"
+    }
+  ]
+}
