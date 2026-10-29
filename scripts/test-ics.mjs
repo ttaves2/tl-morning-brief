@@ -17,7 +17,7 @@ const rows = [
   { name: ".NET 9", version: "9.0.21", eol: "2026-11-10", url: "https://endoflife.date/dotnet",
     note: "Upgrade to 10. Same-major jump, mostly a TFM bump." },
   { name: "Year end, edge; case\\here", eol: "2026-12-31", note: "rollover" },
-  { name: "Leap", eol: "2028-02-28", note: "leap year" },
+  { name: "Leap", eol: "2028-02-28", note: "leap year", url: "https://example.org/leap", guide: "https://example.org/move" },
   { name: "Long", eol: "2027-01-15",
     note: "Em dashes are three bytes each — ".repeat(8) + "and must never be split across a fold." },
 ];
@@ -40,6 +40,7 @@ ok(unfolded.includes("DTSTART;VALUE=DATE:20280228\r\nDTEND;VALUE=DATE:20280229")
 // Escaping of text values.
 ok(esc("a, b; c\\d\ne") === "a\\, b\\; c\\\\d\\ne", "escapes comma, semicolon, backslash, newline");
 ok(unfolded.includes("SUMMARY:Year end\\, edge\\; case\\\\here end of support"), "summary is escaped");
+ok(unfolded.includes("DESCRIPTION:leap year\\nhttps://example.org/leap\\nHow to move off it: https://example.org/move\r\n"), "the migration guide follows the source link");
 
 // Folding: no physical line over 75 octets, and unfolding restores the original exactly.
 for (const line of ics.split("\r\n")) ok(bytes(line) <= 75, `line over 75 octets (${bytes(line)}): ${line.slice(0, 40)}`);

@@ -40,7 +40,7 @@ window.Ics = (() => {
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Morning Brief//Release radar//EN",
                    "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Support deadlines"];
     for (const r of runtimes || []) {
-      const about = [r.note, r.version && `Version ${r.version}`, r.url].filter(Boolean).join("\n");
+      const about = [r.note, r.version && `Version ${r.version}`, r.url, r.guide && `How to move off it: ${r.guide}`].filter(Boolean).join("\n");
       lines.push(
         "BEGIN:VEVENT",
         // Stable, so importing the file again updates events rather than duplicating them.

@@ -17,6 +17,7 @@
       "version": "9.0.22",
       "eol": "2026-11-10",
       "url": "https://endoflife.date/dotnet",
+      "guide": "https://learn.microsoft.com/en-us/dotnet/core/install/upgrade",
       "note": "Upgrade to 10. Same-major jump, mostly a TFM bump."
     },
     {
@@ -26,6 +27,7 @@
       "version": "8.0.33",
       "eol": "2026-11-10",
       "url": "https://endoflife.date/dotnet",
+      "guide": "https://learn.microsoft.com/en-us/dotnet/core/install/upgrade",
       "note": "The old LTS expires the same day as 9. Nothing left behind it."
     },
     {
@@ -44,6 +46,7 @@
       "version": "21.x",
       "eol": "2027-06-30",
       "url": "https://angular.dev/reference/releases",
+      "guide": "https://angular.dev/update-guide",
       "note": "Security fixes only. Month-only date, day approximate."
     },
     {
@@ -53,6 +56,7 @@
       "version": "20.x",
       "eol": "2026-11-28",
       "url": "https://angular.dev/reference/releases",
+      "guide": "https://angular.dev/update-guide",
       "note": "Hard date from Angular. Two majors to climb if you are still here."
     },
     {
@@ -80,6 +84,7 @@
       "version": "22.23.4",
       "eol": "2027-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
+      "guide": "https://nodejs.org/en/blog/migrations/v22-to-v24",
       "note": "Security fixes only since Oct 2025. Plan the move inside six months."
     },
     {
@@ -89,6 +94,7 @@
       "version": "in-process (.NET 8)",
       "eol": "2026-11-10",
       "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",
+      "guide": "https://learn.microsoft.com/en-us/azure/azure-functions/migrate-dotnet-to-isolated-model",
       "note": "Same day as .NET 8 and 9. Isolated worker model is the only supported path."
     },
     {
@@ -98,6 +104,7 @@
       "version": "SBMP, pre-Azure.Messaging",
       "eol": "2026-09-30",
       "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
+      "guide": "https://github.com/Azure/azure-sdk-for-net/blob/main/sdk/servicebus/Azure.Messaging.ServiceBus/MigrationGuide.md",
       "note": "Already past. AMQP on old packages runs unsupported; SBMP does not run at all."
     },
     {
@@ -107,6 +114,7 @@
       "version": "classic",
       "eol": "2027-03-31",
       "url": "https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq",
+      "guide": "https://learn.microsoft.com/en-us/azure/frontdoor/migrate-tier",
       "note": "Already blocks new profiles and managed certs. Standard or Premium is the move."
     },
     {

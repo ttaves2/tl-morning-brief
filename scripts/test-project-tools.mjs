@@ -44,6 +44,13 @@ ok(level(r, /Service Bus SDK \(Microsoft\.Azure\.ServiceBus\)/) === "high", "ret
 ok(/Azure\.Messaging\.ServiceBus/.test(find(r, /Service Bus/).text), "Service Bus names its replacement");
 ok(r.findings[0].level === "high", "most serious first", r.findings.map(f => f.level));
 ok(find(r, /net8\.0/).url === runtimes[2].url, "finding links its radar row");
+ok(find(r, /net8\.0/).guide === undefined, "no guide on the row, none on the finding");
+{
+  const guided = runtimes.map(x => ({ ...x, guide: `https://example.org/move/${encodeURIComponent(x.name)}` }));
+  const g = scan(functionsApp, guided, now);
+  ok(find(g, /net8\.0/).guide === guided[2].guide, "a TFM finding carries its row's migration guide");
+  ok(find(g, /in-process/).guide === guided[6].guide, "a retirement finding carries its row's migration guide");
+}
 
 // Multi-targeting, OS-specific TFMs, .NET Core, .NET Framework, netstandard, a preview and a property.
 r = scan(`<TargetFrameworks>net10.0;net9.0-windows;netcoreapp3.1;net48;netstandard2.0;net11.0;$(LibTargets)</TargetFrameworks>`, runtimes, now);

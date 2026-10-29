@@ -56,6 +56,15 @@ thought of itself. This list is a floor, not a ceiling.
   every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
   Not worth building until it is actually noisy.
 
+### Follow-ups to the radar's migration guides
+
+- Shipped 2026-10-29: optional `guide` per radar row, the vendor's own migration page, shown on
+  the radar card, in the project checker's findings and in calendar event descriptions. Eight rows
+  have one. None on purpose: .NET 10, Angular 22, Node 26 (current), Node 24 (Node.js publishes
+  no v24-to-v26 guide yet; add it when it appears) and the gpt-4o rows (their `url`, the
+  retirement schedule, already names the replacement model). Not added to the home page's
+  deadline banner: it is one flowing line on a phone and a link per name would crowd it.
+
 ### Follow-ups to the deadline banner
 
 - It shows three items. If `releases.json` ever carries a lot more, consider a threshold

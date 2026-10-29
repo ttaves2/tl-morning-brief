@@ -61,6 +61,9 @@ for (const [i, r] of (rel.runtimes ?? []).entries()) {
   req(r, at, ["stack", "name", "track", "version", "eol", "url"]);
   if (!STACKS.includes(r.stack)) errs.push(`${at}: bad stack "${r.stack}"`);
   if (!isUrl(r.url)) errs.push(`${at}: url must be https`);
+  // Optional: the official page on how to move off this row. Rendered as a link, so https only.
+  if (r.guide !== undefined && !(isUrl(r.guide) && r.guide !== r.url))
+    errs.push(`${at}: guide must be an https link to a migration page, different from url`);
   if (!isDate(r.eol)) errs.push(`${at}: eol must be a real YYYY-MM-DD`);
   // The project checker finds rows by major version in the name. ".NET 10 LTS" would make it tell
   // a net10.0 project it is on a preview.

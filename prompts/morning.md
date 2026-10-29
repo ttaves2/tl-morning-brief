@@ -278,6 +278,12 @@ publishes month-only dates for future LTS ends — use the last day of that mont
 the "day approximate" wording in the note. Never guess a date: if a vendor page does not
 state it, leave the existing value and note it in `todo.md`.
 
+**`guide` is optional: the vendor's own page on moving off that row** (the .NET upgrade page,
+angular.dev/update-guide, the Node.js migration post, a Learn migration how-to). The radar card,
+the project checker and the calendar link it as "How to move off it". Add one only when the
+vendor publishes such a page, never a blog post; drop it when the row goes. A new row for the
+current release usually has none. `npm run check` requires https and a page other than `url`.
+
 **Keep row names in their current shape.** The project checker (`project-tools.html`) finds
 rows by name: `.NET 10`, `Angular 22`, and the words `in-process`, `Service Bus legacy` and
 `Front Door (classic)`. Renaming one to `.NET 10 LTS` silently stops it matching.

@@ -49,7 +49,7 @@ window.ProjectTools = (() => {
   // One major version against its radar rows: tracked, older than all of them, or newer.
   function versioned(subject, major, rows, product, now) {
     const row = rows.get(major);
-    if (row) { const s = status(row, now); return { ...s, subject, text: `${row.name} ${s.text}.`, url: row.url }; }
+    if (row) { const s = status(row, now); return { ...s, subject, text: `${row.name} ${s.text}.`, url: row.url, guide: row.guide }; }
     const known = [...rows.keys()];
     if (!known.length) return { level: "info", subject, text: `The radar has no ${product} dates to compare with.` };
     if (major < Math.min(...known)) {
@@ -84,7 +84,7 @@ window.ProjectTools = (() => {
     if (s.level === "ok") s = { level: "warn", days: s.days, text: `retires ${row.eol}, in ${plural(s.days, "day")}` };
     const note = detail.note ? ` ${detail.note}` : "";
     return { level: s.level, days: s.days, subject: `${rule.subject} (${detail.found})`,
-      text: `${s.text[0].toUpperCase()}${s.text.slice(1)}.${note} ${rule.fix}`, url: row?.url };
+      text: `${s.text[0].toUpperCase()}${s.text.slice(1)}.${note} ${rule.fix}`, url: row?.url, guide: row?.guide };
   }
 
   // A version range from package.json reduced to its major, only when that is unambiguous.
@@ -95,7 +95,7 @@ window.ProjectTools = (() => {
 
   function parseJson(text) { try { const v = JSON.parse(text); return v && typeof v === "object" ? v : null; } catch { return null; } }
 
-  // → { found: [kind], read: [[label, value]], findings: [{level, subject, text, url?}] }
+  // → { found: [kind], read: [[label, value]], findings: [{level, subject, text, url?, guide?}] }
   function scan(input, runtimes, now = Date.now()) {
     const text = String(input ?? "");
     if (!text.trim()) throw new Error("Paste a project file: .csproj, Directory.Packages.props, packages.config, global.json, package.json, or Bicep, ARM or Terraform.");

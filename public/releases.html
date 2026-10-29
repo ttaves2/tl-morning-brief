@@ -6,15 +6,15 @@
 <title>Release radar — Morning Brief</title>
 <meta name="description" content="Current versions and end-of-support dates for .NET, Angular, Node and the Azure services and models this site follows.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
-<link rel="stylesheet" href="style.css?v=20261029a">
-<script src="stack.js?v=20261029a"></script>
-<script src="deadlines.js?v=20261029a"></script>
-<script src="release-filters.js?v=20261029a"></script>
-<script src="release-groups.js?v=20261029a"></script>
-<script src="release-timeline.js?v=20261029a"></script>
-<script src="ics.js?v=20261029a"></script>
-<script src="radar-seen.js?v=20261029a"></script>
-<script src="theme.js?v=20261029a"></script>
+<link rel="stylesheet" href="style.css?v=20261029b">
+<script src="stack.js?v=20261029b"></script>
+<script src="deadlines.js?v=20261029b"></script>
+<script src="release-filters.js?v=20261029b"></script>
+<script src="release-groups.js?v=20261029b"></script>
+<script src="release-timeline.js?v=20261029b"></script>
+<script src="ics.js?v=20261029b"></script>
+<script src="radar-seen.js?v=20261029b"></script>
+<script src="theme.js?v=20261029b"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -33,6 +33,7 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
 .rt .when{font-size:.78rem;color:var(--muted)}
 .rt .when a{color:var(--accent)}
 .rt .note{font-size:.85rem;color:var(--muted);margin:0}
+.rt .guide{display:inline-block;margin-top:6px;font-size:.85rem;color:var(--accent)}
 .tl{list-style:none;margin:22px 0 0;padding:0}
 .tl li{padding:6px 0 10px}
 .tl .ticks{position:relative;height:18px;padding:0;font-size:.72rem;color:var(--muted)}
@@ -143,6 +144,7 @@ function card(r) {
     <div class="when">Support ends <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
       ? ` <span class="changed" title="The end-of-support date changed since your last visit">moved from ${esc(c.eol)}</span>` : ""}</div>
     <p class="note">${esc(r.note || "")}</p>
+    ${r.guide ? `<a class="guide" href="${esc(r.guide)}" target="_blank" rel="noopener noreferrer">How to move off it →</a>` : ""}
   </article>`;
 }
 

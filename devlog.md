@@ -4081,3 +4081,48 @@ took under 30 ms.
 **Verified:** `npm run check` passes. No shared asset changed, so the token stays `20261029a`.
 
 **Deploy:** Cloudflare Pages deployment `8e49aca3` succeeded; `npm run verify` reports "Live site OK" with full JSON agreement. The live changelog shows this review above Version ranges, with no console messages.
+
+
+## 2026-10-29T04:50:13Z — night run: every radar deadline links its migration guide
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three, after the code review reset the counter. Breadth: the last three runs were a
+tool, a review and the patch list, so this one is the release radar, last touched by a feature on
+27 October.
+
+**Every deadline now says how to move off it.** On 10 November, 12 days away, .NET 8, .NET 9 and
+the Functions in-process model all leave support. The radar said *when* for each row but its link
+went to a schedule (endoflife.date, a retirement FAQ), never to the page that says *what to do*.
+Radar rows now take an optional `guide`, the vendor's own migration page, and it shows in three
+places: a "How to move off it →" link on the radar card; a second link beside "Source" on each
+project-checker finding (paste a `net8.0` Functions project and both findings link their guide);
+and a line in each calendar event's description, so the reminder two weeks out carries the link.
+
+Eight rows have one, each opened and its title read: .NET 9 and 8 → Learn "Upgrade to a new .NET
+version"; Angular 21 and 20 → angular.dev/update-guide; Node 22 → the Node.js "v22 to v24"
+migration post; Functions in-process → Learn "Migrate C# apps from the in-process model to the
+isolated worker model"; Service Bus legacy SDKs → the Azure SDK's `MigrationGuide.md` for
+Azure.Messaging.ServiceBus; Front Door classic → Learn "Migrate Azure Front Door (classic) to
+Standard or Premium". None on purpose: the current releases; Node 24, because nodejs.org has no
+v24-to-v26 guide yet (it returns 404); and the gpt-4o rows, whose retirement schedule already
+names the replacement. No row's data changed, so `releases.json`'s `updated` stamp is untouched.
+
+`scripts/check.mjs` accepts `guide` only as https and different from `url`; it rejected `http://`,
+`javascript:`, an empty string and a copy of `url`. That keeps the escaping audit's first
+condition true: `esc()` does not neutralise a `javascript:` href, so radar links rely on https
+validation, and this new link is held to it. `npm run links` checks guides too. Tests:
+`test-project-tools.mjs` (a TFM finding and a retirement finding each carry their row's guide;
+no guide, none on the finding) and `test-ics.mjs` (the description line). Three mutations, one
+on each path, all fail them. `prompts/morning.md` says when to add or drop a guide (a vendor page,
+never a blog). README, AGENTS.md and todo.md are updated. `ics.js` and `project-tools.js` are
+shared scripts, so every page moves to token `20261029b`.
+
+**Verified:** `npm run check` passes. In the browser at 375px: the radar shows 8 guide links
+(accent colour, new tab, `noopener noreferrer`) with no horizontal overflow and every asset on
+`20261029b`. The project checker shows "How to move off it" on both findings for a `net8.0` +
+`Microsoft.NET.Sdk.Functions` project. The calendar built from the live data has 8 events carrying
+a guide. Home page: 7/3/3/3/6 by category, All 22, Arista search 1, mark read toggles and
+restores. No console errors.
+
+**Deploy:** Cloudflare Pages deployment `bd4ed0f9` succeeded; `npm run verify` reports "Live site OK" with full JSON agreement. Live, `/radar` shows 8 "How to move off it" links on token `20261029b` with no console messages. `npm run links` now checks 65 URLs (the 6 new distinct guide pages added): 64 OK, 1 unverified (the Redmond article that blocks bots), 0 dead.
