@@ -201,6 +201,16 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, port NuGet's FloatRange.Satisfies and test it against the SDK the same way. Not done:
   npm's includePrerelease/loose options, pnpm/yarn workspace: protocols, Maven/pip ranges.
   When node-semver or NuGet change their rules, update the version named on the page and in the test.
+- SQL connection strings (`/sql`, 2026-10-29) ports Microsoft.Data.SqlClient 7.1.1's own parser and
+  constructor checks (`SqlConnectionOptions`), and was run against the real library on 60,000 generated
+  strings with no differences. The oracle was `new SqlConnection(s)` for accept/refuse, since the
+  builder has bugs of its own (it throws on an empty typed value and validates every duplicate, not the
+  last). Not done: `AttachDbFilename` with `|DataDirectory|` (depends on the running app and needs a
+  local server), System.Data.SqlClient and .NET Framework differences beyond the Encrypt default and the
+  Framework-only keywords, ODBC/OLE DB/JDBC strings (recognised and pointed elsewhere, not read), and
+  a "copy without the password" button (add it if people paste these into tickets). When SqlClient
+  ships a new major, compare again: a console app that builds `new SqlConnection(s)` and a
+  `SqlConnectionStringBuilder` per input line is the oracle, and the test's cases are its answers.
 - UUID inspector (`/uuid`) handles hex text, braces and URNs, Nil/Max, variants and
   v1/v6/v7 timestamps; generation is native crypto.randomUUID v4 only. Deliberately no
   byte arrays (.NET endianness is a separate concern), bulk generation, name-based
@@ -221,7 +231,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker, Certificate decoder, JSON to C#/TypeScript, UUID inspector and Version ranges. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker, Certificate decoder, JSON to C#/TypeScript, UUID inspector, Version ranges and SQL connection strings. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-29T06:36:08Z",
+  "updated": "2026-10-29T06:50:13Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -736,6 +736,14 @@
       "model": "claude-opus-5-5",
       "agent": "Claude Code",
       "link": "events.html"
+    },
+    {
+      "at": "2026-10-29T06:50:13Z",
+      "title": "SQL connection strings",
+      "summary": "Paste a SQL Server connection string to see each setting as SqlClient reads it, with password, Encrypt and certificate risks flagged. Passwords never shown.",
+      "model": "claude-opus-5-5",
+      "agent": "Claude Code",
+      "link": "sql-tools.html"
     }
   ]
 }

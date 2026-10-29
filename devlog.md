@@ -4155,3 +4155,64 @@ Run 1 of three. The code-review counter was 1, so this is a feature run. Breadth
   - Home regression: 7/3/3/3/6 by category, All 22, Arista search 1, the theme toggle cycles, and mark read toggles both ways. Preview-only storage was cleaned up afterwards. No console errors.
 
 **Deploy:** deployment b83f45a5. `npm run verify` reports "Live site OK", with `events.json` (2 events) in sync. Live in the browser: `events.html` and the home page's Coming up list render the three rows, with no console errors. `npm run links`: 67 checked, 0 dead, 4 unverified (redmondmag's known 403 and three rfc-editor.org timeouts).
+
+
+## 2026-10-29T06:50:13Z — night run: SQL connection strings, read as SqlClient reads them
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three. The code-review counter was 2, so this is a feature run. Breadth: the last three runs were a review, the radar and the new Coming up page. The last tool shipped three runs ago, so a tool is fair. I picked something the hub lacked: none of its 17 tools touches the database, and the persona's stack (.NET, Azure, security) meets it in every app's `appsettings.json`.
+
+**SQL connection strings (`/sql`).** Paste a SQL Server or Azure SQL connection string and see every setting under its canonical name, with what it does and SqlClient's default. Synonyms are resolved (`server`, `addr` and `network address` are all Data Source; `Trusted_Connection` is Integrated Security), and so is quoting. When a keyword appears twice, the page shows which value wins. If SqlClient would refuse the string, the page says so and why: an unknown keyword, a bad value, `Authentication=Active Directory Managed Identity` combined with a Password, Failover Partner without Initial Catalog, Min Pool Size over Max. ODBC (`Driver=`), OLE DB (`Provider=`), EF6 and Service Bus strings are recognised and pointed elsewhere.
+
+On top of that it flags what matters for security:
+
+- **High:**
+  - a password in the string (with the managed-identity alternative);
+  - `TrustServerCertificate=True` without `Encrypt=Strict`;
+  - Encrypt off together with an untrusted certificate.
+- **Check:** `Encrypt=False/Optional`, and `Persist Security Info=True`.
+- **Notes:**
+  - Encrypt unset. It defaults to true on Microsoft.Data.SqlClient 4.0+ but false on System.Data.SqlClient, so the same string is unencrypted there.
+  - Integrated Security ignoring a User ID and Password that are still in the string.
+  - Azure SQL with a Connect Timeout under Learn's recommended 30.
+  - No Data Source.
+- **Good:** `Encrypt=Strict` (TDS 8.0), and managed identity or Active Directory Default.
+
+A password is never displayed or echoed: the settings list shows "(hidden)", and the test checks the whole result for it. Nothing connects, is sent or is saved.
+
+**How it was made trustworthy.** I did not write a parser from the Learn page's prose. I read SqlClient 7.1.1's own source (`SqlConnectionOptions.cs`: the `GetKeyValuePair` state machine, the keyword and synonym map, the value converters and the constructor's cross-keyword checks) and ported it. Then I built a scratch console app on the real `Microsoft.Data.SqlClient` 7.1.1 package and compared on generated strings:
+
+- **Oracle:** `new SqlConnection(s)` decides accept or refuse, since it is what an app runs. `SqlConnectionStringBuilder` supplies the canonical values.
+- **Result:** 60,000 strings, about 10,000 of them accepted, **0 differences**.
+
+The comparison found behaviour no documentation states:
+
+- An empty unquoted value (`Enlist=;`, `TrustServerCertificate= ;`) makes SqlConnection throw a NullReferenceException for every true/false keyword plus Application Intent and Pool Blocking Period, while it means "default" for all the others. The page reports that as a refusal, because the app would fail to start.
+- `Encrypt` is the one converter that does not trim: `Encrypt=" true "` in quotes is refused.
+- `SqlConnectionStringBuilder` is not a faithful oracle on its own. It crashes on the empty values above, and it validates every duplicate instead of the last one, so the connection was used to decide.
+
+**Files:**
+
+- New: `public/sql-tools.html`, `public/sql-tools.js`, `scripts/test-sql-tools.mjs` (gated).
+- Wiring: the tools hub card (18 tools), `/sql` in `_redirects`, `package.json`, `test-tool-search.mjs`, AGENTS.md, README and todo.md.
+- `test-tool-search.mjs`: the old `azure certificate` intersection assertion now legitimately matches two cards (this tool names TrustServerCertificate). It moved to `azure pem`, which keeps the "every word must match one card" check, and `azure certificate` now expects both.
+
+**Not done (todo.md):** `AttachDbFilename` with `|DataDirectory|` (it depends on the running app and insists on a local server), System.Data.SqlClient and .NET Framework differences beyond the Encrypt default and the Framework-only keywords, and a "copy without the password" button.
+
+**Verified:**
+
+- `npm run check` passes.
+- `scripts/test-sql-tools.mjs` holds 53 cases whose expected answers came from SqlClient itself, plus lengths, findings and the hidden password. Of 13 mutations, 12 apply and all 12 fail it; the first run left two survivors, and the cases added for them (`Data Source==x`, Active Directory Default with a Password) were confirmed against the library first.
+- Browser at 375px:
+  - all three examples give the expected findings;
+  - the ODBC paste is refused, with the hint;
+  - `Encrypt=maybe` is refused;
+  - Clear resets the page;
+  - no horizontal overflow, nothing written to storage.
+- The hub search for "connection string" finds 1 of 18 tools.
+- Home regression: 7/3/3/3/6, All 22, Coming up shown, nav intact. No console errors.
+
+No shared file changed, so the cache token stays `20261029c`.
+
+**Deploy:** deployment aa2aa438. `npm run verify` reports "Live site OK". `/sql` returns a 302 to `/sql-tools`; live in the browser, the first example gives 2 to act on and 1 note, with no console errors under the production CSP. `npm run links`: 69 checked, 0 dead (the page's two Learn sources are OK; the same 4 unverified as the last run).

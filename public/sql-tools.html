@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL connection strings — Morning Brief</title>
+<meta name="description" content="Paste a SQL Server or Azure SQL connection string to see each setting read as Microsoft.Data.SqlClient reads it, with Encrypt, TrustServerCertificate and password risks flagged. Locally; passwords are never shown.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261029c">
+<script src="theme.js?v=20261029c"></script>
+<script src="sql-tools.js?v=20261029c"></script>
+<style>
+.editor textarea{min-height:120px}
+.fields dd span{display:block;font-family:inherit;font-size:.82rem;color:var(--muted);margin-top:2px}
+.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>SQL connection strings</h1><div class="sub">What SqlClient will actually do with yours.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a SQL Server or Azure SQL connection string from <code>appsettings.json</code>, an app setting or Key Vault.
+    It is read the way <code>Microsoft.Data.SqlClient</code> 7.1.1 reads it (synonyms, quoting, which duplicate wins, which values it refuses) and checked for
+    encryption and credential risks. It stays in this tab: nothing is sent or saved, and a password is never shown.</p>
+    <div class="editor"><label for="sqlinput">Connection string</label>
+      <textarea id="sqlinput" spellcheck="false" autocomplete="off" autocapitalize="off"
+        placeholder="Server=tcp:contoso.database.windows.net,1433;Database=orders;Authentication=Active Directory Default;Encrypt=True"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="Server=tcp:contoso-sql.database.windows.net,1433;Initial Catalog=orders;Persist Security Info=False;User ID=orders-app;Password=example-not-real;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;">Password, no certificate check</button>
+      <button class="pill" type="button" data-example="Server=tcp:contoso-sql.database.windows.net,1433;Database=orders;Authentication=Active Directory Managed Identity;User Id=6f1c3a2e-0000-4000-8000-000000000000;Encrypt=Strict;Connect Timeout=30">Managed identity</button>
+      <button class="pill" type="button" data-example="Server=(localdb)\MSSQLLocalDB;Database=Orders;Trusted_Connection=True;MultipleActiveResultSets=true">LocalDB</button>
+      <button class="pill" type="button" id="sqlclear">Clear</button>
+    </div>
+    <p class="tool-status" id="sqlresult" role="status">Paste a connection string, or try an example.</p>
+    <ul class="findings" id="sqlfindings"></ul>
+    <dl class="fields" id="sqlfields"></dl>
+    <p class="tool-note">It reads the string; it does not connect, so it cannot tell whether the server, login or certificate are right.
+    <code>AttachDbFilename</code> with <code>|DataDirectory|</code> depends on the running app and is not checked. System.Data.SqlClient and
+    .NET Framework differ in places (most visibly, Encrypt defaults to false there). Sources: Microsoft Learn's
+    <a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.data.sqlclient.sqlconnection.connectionstring" target="_blank" rel="noopener noreferrer">SqlConnection.ConnectionString keyword table</a>
+    and <a href="https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication" target="_blank" rel="noopener noreferrer">Entra authentication with SqlClient</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("sqlinput"), result = document.getElementById("sqlresult");
+const findings = document.getElementById("sqlfindings"), fields = document.getElementById("sqlfields");
+const LEVEL = { high: "Act", warn: "Check", ok: "Good", info: "Note" };
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+
+function run() {
+  findings.replaceChildren(); fields.replaceChildren();
+  const text = input.value.trim();
+  if (!text) { report("Paste a connection string, or try an example."); return; }
+  let out;
+  try { out = SqlTools.explain(text); }
+  catch (error) {
+    if (!(error instanceof SqlTools.ConnError)) throw error;
+    const hint = SqlTools.hint(text);
+    report(`SqlClient would refuse this string: ${error.message}${hint ? ` ${hint}` : ""}`, true);
+    return;
+  }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), f.text);
+    findings.append(li);
+  }
+  for (const r of out.rows) {
+    const dd = el("dd", r.value === "" ? "(empty)" : r.value);
+    dd.append(el("span", r.meaning));
+    fields.append(el("dt", r.key), dd);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.rows.length} setting${out.rows.length === 1 ? "" : "s"} · ${n("high")} to act on · ${n("warn")} to check`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; run(); });
+document.getElementById("sqlclear").onclick = () => { input.value = ""; run(); input.focus(); };
+</script>
+</body>
+</html>

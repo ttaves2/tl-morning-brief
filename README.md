@@ -65,6 +65,11 @@ or a NuGet range (`[1.0,2.0)`, bare `6.1`) and tests a pasted version list again
 the prerelease rules each applies. It follows node-semver 7.8.4 and the .NET 10 SDK's NuGet parser;
 floating NuGet versions (`1.*`) are refused. No package feed is contacted.
 
+`public/sql-tools.html` (`/sql`) reads a SQL Server or Azure SQL connection string as
+Microsoft.Data.SqlClient 7.1.1 does (synonyms, quoting, last value wins, refused values and
+combinations) and flags password, Encrypt and TrustServerCertificate risks. Passwords are never
+shown; nothing connects.
+
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate
