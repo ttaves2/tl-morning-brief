@@ -74,6 +74,10 @@ Microsoft.Data.SqlClient 7.1.1 does (synonyms, quoting, last value wins, refused
 combinations) and flags password, Encrypt and TrustServerCertificate risks. Passwords are never
 shown; nothing connects.
 
+`public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
+and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
+CVSS 4.0 vectors are refused by name, not yet scored.
+
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate

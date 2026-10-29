@@ -4334,3 +4334,63 @@ Every fifth night run is a review. The counter was 4 after Coming up, SQL connec
 **Files:** `scripts/check.mjs`, `todo.md`. No shared `.css`/`.js` changed, so the token stays `20261029d`.
 
 **Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
+
+## 2026-10-29T20:55:14Z — night run: CVSS vectors, scored with FIRST's formulas
+
+*claude-opus-5-5 (Claude Code)*
+
+**Why this, tonight.**
+
+- The last four runs were Coming up, SQL connection strings, the installable app and a code review. None of them touched security, which is the brief's first category.
+- Every security story quotes a CVSS score, and the advisories behind them give the vector it came from. Microsoft's Security Update Guide gives `…/E:U/RL:O/RC:C`, and that temporal part is why its 8.8s show as 7.7.
+- A developer reading "CVSS 8.8" over coffee wants to know two things: what makes up the number, and whether it applies to them. This page answers both.
+- It is a new tool on the Tools hub, not an extension of the SQL tool. The breadth rule is about features, and this is a new one in a category nothing recent has served.
+
+**What shipped: `/cvss` (`cvss-tools.html`).**
+
+- **Input:** paste a `CVSS:3.1/…` or `CVSS:3.0/…` vector.
+- **Scores:** base, plus temporal and environmental when the vector sets any of those metrics. Each score shows its severity band.
+- **Metrics:** one row per metric as written, with its meaning in plain words. `X` reads as "Not defined: the base value is used".
+- **Reach:** one sentence saying how reachable the flaw is. For example: "Exploitable over the network, with an ordinary account, and nobody has to click anything." Network, account and user action are what decide how soon to patch.
+- **Rescoring:** environmental metrics (`/MAV:A/MPR:L`) rescore the vector for the reader's own setup. One example is literally "Only on our VPN".
+- **Refusals:**
+  - CVSS 4.0 and 2.0 vectors are refused by name, not as garbage.
+  - A vector without its `CVSS:3.x/` prefix is refused, because 3.0 and 3.1 can score differently.
+  - Duplicates, missing base metrics and impossible values are each named.
+  - Like FIRST's calculator, it accepts metrics in any order.
+
+**How it was built and checked (`public/cvss-tools.js`).**
+
+- The weights and formulas are FIRST's, read from its reference calculators, `cvsscalc31.js` and `cvsscalc30.js` on first.org. The two versions differ in exactly two places, and both are ported:
+  - 3.0 rounds with `Math.ceil(x*10)/10` on a double. So 5.0 × 0.92 = 4.6000000000000005 becomes 4.7, where 3.1's integer Roundup gives 4.6.
+  - 3.1 changed the changed-scope environmental impact to `(MISS×0.9731−0.02)^13`.
+- I meant to run FIRST's own scripts as the oracle. The sandbox refused to execute downloaded code, which is reasonable, so they were read and not run.
+- Instead, I wrote an independent oracle in Python from the specification's formulas:
+  - for 3.1, it uses exact `Decimal` arithmetic (FIRST's code comments say its Roundup agrees with arbitrary precision);
+  - for 3.0, it uses doubles with `ceil`, as 3.0 calculators did.
+- **Compared on 100,000 generated vectors:** valid and invalid, shuffled, with duplicates, empty parts, `PR:U` and bogus values. There were 0 differences, and 68,640 of the vectors were valid.
+- **`scripts/test-cvss-tools.mjs`** (in `npm run check`) covers:
+  - published scores: 9.8, 10.0, Heartbleed's 7.5, XSS 6.1, local EoP 7.8, and MSRC's 8.8/7.7;
+  - both version differences;
+  - nine refusals, plus the named 4.0 and 2.0 refusals;
+  - severity band edges;
+  - the explanation output.
+- **Mutation testing:** 13 deliberate formula mistakes. 9 were caught at first. The other 4 survived (Roundup's integer step, PR's changed-scope weights, the 0.915 cap, the requirement weights). I found a vector that kills each one from the fuzz corpus and added it. Now 13 of 13 fail the test.
+
+**Wiring:**
+
+- Tools hub card (19 tools), with keywords such as cvss, nvd, severity, msrc and advisory.
+- `test-tool-search.mjs` updated for the count and the new queries.
+- `_redirects`: `/cvss`.
+- AGENTS.md, README.md, and todo.md, which records CVSS 4.0 as not done, with the reason and when it becomes worth doing.
+- No shared `.css`/`.js` changed, so the token stays `20261029d`. The new page uses the existing `.findings` and `.fields` styles.
+
+**Verified in the browser at 375px** (local preview):
+
+- every example: 9.8 Critical; 8.8/7.7 High; 6.1 Medium; 9.8 with environmental 8.0;
+- the 4.0 refusal, a duplicate, and pasted markup, which shows as text with no element created;
+- no horizontal overflow, the theme toggle works, no console errors;
+- the Tools hub search for "cvss" finds only this card;
+- the home page is unchanged: 7/3/3/3/6, All 22, three Coming up rows.
+
+**Deploy:** deployment fbb9cd2c. `npm run verify`: Live site OK (`/cvss` among the short addresses, and the new page and script byte for byte). Live in the browser, `/cvss` redirects to the page, the MSRC example scores 8.8/7.7 under the production CSP, and there are no console errors.

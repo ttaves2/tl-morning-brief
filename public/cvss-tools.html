@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVSS vectors — Morning Brief</title>
+<meta name="description" content="Paste a CVSS 3.1 or 3.0 vector from an advisory to see its base, temporal and environmental scores and what each metric means, computed with FIRST's formulas in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261029d">
+<script src="theme.js?v=20261029d"></script>
+<script src="cvss-tools.js?v=20261029d"></script>
+<style>
+.editor textarea{min-height:64px}
+.fields dd span{display:block;font-family:inherit;font-size:.82rem;color:var(--muted);margin-top:2px}
+.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>CVSS vectors</h1><div class="sub">What the score is made of, and how reachable the flaw is.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a CVSS vector from an advisory, NVD, GitHub or Microsoft's Security Update Guide, such as
+    <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</code>. It is scored with FIRST's own formulas for 3.1 or 3.0,
+    whichever the vector names, and each metric is explained. Add environmental metrics (<code>/MAV:A/CR:H</code>) to see
+    the score for your own setup.</p>
+    <div class="editor"><label for="cvssinput">Vector</label>
+      <textarea id="cvssinput" spellcheck="false" autocomplete="off" autocapitalize="off"
+        placeholder="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H">Remote code execution</button>
+      <button class="pill" type="button" data-example="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H/E:U/RL:O/RC:C">Microsoft-style, with temporal</button>
+      <button class="pill" type="button" data-example="CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N">Cross-site scripting</button>
+      <button class="pill" type="button" data-example="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/MAV:A/MPR:L">Only on our VPN</button>
+      <button class="pill" type="button" id="cvssclear">Clear</button>
+    </div>
+    <p class="tool-status" id="cvssresult" role="status">Paste a vector, or try an example.</p>
+    <ul class="findings" id="cvssscores"></ul>
+    <dl class="fields" id="cvssfields"></dl>
+    <p class="tool-note">The score measures how bad a flaw is in general, not how urgent it is for you: whether it is being
+    exploited (the patch list puts those first) and whether you run the affected component matter more.
+    CVSS 4.0 vectors are scored from FIRST's lookup tables rather than a formula and are not read here yet.
+    Sources: FIRST's <a href="https://www.first.org/cvss/v3.1/specification-document" target="_blank" rel="noopener noreferrer">CVSS v3.1 specification</a>
+    and <a href="https://www.first.org/cvss/v3.0/specification-document" target="_blank" rel="noopener noreferrer">v3.0 specification</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("cvssinput"), result = document.getElementById("cvssresult");
+const scores = document.getElementById("cvssscores"), fields = document.getElementById("cvssfields");
+const LEVEL = { Critical: "high", High: "high", Medium: "warn", Low: "info", None: "info" };
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+
+function run() {
+  scores.replaceChildren(); fields.replaceChildren();
+  const text = input.value.trim();
+  if (!text) { report("Paste a vector, or try an example."); return; }
+  let out;
+  try { out = Cvss.explain(text); }
+  catch (error) {
+    if (!(error instanceof Cvss.CvssError)) throw error;
+    report(error.message, true);
+    return;
+  }
+  for (const s of out.scores) {
+    const li = el("li"); li.dataset.level = LEVEL[s.severity];
+    li.append(el("b", `${s.name} ${s.score}`), s.severity);
+    scores.append(li);
+  }
+  for (const r of out.rows) {
+    const dd = el("dd", `${r.key}:${r.value}`);
+    dd.append(el("span", r.meaning));
+    fields.append(el("dt", `${r.name} (${r.group.toLowerCase()})`), dd);
+  }
+  report(`CVSS ${out.version} · ${out.reach}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; run(); });
+document.getElementById("cvssclear").onclick = () => { input.value = ""; run(); input.focus(); };
+</script>
+</body>
+</html>

@@ -215,6 +215,13 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, port NuGet's FloatRange.Satisfies and test it against the SDK the same way. Not done:
   npm's includePrerelease/loose options, pnpm/yarn workspace: protocols, Maven/pip ranges.
   When node-semver or NuGet change their rules, update the version named on the page and in the test.
+- CVSS vectors (`/cvss`, 2026-10-29) scores 3.1 and 3.0 with FIRST's formulas; it agreed with an independent
+  exact-decimal transcription of the specification on 100,000 generated vectors. Running FIRST's own
+  calculator script locally as an oracle was refused by the sandbox (downloaded code), so it was read, not run.
+  **Not done: CVSS 4.0.** Its score is a lookup in a table of macro-vectors plus a severity-distance
+  interpolation, not a formula; porting it means copying FIRST's table and its reference tests. Worth
+  doing once 4.0 vectors show up in the brief's own stories (NVD and GitHub publish them; MSRC still uses 3.1).
+  Rejected: a severity sort on the patch list from CVSS: the stories still do not carry vectors.
 - SQL connection strings (`/sql`, 2026-10-29) ports Microsoft.Data.SqlClient 7.1.1's own parser and
   constructor checks (`SqlConnectionOptions`), and was run against the real library on 60,000 generated
   strings with no differences. The oracle was `new SqlConnection(s)` for accept/refuse, since the
