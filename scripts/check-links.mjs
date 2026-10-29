@@ -44,16 +44,48 @@ export function classify(outcome) {
 const DATE_KEYS = ["article:published_time", "datepublished", "pubdate", "publishdate",
                    "publish-date", "parsely-pub-date", "dc.date.issued"];
 
-export function publishedOn(html) {
-  // JSON-LD first: the most deliberate statement a page makes about itself.
-  const ld = String(html).match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/);
-  if (ld) return ld[1];
+function calendarDay(year, month, day) {
+  const value = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const date = new Date(value + "T12:00:00Z");
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value ? value : null;
+}
+
+export function publishedOn(html, url = "") {
+  // Tech Community emits US month/day/year in its BlogPosting JSON-LD. Restrict that
+  // interpretation to this publisher: 10/11 is ambiguous on an arbitrary website.
+  let techCommunity = false;
+  try { techCommunity = new URL(url).hostname === "techcommunity.microsoft.com"; } catch {}
+  const parseDay = value => {
+    if (typeof value !== "string") return null;
+    const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
+    if (iso) return calendarDay(iso[1], +iso[2], +iso[3]);
+    const us = techCommunity && /^(\d{1,2})\/(\d{1,2})\/(\d{4}), \d{1,2}:\d{2}:\d{2} [AP]M$/.exec(value);
+    return us ? calendarDay(us[3], +us[1], +us[2]) : null;
+  };
+  const days = new Set();
+  const visit = node => {
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    if (!node || typeof node !== "object") return;
+    const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
+    if (!node['@type'] || types.some(t => ['Article', 'NewsArticle', 'BlogPosting', 'TechArticle'].includes(t))) {
+      const day = parseDay(node.datePublished);
+      if (day) days.add(day);
+    }
+    // Graph members may describe the article; comments and related-item trees do not.
+    if (node['@graph']) visit(node['@graph']);
+  };
+  for (const [, attrs, body] of String(html).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (!/\btype\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
+    try { visit(JSON.parse(body)); } catch {}
+  }
+  if (days.size === 1) return [...days][0];
+  if (days.size > 1) return null; // conflicting articles: leave the decision to the reader
   // Then <meta> tags, in any attribute order and with either quote style.
   for (const tag of String(html).match(/<meta\b[^>]*>/gi) ?? []) {
     const attr = name => (tag.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i")) || [])[1];
     const key = (attr("property") || attr("itemprop") || attr("name") || "").toLowerCase();
-    const day = DATE_KEYS.includes(key) && (attr("content") || "").match(/^(\d{4}-\d{2}-\d{2})/);
-    if (day) return day[1];
+    const day = DATE_KEYS.includes(key) && parseDay(attr("content"));
+    if (day) return day;
   }
   return null;
 }
@@ -93,8 +125,22 @@ async function main() {
       [`<time datetime="2026-01-01">January</time>`, null, "<time> is ignored on purpose"],
       [`<html><body>no dates here</body></html>`, null, "no date at all"],
     ];
-    for (const [html, want, label] of pages) {
-      const got = publishedOn(html);
+    const tc = 'https://techcommunity.microsoft.com/blog/example/123';
+    const ld = value => `<script type="application/ld+json">${JSON.stringify(value)}</script>`;
+    pages.push(
+      [ld({'@type':'BlogPosting',datePublished:'10/11/2023, 4:00:00 PM'}), '2023-10-11', 'actual Tech Community date', tc],
+      [ld({'@type':'BlogPosting',datePublished:'10/11/2023, 4:00:00 PM'}), null, 'ambiguous outside publisher', 'https://example.com'],
+      [ld({'@type':'BlogPosting',datePublished:'10/11/2023, 4:00:00 PM'}), null, 'lookalike host', 'https://techcommunity.microsoft.com.example.com'],
+      [ld({'@graph':[{'@type':'Comment',datePublished:'2020-01-01'},{'@type':'BlogPosting',datePublished:'2/29/2024, 1:00:00 AM'}]}), '2024-02-29', 'graph skips comment', tc],
+      [ld({'@type':'BlogPosting',datePublished:'2/29/2023, 1:00:00 AM'}), null, 'impossible US date', tc],
+      [ld({'@type':'BlogPosting',datePublished:'2026-02-30'}), null, 'impossible ISO date'],
+      [ld({'@type':'WebPage',dateModified:'2026-10-28',comment:{datePublished:'2026-10-20'}}), null, 'revision and nested comments ignored'],
+      ['<script>const data={"datePublished":"2026-10-20"}</script>', null, 'application data ignored'],
+      [ld([{'@type':'Article',datePublished:'2026-10-20'},{'@type':'Article',datePublished:'2026-10-21'}]), null, 'conflicting articles'],
+      ['<script type="application/ld+json">broken</script><meta name="datePublished" content="2026-10-21">', '2026-10-21', 'malformed LD falls back to explicit meta']
+    );
+    for (const [html, want, label, url] of pages) {
+      const got = publishedOn(html, url);
       if (got !== want) { bad.push(label); console.error(`FAIL publishedOn (${label}) = ${got}, want ${want}`); }
     }
     const dates = [
@@ -146,7 +192,7 @@ async function main() {
 
   const results = await Promise.all([...links].map(async ([url, { where, claimed }]) => {
     const { outcome, html } = await probe(url, Boolean(claimed));
-    const found = html ? publishedOn(html) : null;
+    const found = html ? publishedOn(html, url) : null;
     return { url, where, outcome, verdict: classify(outcome), claimed, found,
              date: claimed ? compareDate(claimed, found) : null };
   }));

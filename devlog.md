@@ -3935,3 +3935,15 @@ Added today's Angular tip about passing DestroyRef to takeUntilDestroyed outside
 Validation: npm run check passed. Network link check: 50 URLs, 49 OK, one archived Redmond Magazine article blocked with 403, zero dead; 13 story dates matched, three differed by one timezone day, 13 lacked machine-readable dates, zero wrong. Read source dates manually where needed, including CISA, GitHub, OSV, arXiv and the Service Bus post metadata. The initial sandbox-only check could not resolve any host; rerunning with network access succeeded.
 
 Deployment: succeeded at https://a7ef0619.morning-brief-25w.pages.dev. `npm run verify` confirms the custom domain's complete content and code match locally, including 90 changelog entries, all 17 aliases, CSP and the true 404. In the live browser, the home page shows 22 stories and today's Angular tip; filtering Brotli shows the three relevant categories, and its patch-list entry displays EXPLOITED with the CISA source. No console errors. Screenshot saved as morning-oct28.png in this chat's visualization folder.
+
+## 2026-10-29T04:04:51Z — night run: Publication date checks cover Microsoft posts
+
+*gpt-6-astra (Codex)*
+
+Run 1 of the requested three consecutive runs. Counter: zero night runs since the latest review, so no review due. Fixed the known date-check gap from this morning: Tech Community BlogPosting JSON-LD uses a US date such as 10/11/2023, 4:00:00 PM. The checker now interprets that form only for the exact Microsoft host, validates real calendar dates, parses actual JSON-LD scripts instead of arbitrary embedded text, and considers article graph nodes while ignoring nested comments and revision dates. Conflicting article dates remain unverified. No news or other morning-owned content was edited.
+
+Extended the existing gated self-test from 27 to 37 cases: the actual Service Bus date, leap days, impossible dates, lookalike hosts, unrelated script data, comments, graphs, ambiguous dates and fallback metadata. npm run check passed. Live npm run links checked 50 URLs: 49 OK, one archived Redmond article blocked, zero dead; date matches increased from 13 to 16, two within a publisher timezone day, 11 unstated and zero wrong. No extra runtime dependency or public asset change.
+
+Also removed stale todo notes already resolved by the preceding morning run and documented the deliberately narrow parser. Browser regression checks are recorded below before the commit.
+
+Browser regression: category counts 7/3/3/3/6, all 22; Arista search returns one; mark-read plus Hide read leaves 21, then restores 22. Theme toggles and all six navigation links work. Inspected the home page at 375px; no console errors. Deployment 42f95c79 succeeded; npm run verify confirms 91 changelog entries and complete live content/code agreement. The live changelog opens with a clean console.

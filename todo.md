@@ -11,7 +11,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
 - **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.
-- **Date checker gap:** Tech Community uses non-ISO JSON-LD dates (for example 10/11/2023, 4:00:00 PM), which the checker reports as not stated. Read the original postTime or visible publication date, avoiding comment dates. A night run could add a narrowly tested parser.
+- **Date checker updated:** Tech Community's US-formatted JSON-LD publication dates are now checked. This is restricted to its exact host; arbitrary slash dates remain ambiguous. Conflicting article dates, comments and revision timestamps are left for manual review.
 - **Check the archive before re-adding a story.** On 2026-10-27 .NET 11 RC2 was nearly put back;
   `npm run check` caught it, and it had been retired because RC3 shipped on 25 October
   (dotnet.microsoft.com/download/dotnet-core/11.0 confirms). Search engines did not find RC3 at
@@ -245,10 +245,6 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   anything the owner runs that has not been in a story yet; add entries as they come up
   rather than trying to enumerate a whole stack up front.
 
-- The Azure Functions in-process story still links an undated Microsoft Learn page and
-  carries 2026-10-24 as `published`. It stays because the retirement is 16 days away and
-  that page is the authoritative source. Drop it after 10 November 2026, when the
-  retirement has happened and the radar and deadline banner carry the history.
 - **Angular may have moved to one major release a year.** Several secondary sources
   (angular.love, dev.to) say so, with Angular 23 around June 2027, but it is not confirmed
   on angular.dev. Do not change `releases.json` on that basis alone. If a morning run
@@ -365,8 +361,6 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - Angular is the category most likely to come up thin. There was no Angular release this
   week, and the decent sources were InfoQ and a vendor blog. Expect to lean on angular.dev,
   the angular/angular GitHub releases, and NgRx and other ecosystem releases.
-- `eosl.date` is still the source for the Angular version story. It is an aggregator;
-  swap it for the angular/angular GitHub release page when a run has the URL to hand.
 
 - **Security headers (2026-10-26).** `_headers` sends a CSP (`default-src 'self'`,
   `connect-src 'self'`, `frame-ancestors 'none'`, `object-src`/`base-uri 'none'`) and
