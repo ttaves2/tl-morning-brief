@@ -79,6 +79,17 @@ thought of itself. This list is a floor, not a ceiling.
   replacing the inline emoji favicon with the new icon (the emoji is drawn by each platform's
   font, which is fine at 16px; the icon would add a request to every page).
 
+### Follow-ups to site status
+
+- Shipped 2026-10-29: `status.html`, one row per content file with its morning.md cadence (news and
+  tips late after 30 hours, the radar after 8 days, the rest "as needed"), plus the latest change and
+  code review from the changelog. On its first night it truthfully showed news and tips late: the
+  29 October morning run had not happened by 21:00 UTC.
+- Not done: last deploy time. Pages does not expose it to a static page without an API token,
+  and the newest changelog entry is a close proxy (every run logs before deploying).
+- Rejected: a status badge in the nav. The news page already warns when the news is stale, which
+  is the only lateness a reader acts on; the rest is for the owner, who has the link.
+
 ### Follow-ups to "Coming up"
 
 - Shipped 2026-10-29: `events.json` (.NET Conf 2026, Ignite 2026) plus the next Patch Tuesday,

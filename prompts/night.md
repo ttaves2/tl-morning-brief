@@ -88,8 +88,9 @@ your own ideas are welcome and preferred when they are better.
    - Shared CSS or JS across pages goes in a file both pages load, not copy-pasted.
      Extract it the second time you need it, not the first.
    - New content that needs refreshing goes in its own JSON file under `public/`.
-     If you add one, you **must** also: extend `scripts/check.mjs` to validate it, and
-     update `prompts/morning.md` with how the morning run refreshes it. A content file
+     If you add one, you **must** also: extend `scripts/check.mjs` to validate it,
+     update `prompts/morning.md` with how the morning run refreshes it, and give it a row
+     with that cadence in `public/status.js` (`npm run check` fails without one). A content file
      nobody refreshes is dead weight within a week.
 
 3. **Verify.** `npm run check` always. Then exercise what you built *and* what you did not

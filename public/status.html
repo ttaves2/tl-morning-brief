@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site status — Morning Brief</title>
+<meta name="description" content="Whether each part of Morning Brief was refreshed on schedule: news, tips, release radar, events and checklists, with the latest change to the site.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261029d">
+<script src="theme.js?v=20261029d"></script>
+<script src="status.js?v=20261029d"></script>
+<style>
+.findings a{color:inherit}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Site status</h1>
+      <div class="sub" id="stamp">Checking…</div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav aria-label="Main">
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html">Patch list</a>
+    <a href="tools.html">Tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <p class="tool-note">The brief is refreshed by scheduled runs: news and a tip every morning, the release radar weekly,
+    the rest when there is something to add. This page reads each file as you see it now and says whether its refresh is on time.</p>
+    <h2>Content</h2>
+    <ul class="findings" id="files"></ul>
+    <h2>Latest changes to the site</h2>
+    <ul class="findings" id="changes"></ul>
+  </main>
+
+  <footer>Read from the site's own files when you opened this page; nothing is stored. The full history is on the <a href="changelog.html">changelog</a>.</footer>
+</div>
+<script>
+const stamp = document.getElementById("stamp"), files = document.getElementById("files"), changes = document.getElementById("changes");
+const LEVEL = { ok: "ok", late: "warn", unscheduled: "info", unreadable: "high" };
+const LABEL = { ok: "On time", late: "Late", unscheduled: "As needed", unreadable: "Missing" };
+const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+
+// DOM methods and textContent only, like the tools: nothing read from a file becomes markup.
+function el(tag, props, text) { const n = Object.assign(document.createElement(tag), props); if (text != null) n.textContent = text; return n; }
+function item(level, label, link, text, title) {
+  const li = el("li", title ? { title } : {}); li.dataset.level = level;
+  li.append(el("b", {}, label), link, ` · ${text}`);
+  return li;
+}
+
+Promise.all([...SiteStatus.FILES.map(f => json(f.file)), json("changelog.json")]).then(results => {
+  const data = Object.fromEntries(SiteStatus.FILES.map((f, i) => [f.file, results[i]]));
+  const rows = SiteStatus.rows(data);
+  files.replaceChildren(...rows.map(r => item(LEVEL[r.state], LABEL[r.state], el("a", { href: r.page }, r.what), r.text, r.updated || "")));
+  const late = rows.filter(r => r.state === "late" || r.state === "unreadable").length;
+  stamp.textContent = late ? `${late} part${late === 1 ? "" : "s"} behind schedule` : "Everything on schedule";
+
+  const log = results[results.length - 1];
+  const { last, review } = SiteStatus.changes(log && log.entries);
+  const when = e => `${SiteStatus.ago((Date.now() - Date.parse(e.at)) / 36e5)} by ${e.model}`;
+  const line = (label, e) => e && item("info", label, e.link ? el("a", { href: e.link }, e.title) : el("span", {}, e.title), when(e), e.at);
+  changes.replaceChildren(...[line("Latest", last), line("Review", review)].filter(Boolean));
+  if (!log) changes.append(item("high", "Missing", el("span", {}, "changelog.json"), "did not load."));
+});
+</script>
+</body>
+</html>

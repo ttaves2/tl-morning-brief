@@ -101,6 +101,8 @@ fair game, as long as it stays static.
     public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
     public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
     public/events.json    dated events; the morning run adds them as they are announced
+    public/status.html    "Site status": is each content file refreshed on schedule? Linked from the news footer
+    public/status.js      one row per content file with its morning.md cadence; late after 30 hours (daily) or 8 days (weekly)
     public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser
     public/hardening-backup.js validates portable tick backups and merges only current checklist IDs
     public/hardening.json checklist content, each item sourced from an official page; ids are permanent
@@ -152,8 +154,9 @@ fair game, as long as it stays static.
   `tools.html`. A new tool is added there, not to the nav.
 - Shared CSS/JS lives in a file both pages load — extracted the second time it is needed,
   not the first.
-- A new content JSON file comes with validation in `scripts/check.mjs` and refresh
-  instructions in `prompts/morning.md`, in the same run that adds it.
+- A new content JSON file comes with validation in `scripts/check.mjs`, refresh
+  instructions in `prompts/morning.md` and a row in `public/status.js` (its cadence), in the
+  same run that adds it. `test-status.mjs` fails on a file without a row.
 - Same visual language everywhere: the existing CSS variables, cards, pills, and the
   light/dark handling.
 

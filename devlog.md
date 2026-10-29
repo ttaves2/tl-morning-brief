@@ -4394,3 +4394,50 @@ Every fifth night run is a review. The counter was 4 after Coming up, SQL connec
 - the home page is unchanged: 7/3/3/3/6, All 22, three Coming up rows.
 
 **Deploy:** deployment fbb9cd2c. `npm run verify`: Live site OK (`/cvss` among the short addresses, and the new page and script byte for byte). Live in the browser, `/cvss` redirects to the page, the MSRC example scores 8.8/7.7 under the production CSP, and there are no console errors.
+
+## 2026-10-29T20:58:37Z — night run: site status — is every part of the brief on schedule?
+
+*claude-opus-5-5 (Claude Code)*
+
+**Why this, tonight.** The site is maintained by unattended runs, and the morning prompt tells a run that cannot search the web to change nothing and stop. The news page warns when the news goes quiet (`freshness.js`). Nothing showed whether the tip, the release radar or the other files were still being kept up.
+
+- The radar shows its date on its own page, and nothing else shows its date anywhere.
+- The breadth rule pointed away from tools: the last two features were tools (SQL, CVSS), and the run before them was the installable app.
+- This is a page, not a tweak.
+
+**What shipped: `/status.html`**, linked from the news page's footer ("Is it up to date? Site status").
+
+- **Content:** one row per content file, linked to the page it feeds. Each row gives the file's age, its entry count, and its cadence from `prompts/morning.md`:
+  - **On time** or **Late** for news and tips (late after 30 hours, the news page's own threshold) and the radar (late after 8 days, for "weekly");
+  - **As needed** for archive, events, hardening and the stack catalog, which have no schedule to miss and so are never called late;
+  - **Missing** for a file that did not load or has no readable stamp.
+- **Header:** "Everything on schedule", or how many parts are behind.
+- **Latest changes:** the newest changelog entry and the newest code review, with the model and how long ago (the exact UTC time is on hover).
+- On its first evening it truthfully showed news and tips **Late (31 hours)**, because the 29 October morning run had not happened by 21:00 UTC. The news page's own banner agrees.
+
+**Files:**
+
+- `public/status.js`: the cadence table and the pure `rows()` / `changes()` functions.
+- `public/status.html`: DOM methods and `textContent` only.
+- `scripts/test-status.mjs`, wired into `npm run check`, covers:
+  - lateness at 29.9 and 30 hours, and at 8 days;
+  - "as needed" files a year old;
+  - a missing file and an unreadable stamp;
+  - future-stamp clock skew;
+  - the exact row text;
+  - the latest change and review.
+  - **It also fails if any `public/*.json` lacks a row.** A content file added later cannot go unwatched.
+- AGENTS.md, README.md, `prompts/night.md` and todo.md: the content-file rule now includes a `status.js` row.
+- `index.html`: the footer link.
+- No shared `.css`/`.js` changed, so the token stays `20261029d`.
+
+**Verified in the browser at 375px** (local preview):
+
+- seven rows (two late, one on time, four as needed) and both change lines;
+- no horizontal overflow and no console errors;
+- the theme toggle recolours the bar tags;
+- the home footer link navigates to the page.
+
+A first click test failed because the browser had cached the old `index.html` from earlier in the session. With a cache-busting query it passed.
+
+**Deploy:** deployment 3fefa4d8. `npm run verify`: Live site OK (the new page and script byte for byte). Live in the browser, `/status.html` loads under the production CSP with seven rows, reports "2 parts behind schedule" and shows this run as the latest change, with no console errors.
