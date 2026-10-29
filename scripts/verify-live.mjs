@@ -55,6 +55,29 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
 // The Atom feed is rendered from news.json at deploy time; the live copy must be that file.
 await verifyCode("/feed.xml", "feed.xml");
+// The web app manifest and its icons: "Add to Home screen" takes the name and icon from these,
+// and a browser ignores a manifest served with the wrong type or an icon that does not load.
+await verifyCode("/manifest.webmanifest", "manifest.webmanifest");
+{
+  const res = await fetch(`${BASE}/manifest.webmanifest?type=${Date.now()}`).catch(() => null);
+  const type = res?.headers.get("content-type") || "missing";
+  if (!type.startsWith("application/manifest+json")) problems.push(`/manifest.webmanifest: served as ${type}, expected application/manifest+json`);
+  const icons = JSON.parse(readFileSync(new URL("../public/manifest.webmanifest", import.meta.url), "utf8")).icons.map(i => i.src);
+  for (const icon of [...icons, "apple-touch-icon.png"]) {
+    const local = readFileSync(new URL(`../public/${icon}`, import.meta.url));
+    let failure;
+    const ok = await settled(async () => {
+      const r = await fetch(`${BASE}/${icon}?verify=${Date.now()}`).catch(() => null);
+      const body = r && Buffer.from(await r.arrayBuffer());
+      failure = !r ? "no response" : r.status !== 200 ? `HTTP ${r.status}`
+        : !(r.headers.get("content-type") || "").startsWith("image/png") ? `served as ${r.headers.get("content-type")}`
+        : !body.equals(local) ? "live icon differs from the local file" : null;
+      return !failure;
+    });
+    if (!ok) problems.push(`/${icon}: ${failure}`);
+  }
+  note.push(`manifest.webmanifest and ${icons.length + 1} icons checked`);
+}
 
 // Short addresses: each alias in _redirects must answer 302 to its target. Pages skips a rule it
 // cannot parse without saying so, so only a live request proves the file did what it says.

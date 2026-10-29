@@ -106,6 +106,12 @@ fair game, as long as it stays static.
                           the site's own files and connections; check.mjs and verify-live guard it)
     public/_redirects     short addresses (/jwt → /jwt-tools, /radar → /releases), 302; every tool
                           page needs one, enforced by check.mjs and tested live by verify-live
+    public/manifest.webmanifest makes the site installable ("Add to Home screen"): name, icons,
+                          shortcuts. Every page links it and carries two theme-color tags equal to
+                          style.css's --bg; check.mjs fails a page that does not. Copy the head of
+                          an existing page when you add one. theme.js recolours them on a manual toggle
+    public/icon-*.png, public/apple-touch-icon.png the home-screen icons, drawn by
+                          `python scripts/icons.py public` (needs Pillow); the PNGs are what ships
     scripts/check.mjs     validates every content file; gates deploy
     scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`
                           except test-verify.mjs (needs network); check.mjs fails if a new

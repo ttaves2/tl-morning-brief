@@ -25,6 +25,9 @@ const server = createServer((req, res) => {
   res.statusCode = missing && fault !== "404" ? 404 : 200;
   res.setHeader("cache-control", "no-cache");
   if (fault !== "csp") res.setHeader("content-security-policy", csp);
+  // Like Pages, a type by extension; the manifest's comes from _headers.
+  const type = { png: "image/png", webmanifest: "application/manifest+json" }[file.split(".").pop()];
+  if (type) res.setHeader("content-type", type);
   try {
     if (file === "news.json" && ["content", "invalid-json", "recover"].includes(fault)) {
       contentRequests++;
@@ -35,6 +38,7 @@ const server = createServer((req, res) => {
         return res.end(JSON.stringify(news));
       }
     }
+    if (fault === "icon" && file === "icon-192.png") return res.end("not the icon");
     res.end(fault === "deadline" && file === "deadlines.js" ? "stale script" :
       readFileSync(new URL(`../public/${file}`, import.meta.url)));
   } catch { res.statusCode = 404; res.end("missing"); }
@@ -48,12 +52,13 @@ try {
                                   ["csp", /Content-Security-Policy: live is missing/],
                                   ["alias", /expected 302 to \/json-tools, got 404/],
                                   ["content", /news\.json: live content differs/],
-                                  ["invalid-json", /news\.json: live copy is not valid JSON/]]) {
+                                  ["invalid-json", /news\.json: live copy is not valid JSON/],
+                                  ["icon", /\/icon-192\.png: live icon differs/]]) {
     fault = mode;
     await assert.rejects(verify(), e => { assert.match(e.stderr, expected); return true; });
   }
   fault = "recover"; contentRequests = 0;
   assert.match((await verify()).stdout, /Live site OK/);
   assert.ok(contentRequests > 1, "same-stamp stale content is retried until the full file lands");
-  console.log("live verifier OK — code, 404, CSP, aliases, same-stamp content drift, malformed JSON and propagation recovery");
+  console.log("live verifier OK — code, 404, CSP, aliases, manifest icons, same-stamp content drift, malformed JSON and propagation recovery");
 } finally { await new Promise(resolve => server.close(resolve)); }

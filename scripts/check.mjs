@@ -308,6 +308,36 @@ for (const f of readdirSync(new URL("../public/", import.meta.url)).filter(f => 
   if (remoteCss.test(text)) errs.push(`${f}: a CSS url() points at another host, which the CSP blocks`);
 }
 
+// --- installable app (manifest.webmanifest) ----------------------------------
+// "Add to Home screen" works from any page only if every page links the manifest, and an icon
+// whose declared size is wrong is skipped by the browser without a word. The theme-color tags
+// colour the browser bar (and an installed app's title bar), so they must match --bg.
+const manifest = load("manifest.webmanifest");
+req(manifest, "manifest.webmanifest", ["name", "short_name", "start_url", "display"]);
+const pngSize = f => {
+  try {
+    const b = readFileSync(new URL(`../public/${f}`, import.meta.url));
+    return b.toString("ascii", 1, 4) === "PNG" ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : "not a PNG";
+  } catch { return "missing"; }
+};
+for (const icon of manifest.icons ?? [])
+  if (pngSize(icon.src) !== icon.sizes) errs.push(`manifest.webmanifest: ${icon.src} is declared ${icon.sizes} but is ${pngSize(icon.src)}`);
+if (!(manifest.icons ?? []).some(i => i.sizes === "512x512" && i.purpose === "maskable"))
+  errs.push("manifest.webmanifest: needs a 512x512 maskable icon, or Android crops the regular one");
+for (const s of manifest.shortcuts ?? [])
+  if (!pages.includes(String(s.url).replace(/^\//, ""))) errs.push(`manifest.webmanifest: shortcut ${s.name} points at ${s.url}, which is not a page`);
+if (pngSize("apple-touch-icon.png") !== "180x180") errs.push(`apple-touch-icon.png must be 180x180, is ${pngSize("apple-touch-icon.png")}`);
+const [lightBg, darkBg] = [...readFileSync(new URL("../public/style.css", import.meta.url), "utf8").matchAll(/--bg:(#[0-9a-f]{6})/gi)].map(m => m[1]);
+for (const page of pages) {
+  const html = readFileSync(new URL(`../public/${page}`, import.meta.url), "utf8");
+  if (!/<link rel="manifest" href="\/?manifest\.webmanifest">/.test(html)) errs.push(`${page}: does not link manifest.webmanifest`);
+  if (!html.includes(`<meta name="theme-color" content="${lightBg}" media="(prefers-color-scheme: light)">`) ||
+      !html.includes(`<meta name="theme-color" content="${darkBg}" media="(prefers-color-scheme: dark)">`))
+    errs.push(`${page}: theme-color tags must be ${lightBg} (light) and ${darkBg} (dark), the --bg values in style.css`);
+}
+if (manifest.theme_color !== lightBg || manifest.background_color !== lightBg)
+  errs.push(`manifest.webmanifest: theme_color and background_color should be ${lightBg}, the light --bg`);
+
 // --- short addresses (public/_redirects) -------------------------------------
 // Pages applies these at the edge and the local preview does not, so a typo here would only
 // show up as a broken link in production. Every target must be a page, no alias may hide a

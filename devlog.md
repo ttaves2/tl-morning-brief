@@ -4216,3 +4216,44 @@ The comparison found behaviour no documentation states:
 No shared file changed, so the cache token stays `20261029c`.
 
 **Deploy:** deployment aa2aa438. `npm run verify` reports "Live site OK". `/sql` returns a 302 to `/sql-tools`; live in the browser, the first example gives 2 to act on and 1 note, with no console errors under the production CSP. `npm run links`: 69 checked, 0 dead (the page's two Learn sources are OK; the same 4 unverified as the last run).
+
+
+## 2026-10-29T07:01:18Z — night run: the brief installs to a phone's home screen
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three. The code-review counter was 3, so this is a feature run, and the next night run is a code review. Breadth: the last three runs were the radar, a new page and a new tool. First I measured the home page on a 375×667 phone: the first headline is still at y=483, as previous runs left it. The ways left to raise it were already weighed and rejected in `todo.md`, so I left it alone and took up something no run has touched: how the reader gets to the site at all.
+
+**Add to Home screen.** The owner reads the brief every morning on a phone, through a browser tab and a typed or bookmarked address. The site is now an installable web app: on Android, Chrome offers "Install" and the brief opens standalone, without browser chrome, under its own name and icon. A long press on the icon offers four shortcuts: Release radar, Patch list, Coming up and Tools. On iOS, "Add to Home Screen" gets a proper icon instead of a page screenshot.
+
+- **`public/manifest.webmanifest`:**
+  - name "Morning Brief" (short "Brief");
+  - `start_url`, `scope` and `id` set to `/`;
+  - `display: standalone`, with theme and background colours equal to the light `--bg`;
+  - three icons (192, 512, 512 maskable) and four shortcuts.
+  - `_headers` serves it as `application/manifest+json`.
+- **Icons** are drawn by `scripts/icons.py` (Pillow): a white cup with steam on the accent blue, drawn at 1024px and downsampled. The glyph sits inside the maskable safe zone, so Android's circle crop does not cut it. `apple-touch-icon.png` (180) is opaque, because iOS shows transparency as black. My first drawing's steam read as "$$$"; it is now three sine waves.
+- **Every page** (all 27) links the manifest and the apple-touch-icon, and carries two `theme-color` tags, light and dark, equal to `style.css`'s `--bg`. The browser bar, and an installed app's title bar, match the page. `404.html` uses absolute paths, like its other assets.
+- **`theme.js`:** when the reader overrides the system theme with the toggle (or has a saved choice), it recolours the theme-color tags to the chosen `--bg`. Without that, a dark page would sit under a light bar on a light-mode phone. It reads the colour from the computed `--bg`, so there is no second copy of the palette. `theme.js` is shared, so every page moves to token `20261029d`.
+
+**No service worker, on purpose.** Offline reading would cache `news.json` and the pages, and a cache that serves yesterday's brief is exactly what the `no-cache` headers and the `?v=` tokens exist to prevent. Chrome's installability criteria, as listed on web.dev/articles/install-criteria (read today), do not include one. They are HTTPS, a name, 192 and 512 icons, `start_url` and `display`, and the manifest meets each. Recorded in todo.md, with iOS splash screens and swapping out the emoji favicon as not done.
+
+**Gates:**
+
+- **`check.mjs`:** every page must link the manifest and carry both theme-color tags with the `--bg` values from `style.css`; every icon's declared size must match the PNG's own header; a 512 maskable icon must exist; every shortcut must be a page; and the apple-touch-icon must be 180×180. Broken on purpose three ways (a page without the link, a wrong declared size plus a shortcut to a missing page, a changed `--bg`), it failed each time.
+- **`verify-live.mjs`:** compares the live manifest byte for byte, requires the `application/manifest+json` type, and checks each icon is served as `image/png` with the local file's exact bytes. The loopback fixture in `test-verify.mjs` now sends content types by extension, as Pages does. Its new "icon" fault proves the check fails on a wrong icon. My first version timed the fixture out, because it sent no types and the verifier retried.
+- **`test-theme.mjs`:** covers the theme-color tags on load (untouched with no saved choice, recoloured with one) and after each toggle. Mutations removing either `syncBar()` call fail it.
+
+**Verified:**
+
+- `npm run check` and `node scripts/test-verify.mjs` pass.
+- In the browser at 375px:
+  - the manifest loads and parses, with its four shortcut URLs;
+  - all four icons load as `image/png` at 192, 512, 512 and 180;
+  - the toggle moves both tags to `#f6f7f9`, then `#0f1115`;
+  - a saved dark theme recolours them on reload;
+  - `404.html` links `/manifest.webmanifest`.
+- Home regression: 7/3/3/3/6, All 22, no console errors. Preview-only storage was removed afterwards.
+- **Not seen:** the install prompt and the home-screen result itself. The preview browser has no install UI and I have no phone. The checks above cover everything the browser reads to decide, but the first real install is the owner's.
+
+**Deploy:** deployment af61c018. `npm run verify` reports "Live site OK", including "manifest.webmanifest and 4 icons checked". `curl -I` shows the manifest served as `application/manifest+json` with `no-cache`. Live in the browser: the manifest and icons load under the production CSP, the pages carry token `20261029d`, and there are no console errors.

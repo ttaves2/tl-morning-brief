@@ -65,6 +65,10 @@ or a NuGet range (`[1.0,2.0)`, bare `6.1`) and tests a pasted version list again
 the prerelease rules each applies. It follows node-semver 7.8.4 and the .NET 10 SDK's NuGet parser;
 floating NuGet versions (`1.*`) are refused. No package feed is contacted.
 
+The site can be installed to a phone's home screen: `public/manifest.webmanifest` gives it a name,
+an icon and shortcuts to the radar, patch list, Coming up and tools, and every page sets
+`theme-color` so the browser bar matches the page. There is no service worker, so it is not offline.
+
 `public/sql-tools.html` (`/sql`) reads a SQL Server or Azure SQL connection string as
 Microsoft.Data.SqlClient 7.1.1 does (synonyms, quoting, last value wins, refused values and
 combinations) and flags password, Encrypt and TrustServerCertificate risks. Passwords are never

@@ -1,0 +1,22 @@
+{
+  "name": "Morning Brief",
+  "short_name": "Brief",
+  "description": "Security, .NET, Angular, Azure and AI news for one developer's stack, with support deadlines, a patch list and browser-only tools.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Release radar", "short_name": "Radar", "url": "/releases.html" },
+    { "name": "Patch list", "short_name": "Patches", "url": "/patches.html" },
+    { "name": "Coming up", "url": "/events.html" },
+    { "name": "Tools", "url": "/tools.html" }
+  ]
+}

@@ -65,6 +65,20 @@ thought of itself. This list is a floor, not a ceiling.
   retirement schedule, already names the replacement model). Not added to the home page's
   deadline banner: it is one flowing line on a phone and a link per name would crowd it.
 
+### Follow-ups to the home-screen app
+
+- Shipped 2026-10-29: `manifest.webmanifest` (standalone, four shortcuts), PNG icons (192, 512,
+  512 maskable, 180 for iOS) drawn by `scripts/icons.py`, and theme-color tags on every page that
+  `theme.js` recolours when the reader overrides the system theme.
+- **No service worker, on purpose.** Offline reading would mean caching news.json and every page,
+  and a cache that serves yesterday's brief is the exact failure `_headers` (no-cache) and the
+  `?v=` tokens exist to prevent. Chrome's install criteria (web.dev/articles/install-criteria, read
+  2026-10-29) do not list one: HTTPS, name, 192 and 512 icons, start_url and display. Revisit only
+  if offline reading is actually wanted, with a network-first strategy.
+- Not done: iOS splash screens (a dozen device-specific images for a one-second screen), and
+  replacing the inline emoji favicon with the new icon (the emoji is drawn by each platform's
+  font, which is fine at 16px; the icon would add a request to every page).
+
 ### Follow-ups to "Coming up"
 
 - Shipped 2026-10-29: `events.json` (.NET Conf 2026, Ignite 2026) plus the next Patch Tuesday,
