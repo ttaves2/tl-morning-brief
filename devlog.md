@@ -3973,3 +3973,56 @@ The formatter lives in public/brief-copy.js and reuses its text flattening, mark
 Validation: npm run check passed, including the new scripts/test-patch-copy.mjs gate, which runs the actual page script against fixture stories and covers displayed ordering, search/status intersections, local marks, incomplete-feed notices, unsafe text and credential URLs, clipboard denial and stale rejection. Browser checks verified a one-CVE note, changing Open to Patched, the empty Open view, copying the Patched view and restoring the original mark. At 375px both themes had no horizontal overflow. Home filters returned 7/3/3/3/6 stories, All 22, Arista search 1 and Hide read 21; mark-read was restored, all six navigation links worked and the console stayed clean. No shared status link was added because snapshots and marks differ between browsers.
 
 Deployment: Cloudflare Pages deployment `841d2ad1` succeeded. `npm run verify` confirmed all 58 page/script/style files, all 18 short addresses, the real 404, CSP and complete JSON content, including 93 changelog entries. The live patch page copied its filtered one-CVE note successfully and had no console warnings or errors.
+
+## 2026-10-29T04:40:23Z — night run: npm and NuGet version ranges explained
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three requested. Counter: three night runs since the last review, so tonight's first
+run is a feature and the second is the review. The last three entries are gpt-6-astra's date
+checks, UUID inspector and patch-list copy; this extends none of them.
+
+**Version ranges, at `/versions`.** Paste an npm range from `package.json` or a NuGet range from
+a `PackageReference` and the page shows the same range spelled out as plain comparisons, what it
+allows in words, which version install or restore takes, and, for a pasted list of versions,
+which are allowed and why not. The two traps it is built for: npm's caret on 0.x (`^0.0.3` is
+exactly 0.0.3) and its rule that prereleases only match when the range names one for the same
+x.y.z; and NuGet's bare `6.1`, which is a minimum and not a pin, with restore taking the lowest
+version in range, and `[1.0,2.0)` admitting `2.0.0-preview.1` by comparison but not at restore
+unless the graph asks for a prerelease (Microsoft Learn, dependency resolution).
+
+**How it is kept honest.** Neither half is my reading of a spec. The npm half ports
+node-semver 7.8.4, the copy bundled with npm itself, including its bounded regexes and the
+`<x.y.z-0` upper bounds. The NuGet half follows `NuGetVersionFactory`, `VersionRangeFactory` and
+`VersionComparer` from NuGet.Client, then was checked against `NuGet.Versioning.dll` as shipped
+in the .NET 10.0.202 SDK, which differs from the source in one place: it rejects whitespace inside
+a version (`1 .0`), and the page follows the SDK. Differential tests in the scratchpad, not
+shipped: 40,000 generated npm ranges against npm's semver (17,527 valid, 19,684 matches, zero
+differences in validity, normalized output or matching), and 20,000 NuGet ranges against the SDK
+(10,717 valid, zero differences). The one difference the NuGet run found was mine: NuGet accepts
+`[ ,]` as an unbounded range and the page crashed on it; fixed. Floating NuGet versions (`1.*`,
+`1.0.0-beta*`) are refused with a message: their prerelease-prefix rules are subtle and the result
+depends on the feed, so they are in `todo.md` rather than half-done. npm's install choice is
+stated from npm-pick-manifest's README: the `latest` tag if it is in range, otherwise usually the
+highest.
+
+`scripts/test-version-tools.mjs` (gated) pins 14 npm and 11 NuGet ranges with answers produced
+by the two libraries, 14 NuGet syntax refusals, the prerelease notes, the bare-version warning
+and the size limit. Eleven mutations (prerelease rule, caret on 0.0.x, case-insensitive NuGet
+labels, exclusive minimum, numeric-before-alpha labels, `<=1.2` rounding, `(1.0)`, release
+versus prerelease order, star removal, the float refusal, leading zeros) all fail it.
+
+Files: new `public/version-tools.html`, `public/version-tools.js`, `scripts/test-version-tools.mjs`;
+Tools hub card with keywords (semver, nuget, packagereference, caret, tilde...), `/versions`
+alias, `package.json` gate, `test-tool-search.mjs` (17 cards, "semver caret" finds it), AGENTS.md,
+README.md, todo.md. No shared asset changed, so the token stays `20261029a`. No content file.
+
+**Verified:** `npm run check` passes. In the browser at 375px: npm example (1 of 5 allowed plus
+the prerelease note), an `||` range shown as two "Or:" lines, the NuGet example including the
+restore note on the preview, the float refusal, markup in the range shown as text, empty input,
+both themes, no horizontal overflow, no console errors. Hub search "nuget" shows only this card
+(1 of 17). Home page: category filters, Arista search, mark read and unread, all six nav links.
+An earlier selector of mine clicked the wrong home-page buttons in the local preview and left
+two stories marked read there; I removed those preview-only marks.
+
+**Deploy:** Cloudflare Pages deployment `ab39d903` succeeded. `npm run verify` reports "Live site OK" with every JSON file in full agreement. Live, `/versions` redirects to the tool; `^0.0.3` reads as `>=0.0.3 <0.0.4-0` (1 of 2 allowed) and NuGet `6.1` as `[6.1.0, )` with the not-a-pin warning; no console messages.

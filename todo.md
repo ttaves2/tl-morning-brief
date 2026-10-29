@@ -172,6 +172,13 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the browser tools (JSON tools, JWT decoder)
 
+- Version ranges (`/versions`, 2026-10-29) reads npm ranges as node-semver 7.8.4 does and NuGet
+  ranges as the .NET 10 SDK's NuGet.Versioning does; both were checked against those libraries on
+  tens of thousands of generated cases. **Floating NuGet versions (`1.*`, `1.0.0-beta*`) are refused**:
+  their prerelease-prefix rules are subtle and which one restore takes depends on the feed. If
+  wanted, port NuGet's FloatRange.Satisfies and test it against the SDK the same way. Not done:
+  npm's includePrerelease/loose options, pnpm/yarn workspace: protocols, Maven/pip ranges.
+  When node-semver or NuGet change their rules, update the version named on the page and in the test.
 - UUID inspector (`/uuid`) handles hex text, braces and URNs, Nil/Max, variants and
   v1/v6/v7 timestamps; generation is native crypto.randomUUID v4 only. Deliberately no
   byte arrays (.NET endianness is a separate concern), bulk generation, name-based
@@ -192,7 +199,7 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, RS256-from-pasted-JWKS via WebCrypto is the only shape that keeps the page
   offline. Decide that on purpose; do not add it as a convenience.
 - Browser tools now live under one Tools link: JSON, JWT, timestamps, URL inspection,
-  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker, Certificate decoder and JSON to C#/TypeScript. Tool pages link back through All tools.
+  timer schedules, SHA-256, SAS, IPv4 CIDR, Base64 text, Text compare, Security headers, Project checker, Certificate decoder, JSON to C#/TypeScript, UUID inspector and Version ranges. Tool pages link back through All tools.
   Keep new tools in this hub instead of adding main-nav pills.
 - SAS explainer shipped 2026-10-26: Storage account / service / user delegation SAS and
   Service Bus or Event Hubs tokens. Permission letters are read with Microsoft's table for

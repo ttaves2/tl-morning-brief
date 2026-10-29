@@ -57,6 +57,11 @@ Search is per-visit; Clear search restores every card.
 decodes v1/v6/v7 timestamps to milliseconds, and generates v4 IDs using the browser's
 secure random generator. Inputs stay in the tab; no byte-array interpretation or UUID registry lookup.
 
+`public/version-tools.html` (`/versions`) explains an npm range (`^1.2.3`, `~1.2`, `1.x || >=2.5`)
+or a NuGet range (`[1.0,2.0)`, bare `6.1`) and tests a pasted version list against it, including
+the prerelease rules each applies. It follows node-semver 7.8.4 and the .NET 10 SDK's NuGet parser;
+floating NuGet versions (`1.*`) are refused. No package feed is contacted.
+
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate

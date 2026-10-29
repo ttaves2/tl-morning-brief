@@ -50,6 +50,8 @@ fair game, as long as it stays static.
     public/cert-tools.js  strict DER reader for X.509: names, dates, SANs, keys, extensions, BR 6.3.2 limits
     public/type-tools.html JSON sample → System.Text.Json classes and TypeScript interfaces, locally
     public/type-tools.js  type inference from one sample: numbers from source text, merged array elements
+    public/version-tools.html npm and NuGet version ranges explained, with a pasted version list tested
+    public/version-tools.js node-semver 7.8.4 and NuGet.Versioning (.NET 10 SDK) range rules, no floating versions
     public/project-tools.html pasted .csproj/package.json/global.json/Bicep checked against releases.json
     public/project-tools.js recognises TFMs, retired packages, Angular majors, Front Door classic; dates from the radar
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them

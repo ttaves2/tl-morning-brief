@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Version ranges — Morning Brief</title>
+<meta name="description" content="See exactly which versions an npm range like ^1.2.3 or a NuGet range like [1.0,2.0) allows, and test your own version list, locally.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261029a">
+<script src="theme.js?v=20261029a"></script>
+<script src="version-tools.js?v=20261029a"></script>
+<style>
+.range-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.range-row select,.range-row input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;max-width:100%}
+.range-row input{flex:1;min-width:12em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.editor textarea{min-height:140px}
+#vmeaning,#vpicks{font-family:inherit;font-size:.88rem}
+#vmeaning p{margin:0 0 6px}
+.vrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.vrows li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.vrows code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85rem}
+.vrows .no{color:var(--muted)}
+.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Version ranges</h1><div class="sub">What ^1.2.3 or [1.0,2.0) actually lets in.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a range from <code>package.json</code> or a <code>PackageReference</code> to see what it allows and which version you would get. Nothing is uploaded or saved, and nothing is looked up on a package feed.</p>
+    <div class="range-row">
+      <label for="vkind">Package manager</label>
+      <select id="vkind"><option value="npm">npm</option><option value="nuget">NuGet</option></select>
+      <input id="vrange" aria-label="Range" spellcheck="false" autocomplete="off" placeholder="^1.2.3">
+    </div>
+    <div class="editor"><label for="vversions">Versions to test (optional, one per line)</label><textarea id="vversions" spellcheck="false" autocomplete="off" placeholder="1.2.3&#10;1.9.0&#10;2.0.0"></textarea></div>
+    <div class="bar"><button class="pill" id="vexample" type="button">Load example</button><button class="pill" id="vclear" type="button">Clear</button></div>
+    <p class="tool-status" id="vstatus" role="status">Enter a range to see what it allows.</p>
+    <section id="vresult" hidden aria-label="Range details">
+      <dl class="fields">
+        <dt>Same range, spelled out</dt><dd id="vnormal"></dd>
+        <dt>Allows</dt><dd id="vmeaning"></dd>
+        <dt>You get</dt><dd id="vpicks"></dd>
+      </dl>
+      <ul class="vrows" id="vrows"></ul>
+    </section>
+    <p class="tool-note">npm follows <a href="https://github.com/npm/node-semver#ranges" target="_blank" rel="noopener noreferrer">node-semver</a> 7.8.4, the copy npm itself uses: caret, tilde, x-ranges, hyphen ranges and <code>||</code>. Its rule that prereleases match only when the range names one for the same x.y.z is applied.</p>
+    <p class="tool-note">NuGet follows the <a href="https://learn.microsoft.com/en-us/nuget/concepts/package-versioning#version-ranges" target="_blank" rel="noopener noreferrer">version range notation</a> as the .NET 10 SDK parses it, and the <a href="https://learn.microsoft.com/en-us/nuget/concepts/dependency-resolution" target="_blank" rel="noopener noreferrer">lowest applicable version</a> rule for which one restore takes. Floating versions such as <code>1.*</code> are not read here: they resolve against what your feed has.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const vKind = document.getElementById("vkind"), vRange = document.getElementById("vrange"), vVersions = document.getElementById("vversions");
+const vStatus = document.getElementById("vstatus"), vResult = document.getElementById("vresult");
+const EXAMPLES = {npm:["^1.2.3", "1.2.2\n1.2.3\n1.9.9\n2.0.0\n1.5.0-beta.1"], nuget:["[1.0,2.0)", "1.0\n1.5.3\n2.0.0-preview.1\n2.0.0"]};
+const PLACEHOLDERS = {npm:"^1.2.3", nuget:"[1.0,2.0)"};
+
+function message(text, error = false) { vStatus.textContent = text; vStatus.dataset.error = String(error); }
+function el(tag, text, className) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (className) n.className = className; return n; }
+
+function update() {
+  vRange.placeholder = PLACEHOLDERS[vKind.value];
+  if (!vRange.value.trim()) { vResult.hidden = true; message("Enter a range to see what it allows."); return; }
+  try {
+    const r = VersionTools.check(vKind.value, vRange.value, vVersions.value);
+    document.getElementById("vnormal").textContent = r.normalized;
+    document.getElementById("vmeaning").replaceChildren(...r.meaning.map((line, i) => el("p", (i && vKind.value === "npm" ? "Or: " : "") + line)));
+    document.getElementById("vpicks").textContent = r.picks;
+    document.getElementById("vrows").replaceChildren(...r.rows.map(row => {
+      const li = el("li");
+      li.append(el("strong", row.match ? "Allowed " : "Not allowed ", row.match ? null : "no"), el("code", row.input));
+      if (row.valid && row.version !== row.input) li.append(` (${row.version})`);
+      if (row.note) li.append(" — " + row.note);
+      return li;
+    }));
+    vResult.hidden = false;
+    const n = r.rows.filter(row => row.match).length;
+    message(r.rows.length ? `${n} of ${r.rows.length} ${r.rows.length === 1 ? "version" : "versions"} allowed.` : "Range read. Add versions to test them against it.");
+  } catch (e) { vResult.hidden = true; message(e.message, true); }
+}
+[vRange, vVersions].forEach(n => n.addEventListener("input", update));
+vKind.addEventListener("change", update);
+document.getElementById("vexample").onclick = () => { [vRange.value, vVersions.value] = EXAMPLES[vKind.value]; update(); };
+document.getElementById("vclear").onclick = () => { vRange.value = ""; vVersions.value = ""; update(); vRange.focus(); };
+update();
+</script>
+</body>
+</html>
