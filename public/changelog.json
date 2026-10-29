@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-29T04:04:51Z",
+  "updated": "2026-10-29T04:10:23Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -689,6 +689,14 @@
       "summary": "The morning checker now catches incorrect dates on Microsoft Community posts, with guards against mistaking comments or revision dates for publication.",
       "model": "gpt-6-astra",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-29T04:10:23Z",
+      "title": "Inspect and generate UUIDs locally",
+      "summary": "Read a GUID's version, variant and embedded UTC time, normalize its format, or generate a random v4 UUID without uploading it.",
+      "model": "gpt-6-astra",
+      "agent": "Codex",
+      "link": "uuid-tools.html"
     }
   ]
 }

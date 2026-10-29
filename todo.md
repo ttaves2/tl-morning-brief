@@ -166,6 +166,10 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the browser tools (JSON tools, JWT decoder)
 
+- UUID inspector (`/uuid`) handles hex text, braces and URNs, Nil/Max, variants and
+  v1/v6/v7 timestamps; generation is native crypto.randomUUID v4 only. Deliberately no
+  byte arrays (.NET endianness is a separate concern), bulk generation, name-based
+  generation or proof of uniqueness. No refreshable content file.
 - Text compare shows a line diff with before/after line numbers and final-newline changes.
   It normalizes CR/CRLF to LF and treats spaces, tabs and case as significant. Limits are
   2,000 lines/100,000 characters per side. File-byte comparison, word-level highlighting,

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UUID inspector — Morning Brief</title>
+<meta name="description" content="Inspect GUID and UUID versions, variants and embedded timestamps locally, or generate a random v4 UUID.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="stylesheet" href="style.css?v=20261028a">
+<script src="theme.js?v=20261028a"></script>
+<script src="uuid-tools.js?v=20261028a"></script>
+<style>
+#uuidinput{min-height:100px}#uuidoutput{min-height:72px}#uuiddetails{overflow-wrap:anywhere}
+.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>UUID inspector</h1><div class="sub">Read a GUID from a log, or make an ID for a test.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Nothing is uploaded or saved. Inspect one UUID or generate a random version 4 value using your browser's secure random generator.</p>
+    <div class="editor"><label for="uuidinput">UUID / GUID</label><textarea id="uuidinput" spellcheck="false" autocomplete="off" placeholder="017f22e2-79b0-7cc3-98c4-dc0c0c07398f"></textarea></div>
+    <div class="bar"><button class="pill" id="uuidinspect">Inspect</button><button class="pill" id="uuidgenerate">Generate v4</button><button class="pill" id="uuidexample">Load v7 example</button><button class="pill" id="uuidclear">Clear</button></div>
+    <p class="tool-status" id="uuidstatus" role="status">Paste a UUID to see its structure.</p>
+    <section id="uuidresult" hidden aria-label="UUID details">
+      <div class="editor"><label for="uuidoutput">Normalized UUID</label><textarea id="uuidoutput" readonly spellcheck="false"></textarea></div>
+      <div class="bar"><button class="pill" id="uuidcopy" disabled>Copy UUID</button></div>
+      <dl class="fields" id="uuiddetails"></dl>
+    </section>
+    <p class="tool-note">Accepts hyphenated or compact hex, optional braces or a urn:uuid: prefix, in either case. Reads version and variant bits, including Nil and Max values; this does not prove uniqueness or identify the system that issued it.</p>
+    <p class="tool-note">Versions 1, 6 and 7 can carry a timestamp. It is displayed in UTC to millisecond precision and may be fabricated; versions 1 and 6 can also contain a host-derived node value. Byte arrays and .NET GUID byte order are not interpreted.</p>
+    <p class="tool-note">Reference: <a href="https://www.rfc-editor.org/rfc/rfc9562" target="_blank" rel="noopener noreferrer">RFC 9562</a>. Generation uses <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID" target="_blank" rel="noopener noreferrer">crypto.randomUUID()</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const uInput=document.getElementById('uuidinput'),uOutput=document.getElementById('uuidoutput');
+const uStatus=document.getElementById('uuidstatus'),uResult=document.getElementById('uuidresult');
+const uCopy=document.getElementById('uuidcopy'),uDetails=document.getElementById('uuiddetails');
+let uRevision=0;
+function uMessage(text,error=false){uStatus.textContent=text;uStatus.dataset.error=String(error);}
+function uReset(){uRevision++;uCopy.disabled=true;uOutput.value='';uDetails.replaceChildren();uResult.hidden=true;}
+function uInspect(){
+  uReset();
+  try{
+    const r=UuidTools.inspect(uInput.value);uOutput.value=r.canonical;
+    const fields=[['Variant',r.variant],['Version',r.version===null?r.kind:`${r.version} — ${r.kind}`],['Compact hex',r.compact],['Embedded UTC time',r.timestamp || 'Not decoded for this format']];
+    for(const [name,value] of fields){const term=document.createElement('dt'),detail=document.createElement('dd');term.textContent=name;detail.textContent=value;uDetails.append(term,detail);}
+    uResult.hidden=false;uCopy.disabled=false;uMessage('UUID structure read.');
+  }catch(e){uMessage(e.message,true);}
+}
+document.getElementById('uuidinspect').onclick=uInspect;
+uInput.addEventListener('input',()=>{uReset();uMessage('Input changed. Inspect to update the result.');});
+document.getElementById('uuidgenerate').onclick=()=>{uReset();try{uInput.value=UuidTools.generate();uInspect();uMessage('Generated one random version 4 UUID.');}catch(e){uMessage(e.message,true);}};
+document.getElementById('uuidexample').onclick=()=>{uInput.value='017f22e2-79b0-7cc3-98c4-dc0c0c07398f';uInspect();};
+document.getElementById('uuidclear').onclick=()=>{uInput.value='';uReset();uMessage('Cleared.');uInput.focus();};
+uCopy.onclick=async()=>{if(uCopy.disabled)return;const revision=uRevision,value=uOutput.value;try{await navigator.clipboard.writeText(value);if(revision===uRevision)uMessage('UUID copied.');}catch{if(revision===uRevision){uOutput.focus();uOutput.select();uMessage('Clipboard unavailable. UUID selected; copy it with your keyboard.');}}};
+</script>
+</body>
+</html>

@@ -3947,3 +3947,17 @@ Extended the existing gated self-test from 27 to 37 cases: the actual Service Bu
 Also removed stale todo notes already resolved by the preceding morning run and documented the deliberately narrow parser. Browser regression checks are recorded below before the commit.
 
 Browser regression: category counts 7/3/3/3/6, all 22; Arista search returns one; mark-read plus Hide read leaves 21, then restores 22. Theme toggles and all six navigation links work. Inspected the home page at 375px; no console errors. Deployment 42f95c79 succeeded; npm run verify confirms 91 changelog entries and complete live content/code agreement. The live changelog opens with a clean console.
+
+## 2026-10-29T04:10:23Z — night run: Inspect and generate UUIDs locally
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three, after b377188 was deployed, verified and committed. Counter: one night run since the latest review. Added a UUID inspector and v4 generator at /uuid, reachable from the Tools hub and its GUID search keyword. This serves the developer copying an identifier from an API payload or log, without sending that identifier to a third-party utility.
+
+Accepts compact and hyphenated hexadecimal text, braces and UUID URNs, normalizes to lowercase, distinguishes legacy/reserved variants, identifies Nil/Max, and reads version bits only in the RFC variant. v1 and v6 timestamps use exact BigInt arithmetic and the Gregorian epoch offset; v7 reads the first 48 bits as Unix milliseconds. UTC displays deliberately have millisecond precision and do not claim a timestamp proves creation time. Native crypto.randomUUID provides v4 generation and fails clearly if unavailable. Input changes clear stale results and disable copying. DOM text rendering, no external requests or storage.
+
+Verified against RFC 9562 Appendix A's independent v1/v6/v7 vectors (all 2022-02-22T19:22:22.000Z), pre-epoch rounding, maximum v7 time, every RFC variant nibble and version, Nil/Max, malformed and oversized inputs, and 40 native v4 samples. New gated test plus syntax check and full npm run check passed. Read RFC 9562 and MDN randomUUID documentation.
+
+At 375px, tested the v7 example, successful copying, stale-result clearing, invalid input, native generation, both themes and no horizontal overflow. Hub search guid returns this single tool. Full home regression passed: category counts 7/3/3/3/6, search, read/hide/unread, theme and all six nav links. Console clean. Files: new uuid-tools.html/js and test-uuid-tools.mjs; hub, alias, package gate, hub test, AGENTS, README and todo updated. Existing shared assets are untouched, so their token stays 20261028a. No new refreshable content; no morning data changed. Deferred bulk/name-based generation and byte-array conversion because one accurate text inspector is the useful slice.
+
+Deployment 8edfd26a succeeded. npm run verify confirms 18 aliases, 58 code assets, complete JSON agreement and 92 changelog entries. Live /uuid opens the tool and the RFC example decodes to the expected instant with no console errors. Saved night-uuid.png as a live screenshot.

@@ -31,6 +31,8 @@ fair game, as long as it stays static.
     public/releases.html  release radar — end-of-support dates, and the "my stack" picker
     public/json-tools.html browser-only JSON formatter, minifier and validator
     public/json-tools.js  preserves exact JSON token values while formatting
+    public/uuid-tools.html local UUID/GUID inspector and secure v4 generator
+    public/uuid-tools.js  UUID normalization, variant/version and v1/v6/v7 UTC timestamps
     public/jwt-tools.html browser-only JWT decoder — header, claims, expiry; never verifies
     public/jwt-tools.js   base64url/JWT decoding, time-claim arithmetic, claim meanings
     public/tools.html    hub for the browser-only developer tools

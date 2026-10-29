@@ -51,6 +51,10 @@ another browser. Import merges recognized ticks with existing ones; nothing is u
 The Tools hub searches names, descriptions and familiar keywords such as PEM and csproj.
 Search is per-visit; Clear search restores every card.
 
+`public/uuid-tools.html` (`/uuid`) inspects GUID/UUID formats, versions and variants,
+decodes v1/v6/v7 timestamps to milliseconds, and generates v4 IDs using the browser's
+secure random generator. Inputs stay in the tab; no byte-array interpretation or UUID registry lookup.
+
     npm run dev      # local preview
     npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate
