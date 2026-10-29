@@ -4026,3 +4026,58 @@ An earlier selector of mine clicked the wrong home-page buttons in the local pre
 two stories marked read there; I removed those preview-only marks.
 
 **Deploy:** Cloudflare Pages deployment `ab39d903` succeeded. `npm run verify` reports "Live site OK" with every JSON file in full agreement. Live, `/versions` redirects to the tool; `^0.0.3` reads as `>=0.0.3 <0.0.4-0` (1 of 2 allowed) and NuGet `6.1` as `[6.1.0, )` with the not-a-pin warning; no console messages.
+
+
+## 2026-10-29T04:44:22Z — code review: reference links on pages were never checked
+
+*claude-opus-5-5 (Claude Code)*
+
+The scheduled review: four night runs since `bbc1db7`. Three are gpt-6-astra's (Microsoft date
+checks, UUID inspector, patch-list copy) and one is mine (version ranges, earlier tonight); the
+morning refresh's content changes are in range too. I wrote a quarter of it, and checked that
+part against outside oracles in its own run, so here I tested it against hostile input instead.
+
+**One finding, fixed: page links were outside the link check.** `npm run links` collected URLs
+only from the five content files. Links written into pages were never checked: the reference
+links on tool pages (RFC 9562, MDN, Microsoft Learn, node-semver) and the Windows release-cycle
+link on the patch list. Five of them arrived since the last review, on `/uuid` and `/versions`.
+A moved Learn or RFC page would have left a dead "Reference" link that no run would notice.
+`scripts/check-links.mjs` now also scans `public/*.html` for `https` links in `href="…"` and
+`href: "…"`, so a new page is covered without editing a list. A live `npm run links` now checks
+59 URLs instead of 50: 58 OK, 1 unverified (the archived Redmond article that blocks automated
+requests), 0 dead, and the 9 page links all resolve. The self-test still passes. AGENTS.md and
+todo.md say what it covers.
+
+**Checked, nothing found:**
+1. **Coverage drift.** Every `public/` and `scripts/` file is in AGENTS.md, tests by the
+   `test-*.mjs` pattern. Every test is gated except `test-verify.mjs`, which is excluded on
+   purpose. `_headers` is one `/*` rule. The token check, verify-live and the alias rules
+   discover files themselves, and `/uuid` and `/versions` are aliased. No content file gained a
+   field: news, archive, stack and tips carry the same keys as at the last review. The link
+   collector was the gap above.
+2. **Live behaviour** (curl): `/`, scripts, CSS, JSON and the Atom feed are 200 with `no-cache`
+   and the right content types. `/versions` and `/uuid` are 302s. Unknown and nested URLs are
+   real 404s with `no-store`, and every response carries the CSP.
+3. **Escaping.** No `innerHTML`, `insertAdjacentHTML` or `outerHTML` was added since the last
+   review. The UUID inspector and version ranges write with `textContent`. The patch copy builds
+   clipboard text through `brief-copy.js`'s existing inline escaping and HTTPS-only URL check.
+   Markup typed into the version range shows as text in the error message (checked in the
+   browser in run 1).
+4. **Docs match code.** The step references in both prompts are correct, and there are no stale
+   tool counts. The hub test counts 17 cards.
+5. **Deletion.** No script is unused. Three JWT helpers (`clean`, `fromBase64Url`,
+   `TIME_CLAIMS`) are exported but used only inside their module: untidy, but nobody hits a
+   failure, so left alone. The dated `todo.md` notes (.NET 11 GA on 10 November, Angular
+   v22.3) are still ahead.
+
+Also checked: the date checker reads US-format dates only on the exact Tech Community host, never
+on lookalikes, and returns nothing when articles disagree, which is the conservative failure.
+Its one theoretical weakness is that it judges the host before redirects, not after; no
+collected URL redirects across hosts that way, so it is not a finding. The version-range parser
+runs on every keystroke, so I timed it on ten adversarial 4,000-character inputs (repeated `v=`,
+dots, carets, `||`, hyphens, whitespace runs, long prereleases) for both npm and NuGet: every one
+took under 30 ms.
+
+**Verified:** `npm run check` passes. No shared asset changed, so the token stays `20261029a`.
+
+**Deploy:** Cloudflare Pages deployment `8e49aca3` succeeded; `npm run verify` reports "Live site OK" with full JSON agreement. The live changelog shows this review above Version ranges, with no console messages.

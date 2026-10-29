@@ -49,8 +49,9 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to link checking
 
-- `npm run links` covers `news.json`, `releases.json`, `archive.json`, `tips.json` and `hardening.json`. If a new content file
-  carries URLs, add it to the collector in `scripts/check-links.mjs`.
+- `npm run links` covers `news.json`, `releases.json`, `archive.json`, `tips.json` and `hardening.json`, plus
+  every `https` link written into a page (found by scanning `public/*.html`, since the 2026-10-29 review).
+  If a new content file carries URLs, add it to the collector in `scripts/check-links.mjs`.
 - "Unverified" is honest but unactionable at scale. If the same domain is unverified on
   every run, it is almost certainly bot-blocking; a per-domain allowlist would quieten it.
   Not worth building until it is actually noisy.

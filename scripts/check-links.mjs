@@ -1,6 +1,7 @@
 // Checks that every link the site publishes actually resolves, and that each news story's
 // `published` date agrees with the date the page itself states.
-//   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json and hardening.json
+//   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json
+//                                             and the https links written into public/*.html
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -10,7 +11,7 @@
 // Deliberately NOT part of `npm run check`: it depends on other people's servers, and a
 // gate that fails because someone else's site is having a bad morning teaches runs to
 // ignore gates. `--self-test` is, because it is pure.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // The whole point of this file is not crying wolf. Many news sites answer automated
@@ -173,6 +174,14 @@ async function main() {
     if (!links.has(t.url)) links.set(t.url, { where: `tip: ${t.title}` });
   for (const h of load("hardening.json").items ?? [])
     if (!links.has(h.url)) links.set(h.url, { where: `hardening: ${h.title}` });
+  // Reference links written into the pages themselves: tool sources and the Patch Tuesday note.
+  // Found by scanning, so a new page's links are covered without editing this list.
+  const pagesDir = new URL("../public/", import.meta.url);
+  for (const f of readdirSync(pagesDir).filter(f => f.endsWith(".html")))
+    for (const [, raw] of readFileSync(new URL(f, pagesDir), "utf8").matchAll(/href(?:=|:\s*)"(https:\/\/[^"$]+)"/g)) {
+      const url = raw.replaceAll("&amp;", "&");
+      if (!links.has(url)) links.set(url, { where: `page: ${f}` });
+    }
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();
