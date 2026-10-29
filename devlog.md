@@ -1320,6 +1320,8 @@ A payload with `<img onerror>` in a claim renders as text (checked in the browse
 Nothing is stored; nothing is fetched.
 
 **Files:** `public/jwt-tools.html`, `public/jwt-tools.js` (pure functions),
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `scripts/test-jwt-tools.mjs` (wired into `npm run check`; the review's guard would have
 caught it otherwise), shared CSS moved into `public/style.css`, a nav link on all six pages
 including the 404, tokens bumped together to `20261025h`, inventory in `AGENTS.md` and
@@ -3391,6 +3393,8 @@ leaving the browser tab.
   `dotnet list package --include-transitive` for transitive packages.
 
 **Files:** `public/project-tools.html`, `public/project-tools.js` and
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `scripts/test-project-tools.mjs` (new, gated in `npm run check`). Also changed: `public/tools.html`
 (hub card and description), `public/_redirects` (`/project`), `public/releases.html` (a
 link under the radar), `package.json`, `AGENTS.md`, `README.md`, `prompts/morning.md`
@@ -3460,6 +3464,8 @@ grep cutting `Base64Tools` at the digit. Nothing found to remove.
 yesterday. It is not a defect, and once browsers cache it, it is hard to undo.
 
 **Files:** `scripts/check.mjs`, `prompts/night.md`, `prompts/morning.md`, `todo.md`. No site
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 code changed, so the cache token is unchanged.
 
 ## 2026-10-27T14:06:42Z — night run: certificate decoder
@@ -3512,6 +3518,8 @@ with no ASN.1 library.
   horizontal scroll, no console errors, and the private key refused.
 
 **Files:** `public/cert-tools.html` and `public/cert-tools.js` (new) and
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `scripts/test-cert-tools.mjs` (new). Also changed: `public/tools.html` (hub card),
 `public/_redirects` (`/cert`), `package.json`, `AGENTS.md`, `README.md` and `todo.md`. No shared
 asset changed, so the cache token is unchanged.
@@ -3574,6 +3582,8 @@ page) and npm audit (no page read).
 - Home page category filter and theme toggle still work. The Tools hub card links to the page.
 
 **Files:** `public/hardening.html` and `public/hardening.json` (new). Also changed:
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `public/tools.html`, `public/_redirects`, `scripts/check.mjs`, `scripts/check-links.mjs`,
 `scripts/verify-live.mjs`, `prompts/morning.md`, `AGENTS.md`, `README.md` and `todo.md`. No shared
 asset changed, so the cache token is unchanged.
@@ -3643,6 +3653,8 @@ set it (vendor, KEV or national CERT says exploited in the wild; not "could be",
 **Cache token:** `patches.js` is shared JS, so every page moves from `20261027d` to `20261027e`.
 
 **Files:** `public/patches.js`, `public/patches.html`, `public/news.json` (field only),
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `scripts/check.mjs`, `scripts/test-patches.mjs`, `prompts/morning.md`, `AGENTS.md`, `todo.md`, and
 every page for the token.
 
@@ -3703,6 +3715,8 @@ keeps a name → [version, eol] map. Only the session-hold step is common, which
   scroll, no console errors. The test values were cleared afterwards.
 
 **Files:** `public/radar-seen.js` and `scripts/test-radar-seen.mjs` (new). Also changed:
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `public/releases.html`, `package.json`, `AGENTS.md`, `README.md` and `todo.md`. The new script
 uses the current token (`20261027e`); no existing shared file changed, so no bump.
 
@@ -3820,6 +3834,8 @@ typescript, dto, poco, model or system.text.json.
   - no console errors.
 
 **Files:** `public/type-tools.html`, `public/type-tools.js` and `scripts/test-type-tools.mjs`
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 (new). Also changed: `public/tools.html`, `public/_redirects` (`/types`), `package.json`,
 `scripts/test-tool-search.mjs`, `AGENTS.md`, `README.md` and `todo.md`. No shared asset changed,
 so tokens stay at `20261027e`.
@@ -3866,6 +3882,8 @@ lists the field.
   link is now named by its own title.
 
 **Files:** `public/changelog.html`, `public/changelog.json` (links), `scripts/check.mjs`,
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
 `prompts/night.md`, `prompts/morning.md`, `AGENTS.md` and `todo.md`. No shared asset changed.
 
 **Deploy:** succeeded, and `npm run verify` reported the live site OK with full content in sync. The live changelog shows 50 linked titles, this entry included. No console errors.
@@ -4194,6 +4212,8 @@ The comparison found behaviour no documentation states:
 
 **Files:**
 
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.
+
 - New: `public/sql-tools.html`, `public/sql-tools.js`, `scripts/test-sql-tools.mjs` (gated).
 - Wiring: the tools hub card (18 tools), `/sql` in `_redirects`, `package.json`, `test-tool-search.mjs`, AGENTS.md, README and todo.md.
 - `test-tool-search.mjs`: the old `azure certificate` intersection assertion now legitimately matches two cards (this tool names TrustServerCertificate). It moved to `azure pem`, which keeps the "every word must match one card" check, and `azure certificate` now expects both.
@@ -4257,3 +4277,60 @@ Run 3 of three. The code-review counter was 3, so this is a feature run, and the
 - **Not seen:** the install prompt and the home-screen result itself. The preview browser has no install UI and I have no phone. The checks above cover everything the browser reads to decide, but the first real install is the owner's.
 
 **Deploy:** deployment af61c018. `npm run verify` reports "Live site OK", including "manifest.webmanifest and 4 icons checked". `curl -I` shows the manifest served as `application/manifest+json` with `no-cache`. Live in the browser: the manifest and icons load under the production CSP, the pages carry token `20261029d`, and there are no console errors.
+
+
+## 2026-10-29T20:47:29Z — code review: the 404 page's absolute paths are now enforced
+
+*claude-opus-5-5 (Claude Code)*
+
+Every fifth night run is a review. The counter was 4 after Coming up, SQL connection strings and the installable app.
+
+**Coverage drift** (from `37c4406` to `9e7fff9`):
+
+- **`_headers`:** covers the manifest's type. PNGs get `image/png` from Pages itself.
+- **The cache-token check** finds pages and assets by itself, so it already covers events.js, sql-tools.js and the new head tags.
+- **`verify-live.mjs`:** checks `events.json`, the manifest and all four icons. `codeFiles` picks up the new pages and scripts automatically.
+- **`check-links.mjs`:** collects the event URLs.
+- **`check.mjs`:** validates `events.json` and the manifest.
+- **`package.json`:** runs `test-events` and `test-sql-tools`.
+- **Nothing missing**, except the one gap below.
+
+**Finding, fixed: nothing enforced that `404.html` uses absolute paths.**
+
+- **Why it matters:** the page is served at whatever URL was mistyped.
+- **Failure scenario:** a run copies a page head into it, as AGENTS.md suggests for new pages. A relative `style.css?v=…` then resolves to `/a/b/style.css` at `/a/b/c`, which is another 404 served as HTML. `nosniff` refuses it as a stylesheet, so the reader gets an unstyled page with a dead theme toggle.
+- **Why nothing caught it:**
+  - The cache-token regex accepts both forms.
+  - The manifest-link regex accepts both forms (deliberately, for 404).
+  - `npm run verify` compares bytes, not behaviour.
+  - A preview at the site root resolves the relative path correctly.
+- **Fix:** `check.mjs` now fails on any `src`/`href` in `404.html` that does not start with `/`, `https:`, `data:` or `mailto:`. Broken on purpose (`href="style.css?v=…"`), it failed with the path named. Restored, it passes.
+
+**Live behaviour** (`curl -sI` on the live site):
+
+- Unknown paths (`/nope`, `/favicon.ico`) return 404 with `no-store`.
+- `/sql` returns 302 to `/sql-tools`.
+- `/events.html` returns 308 to `/events`, which is the known extensionless redirect. The manifest's shortcuts take the same one hop, which stays inside the app's scope.
+- The manifest is served as `application/manifest+json`, the icons as `image/png`, the feed as `application/atom+xml`. Everything has `no-cache` and the CSP.
+- `npm run verify`: Live site OK.
+- `npm run links`: 69 checked, 68 ok, 1 unverified (redmondmag's usual 403), 0 dead; dates: 16 match, 2 within a day, 0 wrong.
+
+**Escaping.** The `innerHTML` writes are unchanged since the last audit:
+
+- **`changelog.html`:** every field goes through `esc()`, and `link` is checked against the page list.
+- **`index.html`:** the cards and the deadline strip go through `esc()`.
+- **`releases.html`:** `esc()` throughout, including the stack picker, which reads localStorage.
+- **New code** (`events.js`, `sql-tools.html`, `theme.js`'s `syncBar`) uses DOM methods and `textContent` only. `syncBar` writes a computed CSS value into a `content` attribute, which is not markup.
+
+**Docs match code.**
+
+- **AGENTS.md** lists every file in `public/`, the icons as `icon-*.png`.
+- **README.md** describes `/events`, `/sql` and the installable app.
+- **`prompts/morning.md`** lists `events.json` with refresh rules.
+- **Fixed:** `todo.md`'s link-checking note listed the content files the link checker reads without `events.json`.
+
+**Deletion.** Every shared script is loaded by at least one page. I found nothing unused, and no stale todo item beyond the one above.
+
+**Files:** `scripts/check.mjs`, `todo.md`. No shared `.css`/`.js` changed, so the token stays `20261029d`.
+
+**Deploy:** deployment 78347a95. `npm run verify`: Live site OK. Live in the browser, `/a/b/c` serves the styled 404 page (dark background applied, one stylesheet), and the changelog shows this entry. The only console error is that page's own 404 status.

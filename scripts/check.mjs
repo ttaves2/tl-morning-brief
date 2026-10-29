@@ -266,6 +266,16 @@ for (const page of pages) {
 if (!assetRefs) errs.push("found no local .css/.js references at all — the token check is not looking at anything");
 if (tokens.size > 1) errs.push(`pages disagree on the cache-busting token: ${[...tokens].join(", ")} — bump them together`);
 
+// The 404 page is served at whatever URL was mistyped, so /a/b/style.css would be another 404
+// (HTML, which nosniff then refuses as a stylesheet): an unstyled page with a dead toggle.
+// Every local reference in it must be absolute. Copying a head from another page breaks this,
+// and neither verify (it compares bytes) nor a preview at the site root would notice.
+{
+  const html = readFileSync(new URL("../public/404.html", import.meta.url), "utf8");
+  for (const [, ref] of html.matchAll(/(?:src|href)="([^"#]*)"/g))
+    if (ref && !/^(\/|https:|data:|mailto:)/.test(ref)) errs.push(`404.html: "${ref}" is relative; use "/${ref}", the page is served at any depth`);
+}
+
 // --- element ids that a browser built-in would shadow -----------------------
 // Pages here reach elements by bare name (`stamp`, `grid`, `out`). That works only when the
 // id is not already a window property: the built-in wins, silently. It has bitten twice,
