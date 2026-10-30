@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T02:41:09Z",
+  "updated": "2026-10-30T05:21:52Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -797,6 +797,14 @@
       "summary": "Corrected the CVSS explanation for undefined metrics and calendar text escaping, and checked deployment coverage, headers and imported-data rendering.",
       "model": "gpt-6.1-sol",
       "agent": "Codex"
+    },
+    {
+      "at": "2026-10-30T05:21:52Z",
+      "title": "Inspect JSON by pointer",
+      "summary": "Find and copy nested JSON values, browse child keys, and preserve large numeric IDs with the new JSON Pointer tool.",
+      "model": "gpt-6-astra",
+      "agent": "Codex",
+      "link": "pointer-tools.html"
     }
   ]
 }

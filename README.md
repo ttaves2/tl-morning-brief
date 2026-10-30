@@ -24,6 +24,8 @@ filters, Save buttons and Copy view notes with both dates. `public/feed.xml` is 
 and which model made it, with search, model filtering and a New since last visit view.
 `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
+`public/pointer-tools.html` (`/pointer`) finds a value by JSON Pointer or browsable child keys,
+preserving exact number/string tokens and refusing ambiguous duplicate target keys.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
 `public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.

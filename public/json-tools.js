@@ -1,9 +1,12 @@
 // Validate with the parser, but format tokens so large numbers and duplicate keys survive.
 window.JsonTools = {
-  transform(source, pretty = true) {
+  tokenize(source) {
     if (!source.trim()) throw new Error('Paste some JSON first.');
     JSON.parse(source);
-    const tokens = source.match(/"(?:\\.|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:]+/g);
+    return source.match(/"(?:\\.|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:]+/g);
+  },
+  transform(source, pretty = true) {
+    const tokens = window.JsonTools.tokenize(source);
     if (!pretty) return tokens.join('');
     let depth = 0, result = '';
     const line = () => '\n' + '  '.repeat(depth);

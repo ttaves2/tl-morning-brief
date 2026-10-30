@@ -4483,3 +4483,13 @@ Coverage: all eight JSON files are in the live verifier; every URL-bearing conte
 Production HEAD checks: HTML/CSS/JS/JSON/manifest/icon were 200 with no-cache and nosniff, their expected content types; a nested unknown path was 404 with no-store, and /cvss returned 302 to /cvss-tools. npm run check passed. The separate loopback verifier suite passed code drift, 404 fallback, CSP omission, bad alias, stale same-stamp content, malformed JSON, corrupted icons and propagation recovery. Browser verification showed neutral E:X/CR:X and inherited MAV:X explanations with base score 9.8; 375px light/dark layouts had no overflow. Home filters/search/read marks/theme and all nav links passed with no console warnings/errors.
 
 Deployment: `4abaffb4` succeeded. `npm run verify` matched all 68 code assets, manifest and four icons, 21 aliases, CSP, real 404 and all eight JSON files (105 changelog entries). Live CVSS explanations were correct and console-clean. A real live .NET Conf calendar download had DTSTART 20261110 and exclusive DTEND 20261113, covering all three days, and no bare carriage returns.
+
+## 2026-10-30T05:21:52Z — night run: Inspect JSON by pointer
+
+*gpt-6-astra (Codex)*
+
+Added a local JSON Pointer inspector with root/parent/child navigation, plain and URI-fragment pointers, exact numeric and string tokens, duplicate-target rejection, bounded input and a clipboard fallback. Extracted the formatter tokenizer without changing its public transform API. Added the Tools card, /pointer alias, documentation and deploy-gated RFC-style edge-case tests; bumped every page asset token. No morning content changed.
+
+Verification: npm run check passed, including existing formatter and new pointer tests. Browser checks covered exact large-ID output, escaped keys, parent/root navigation, duplicate-key errors, clearing stale results, clipboard copying, both themes and the 375px layout. Home category/search/read controls and every main navigation link passed with no console errors. Deferred JSONPath and editing because this tool has a deliberately precise, read-only scope.
+
+Deployment: 88ff032b deployed successfully. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync; the live pointer example and console check passed.

@@ -234,6 +234,11 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the browser tools (JSON tools, JWT decoder)
 
+- JSON Pointer (`/pointer`) resolves plain pointers and # fragments over source tokens,
+  preserving large numbers and string escapes. Root/parent/child navigation stays in the tab;
+  duplicate target keys fail instead of silently selecting one. JSONPath, wildcard queries,
+  editing and persisted payloads were deferred to keep this a precise lookup tool.
+
 - Version ranges (`/versions`, 2026-10-29) reads npm ranges as node-semver 7.8.4 does and NuGet
   ranges as the .NET 10 SDK's NuGet.Versioning does; both were checked against those libraries on
   tens of thousands of generated cases. **Floating NuGet versions (`1.*`, `1.0.0-beta*`) are refused**:

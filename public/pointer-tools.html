@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON Pointer — Morning Brief</title>
+<meta name="description" content="Find a value in a JSON payload using JSON Pointer, preserving exact numbers and detecting ambiguous duplicate keys.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030a">
+<script src="theme.js?v=20261030a"></script>
+<script src="json-tools.js?v=20261030a"></script>
+<script src="pointer-tools.js?v=20261030a"></script>
+<style>#pointerpath{width:100%;font-family:monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px}#pointerchildren{padding-left:20px}#pointerchildren li{margin:6px 0}#pointerchildren button{white-space:normal;overflow-wrap:anywhere;text-align:left}</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+<header><div><h1>JSON Pointer</h1><div class="sub">Find and copy one value from a payload.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+<nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+<main id="main" tabindex="-1">
+<nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+<p class="tool-note">Paste JSON and a pointer such as <code>/orders/0/id</code>, or inspect the root and browse its children. Nothing is uploaded or saved.</p>
+<div class="editor"><label for="pointerinput">JSON payload</label><textarea id="pointerinput" spellcheck="false" autocomplete="off"></textarea></div>
+<div class="editor"><label for="pointerpath">Pointer (empty means root)</label><input id="pointerpath" type="text" spellcheck="false" autocomplete="off" placeholder="/orders/0/id"></div>
+<div class="bar"><button class="pill" id="pointerinspect">Inspect</button><button class="pill" id="pointerexample">Load example</button><button class="pill" id="pointerclear">Clear</button></div>
+<p class="tool-status" id="pointerstatus" role="status">Paste JSON to begin.</p>
+<section id="pointerresult" hidden aria-label="Selected JSON value">
+<div class="editor"><label for="pointeroutput">Selected value as JSON</label><textarea id="pointeroutput" readonly spellcheck="false"></textarea></div>
+<div class="bar"><button class="pill" id="pointercopy" disabled>Copy value</button><button class="pill" id="pointerparent">Parent</button><button class="pill" id="pointerroot">Root</button></div>
+<p class="sub" id="pointerchildcount"></p><ul id="pointerchildren"></ul>
+</section>
+<p class="tool-note">Plain pointers and # fragments follow <a href="https://www.rfc-editor.org/rfc/rfc6901" target="_blank" rel="noopener noreferrer">RFC 6901</a>. Use ~1 for / and ~0 for ~ inside a key. Array indices start at 0. Duplicate target keys are ambiguous and refused. Numbers and string escapes retain their original spelling; copied strings include JSON quotes.</p>
+<p class="tool-note">Limits: 250,000 characters, 128 nesting levels, 50,000 values. At most 200 immediate children are listed; other values remain accessible by pointer. JSONPath, wildcards and editing are not supported.</p>
+</main><footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const pInput=document.getElementById('pointerinput'),pPath=document.getElementById('pointerpath'),pOutput=document.getElementById('pointeroutput');
+const pStatus=document.getElementById('pointerstatus'),pResult=document.getElementById('pointerresult'),pCopy=document.getElementById('pointercopy');
+const pChildren=document.getElementById('pointerchildren'),pParent=document.getElementById('pointerparent');
+let pRevision=0,pCurrent=null;
+function pMessage(text,error=false){pStatus.textContent=text;pStatus.dataset.error=String(error);}
+function pReset(){pRevision++;pCurrent=null;pResult.hidden=true;pCopy.disabled=true;pOutput.value='';pChildren.replaceChildren();}
+function pInspect(){
+  pReset();
+  try{
+    pCurrent=PointerTools.inspect(pInput.value,pPath.value);pOutput.value=pCurrent.output;
+    pParent.disabled=pCurrent.parent===null;
+    for(const child of pCurrent.children){const li=document.createElement('li'),button=document.createElement('button');button.className='pill';button.textContent=`${JSON.stringify(child.key)} · ${child.type}`;button.onclick=()=>{pPath.value=child.pointer;pInspect();};li.append(button);pChildren.append(li);}
+    document.getElementById('pointerchildcount').textContent=pCurrent.childCount ? `${pCurrent.children.length} of ${pCurrent.childCount} children shown. Select one to inspect it.` : 'This value has no children.';
+    pResult.hidden=false;pCopy.disabled=false;pMessage(`Found ${pCurrent.type} at ${pCurrent.pointer || '(root)'}.`);
+  }catch(e){pMessage(e.message,true);}
+}
+document.getElementById('pointerinspect').onclick=pInspect;
+for(const input of [pInput,pPath])input.addEventListener('input',()=>{pReset();pMessage('Input changed. Inspect to update the result.');});
+document.getElementById('pointerexample').onclick=()=>{pInput.value='{"orders":[{"id":9007199254740993,"customer":{"name":"Ada"}}],"a/b":{"m~n":true},"":null}';pPath.value='/orders/0/id';pInspect();};
+document.getElementById('pointerclear').onclick=()=>{pInput.value='';pPath.value='';pReset();pMessage('Cleared.');pInput.focus();};
+pParent.onclick=()=>{if(pCurrent?.parent!==null&&pCurrent){pPath.value=pCurrent.parent;pInspect();}};
+document.getElementById('pointerroot').onclick=()=>{pPath.value='';pInspect();};
+pCopy.onclick=async()=>{if(pCopy.disabled)return;const rev=pRevision,text=pOutput.value;try{await navigator.clipboard.writeText(text);if(rev===pRevision)pMessage('JSON value copied.');}catch{if(rev===pRevision){pOutput.focus();pOutput.select();pMessage('Clipboard unavailable. Value selected; copy it with your keyboard.');}}};
+</script>
+</body></html>
