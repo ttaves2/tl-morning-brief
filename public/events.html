@@ -10,10 +10,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261029d">
-<script src="theme.js?v=20261029d"></script>
-<script src="patch-tuesday.js?v=20261029d"></script>
-<script src="events.js?v=20261029d"></script>
+<link rel="stylesheet" href="style.css?v=20261029e">
+<script src="theme.js?v=20261029e"></script>
+<script src="patch-tuesday.js?v=20261029e"></script>
+<script src="events.js?v=20261029e"></script>
+<script src="ics.js?v=20261029e"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -36,6 +37,8 @@
   </nav>
 
   <main id="main" tabindex="-1">
+    <p class="tool-note">Save an event as an all-day calendar entry. Dates only: check its source for session times and registration. Downloads do not subscribe you to future changes.</p>
+    <p class="sub" id="calendarstatus" role="status"></p>
     <div class="tip-list" id="eventlist"></div>
   </main>
 
@@ -44,12 +47,20 @@
 <script>
 const stamp = document.getElementById("stamp"), list = document.getElementById("eventlist");
 const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+function downloadEvent(e) {
+  const url = URL.createObjectURL(new Blob([Ics.eventsCalendar([e])], { type: "text/calendar" }));
+  const link = Object.assign(document.createElement("a"), { href: url,
+    download: `morning-brief-${e.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics` });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  document.getElementById("calendarstatus").textContent = `Calendar file downloaded for ${e.name}. Open it in your calendar to add it.`;
+}
 // The radar only adds a line to the Patch Tuesday row, so the page does not wait on it failing.
 Promise.all([json("events.json"), json("releases.json")]).then(([ev, rel]) => {
   const rows = Events.agenda(ev && ev.events, Date.now(), rel && rel.runtimes);
   stamp.textContent = ev ? `${rows.length} date${rows.length === 1 ? "" : "s"} · soonest first`
                          : "Could not load the events; showing the next Patch Tuesday only.";
-  list.replaceChildren(...rows.map(e => Events.card(e)));
+  list.replaceChildren(...rows.map(e => Events.card(e, Date.now(), downloadEvent)));
 });
 </script>
 </body>

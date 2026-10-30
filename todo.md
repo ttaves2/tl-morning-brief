@@ -96,8 +96,11 @@ thought of itself. This list is a floor, not a ceiling.
   computed, on `events.html` and as three lines under the news. Dates came from the organisers'
   own pages (the .NET Blog post; Ignite's from the Moscone Center listing, since ignite.microsoft.com
   renders its dates in script). GitHub Universe (28-29 October) was left out: it ends today.
-- Not done: "Add to calendar" per event. `ics.js` builds end-of-support events (its summary and
-  two-week alarm say so); generalising it is the next step if readers want events in a calendar.
+- Calendar downloads now cover each conference/launch and the computed Patch Tuesday.
+  They are all-day entries covering the inclusive date range, with no alarm or subscription;
+  the file points back to the source for session times. Support-deadline exports keep their
+  existing two-week reminder. Calendar subscriptions need a separately maintained feed and
+  are deferred until requested.
 - Not done: support deadlines on the same list. The radar owns them: a separate calendar page of
   deadlines was rejected when the radar gained its Deadline grouping, as a copy of its data.
 - Under the news, not above it: the controls are already the biggest cost on a phone.

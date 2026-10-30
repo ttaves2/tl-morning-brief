@@ -60,7 +60,7 @@ window.Events = (() => {
   }
 
   // A card for events.html.
-  function card(e, now) {
+  function card(e, now, onCalendar) {
     const a = el("article", { className: "tip event" });
     const row = el("div", { className: "tagrow" });
     row.append(el("span", { className: `tag ${e.category}` }, LABEL[e.category] || e.category),
@@ -69,6 +69,14 @@ window.Events = (() => {
     const meta = el("div", { className: "meta" });
     meta.append(link(e, `Details: ${e.source}`));
     a.append(meta);
+    if (onCalendar) {
+      const actions = el("div", { className: "story-actions" });
+      const button = el("button", { className: "pill", type: "button" }, "Add to calendar");
+      button.setAttribute("aria-label", `Add ${e.name} to calendar`);
+      button.onclick = () => onCalendar(e);
+      actions.append(button);
+      a.append(actions);
+    }
     return a;
   }
 

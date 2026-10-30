@@ -25,7 +25,7 @@ and which model made it, with search, model filtering and a New since last visit
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
-`public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news.
+`public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.
 `public/status.html` says whether each content file was refreshed on schedule (news and tips daily, the radar weekly)
 and shows the latest change and code review; it is linked from the news page's footer.
 `public/hardening.html` is a hardening checklist for the stack (ASP.NET Core, Angular, Functions,

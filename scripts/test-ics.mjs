@@ -59,5 +59,22 @@ ok(ics.includes("TRIGGER:-P14D"), "two-week reminder");
 const empty = calendar([], { now: NOW });
 ok(!empty.includes("BEGIN:VEVENT") && empty.includes("END:VCALENDAR"), "an empty export is still a valid calendar");
 
+const event = { name: "Launch, demos; Q&A", start: "2028-02-28", end: "2028-02-29",
+  where: "Online\nRoom B", about: "Meet — ".repeat(30), url: "https://example.org/event" };
+const eventFile = window.Ics.eventsCalendar([event], { now: NOW });
+const eventText = eventFile.replace(/\r\n /g, "");
+ok(eventText.includes("DTSTART;VALUE=DATE:20280228\r\nDTEND;VALUE=DATE:20280301"), "multi-day event includes its last day across leap month");
+ok(eventText.includes("SUMMARY:Launch\\, demos\\; Q&A"), "event summary is escaped");
+ok(eventText.includes("LOCATION:Online\\nRoom B"), "location cannot inject a property");
+ok(!eventText.includes("VALARM") && !eventText.includes("end of support"), "conference has neither support wording nor reminder");
+ok(eventText.includes("Dates only"), "session times are not invented");
+ok(eventFile.split("\r\n").every(line => bytes(line) <= 75), "event UTF-8 folding");
+const identity = text => text.replace(/\r\n /g, "").match(/UID:[^\r]+/)[0];
+ok(identity(eventFile) === identity(window.Ics.eventsCalendar([{ ...event, name: "Renamed" }], { now: NOW + 864e5 })), "event UID survives title edits and export time");
+ok(identity(eventFile) !== identity(window.Ics.eventsCalendar([{ ...event, start: "2029-02-28", end: "2029-03-01" }])), "next occurrence has a different UID");
+const patch = window.Ics.eventsCalendar([{ name: "Patch Tuesday", start: "2026-12-31", end: "2026-12-31", url: "patches.html" }]);
+ok(patch.includes("URL:https://mb.taveslabs.com/patches.html"), "relative patch link becomes absolute");
+ok(patch.includes("DTEND;VALUE=DATE:20270101"), "single-day event crosses year boundary");
+
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("calendar export OK — CRLF, escaping, byte-safe folding, exclusive all-day end dates");

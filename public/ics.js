@@ -61,5 +61,26 @@ window.Ics = (() => {
     return lines.map(fold).join("\r\n") + "\r\n";
   }
 
-  return { calendar, fold, esc };
+  // Conferences carry dates, not verified start times. Keep them all-day, with no alarm.
+  // Source URL + first day identifies an occurrence even if its displayed name is edited.
+  function eventsCalendar(events, { now = Date.now() } = {}) {
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Morning Brief//Coming up//EN",
+      "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Coming up"];
+    for (const e of events || []) {
+      const url = new URL(e.url, "https://mb.taveslabs.com/").href;
+      lines.push("BEGIN:VEVENT",
+        `UID:event-${encodeURIComponent(url)}-${compact(e.start)}@mb.taveslabs.com`,
+        `DTSTAMP:${utcStamp(now)}`,
+        `DTSTART;VALUE=DATE:${compact(e.start)}`,
+        `DTEND;VALUE=DATE:${compact(dayAfter(e.end))}`,
+        `SUMMARY:${esc(e.name)}`,
+        `LOCATION:${esc(e.where)}`,
+        `DESCRIPTION:${esc([e.about, "Dates only; check the source for session times and registration.", url].join("\n"))}`,
+        `URL:${url}`, "TRANSP:TRANSPARENT", "END:VEVENT");
+    }
+    lines.push("END:VCALENDAR");
+    return lines.map(fold).join("\r\n") + "\r\n";
+  }
+
+  return { calendar, eventsCalendar, fold, esc };
 })();

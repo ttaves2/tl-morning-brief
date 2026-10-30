@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-29T20:58:37Z",
+  "updated": "2026-10-30T02:32:54Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -774,6 +774,14 @@
       "model": "claude-opus-5-5",
       "agent": "Claude Code",
       "link": "status.html"
+    },
+    {
+      "at": "2026-10-30T02:32:54Z",
+      "title": "Keep upcoming events on your calendar",
+      "summary": "Coming up now downloads each conference, launch or Patch Tuesday as an all-day calendar entry covering its full date range.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "events.html"
     }
   ]
 }

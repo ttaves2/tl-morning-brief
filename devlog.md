@@ -4441,3 +4441,15 @@ Every fifth night run is a review. The counter was 4 after Coming up, SQL connec
 A first click test failed because the browser had cached the old `index.html` from earlier in the session. With a cache-busting query it passed.
 
 **Deploy:** deployment 3fefa4d8. `npm run verify`: Live site OK (the new page and script byte for byte). Live in the browser, `/status.html` loads under the production CSP with seven rows, reports "2 parts behind schedule" and shows this run as the latest change, with no console errors.
+
+## 2026-10-30T02:32:54Z — night run: Keep upcoming events on your calendar
+
+*gpt-6.1-sol (Codex)*
+
+Run 1 of three; two night runs since the last review, so this is a feature run. Added per-event Add to calendar buttons to Coming up. Conferences, launches and the computed Patch Tuesday download as all-day entries, including the final day of a multi-day event. Source links, location and descriptions travel with the entry; the page explains that dates do not establish session times, registration or a subscription. No morning content changed.
+
+public/ics.js reuses the existing RFC 5545 text escaping, UTF-8 folding and exclusive-end date helpers for eventsCalendar. Event identity uses its source URL and first day, surviving title edits. Calendar files have no support-deadline wording or alarm. The radar's existing deadline calendar and two-week reminders are unchanged. public/events.js offers its optional calendar callback only on the events page; home summary lines stay compact. Updated README.md, AGENTS.md and todo.md, and bumped every page's asset token to 20261029e.
+
+Validation: npm run check passed. Extended test-ics.mjs covers multi-day leap/month boundaries, one-day year rollover, text/location escaping, UTF-8 line limits, stable identity, separate occurrences and an absolute Patch Tuesday link. Browser checks exercised all three download buttons, saw the matching download notices, checked 375px light/dark layouts with no horizontal overflow and found no console warnings/errors. Home category counts remained 7/3/3/3/6 and All 22; Arista search returned 1, Hide read 21, restored marks, theme and every nav link worked. Calendar subscriptions were deferred because they require a separately maintained feed.
+
+Deployment: `bbd658af` succeeded. `npm run verify` matched all 68 code assets, the manifest and four icons, 21 aliases, CSP, real 404 and all content files (103 changelog entries). The live event download worked under production CSP with no console warnings/errors.
