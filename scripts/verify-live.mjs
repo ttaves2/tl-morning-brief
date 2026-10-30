@@ -79,6 +79,14 @@ await verifyCode("/manifest.webmanifest", "manifest.webmanifest");
   note.push(`manifest.webmanifest and ${icons.length + 1} icons checked`);
 }
 
+// The OpenSearch description: a browser only offers "add as search engine" for its own media type.
+await verifyCode("/opensearch.xml", "opensearch.xml");
+{
+  const res = await fetch(`${BASE}/opensearch.xml?type=${Date.now()}`).catch(() => null);
+  const type = res?.headers.get("content-type") || "missing";
+  if (!type.startsWith("application/opensearchdescription+xml")) problems.push(`/opensearch.xml: served as ${type}, expected application/opensearchdescription+xml`);
+}
+
 // Short addresses: each alias in _redirects must answer 302 to its target. Pages skips a rule it
 // cannot parse without saying so, so only a live request proves the file did what it says.
 const rules = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8").split(/\r?\n/)

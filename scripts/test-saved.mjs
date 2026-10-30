@@ -57,7 +57,7 @@ async function home(feed, blocked = false) {
   const elements = Object.fromEntries(["grid", "empty", "savedonly", "savedhint", "savedtools",
     "exportSaved", "importSaved", "savedfile", "savestatus", "q", "hideread", "mineonly",
     "theme", "greet", "stamp", "letterkeys", "deadlines", "stalenote",
-    "copyview", "shareview", "sharestatus", "archivehint", "archivelink"].map(id => [id,
+    "copyview", "shareview", "sharestatus", "archivehint", "archivelink", "sitelink"].map(id => [id,
     { innerHTML: "", textContent: "", addEventListener() {}, setAttribute() {}, focus() {} }]));
   const page = { ...elements, document: { querySelectorAll: () => [],
     documentElement: { dataset: {} } }, location: {},
@@ -113,6 +113,7 @@ assert.equal(refreshed.elements.archivehint.hidden, true);
 vm.runInContext('savedOnly = false; query = "zero & day"; render(); savedOnly = true; query = "does not match"', refreshed.ctx);
 assert.equal(refreshed.elements.archivehint.hidden, false);
 assert.equal(refreshed.elements.archivelink.href, "archive.html?q=zero%20%26%20day");
+assert.equal(refreshed.elements.sitelink.href, "search.html?q=zero%20%26%20day", "the same query offered to the whole-site search");
 assert.match(refreshed.elements.archivelink.textContent, /Search the archive for “zero & day”/);
 copied = "";
 await vm.runInContext("copyCurrentView()", refreshed.ctx);

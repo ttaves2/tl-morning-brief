@@ -25,8 +25,9 @@ const server = createServer((req, res) => {
   res.statusCode = missing && fault !== "404" ? 404 : 200;
   res.setHeader("cache-control", "no-cache");
   if (fault !== "csp") res.setHeader("content-security-policy", csp);
-  // Like Pages, a type by extension; the manifest's comes from _headers.
-  const type = { png: "image/png", webmanifest: "application/manifest+json" }[file.split(".").pop()];
+  // Like Pages, a type by extension; the manifest's and the OpenSearch description's come from _headers.
+  const type = file === "opensearch.xml" ? "application/opensearchdescription+xml"
+    : { png: "image/png", webmanifest: "application/manifest+json" }[file.split(".").pop()];
   if (type) res.setHeader("content-type", type);
   try {
     if (file === "news.json" && ["content", "invalid-json", "recover"].includes(fault)) {

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search — Morning Brief</title>
+<meta name="description" content="Search all of Morning Brief at once: tools, news, the archive, CVEs, support dates, the hardening checklist, tips, events and the changelog.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="search" type="application/opensearchdescription+xml" title="Morning Brief" href="opensearch.xml">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030d">
+<script src="theme.js?v=20261030d"></script>
+<script src="patches.js?v=20261030d"></script>
+<script src="site-search.js?v=20261030d"></script>
+<style>
+.results h2{margin:22px 0 8px;font-size:1rem}
+.results h2 span{color:var(--muted);font-weight:400}
+.results ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.results li a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.results .meta{display:block;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.results .more{list-style:none;margin-left:-18px}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Search</h1>
+      <div class="sub">Every page of the brief at once.</div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav aria-label="Main">
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html">Patch list</a>
+    <a href="tools.html">Tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <!-- No <form>: results update as you type, and the site's rule is that no named field can ever be submitted. -->
+    <div class="bar" role="search">
+      <input type="search" id="q" placeholder="CVE, product, tool, setting…" aria-label="Search everything" autocomplete="off" spellcheck="false" maxlength="200">
+    </div>
+    <p class="sub" id="count" role="status">Searches tools, news, the archive, CVEs, support dates, the hardening checklist, tips, events and the changelog.</p>
+    <div class="results" id="results"></div>
+  </main>
+
+  <footer>Every word must appear in an entry; capitals do not matter. Nothing you type is stored or sent anywhere: the search runs on the site's own files in this tab.
+  Browsers that support OpenSearch can add this page as a search engine, so you can search the brief from the address bar.</footer>
+</div>
+<script>
+const q = document.getElementById("q"), count = document.getElementById("count"), results = document.getElementById("results");
+const SHOWN = 8;
+const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+// The tool list is the Tools hub itself, so a new card is searchable here without touching this page.
+const tools = fetch(`tools.html?${Date.now()}`).then(r => r.ok ? r.text() : "").catch(() => "").then(html =>
+  [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("#toolcards article")].map(a => {
+    const link = a.querySelector("h2 a");
+    return { title: (link?.textContent || "").replace(/\s*→\s*$/, ""), url: link?.getAttribute("href") || "",
+             summary: a.querySelector(".sum")?.textContent || "", keywords: a.dataset.keywords || "" };
+  }));
+let docs = null, missing = [];
+
+// DOM methods and textContent only: neither the query nor any file's text becomes markup.
+function el(tag, props, text) { const n = Object.assign(document.createElement(tag), props); if (text != null) n.textContent = text; return n; }
+const link = (url, text) => /^https:\/\//.test(url) ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("a", { href: url }, text);
+
+function draw(expand) {
+  const query = q.value.trim();
+  if (!docs) return;
+  if (!query) { results.replaceChildren(); count.textContent = "Type a word or two: a CVE, a product, a tool, a setting."; return; }
+  const groups = SiteSearch.search(docs, query);
+  const total = groups.reduce((n, [, rows]) => n + rows.length, 0);
+  count.textContent = (total ? `${total} result${total === 1 ? "" : "s"} for “${query}”` : `Nothing matches “${query}”.`) +
+    (missing.length ? ` Could not load: ${missing.join(", ")}.` : "");
+  results.replaceChildren(...groups.map(([label, rows]) => {
+    const sec = el("section"), ul = el("ul"), h = el("h2", {}, label);
+    h.append(el("span", {}, ` (${rows.length})`));
+    const shown = expand === label ? rows : rows.slice(0, SHOWN);
+    for (const d of shown) {
+      const li = el("li");
+      li.append(link(d.url, d.title));
+      if (d.meta) li.append(el("span", { className: "meta" }, d.meta));
+      ul.append(li);
+    }
+    if (shown.length < rows.length) {
+      const more = el("button", { className: "pill", type: "button" }, `Show all ${rows.length}`);
+      more.onclick = () => draw(label);
+      const li = el("li", { className: "more" });
+      li.append(more);
+      ul.append(li);
+    }
+    sec.append(h, ul);
+    return sec;
+  }));
+}
+
+q.value = (new URLSearchParams(location.search).get("q") || "").slice(0, 200);
+const files = ["news", "archive", "tips", "hardening", "events", "releases", "changelog"];
+Promise.all([...files.map(f => json(`${f}.json`)), tools]).then(([news, archive, tips, hardening, events, releases, changelog, toolList]) => {
+  missing = files.filter((f, i) => ![news, archive, tips, hardening, events, releases, changelog][i]);
+  if (!toolList.length) missing.push("tools");
+  docs = SiteSearch.index({ news: news?.stories, archive: archive?.stories, tips: tips?.tips, hardening: hardening?.items,
+    events: events?.events, releases: releases?.runtimes, changelog: changelog?.entries, tools: toolList });
+  draw();
+});
+// Live as you type; the address keeps the query, so Back and a bookmark return to the same results.
+q.addEventListener("input", () => {
+  const query = q.value.trim();
+  history.replaceState(null, "", query ? `?q=${encodeURIComponent(query)}` : location.pathname);
+  draw();
+});
+</script>
+</body>
+</html>

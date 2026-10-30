@@ -85,6 +85,18 @@ thought of itself. This list is a floor, not a ceiling.
   replacing the inline emoji favicon with the new icon (the emoji is drawn by each platform's
   font, which is fine at 16px; the icon would add a request to every page).
 
+### Follow-ups to search
+
+- Shipped 2026-10-30: `search.html` (`?q=`), every word literal and case-insensitive, grouped by page in a fixed
+  order, title matches first. Tools come from `tools.html`'s own cards, so a new tool is searchable with no change
+  here; a new content file needs a line in `SiteSearch.index` (the test checks every current one is indexed).
+  No `<form>`: check.mjs forbids named fields in forms (a pasted secret must never reach a URL), so the page
+  updates as you type and writes `?q=` with replaceState. The query is in the URL on purpose, like the archive's
+  and the patch list's, so results can be linked and OpenSearch works.
+- Not done: deep links into the radar, hardening checklist, tips and events. Those pages have no per-item anchor
+  or `?q=`; results open the page. Add anchors there if it proves annoying.
+- Not done: fuzzy matching or stemming ("patching" does not find "patch" twice). Literal is predictable.
+
 ### Follow-ups to "This week"
 
 - Shipped 2026-10-30: `week.html`, linked from the news footer. Stories published in the last seven UTC days

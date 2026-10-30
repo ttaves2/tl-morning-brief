@@ -4682,3 +4682,68 @@ Mutation testing: 6 of 9 deliberate mistakes caught at first. Three tests were a
 - the Tools hub search for "prompt injection" finds only this card.
 
 **Deploy:** deployment db918ef5. `npm run verify`: Live site OK (`/hidden` among the short addresses, and the page and script byte for byte). Live in the browser, `/hidden` redirects to the tool, the Hidden AI instruction example decodes its hidden sentence under the production CSP, and there are no console errors.
+
+## 2026-10-30T07:33:26Z — night run: Search everything — one box over every page
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three. One night run since the last review, so all three runs tonight are features.
+
+**Why this.** The site now has over 30 pages, and each page searches only itself: news, archive, patch list, tips and the Tools hub. "Where was that Brotli thing?", "what ends in November?" and "which tool reads a token?" each meant guessing the right page first.
+
+- Recent runs were tools (Hidden characters, JSON Pointer), This week, archive links and tip search. A site-wide search extends none of them, and it covers every part of the site.
+- It is a page, not a tweak.
+
+**What shipped: `/search.html`.**
+
+- **One box over everything:**
+  - the tools, read from the Tools hub's own cards, so a new tool is searchable with no change here;
+  - news and archive stories (a story on both is listed once, as news);
+  - every CVE, linking to `patches.html?q=CVE-…`, which selects that row and shows "Exploited" where it applies;
+  - radar rows with their end-of-support date;
+  - hardening items, tips, events and changelog entries.
+- **Matching:** literal and case-insensitive, and every word must appear. Results are grouped by page in a fixed order, title matches first; the archive, tips and changelog are newest first. Each group shows 8, with "Show all".
+- **Live as you type**, and the address keeps `?q=`, so a result set can be linked or bookmarked and Back works.
+- **Entry points on the news page:**
+  - the existing no-match hint ("Search the archive for …") now also offers "Search everything" with the same query;
+  - the footer links the page.
+- **`opensearch.xml`**, linked from the news and search pages, so browsers that support OpenSearch can add the brief as a search engine. `_headers` serves it as `application/opensearchdescription+xml`, and `verify-live.mjs` checks its bytes and type live. The loopback fixture in `test-verify.mjs` was taught the same type (its suite passes).
+- **No `<form>`.** `check.mjs` refuses named fields in forms: tool inputs must never reach a URL, even if a script fails. My first version used a GET form for OpenSearch, and the check failed it. The page now has no form and writes `?q=` with `replaceState`. Search terms in the URL are deliberate, as on the archive and the patch list.
+- **Safe links only:** results link only to https URLs or this site's own pages. A `javascript:` link in any source is dropped, and an unsafe changelog link falls back to the changelog.
+
+**Files:**
+
+- New: `public/site-search.js`, `public/search.html`, `public/opensearch.xml`, `scripts/test-site-search.mjs` (in the check).
+- `index.html`: the OpenSearch link, the no-match hint and the footer.
+- `_headers`, `verify-live.mjs`, `test-verify.mjs`, and `test-saved.mjs`, whose home-page harness now asserts the new "Search everything" link.
+- Docs: AGENTS, README, todo.
+- No shared `.css`/`.js` changed, so the token stays `20261030d`.
+
+**Tests** (`test-site-search.mjs`):
+
+- matching every word in any case;
+- the fixed group order;
+- duplicate stories;
+- CVEs linking to the patch list, with the Exploited mark;
+- ".net" finding radar, events and a hardening item through its "ASP.NET Core" area (my first expectation missed that; the code was right);
+- title-first and newest-first order;
+- literal punctuation and markup;
+- no unsafe links, and missing sources;
+- the real content files all indexed;
+- the OpenSearch template.
+
+**Verified in the browser at 375px** (local preview):
+
+- **Queries:**
+  - "brotli": 7 results (3 news, 2 CVEs, 1 archive, 1 changelog);
+  - ".net 8": 10 results across 8 groups;
+  - "jwt" and "token": tools, hardening and changelog;
+  - pasted `<img onerror>`: no element created.
+- **Hand-offs:**
+  - the address updates as you type;
+  - the home no-match hint links `search.html?q=hardening`;
+  - `patches.html?q=CVE-2026-111497` shows that one CVE;
+  - `opensearch.xml` loads.
+- **Layout and console:** no horizontal overflow and no console errors.
+
+**Deploy:** deployment 898a5040. `npm run verify`: Live site OK, including `/opensearch.xml` byte for byte and served as `application/opensearchdescription+xml`. Live in the browser, `/search.html?q=cvss` (redirected to `/search?q=cvss` with the query kept) shows 7 results in four groups under the production CSP, with no console errors.
