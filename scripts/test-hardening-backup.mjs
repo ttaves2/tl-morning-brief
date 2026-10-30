@@ -25,14 +25,18 @@ const html=readFileSync(new URL('../public/hardening.html',import.meta.url),'utf
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const makeNode=()=>({children:[],dataset:{},value:'',hidden:false,disabled:true,checked:false,textContent:'',
   classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},
-  focus(){this.focused=true;},click(){this.clicked=true;},remove(){this.removed=true;}});
+  focus(){this.focused=true;},select(){this.selected=true;},click(){this.clicked=true;},remove(){this.removed=true;}});
 async function page({online=true}={}){
-  const ids=['stamp','status','checklist','clear','backupexport','backupfile','backuppreview','backupsummary','backupitems','backupapply','backupcancel'];
+  const ids=['stamp','status','checklist','clear','backupexport','backupfile','backuppreview','backupsummary','backupitems','backupapply','backupcancel','copyopen','copyall','copystatus','copyfallback','copynote'];
   const elements=Object.fromEntries(ids.map(id=>[id,makeNode()]));
   elements.backuppreview.hidden=true;
   const stored=new Map([['hardening-done',JSON.stringify(['first','obsolete'])]]);
-  const state={blocked:false,blob:null};
-  const env=vm.createContext({HardeningBackup:backup,Blob,URL:{createObjectURL(blob){state.blob=blob;return 'blob:test';},revokeObjectURL(){}},
+  const state={blocked:false,blob:null,copied:null,denyClipboard:false};
+  const briefCopy={};
+  new Function('window',readFileSync(new URL('../public/brief-copy.js',import.meta.url),'utf8'))(briefCopy);
+  const env=vm.createContext({HardeningBackup:backup,BriefCopy:briefCopy.BriefCopy,Blob,
+    location:{origin:'https://mb.taveslabs.com',pathname:'/hardening'},
+    navigator:{clipboard:{writeText:async text=>{if(state.denyClipboard)throw Error('denied');state.copied=text;}}},URL:{createObjectURL(blob){state.blob=blob;return 'blob:test';},revokeObjectURL(){}},
     setTimeout:fn=>fn(),confirm:()=>true,
     document:{getElementById:id=>elements[id],createElement:()=>makeNode(),body:makeNode()},
     localStorage:{getItem:key=>stored.get(key),setItem(key,value){if(state.blocked)throw Error('full');stored.set(key,value);}},
@@ -42,6 +46,17 @@ async function page({online=true}={}){
 }
 const {elements:e,stored,state}=await page();
 assert.equal(e.stamp.textContent,'1 of 3 done');
+// Copy as a task list: what's left leaves the ticked item out; all keeps it as [x]; a denied clipboard shows the list.
+assert.equal(e.copyopen.disabled,false);
+await e.copyopen.onclick();
+assert.match(state.copied,/^# Hardening checklist: 1 of 3 done\nFrom https:\/\/mb\.taveslabs\.com\/hardening, copied \d{4}-\d{2}-\d{2}\n/);
+assert.equal((state.copied.match(/^- \[ \] /gm)||[]).length,2);
+assert.ok(!/^- \[x\] /m.test(state.copied));
+assert.equal(e.copystatus.textContent,'Copied 2 open items.');
+await e.copyall.onclick();
+assert.equal((state.copied.match(/^- \[x\] /gm)||[]).length,1);
+state.denyClipboard=true;await e.copyall.onclick();
+assert.equal(e.copyfallback.hidden,false);assert.equal(e.copynote.value,state.copied);state.denyClipboard=false;
 assert.equal(e.backupexport.disabled,false);
 e.backupexport.onclick();
 assert.deepEqual(JSON.parse(await state.blob.text()).done,['first'],'only active ticks enter the downloaded file');

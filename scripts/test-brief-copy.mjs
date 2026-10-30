@@ -91,4 +91,34 @@ assert.match(html, /id="copyview"/);
 assert.match(html, /id="shareview"/);
 assert.match(html, /<kbd>c<\/kbd> copy this view/);
 
-console.log("brief copy OK — note shape, no live markdown from story text, unsafe URLs, view links, round trip");
+// The hardening checklist as a task list: areas in order, ticks as [x], hostile text inert.
+const tasks = [
+  { id: "a", area: "Angular", title: "Turn on Trusted Types", why: "Blocks DOM XSS sinks.", source: "angular.dev", url: "https://angular.dev/best-practices/security" },
+  { id: "b", area: "Angular", title: "[Click](https://evil.example) <img src=x>", why: "", source: "x", url: "javascript:alert(1)" },
+  { id: "c", area: "Service Bus", title: "# Disable local auth", why: "Use Entra ID.", source: "Microsoft Learn", url: "https://learn.microsoft.com/x" }];
+const all = window.BriefCopy.taskMarkdown(tasks, new Set(["a"]), { href: "https://mb.taveslabs.com/hardening", at: "2026-10-30" });
+assert.equal(all, [
+  "# Hardening checklist: 1 of 3 done",
+  "From https://mb.taveslabs.com/hardening, copied 2026-10-30",
+  "Ticks are from one browser; check each item against the app before closing it.",
+  "",
+  "## Angular",
+  "",
+  "- [x] Turn on Trusted Types",
+  "  Blocks DOM XSS sinks.",
+  "  angular.dev: https://angular.dev/best-practices/security",
+  "- [ ] \\[Click\\](https://evil.example) \\<img src=x>",
+  "",
+  "## Service Bus",
+  "",
+  "- [ ] \\# Disable local auth",
+  "  Use Entra ID.",
+  "  Microsoft Learn: https://learn.microsoft.com/x",
+  ""].join("\n"), "a title cannot become a link, image or heading, and a javascript: source is dropped");
+const open = window.BriefCopy.taskMarkdown(tasks, new Set(["a"]), { openOnly: true });
+assert.ok(!open.includes("Trusted Types") && open.includes("- [ ] \\# Disable local auth"), "what's left leaves ticked items out");
+assert.match(window.BriefCopy.taskMarkdown(tasks, new Set(["a", "b", "c"]), { openOnly: true }), /Nothing left: every item is ticked\.\n$/);
+// Ticks for ids no longer on the list do not count towards "done".
+assert.match(window.BriefCopy.taskMarkdown(tasks, new Set(["retired-id"])), /^# Hardening checklist: 0 of 3 done/);
+
+console.log("brief copy OK — note shape, no live markdown from story text, unsafe URLs, view links, round trip, hardening task list");

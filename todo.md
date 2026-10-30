@@ -573,6 +573,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   invite ticking for the number), Node/npm items (nothing on this stack's radar needed one yet), and
   items the sources only imply. Possible next step if it earns use: link a news story to the item it
   is about.
+- Hardening checklist copies as a markdown task list (2026-10-30): "Copy what's left" for a backlog, "Copy all"
+  with ticked items as `[x]`, grouped by area with the why and official source under each. The note says ticks
+  are one browser's. Not done: creating the issue directly (needs a GitHub token, so a backend).
 - Hardening ticks now have Export and preview-before-import JSON backups. Import merges
   current IDs, preserves existing ticks and reports unknown/retired IDs; a blocked write
   leaves the old state intact. No replacement mode or cross-device sync: clearing ticks

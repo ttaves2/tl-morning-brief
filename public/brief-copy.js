@@ -162,6 +162,31 @@ window.BriefCopy = (() => {
     return lines.join("\n").trimEnd() + "\n";
   }
 
+  // The hardening checklist as a markdown task list, for a GitHub issue or a work item: one
+  // section per area, "- [x]" for what is ticked here, the why and the official source under each.
+  // `openOnly` leaves the ticked ones out, which is what a backlog wants.
+  function taskMarkdown(items, done, { openOnly = false, href = "", at = "" } = {}) {
+    const rows = (Array.isArray(items) ? items : []).filter(item => item && typeof item.title === "string");
+    const ticked = rows.filter(item => done.has(item.id)).length;
+    const lines = [`# Hardening checklist: ${ticked} of ${rows.length} done`];
+    const from = [httpsUrl(href) && `From ${httpsUrl(href)}`, at && `copied ${inline(at)}`].filter(Boolean).join(", ");
+    if (from) lines.push(from);
+    lines.push("Ticks are from one browser; check each item against the app before closing it.");
+    let area = null;
+    for (const item of rows) {
+      const isDone = done.has(item.id);
+      if (openOnly && isDone) continue;
+      if (item.area !== area) { area = item.area; lines.push("", `## ${inline(area) || "Other"}`, ""); }
+      lines.push(`- [${isDone ? "x" : " "}] ${inline(item.title)}`);
+      const why = inline(item.why);
+      if (why) lines.push(`  ${why}`);
+      const url = httpsUrl(item.url);
+      if (url) lines.push(`  ${inline(item.source) || "Source"}: ${url}`);
+    }
+    if (openOnly && ticked === rows.length) lines.push("", "Nothing left: every item is ticked.");
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
   // The link is the only memory of a filtered view. It is not written to localStorage:
   // a later visit to the plain page must not silently hide stories.
   function readView(search, options = {}) {
@@ -195,5 +220,5 @@ window.BriefCopy = (() => {
     return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `morning-brief-${day}.md` : "morning-brief.md";
   }
 
-  return { markdown, patchMarkdown, weekMarkdown, readView, writeView, scopeText, filename, httpsUrl };
+  return { markdown, patchMarkdown, weekMarkdown, taskMarkdown, readView, writeView, scopeText, filename, httpsUrl };
 })();

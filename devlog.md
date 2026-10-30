@@ -4797,3 +4797,51 @@ Run 2 of three.
 - the footer wraps cleanly, with no horizontal overflow and no console errors.
 
 **Deploy:** deployment 660c861b. `npm run verify`: Live site OK, "6 Atom feeds checked" (bytes and type). Live in the browser, `feed-security.xml` is served as `application/atom+xml` and parses with 7 entries, the news page carries six alternate links, and there are no console errors.
+
+## 2026-10-30T07:42:14Z — night run: Hardening checklist copies as a task list
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of three.
+
+**Why this.** The hardening checklist was last changed on 28 October (backups). It tells a developer what to fix, but the ticks live in one browser, and the work happens in a backlog. Getting 18 settings, each with its reason and official source, into a GitHub issue or Azure DevOps work item meant retyping them.
+
+- Search (run 1) and feeds (run 2) touched other parts of the site.
+- This is the one part of the site whose purpose is "go and do this".
+
+**What shipped:** two buttons on `/hardening.html`.
+
+- **Copy what's left:** the unticked items as a markdown task list.
+- **Copy all:** every item, with ticked ones as `- [x]`.
+- Each list:
+  - is grouped by area in the checklist's order;
+  - carries the item's why and its official source link under each task;
+  - is headed "N of 19 done", with where it was copied from and when.
+- The note says the ticks are one browser's, to be checked against the app before closing anything.
+- If clipboard access is denied, a selected textarea shows the list instead, as on the patch list.
+
+**Escaping.** The list is built by `taskMarkdown` in `brief-copy.js`, next to the other notes, so it uses the same escaping:
+
+- a title shaped like a link or an image stays text;
+- a leading `#` cannot become a heading;
+- a non-https source link is dropped;
+- ticks for ids no longer on the list do not count as done.
+
+Because shared `brief-copy.js` changed, every page moved to token `20261030e`.
+
+**Tests:**
+
+- **`test-brief-copy.mjs`:** the exact note for a three-item list, with a hostile title and a `javascript:` URL; what's left; everything ticked; a retired id.
+- **`test-hardening-backup.mjs`:** its page harness now loads `brief-copy.js` and a clipboard. It clicks both buttons on the real page script and asserts the copied text and status. It also checks the denied-clipboard fallback shows the same text. The harness needed `select()` on its fake element.
+
+**Verified in the browser at 375px** (local preview):
+
+- ticking one item and copying what's left gives "1 of 19 done" and 18 open tasks;
+- copying all gives one `[x]` and 7 area sections;
+- the statuses read as intended;
+- no horizontal overflow and no console errors;
+- the test tick was removed afterwards.
+
+Locally the "From" line is left out, because the preview is http and the note only names https pages. Live it names the page.
+
+**Deploy:** deployment 88f345b3. `npm run verify`: Live site OK (every page on token `20261030e`). Live in the browser, Copy what's left produces "0 of 19 done" with "From https://mb.taveslabs.com/hardening" under the production CSP, with no console errors.

@@ -10,9 +10,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261030d">
-<script src="theme.js?v=20261030d"></script>
-<script src="hardening-backup.js?v=20261030d"></script>
+<link rel="stylesheet" href="style.css?v=20261030e">
+<script src="theme.js?v=20261030e"></script>
+<script src="hardening-backup.js?v=20261030e"></script>
+<script src="brief-copy.js?v=20261030e"></script>
 <style>
 .harden{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .harden li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -41,6 +42,15 @@
     <p class="tool-note">Settings that are easy to leave at the default and costly to get wrong, for this site's stack.
     Each one links to the official page it comes from. Tick what your app already does: ticks stay in this browser
     only, and there is one list, not one per project.</p>
+    <div class="bar">
+      <button class="pill" id="copyopen" type="button" disabled>Copy what's left</button>
+      <button class="pill" id="copyall" type="button" disabled>Copy all</button>
+      <span class="sub" id="copystatus" role="status">A markdown task list, for a GitHub issue or an Azure DevOps work item.</span>
+    </div>
+    <div class="editor" id="copyfallback" hidden>
+      <label for="copynote">Task list — select and copy</label>
+      <textarea id="copynote" readonly rows="10" spellcheck="false"></textarea>
+    </div>
     <div class="bar">
       <button class="pill" id="backupexport" type="button" disabled>Export ticks</button>
       <label for="backupfile">Preview a backup</label>
@@ -179,6 +189,24 @@ applyButton.onclick = () => {
   exportButton.focus();
 };
 
+// Copy as a task list. The ticks are this browser's, so the note says so; it is a starting point
+// for a backlog, not a record of what the app does.
+async function copyTasks(openOnly) {
+  const note = BriefCopy.taskMarkdown(items, done, { openOnly, href: location.origin + location.pathname, at: new Date().toISOString().slice(0, 10) });
+  const copyStatus = document.getElementById("copystatus"), fallback = document.getElementById("copyfallback"), box = document.getElementById("copynote");
+  const left = items.filter(i => !done.has(i.id)).length;
+  try {
+    await navigator.clipboard.writeText(note);
+    copyStatus.textContent = openOnly ? `Copied ${left} open item${left === 1 ? "" : "s"}.` : `Copied all ${items.length} items, ticked ones marked done.`;
+    fallback.hidden = true;
+  } catch {
+    copyStatus.textContent = "Automatic copy is unavailable. Copy the selected list below.";
+    fallback.hidden = false; box.value = note; box.focus(); box.select();
+  }
+}
+document.getElementById("copyopen").onclick = () => copyTasks(true);
+document.getElementById("copyall").onclick = () => copyTasks(false);
+
 done = loadDone();
 fetch("hardening.json?" + Date.now()).then(r => {
   if (!r.ok) throw Error("Could not load the checklist.");
@@ -188,6 +216,7 @@ fetch("hardening.json?" + Date.now()).then(r => {
   items = d.items;
   render();
   exportButton.disabled = false; backupFile.disabled = false;
+  document.getElementById("copyopen").disabled = false; document.getElementById("copyall").disabled = false;
 }).catch(() => { stamp.textContent = "Could not load the checklist."; });
 </script>
 </body>
