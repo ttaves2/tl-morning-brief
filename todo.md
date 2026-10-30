@@ -24,11 +24,13 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   .NET day in that run.
 - **Angular is thin.** The week of 2026-10-19 had no Angular release or angular.dev post that
   search could find, nor did the week of 2026-10-26 (GitHub shows only 22.2.3 and 20.3.34 on
-  14 October); the three Angular stories are carried over. v22.3 is due around November. Do not pad it. Check
+  14 October). 22.2.4 and 22.3.0-next.3 shipped on 29 October. v22.3 is due around November. Do not pad it. Check
   github.com/angular/angular/releases directly rather than aggregators, which lag.
 - **CVE-2026-111497 is one Brotli flaw in two runtimes.** Node.js fixed it on 21 October and
   .NET on 25 October; search engines do not index the CVE id yet, so it was confirmed from
   Microsoft's own post and Node.js release coverage. Keep the two stories cross-referenced.
+- **LiteLLM 1.107.0 (21 October) is already archived** via a roundup; do not re-add it as news. Its own incident post
+  (docs.litellm.ai) says on 23 October that parts were inaccurate, so cite the canonical record it points to if it ever matters again.
 - Search snippets for this period often carry wrong "age" metadata. Read the date on the page
   itself (WebFetch or the article) before trusting a result's recency.
 

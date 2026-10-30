@@ -5,52 +5,25 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-10-28T13:26:32Z</updated>
+  <updated>2026-10-30T12:54:13Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog</id>
-    <title>CISA adds exploited Arista VeloCloud Orchestrator flaw to KEV</title>
-    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog"/>
-    <updated>2026-10-23T00:00:00Z</updated>
+    <id>https://www.cisa.gov/news-events/alerts/2026/10/29/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
+    <title>CISA: critical GitLab CI flaw CVE-2026-97229 is exploited, with a 1 November federal deadline</title>
+    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/29/cisa-adds-two-known-exploited-vulnerabilities-catalog"/>
+    <updated>2026-10-29T00:00:00Z</updated>
     <author><name>CISA</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">CISA confirms exploitation of the SQL injection flaw CVE-2026-114625 in VeloCloud Orchestrator. Prioritize affected deployments and follow the vendor remediation linked from the catalog.</summary>
+    <summary type="text">A crafted regular expression in CI configuration gives unauthenticated code execution (CVSS 10.0); fixed in 19.2.8, 19.3.5 and 19.4.2. It is a different flaw from CVE-2026-110264, but servers already on that fix&apos;s 19.3.6 or 19.4.3 and later are past these versions.</summary>
   </entry>
   <entry>
-    <id>https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042</id>
-    <title>Cisco Secure Email Gateway file-write flaw is exploited in the wild</title>
-    <link rel="alternate" type="text/html" href="https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042"/>
-    <updated>2026-10-14T00:00:00Z</updated>
-    <author><name>Canadian Centre for Cyber Security</name></author>
+    <id>https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-tunnel-dos-s6mgkb75</id>
+    <title>Cisco ASA and FTD remote-access VPN flaw is exploited to reload firewalls</title>
+    <link rel="alternate" type="text/html" href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-tunnel-dos-s6mgkb75"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>Cisco</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">The Canadian Cyber Centre confirms active exploitation of CVE-2026-76519 and links Cisco&apos;s remediation advisory. Review the affected Secure Email Gateway and Email and Web Manager releases and apply the vendor updates.</summary>
-  </entry>
-  <entry>
-    <id>https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/</id>
-    <title>Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases</title>
-    <link rel="alternate" type="text/html" href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/"/>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <author><name>GitLab</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.</summary>
-  </entry>
-  <entry>
-    <id>https://www.oracle.com/security-alerts/alert-cve-2026-91403.html</id>
-    <title>Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw</title>
-    <link rel="alternate" type="text/html" href="https://www.oracle.com/security-alerts/alert-cve-2026-91403.html"/>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <author><name>Oracle</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle&apos;s security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.</summary>
-  </entry>
-  <entry>
-    <id>https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
-    <title>PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV</title>
-    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog"/>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <author><name>CISA</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.</summary>
+    <summary type="text">CVE-2026-76418 (CVSS 8.6) lets an unauthenticated attacker reload a firewall running the Remote Access SSL VPN; Cisco saw it exploited and CISA added it to KEV on 29 October. Upgrade to a fixed release; Cisco&apos;s tunnel-group mitigations are temporary.</summary>
   </entry>
   <entry>
     <id>https://www.cisa.gov/news-events/alerts/2026/10/27/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
@@ -69,5 +42,32 @@
     <author><name>Mozilla</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Mozilla&apos;s high-severity update includes a DOM navigation sandbox escape (CVE-2026-117861) and same-origin policy bypass (CVE-2026-117860). Update desktop Firefox to 159; Mozilla publishes separate advisories for ESR installations.</summary>
+  </entry>
+  <entry>
+    <id>https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
+    <title>PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV</title>
+    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog"/>
+    <updated>2026-10-26T00:00:00Z</updated>
+    <author><name>CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.</summary>
+  </entry>
+  <entry>
+    <id>https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/</id>
+    <title>Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases</title>
+    <link rel="alternate" type="text/html" href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/"/>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <author><name>GitLab</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.</summary>
+  </entry>
+  <entry>
+    <id>https://www.oracle.com/security-alerts/alert-cve-2026-91403.html</id>
+    <title>Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw</title>
+    <link rel="alternate" type="text/html" href="https://www.oracle.com/security-alerts/alert-cve-2026-91403.html"/>
+    <updated>2026-10-21T00:00:00Z</updated>
+    <author><name>Oracle</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle&apos;s security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.</summary>
   </entry>
 </feed>

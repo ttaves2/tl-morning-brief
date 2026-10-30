@@ -5,34 +5,25 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-10-28T13:26:32Z</updated>
+  <updated>2026-10-30T12:54:13Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>
-    <title>MCP TypeScript SDK 2.3.0 fixes cross-client response leaks</title>
-    <link rel="alternate" type="text/html" href="https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp"/>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <author><name>OSV (GitHub Advisory Database)</name></author>
+    <id>https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/</id>
+    <title>Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps.</summary>
+    <summary type="text">You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.</summary>
   </entry>
   <entry>
-    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/</id>
-    <title>Copilot Studio agents get their own accounts, memory and triggers</title>
-    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/"/>
-    <updated>2026-10-15T00:00:00Z</updated>
-    <author><name>Microsoft Copilot Blog</name></author>
+    <id>https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/</id>
+    <title>GitHub Copilot in VS Code: sessions outlive the window, and admins get plugin and computer-use policies</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped.</summary>
-  </entry>
-  <entry>
-    <id>https://arxiv.org/abs/2610.32313</id>
-    <title>Study of 7,581 Copilot agent pull requests: 58% had no human intervention</title>
-    <link rel="alternate" type="text/html" href="https://arxiv.org/abs/2610.32313"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>arXiv preprint (Sohail et al.)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
+    <summary type="text">A new Agent Host keeps sessions running after VS Code closes, including on remote machines. Computer use is experimental, needs approval per application and can be disabled by policy; admins can require, block or restrict plugins and marketplaces, while repository settings are only defaults.</summary>
   </entry>
   <entry>
     <id>https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless</id>
@@ -44,13 +35,22 @@
     <summary type="text">It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/</id>
-    <title>Foundry: Routines and Tool Search reach GA</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/"/>
-    <updated>2026-10-15T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
+    <id>https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c</id>
+    <title>MCP reference servers patch an environment-variable leak and path and SSRF guard bypasses</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c"/>
+    <updated>2026-10-25T00:00:00Z</updated>
+    <author><name>GitHub Security Advisories (modelcontextprotocol/servers)</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.</summary>
+    <summary type="text">Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.</summary>
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2610.32313</id>
+    <title>Study of 7,581 Copilot agent pull requests: 58% had no human intervention</title>
+    <link rel="alternate" type="text/html" href="https://arxiv.org/abs/2610.32313"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>arXiv preprint (Sohail et al.)</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
   </entry>
   <entry>
     <id>https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/</id>
@@ -60,5 +60,14 @@
     <author><name>Microsoft Power Platform Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft&apos;s public preview brings Dataverse semantic models and reusable business skills into Work IQ, including its MCP server in Copilot Studio. Evaluate it for grounding agents in business records and processes while keeping actions within user permissions.</summary>
+  </entry>
+  <entry>
+    <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>
+    <title>MCP TypeScript SDK 2.3.0 fixes cross-client response leaks</title>
+    <link rel="alternate" type="text/html" href="https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp"/>
+    <updated>2026-10-20T00:00:00Z</updated>
+    <author><name>OSV (GitHub Advisory Database)</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps.</summary>
   </entry>
 </feed>

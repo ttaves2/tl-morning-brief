@@ -5,8 +5,17 @@
   <subtitle>Azure news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=azure"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-azure.xml"/>
-  <updated>2026-10-28T13:26:32Z</updated>
+  <updated>2026-10-30T12:54:13Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/Azure/API-Management/releases/tag/release-service-2026-10</id>
+    <title>API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive</title>
+    <link rel="alternate" type="text/html" href="https://github.com/Azure/API-Management/releases/tag/release-service-2026-10"/>
+    <updated>2026-10-29T00:00:00Z</updated>
+    <author><name>Azure API Management (GitHub release notes)</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">From management API version 2026-05-01, backend GET no longer returns credentials, so scripts must call listSecrets, and get-authorization-context is rejected in workspace policies. Also new: WebSocket routing and load balancing, SHA-256/512 backend certificate pinning, and correlation ID, reply-to and scheduled enqueue time in send-service-bus-message.</summary>
+  </entry>
   <entry>
     <id>https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288</id>
     <title>Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets</title>
@@ -17,15 +26,6 @@
     <summary type="text">If a Front Door WAF policy is on an older managed rule set, Microsoft&apos;s custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix.</summary>
   </entry>
   <entry>
-    <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>
-    <title>Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026</title>
-    <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853"/>
-    <updated>2023-10-11T00:00:00Z</updated>
-    <author><name>Microsoft Tech Community</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
-  </entry>
-  <entry>
     <id>https://mc.merill.net/message/AZ577156</id>
     <title>Front Door Premium WAF can match custom rules on Azure service tags (GA)</title>
     <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ577156"/>
@@ -33,5 +33,14 @@
     <author><name>Azure Updates (message archive)</name></author>
     <category term="azure" label="Azure"/>
     <summary type="text">Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.</summary>
+  </entry>
+  <entry>
+    <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>
+    <title>Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026</title>
+    <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853"/>
+    <updated>2023-10-11T00:00:00Z</updated>
+    <author><name>Microsoft Tech Community</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
   </entry>
 </feed>

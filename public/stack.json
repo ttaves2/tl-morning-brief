@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-28T13:26:32Z",
+  "updated": "2026-10-30T12:54:13Z",
   "items": [
     {
       "id": "net10",
@@ -54,6 +54,15 @@
       "group": ".NET",
       "match": [
         "blazor"
+      ]
+    },
+    {
+      "id": "maui",
+      "label": ".NET MAUI",
+      "group": ".NET",
+      "match": [
+        ".net maui",
+        "maui"
       ]
     },
     {
@@ -231,14 +240,16 @@
     },
     {
       "id": "vpnfw",
-      "label": "Fortinet/Palo Alto/Citrix VPN",
+      "label": "Fortinet/Palo Alto/Citrix/Cisco VPN",
       "group": "Infra",
       "match": [
         "fortinet",
         "palo alto",
         "citrix",
         "check point",
-        "fortisiem"
+        "fortisiem",
+        "cisco asa",
+        "secure firewall asa"
       ]
     },
     {

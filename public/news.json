@@ -1,151 +1,27 @@
 {
-  "updated": "2026-10-28T13:26:32Z",
+  "updated": "2026-10-30T12:54:13Z",
   "stories": [
     {
       "category": "security",
-      "title": "CISA adds exploited Arista VeloCloud Orchestrator flaw to KEV",
-      "url": "https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "title": "CISA: critical GitLab CI flaw CVE-2026-97229 is exploited, with a 1 November federal deadline",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/29/cisa-adds-two-known-exploited-vulnerabilities-catalog",
       "source": "CISA",
-      "published": "2026-10-23",
-      "summary": "CISA confirms exploitation of the SQL injection flaw CVE-2026-114625 in VeloCloud Orchestrator. Prioritize affected deployments and follow the vendor remediation linked from the catalog.",
+      "summary": "A crafted regular expression in CI configuration gives unauthenticated code execution (CVSS 10.0); fixed in 19.2.8, 19.3.5 and 19.4.2. It is a different flaw from CVE-2026-110264, but servers already on that fix's 19.3.6 or 19.4.3 and later are past these versions.",
+      "published": "2026-10-29",
       "exploited": [
-        "CVE-2026-114625"
+        "CVE-2026-97229"
       ]
     },
     {
       "category": "security",
-      "title": "Cisco Secure Email Gateway file-write flaw is exploited in the wild",
-      "url": "https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042",
-      "source": "Canadian Centre for Cyber Security",
-      "published": "2026-10-14",
-      "summary": "The Canadian Cyber Centre confirms active exploitation of CVE-2026-76519 and links Cisco's remediation advisory. Review the affected Secure Email Gateway and Email and Web Manager releases and apply the vendor updates.",
+      "title": "Cisco ASA and FTD remote-access VPN flaw is exploited to reload firewalls",
+      "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-tunnel-dos-s6mgkb75",
+      "source": "Cisco",
+      "summary": "CVE-2026-76418 (CVSS 8.6) lets an unauthenticated attacker reload a firewall running the Remote Access SSL VPN; Cisco saw it exploited and CISA added it to KEV on 29 October. Upgrade to a fixed release; Cisco's tunnel-group mitigations are temporary.",
+      "published": "2026-10-28",
       "exploited": [
-        "CVE-2026-76519"
+        "CVE-2026-76418"
       ]
-    },
-    {
-      "category": "security",
-      "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
-      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/",
-      "source": "GitLab",
-      "summary": "CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.",
-      "published": "2026-10-21"
-    },
-    {
-      "category": "security",
-      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
-      "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
-      "source": "Oracle",
-      "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
-      "published": "2026-10-21"
-    },
-    {
-      "category": "angular",
-      "title": "NgRx 22 adds resource extensions and dynamic deep signals",
-      "url": "https://www.infoq.com/news/2026/10/ngrx-22-angular/",
-      "source": "InfoQ",
-      "published": "2026-10-23",
-      "summary": "Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations."
-    },
-    {
-      "category": "angular",
-      "title": "Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch",
-      "url": "https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19",
-      "source": "HeroDevs (sells extended support)",
-      "published": "2026-10-23",
-      "summary": "Fixes landed in 20.3.x, 21.2.x and 22.1.x; the highest-rated issue is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). Angular 19 and older need an upgrade for community fixes; this assessment comes from the vendor selling extended support."
-    },
-    {
-      "category": "angular",
-      "title": "Angular 22.2.3 hardens parameter encoding and JIT compilation",
-      "url": "https://github.com/angular/angular/releases/tag/v22.2.3",
-      "source": "Angular GitHub",
-      "summary": "The 14 October patch hardens parameter encoding and JIT compilation against prototype pollution, and fixes event replay when two apps share an APP_ID. It remains the latest stable release listed by the Angular repository.",
-      "published": "2026-10-14"
-    },
-    {
-      "category": "azure",
-      "title": "Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets",
-      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288",
-      "source": "Microsoft Tech Community",
-      "published": "2026-10-23",
-      "summary": "If a Front Door WAF policy is on an older managed rule set, Microsoft's custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix."
-    },
-    {
-      "category": "azure",
-      "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
-      "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
-      "source": "Microsoft Tech Community",
-      "summary": "The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.",
-      "published": "2023-10-11"
-    },
-    {
-      "category": "ai",
-      "title": "MCP TypeScript SDK 2.3.0 fixes cross-client response leaks",
-      "url": "https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp",
-      "source": "OSV (GitHub Advisory Database)",
-      "published": "2026-10-20",
-      "summary": "CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps."
-    },
-    {
-      "category": "dotnet",
-      "title": ".NET ships out-of-band security updates for a Brotli memory flaw",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/",
-      "source": ".NET Blog",
-      "published": "2026-10-25",
-      "summary": "8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too."
-    },
-    {
-      "category": "ai",
-      "title": "Copilot Studio agents get their own accounts, memory and triggers",
-      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/",
-      "source": "Microsoft Copilot Blog",
-      "published": "2026-10-15",
-      "summary": "Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped."
-    },
-    {
-      "category": "ai",
-      "title": "Study of 7,581 Copilot agent pull requests: 58% had no human intervention",
-      "url": "https://arxiv.org/abs/2610.32313",
-      "source": "arXiv preprint (Sohail et al.)",
-      "published": "2026-10-23",
-      "summary": "When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged."
-    },
-    {
-      "category": "security",
-      "title": "PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV",
-      "url": "https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog",
-      "source": "CISA",
-      "summary": "The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.",
-      "published": "2026-10-26",
-      "exploited": [
-        "CVE-2026-109618",
-        "CVE-2026-109619"
-      ]
-    },
-    {
-      "category": "azure",
-      "title": "Front Door Premium WAF can match custom rules on Azure service tags (GA)",
-      "url": "https://mc.merill.net/message/AZ577156",
-      "source": "Azure Updates (message archive)",
-      "summary": "Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.",
-      "published": "2026-10-20"
-    },
-    {
-      "category": "ai",
-      "title": "MCP C# SDK 2.0 makes HTTP servers stateless by default",
-      "url": "https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless",
-      "source": "InfoQ",
-      "summary": "It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.",
-      "published": "2026-10-26"
-    },
-    {
-      "category": "ai",
-      "title": "Foundry: Routines and Tool Search reach GA",
-      "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/",
-      "source": "Microsoft Foundry Blog",
-      "summary": "Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.",
-      "published": "2026-10-15"
     },
     {
       "category": "security",
@@ -167,12 +43,64 @@
       "summary": "Mozilla's high-severity update includes a DOM navigation sandbox escape (CVE-2026-117861) and same-origin policy bypass (CVE-2026-117860). Update desktop Firefox to 159; Mozilla publishes separate advisories for ESR installations."
     },
     {
+      "category": "security",
+      "title": "PHP2Shell is now exploited: CISA adds CVE-2026-109618 and CVE-2026-109619 to KEV",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA",
+      "summary": "The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.",
+      "published": "2026-10-26",
+      "exploited": [
+        "CVE-2026-109618",
+        "CVE-2026-109619"
+      ]
+    },
+    {
+      "category": "security",
+      "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
+      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/",
+      "source": "GitLab",
+      "summary": "CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.",
+      "published": "2026-10-21"
+    },
+    {
+      "category": "security",
+      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
+      "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
+      "source": "Oracle",
+      "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
+      "published": "2026-10-21"
+    },
+    {
+      "category": "dotnet",
+      "title": "Syncfusion open-sources a Blazor toolkit under MIT and contributes ASP.NET Core fixes",
+      "url": "https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/",
+      "source": ".NET Blog",
+      "summary": "Syncfusion.Blazor.Toolkit covers charts, inputs, date pickers, dialogs and tooltips, free for commercial use with no licence key; it is a subset of the paid suite. Fixes for Not Found prerendering, inherited-model validation and QuickGrid diagnostics are merged; the setup scaffolder is still under review.",
+      "published": "2026-10-29"
+    },
+    {
       "category": "dotnet",
       "title": "Blazor gains more than 50 MIT-licensed Infragistics controls",
       "url": "https://devblogs.microsoft.com/dotnet/blazor-welcomes-infragistics/",
       "source": ".NET Blog",
       "published": "2026-10-27",
       "summary": "The free Ignite UI subset includes inputs, navigation and layout controls, with Grid Lite available separately. Blazor Web Apps need an interactive render mode; new .NET 11 analyzers are merged, while the setup scaffolder is still under review."
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET ships out-of-band security updates for a Brotli memory flaw",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/",
+      "source": ".NET Blog",
+      "published": "2026-10-25",
+      "summary": "8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too."
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET MAUI iOS apps built with Xcode 27 must adopt the UIScene lifecycle",
+      "url": "https://devblogs.microsoft.com/dotnet/migrate-dotnet-maui-apps-uikit-scene-lifecycle/",
+      "source": ".NET Blog",
+      "summary": "An app built with Xcode 27 that only uses the old application lifecycle shows its splash screen and disappears. Add a SceneDelegate deriving from MauiUISceneDelegate and a scene manifest in Info.plist, move to .NET MAUI 10.0.110 or later, and retest deep links and notification taps.",
+      "published": "2026-10-19"
     },
     {
       "category": "dotnet",
@@ -183,12 +111,116 @@
       "summary": "The new tool tracks SDK and runtime channels, installs updates without administrator rights and respects global.json pins. Windows system-level installation management is not supported yet, and updating a developer machine still requires republishing self-contained apps."
     },
     {
+      "category": "angular",
+      "title": "Angular 22.2.4 fixes Signal Forms, i18n hydration and Navigation API routing",
+      "url": "https://github.com/angular/angular/releases/tag/v22.2.4",
+      "source": "Angular GitHub",
+      "summary": "The 29 October patch rejects unsupported updateOn values in SignalFormControl, fixes i18n hydration and ICU handling, keeps prototype-named keys in transfer state, and fixes several router bugs with the Navigation API. A routine update for 22.x; 22.3 is at next.3.",
+      "published": "2026-10-29"
+    },
+    {
+      "category": "angular",
+      "title": "NgRx 22 adds resource extensions and dynamic deep signals",
+      "url": "https://www.infoq.com/news/2026/10/ngrx-22-angular/",
+      "source": "InfoQ",
+      "published": "2026-10-23",
+      "summary": "Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations."
+    },
+    {
+      "category": "angular",
+      "title": "Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch",
+      "url": "https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19",
+      "source": "HeroDevs (sells extended support)",
+      "published": "2026-10-23",
+      "summary": "Fixes landed in 20.3.x, 21.2.x and 22.1.x; the highest-rated issue is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). Angular 19 and older need an upgrade for community fixes; this assessment comes from the vendor selling extended support."
+    },
+    {
+      "category": "azure",
+      "title": "API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive",
+      "url": "https://github.com/Azure/API-Management/releases/tag/release-service-2026-10",
+      "source": "Azure API Management (GitHub release notes)",
+      "summary": "From management API version 2026-05-01, backend GET no longer returns credentials, so scripts must call listSecrets, and get-authorization-context is rejected in workspace policies. Also new: WebSocket routing and load balancing, SHA-256/512 backend certificate pinning, and correlation ID, reply-to and scheduled enqueue time in send-service-bus-message.",
+      "published": "2026-10-29"
+    },
+    {
+      "category": "azure",
+      "title": "Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288",
+      "source": "Microsoft Tech Community",
+      "published": "2026-10-23",
+      "summary": "If a Front Door WAF policy is on an older managed rule set, Microsoft's custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix."
+    },
+    {
+      "category": "azure",
+      "title": "Front Door Premium WAF can match custom rules on Azure service tags (GA)",
+      "url": "https://mc.merill.net/message/AZ577156",
+      "source": "Azure Updates (message archive)",
+      "summary": "Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.",
+      "published": "2026-10-20"
+    },
+    {
+      "category": "azure",
+      "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
+      "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
+      "source": "Microsoft Tech Community",
+      "summary": "The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.",
+      "published": "2023-10-11"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox",
+      "url": "https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.",
+      "published": "2026-10-28"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Copilot in VS Code: sessions outlive the window, and admins get plugin and computer-use policies",
+      "url": "https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/",
+      "source": "GitHub Changelog",
+      "summary": "A new Agent Host keeps sessions running after VS Code closes, including on remote machines. Computer use is experimental, needs approval per application and can be disabled by policy; admins can require, block or restrict plugins and marketplaces, while repository settings are only defaults.",
+      "published": "2026-10-28"
+    },
+    {
+      "category": "ai",
+      "title": "MCP C# SDK 2.0 makes HTTP servers stateless by default",
+      "url": "https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless",
+      "source": "InfoQ",
+      "summary": "It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.",
+      "published": "2026-10-26"
+    },
+    {
+      "category": "ai",
+      "title": "MCP reference servers patch an environment-variable leak and path and SSRF guard bypasses",
+      "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c",
+      "source": "GitHub Security Advisories (modelcontextprotocol/servers)",
+      "summary": "Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.",
+      "published": "2026-10-25"
+    },
+    {
+      "category": "ai",
+      "title": "Study of 7,581 Copilot agent pull requests: 58% had no human intervention",
+      "url": "https://arxiv.org/abs/2610.32313",
+      "source": "arXiv preprint (Sohail et al.)",
+      "published": "2026-10-23",
+      "summary": "When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged."
+    },
+    {
       "category": "ai",
       "title": "Copilot Studio Work IQ preview adds business context through MCP",
       "url": "https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/",
       "source": "Microsoft Power Platform Blog",
       "published": "2026-10-23",
       "summary": "Microsoft's public preview brings Dataverse semantic models and reusable business skills into Work IQ, including its MCP server in Copilot Studio. Evaluate it for grounding agents in business records and processes while keeping actions within user permissions."
+    },
+    {
+      "category": "ai",
+      "title": "MCP TypeScript SDK 2.3.0 fixes cross-client response leaks",
+      "url": "https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp",
+      "source": "OSV (GitHub Advisory Database)",
+      "published": "2026-10-20",
+      "summary": "CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps."
     }
   ]
 }

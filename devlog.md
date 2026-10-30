@@ -4974,3 +4974,50 @@ Files: `public/hardening.json` (items and `updated`), `scripts/check.mjs` (the a
 Verified: all three source pages fetched and read today; their URLs answer 200. `npm run check` passes. In the
 local preview at 375px the checklist shows 0 of 24 with "GitHub and CI" last, the `${{ … }}` expression shown as
 text, no horizontal scroll and no console errors.
+
+## 2026-10-30T12:55:13Z — morning run: news refresh, GitLab and Cisco flaws exploited, Angular 22.2.4
+
+*claude-opus-5-5 (Claude Code)*
+
+26 stories: security 7, dotnet 5, angular 3, azure 4, ai 7. `npm run check` passes; `npm run links`
+checked 89 links (88 ok, 1 unverified: Redmond Magazine's 403 on an archived story, bot-blocking as before)
+and 38 dates (20 match, 2 within a day, 16 not stated, 0 wrong). First morning run since 28 October.
+
+**New (9)**
+- Security: GitLab CVE-2026-97229 (CI regex, CVSS 10.0, fixed in 19.2.8/19.3.5/19.4.2), linked to CISA's
+  29 October KEV alert. Fixed versions come from GBHackers' reading of the CVE record; CISA's alert names the flaw
+  but not versions. A different flaw from CVE-2026-110264, already in the brief; the summary says that fix's
+  releases are past these versions.
+- Security: Cisco ASA/FTD CVE-2026-76418, linked to Cisco's own advisory (28 October, CVSS 8.6, Remote Access SSL
+  VPN reload, exploitation seen by Cisco PSIRT; KEV on 29 October). Both security stories carry `exploited`.
+- .NET: Syncfusion's MIT Blazor toolkit and merged ASP.NET Core fixes (.NET Blog, 29 October); .NET MAUI apps
+  built with Xcode 27 must adopt the UIScene lifecycle (.NET Blog, 19 October).
+- Angular: 22.2.4 (GitHub releases, 29 October), the first Angular release in two weeks. Radar row updated.
+- Azure: API Management's October service release (GitHub release notes, 29 October): backend GET drops secrets
+  from API version 2026-05-01, get-authorization-context rejected in workspace policies, WebSocket routing,
+  certificate pinning, new Service Bus message properties.
+- AI: MCP reference server advisories (25 and 28 October): server-everything leaks process.env over HTTP (2.0.1),
+  filesystem/fetch/git path and SSRF-guard bypasses (git fixed in 2026.10.28). Linked the env-leak advisory, not
+  the advisories index. Foundry Agent Service's Copilot harness preview (28 October). GitHub Copilot in VS Code
+  Universe release (28 October): Agent Host, computer use behind per-app approval, plugin/marketplace policies.
+
+**Retired (archived, displaced or aged):** Arista VeloCloud KEV (23 October), Cisco Secure Email Gateway
+(14 October), Angular 22.2.3 (superseded by 22.2.4), Copilot Studio agent accounts (15 October), Foundry Routines
+GA (15 October). No archived story was old enough to prune.
+
+**Considered and left out:** LiteLLM 1.107.0's compromised release (21 October): the brief already carried it via
+a roundup that was archived on 25 October; re-adding it from LiteLLM's own post would repeat a story readers saw.
+The LiteLLM post now says parts were inaccurate and points to a separate record. Apple's CoreGraphics backport
+(CVE-2026-86950, iOS 18.7.11, 26 October): only press coverage found, and it affects only older devices. The MCP
+Python SDK OAuth fallback (Cycode; an 8 October digest, no advisory id found). GitHub Copilot model deprecations
+(dates conflict between sources). Nothing new for Service Bus, Functions or Front Door that a primary source dated
+this week.
+
+**Tip:** ai, "A local MCP server over Streamable HTTP must check Origin and bind to 127.0.0.1", every rule and
+status code read on the 2026-07-28 Streamable HTTP spec page. No tip on 29 October (no morning run).
+
+**Stack catalog:** added `.NET MAUI` (`.net maui`, `maui`); Cisco ASA (`cisco asa`, `secure firewall asa`) joins
+the VPN appliances row, renamed "Fortinet/Palo Alto/Citrix/Cisco VPN" (id unchanged). `test-stack.mjs` passes.
+
+**Radar:** Angular 22 version moved to 22.2.4; no other row checked (last full refresh 26 October; due next week).
+.NET 11 GA, and .NET 8, .NET 9 and Functions in-process end of support, are all on 10 November.

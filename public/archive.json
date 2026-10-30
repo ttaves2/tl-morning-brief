@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-28T13:26:32Z",
+  "updated": "2026-10-30T12:54:13Z",
   "stories": [
     {
       "category": "security",
@@ -63,6 +63,57 @@
       "summary": "10.0.13, 9.0.21 and 8.0.32 are out, and the release metadata lists 44 CVEs. Worth a patch window this week, especially on anything internet-facing.",
       "published": "2026-10-13",
       "retired": "2026-10-28"
+    },
+    {
+      "category": "security",
+      "title": "CISA adds exploited Arista VeloCloud Orchestrator flaw to KEV",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "source": "CISA",
+      "published": "2026-10-23",
+      "summary": "CISA confirms exploitation of the SQL injection flaw CVE-2026-114625 in VeloCloud Orchestrator. Prioritize affected deployments and follow the vendor remediation linked from the catalog.",
+      "exploited": [
+        "CVE-2026-114625"
+      ],
+      "retired": "2026-10-30"
+    },
+    {
+      "category": "security",
+      "title": "Cisco Secure Email Gateway file-write flaw is exploited in the wild",
+      "url": "https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042",
+      "source": "Canadian Centre for Cyber Security",
+      "published": "2026-10-14",
+      "summary": "The Canadian Cyber Centre confirms active exploitation of CVE-2026-76519 and links Cisco's remediation advisory. Review the affected Secure Email Gateway and Email and Web Manager releases and apply the vendor updates.",
+      "exploited": [
+        "CVE-2026-76519"
+      ],
+      "retired": "2026-10-30"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.2.3 hardens parameter encoding and JIT compilation",
+      "url": "https://github.com/angular/angular/releases/tag/v22.2.3",
+      "source": "Angular GitHub",
+      "summary": "The 14 October patch hardens parameter encoding and JIT compilation against prototype pollution, and fixes event replay when two apps share an APP_ID. It remains the latest stable release listed by the Angular repository.",
+      "published": "2026-10-14",
+      "retired": "2026-10-30"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot Studio agents get their own accounts, memory and triggers",
+      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/",
+      "source": "Microsoft Copilot Blog",
+      "published": "2026-10-15",
+      "summary": "Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped.",
+      "retired": "2026-10-30"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry: Routines and Tool Search reach GA",
+      "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.",
+      "published": "2026-10-15",
+      "retired": "2026-10-30"
     }
   ]
 }
