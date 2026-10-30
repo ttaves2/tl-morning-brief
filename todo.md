@@ -257,6 +257,13 @@ thought of itself. This list is a floor, not a ceiling.
   wanted, port NuGet's FloatRange.Satisfies and test it against the SDK the same way. Not done:
   npm's includePrerelease/loose options, pnpm/yarn workspace: protocols, Maven/pip ranges.
   When node-semver or NuGet change their rules, update the version named on the page and in the test.
+- Hidden characters (`/hidden`, 2026-10-30): bidi controls with per-line open/close tracking (embeddings
+  closed by PDF, isolates by PDI), tag characters decoded to the text they hide, zero-width/BOM/Hangul fillers,
+  unusual spaces, C0/C1 controls, other Cf generically, and Latin words containing Cyrillic, Greek, Armenian
+  or Cherokee letters. Not done: whole-word confusables (a word written entirely in Cyrillic that looks Latin)
+  needs Unicode's confusables.txt skeleton table, about 6,000 mappings; worth it only if mixed-script misses real
+  cases. Not done: a "strip" button. Removing a ZWJ breaks emoji and RLM is correct in Hebrew; the reveal view
+  is safer than guessing which ones to delete.
 - CVSS vectors (`/cvss`, 2026-10-29) scores 3.1 and 3.0 with FIRST's formulas; it agreed with an independent
   exact-decimal transcription of the specification on 100,000 generated vectors. Running FIRST's own
   calculator script locally as an oracle was refused by the sandbox (downloaded code), so it was read, not run.

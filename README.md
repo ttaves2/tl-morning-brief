@@ -81,6 +81,11 @@ Microsoft.Data.SqlClient 7.1.1 does (synonyms, quoting, last value wins, refused
 combinations) and flags password, Encrypt and TrustServerCertificate risks. Passwords are never
 shown; nothing connects.
 
+`public/hidden-tools.html` (`/hidden`) finds characters you cannot see in pasted code or text: bidirectional
+controls left open on a line (Trojan Source), zero-width and other invisible characters, Unicode tag characters
+(decoded, since they hide instructions from people but not from AI models), unusual spaces, control characters and
+words that mix Latin with look-alike Cyrillic or Greek letters.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.

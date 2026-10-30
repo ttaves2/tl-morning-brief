@@ -27,4 +27,5 @@
 /versions /version-tools  302
 /sql      /sql-tools      302
 /cvss     /cvss-tools     302
+/hidden   /hidden-tools   302
 /pointer /pointer-tools 302
