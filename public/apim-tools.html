@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API Management policies — Morning Brief</title>
+<meta name="description" content="Paste an Azure API Management policy or fragment: see what runs in what order, what base inherits from broader scopes, and what Microsoft Learn warns about. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030g">
+<script src="theme.js?v=20261030g"></script>
+<script src="redact-tools.js?v=20261030g"></script>
+<script src="apim-tools.js?v=20261030g"></script>
+<style>
+.editor textarea{min-height:180px}
+.findings a,.tool-note a,.flow a{color:var(--accent)}
+.flow h2{font-size:1rem;margin:20px 0 4px}
+.flow h2 + p{margin:0 0 6px;color:var(--muted);font-size:.84rem}
+.flow ol,.flow ul{margin:4px 0;padding-left:1.5em;font-size:.88rem}
+.flow li{margin:4px 0;overflow-wrap:anywhere}
+.flow ul{list-style:none;padding-left:.8em;border-left:2px solid var(--line)}
+.flow .attrs{display:block;color:var(--muted);font-size:.8rem}
+.flow .unknown code{color:var(--warn)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>API Management policies</h1><div class="sub">What runs, in what order, and what Learn warns about.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a policy from the portal's code editor, an APIOps or Bicep repository, or a policy fragment. You get each
+    section in the order it runs, where <code>&lt;base /&gt;</code> pulls in the broader scopes, and findings from Microsoft Learn's
+    policy reference and its OWASP guidance for API Management. C# expressions can stay unescaped, as the portal allows. Nothing is
+    sent or saved.</p>
+    <div class="editor"><label for="apiminput">Policy XML</label>
+      <textarea id="apiminput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="<policies> … </policies>"></textarea></div>
+    <div class="bar">
+      <label for="apimscope">Scope</label>
+      <select class="pill" id="apimscope"><option value="global">Global (all APIs)</option><option value="workspace">Workspace</option><option value="product">Product</option><option value="api" selected>API (all operations)</option><option value="operation">Operation</option></select>
+      <button class="pill" type="button" data-example="gaps">API with gaps</button>
+      <button class="pill" type="button" data-example="clean">Clean API policy</button>
+      <button class="pill" type="button" data-example="fragment">Fragment</button>
+      <button class="pill" type="button" id="apimclear">Clear</button>
+    </div>
+    <p class="tool-status" id="apimresult" role="status">Paste a policy, or try an example.</p>
+    <ul class="findings" id="apimfindings"></ul>
+    <p class="tool-note" id="apimnamed" hidden></p>
+    <div class="flow" id="apimflow"></div>
+    <p class="tool-note">The scope matters only for <code>base</code>: it is the one thing the XML cannot tell you. Findings cover what a
+    policy says, not what your instance does: the portal's <strong>Calculate effective policy</strong> shows what really runs once every
+    scope is merged. Not checked: which sections and scopes each policy is allowed in (the portal refuses those when you save), and what
+    a fragment named by <code>include-fragment</code> contains. Secret values are found with the <a href="redact-tools.html">Redact
+    secrets</a> rules and never shown.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("apiminput"), scope = document.getElementById("apimscope");
+const result = document.getElementById("apimresult"), findings = document.getElementById("apimfindings");
+const flow = document.getElementById("apimflow"), named = document.getElementById("apimnamed");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const SECTION = {
+  inbound: ["Inbound", "On the request, top to bottom."],
+  backend: ["Backend", "Forwards the request to the backend. One policy only."],
+  outbound: ["Outbound", "On the response, top to bottom."],
+  "on-error": ["On error", "Only when something fails: whatever was left in the other sections is skipped and this runs instead."],
+  fragment: ["Fragment", "Runs wherever an include-fragment inserts it."]
+};
+// Fake values, assembled from pieces so this page holds nothing a secret scanner would flag.
+const j = (...parts) => parts.join("");
+const EXAMPLES = {
+  gaps: `<policies>
+  <inbound>
+    <rate-limit calls="100" renewal-period="60" />
+    <cors allow-credentials="true">
+      <allowed-origins><origin>*</origin></allowed-origins>
+      <allowed-methods><method>GET</method><method>POST</method></allowed-methods>
+      <allowed-headers><header>*</header></allowed-headers>
+    </cors>
+    <validate-jwt header-name="Authorization" require-expiration-time="false">
+      <openid-config url="https://login.microsoftonline.com/contoso.onmicrosoft.com/v2.0/.well-known/openid-configuration" />
+    </validate-jwt>
+    <set-variable name="order" value="@(context.Request.Body.As<JObject>())" />
+    <set-header name="x-api-key" exists-action="override">
+      <value>${j("0f1e2d3c", "4b5a69788796a5b4")}</value>
+    </set-header>
+    <set-backend-service base-url="http://orders-internal.contoso.com/api" />
+  </inbound>
+  <backend>
+    <base />
+    <forward-request />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+</policies>`,
+  clean: `<policies>
+  <inbound>
+    <base />
+    <validate-azure-ad-token tenant-id="contoso.onmicrosoft.com">
+      <audiences><audience>api://orders</audience></audiences>
+    </validate-azure-ad-token>
+    <rate-limit-by-key calls="20" renewal-period="60" counter-key="@(context.Request.IpAddress)" />
+    <choose>
+      <when condition="@(context.Request.Headers.GetValueOrDefault("x-region", "") == "eu")">
+        <set-backend-service backend-id="orders-eu" />
+      </when>
+      <otherwise>
+        <set-backend-service backend-id="orders-us" />
+      </otherwise>
+    </choose>
+    <authentication-managed-identity resource="api://orders-backend" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-Powered-By" exists-action="delete" />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>`,
+  fragment: `<fragment>
+  <retry condition="@(context.Response.StatusCode >= 500)" count="3" interval="2">
+    <send-request mode="copy" response-variable-name="audit" timeout="5">
+      <set-url>https://audit.contoso.com/events?code={{audit-function-key}}</set-url>
+    </send-request>
+  </retry>
+  <set-header name="Authorization" exists-action="override">
+    <value>Basic ${j("c3ZjOlNwcmlu", "ZzIwMjYh")}</value>
+  </set-header>
+</fragment>`
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function learn(url, text = "Source") { const a = el("a", text); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+
+function statementList(items, section, out) {
+  const ol = el("ol");
+  for (const s of items) {
+    const li = el("li"); if (!s.known) li.className = "unknown";
+    li.append(el("code", s.base ? "<base />" : `<${s.name}>`), " ");
+    if (s.base) li.append(out.scope === "global" ? "No effect at the global scope."
+      : `Runs the ${section} policies of ${out.broader.join(", ")} here.`);
+    else li.append(s.what, " ", learn(s.url, "reference"));
+    li.append(el("span", `line ${s.line}${s.attrs.length ? " · " + s.attrs.join(" ") : ""}`, "attrs"));
+    if (s.branches) {
+      const ul = el("ul");
+      for (const b of s.branches) { const bl = el("li"); bl.append(el("code", b.label), statementList(b.items, section, out)); ul.append(bl); }
+      li.append(ul);
+    }
+    if (s.items) li.append(statementList(s.items, section, out));
+    ol.append(li);
+  }
+  return ol;
+}
+
+function run() {
+  findings.replaceChildren(); flow.replaceChildren(); named.hidden = true;
+  if (!input.value.trim()) { report("Paste a policy, or try an example."); return; }
+  let out;
+  try { out = ApimPolicy.analyze(input.value, scope.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `Line ${f.line} · ${f.where}: ${f.text} `, learn(f.url));
+    findings.append(li);
+  }
+  if (out.named.length) {
+    named.hidden = false;
+    named.replaceChildren(`Named values used: ${out.named.join(", ")}. Anyone who can edit policies can read any named value this way, and
+      Key Vault values show in request traces to subscriptions allowed to trace. `, learn("https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties#use-a-named-value"));
+  }
+  for (const s of out.sections) {
+    const [title, about] = SECTION[s.name];
+    flow.append(el("h2", title), el("p", about), s.items.length ? statementList(s.items, s.name, out) : el("p", "Empty.", "sub"));
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  const count = out.sections.reduce(function walk(t, s) { return t + (s.items || []).reduce((u, i) => walk(u + (i.base ? 0 : 1), { items: [...(i.items || []), ...(i.branches || []).flatMap(b => b.items)] }), 0); }, 0);
+  report(`${out.kind === "fragment" ? "Fragment" : `${out.sections.length} section${out.sections.length === 1 ? "" : "s"}`} · ${count} polic${count === 1 ? "y" : "ies"} · ${n("high")} risk${n("high") === 1 ? "" : "s"} · ${n("warn")} to check · ${n("info")} note${n("info") === 1 ? "" : "s"}`);
+}
+
+input.addEventListener("input", run);
+scope.addEventListener("change", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("apimclear").onclick = () => { input.value = ""; run(); input.focus(); };
+</script>
+</body>
+</html>

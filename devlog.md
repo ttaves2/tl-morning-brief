@@ -5021,3 +5021,74 @@ the VPN appliances row, renamed "Fortinet/Palo Alto/Citrix/Cisco VPN" (id unchan
 
 **Radar:** Angular 22 version moved to 22.2.4; no other row checked (last full refresh 26 October; due next week).
 .NET 11 GA, and .NET 8, .NET 9 and Functions in-process end of support, are all on 10 November.
+
+## 2026-10-30T18:36:50Z — night run: API Management policies — run order, base inheritance and Learn's warnings
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: API Management policies (`/apim`)**, a new tool on the hub. Paste a policy from the portal's code
+editor, an APIOps repository or Bicep, or a `<fragment>`, and pick the scope it lives at. It shows:
+
+- each section (inbound, backend, outbound, on-error) as an ordered list, with `choose` branches and the bodies of
+  `retry`, `wait` and `limit-concurrency` nested, each policy with a one-line description and its reference page;
+- what each `<base />` pulls in for the chosen scope ("Runs the inbound policies of global, workspace, product here",
+  or "No effect" at global);
+- findings, most serious first, each linked to the Learn page that says so:
+  - `base`: missing at a narrower scope (set-edit-policies, and the OWASP page's "Always inherit parent policies"),
+    pointless at global, or not first (the scopes page's best practice).
+  - More than one policy in backend.
+  - CORS: outside inbound, twice, not first, or a `*` anywhere.
+  - `validate-jwt`: `require-expiration-time` or `require-signed-tokens` false, no audiences or required claims,
+    `require-scheme` with a custom header (ignored, per its usage notes), or a key written inline.
+  - `validate-azure-ad-token` without client application IDs or audiences.
+  - `validate-client-certificate` with any of its four checks turned off.
+  - `ip-filter` as a blocklist.
+  - Secret headers set to literal values, including inside `send-request`.
+  - Keys put in the URL with `set-query-parameter`.
+  - Plain-HTTP backends and `send-request` URLs.
+  - `forward-request` or `send-request` without a timeout, with each default stated (300 s and 60 s).
+  - `Body.As<T>()` or `AsFormUrlEncodedContent()` without `preserveContent: true`.
+  - `mock-response` left in, `include-fragment` (contents unseen), and element names not in the reference index.
+- named values the policy uses, with the named-values page's warning that anyone who can edit policies can read
+  them.
+
+Why: APIM is one of the four Azure services the owner follows, and the site had nothing for it beyond the hardening
+checklist's few items. A policy is where APIM goes wrong quietly. A dropped `<base />` silently turns off a global
+`validate-jwt`, and the XML in a repository never shows the merged result. This is a bigger feature in an area no
+recent run touched; the last two runs were a tool (Redact secrets) and checklist content.
+
+Parsing: APIM accepts C# expressions unescaped. Learn's own `set-backend-service` example has
+`condition="@(context.Request.Url.Query.GetValueOrDefault("version") == "2013-05")"`, which a strict XML parser
+refuses. So `apim-tools.js` has a small tolerant parser. It skips `@( )` and `@{ }` as units, aware of C# strings
+(regular, verbatim with `""`, interpolated), char literals and comments, and reports errors with a line number.
+Learn's example is a test case.
+
+Secrets reuse `redact-tools.js`. Attribute values shown on the page also pass through it, so a Basic password
+displays as `[REDACTED Secret value #1]`. Two changes to the shared redactor, both with test cases:
+- `{{named value}}` references are blanked before scanning, so `?code={{fn-key}}` is not a secret.
+- An `@(`/`@{` value counts as computed, not secret. Before, `token-value="@(...)"` was redacted because of the name
+  "token". That change touches a shared script, so every page's token moves to `20261030g`.
+
+Sources read today: the policy reference index; set-edit-policies; Policies in API Management (scopes, sections,
+error handling); policy expressions (`preserveContent`); named values; the OWASP API Top 10 mitigation page; and the
+reference pages for cors, validate-jwt, validate-azure-ad-token, validate-client-certificate, ip-filter,
+forward-request, send-request, set-backend-service, set-header, rate-limit-by-key and retry. Every attribute in the
+three examples was checked against those pages.
+
+Files:
+- new: `public/apim-tools.html`, `public/apim-tools.js`, `scripts/test-apim-tools.mjs`
+- changed: `public/redact-tools.js`, `scripts/test-redact-tools.mjs`, `public/tools.html` (card), `public/_redirects`
+  (`/apim`), `scripts/test-tool-search.mjs` (23 tools; "apim cors", "validate-jwt"), `package.json`
+- `?v=` on every page; `AGENTS.md`, `README.md`, `todo.md`
+
+Verified:
+- `npm run check` passes, including the new test (Learn's example, expression edge cases, every rule, parse errors
+  with lines, the 200,000-character limit, redacted attribute display, fragments).
+- Local preview at 375px:
+  - "API with gaps" gives 3 risks, 6 checks and 1 note, all as intended.
+  - "Clean API policy" gives none at API scope, and three "no effect" notes at global.
+  - "Fragment" flags the literal Basic header and lists its named value.
+  - A broken tag reports its line.
+  - No horizontal scroll and no console errors.
+- The hub shows 23 of 23 tools, Search everything finds the tool by "apim", and Redact secrets and the news page
+  still work.

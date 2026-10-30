@@ -95,6 +95,12 @@ Anthropic), JWTs, private keys, Entra ID client secrets and Azure account keys a
 name or place (`Password=`, `"client_secret":`, `Authorization:`, cookies, `sig=`, `code=`, URL passwords). Only the
 value is replaced, and the same secret keeps one number. It cannot find an unlabelled secret, and says so.
 
+`public/apim-tools.html` (`/apim`) reads a pasted Azure API Management policy or fragment, with C# expressions left
+unescaped as the portal allows. It lists each section in the order it runs, says what `<base />` pulls in from the broader
+scopes for the scope you pick, and reports what Microsoft Learn warns about: a missing `base`, more than one backend
+policy, CORS wildcards and order, `validate-jwt` without expiry, signature or audience checks, secrets written into the
+XML, keys in URLs, plain-HTTP backends, body reads that consume the stream, and missing timeouts. Each finding links its page.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.

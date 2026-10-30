@@ -130,6 +130,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to API Management policies
+
+- Shipped 2026-10-30: `apim-tools.html` (`/apim`). A tolerant parser (APIM accepts `condition="@(x.Get("a") == "b")"`
+  and `<value>@(Body.As<JObject>())</value>`, which DOMParser refuses), the run order per section with choose
+  branches and retry/wait/limit-concurrency bodies, `base` explained for the chosen scope, and findings each linked to
+  the Learn page that says so (policy reference pages, set-edit-policies, the OWASP mitigation page, named values).
+  Secrets reuse the Redact secrets rules; `{{named values}}` are blanked first, and redact-tools.js now treats an
+  `@(`/`@{` expression as a computed value, not a secret.
+- Not done: which sections and scopes each policy is allowed in. That needs every policy page's Usage block (about 60),
+  and the portal already refuses a misplaced policy on save; worth it only for policies kept in APIOps repositories
+  that never pass through the portal.
+- Not done: merging several scopes into an effective policy (paste global, product, API and operation, see the
+  result). The portal's Calculate effective policy does it from the real instance; a local version would need all four
+  pasted and would still miss workspace and product-subscription rules.
+- Not done: reading expressions (what `context.Variables["x"]` holds, typos in context members). A C# parser is out of
+  scope; the expression is shown as written.
+
 ### Follow-ups to "This week"
 
 - Shipped 2026-10-30: `week.html`, linked from the news footer. Stories published in the last seven UTC days

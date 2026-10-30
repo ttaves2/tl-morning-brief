@@ -60,6 +60,8 @@ fair game, as long as it stays static.
     public/hidden-tools.js scanner by code point (the file contains none of what it hunts; its test checks that)
     public/redact-tools.html paste a log, config or HTTP trace; get a copy with keys, tokens and passwords replaced
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
+    public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
+    public/apim-tools.js  tolerant policy parser (unescaped @(...) C# expressions), rules with their Learn page; secrets via redact-tools.js
     public/cvss-tools.html CVSS 3.1/3.0 vector explained: base, temporal and environmental scores, each metric in words
     public/cvss-tools.js  FIRST's weights and formulas for both versions (they differ in rounding); 4.0 and 2.0 refused by name
     public/project-tools.html pasted .csproj/package.json/global.json/Bicep checked against releases.json

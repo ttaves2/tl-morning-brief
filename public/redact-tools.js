@@ -9,8 +9,9 @@ window.Redact = (() => {
   const NAME = String.raw`[\w.-]{0,40}(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|account[_-]?key|private[_-]?key|credential)[\w.-]{0,40}`;
   // Values those names often carry that are not secrets: a URL (its userinfo has its own rule), a
   // number such as max_tokens, a boolean, null, or a reference to where the secret really lives.
+  // An API Management policy expression (@(...) or @{...}) computes its value; it is not one.
   // A name that only describes a secret (SharedAccessKeyName, SecretUri, TokenType) does not hold one.
-  const notSecret = (v, name) => /^(?:https?:\/\/|\d+$|true$|false$|null$|none$|\$\{|\{\{|@Microsoft\.KeyVault\()/i.test(v) ||
+  const notSecret = (v, name) => /^(?:https?:\/\/|\d+$|true$|false$|null$|none$|\$\{|\{\{|@\(|@\{|@Microsoft\.KeyVault\()/i.test(v) ||
     /(?:name|id|type|uri|url|path|file|endpoint|expiry|expires|expiration|lifetime|length|count|header|version)$/i.test(name);
 
   // Specific formats (priority 0) win over context rules (1) when they cover the same text.

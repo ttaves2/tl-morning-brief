@@ -40,6 +40,8 @@ assert.equal(r("DB_PASSWORD=p@ss\nAPI_KEY: 'abc'\n<Password>pw</Password>"),
   "DB_PASSWORD=[REDACTED Secret value #1]\nAPI_KEY: '[REDACTED Secret value #2]'\n<Password>[REDACTED Secret value #3]</Password>");
 assert.equal(r(`"ApiKey": "@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/x)"`),
   `"ApiKey": "@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/x)"`, "a Key Vault reference is where the secret lives, not the secret");
+assert.equal(r(`<validate-jwt token-value="@(context.Request.Headers.GetValueOrDefault("X-Token", ""))" />`),
+  `<validate-jwt token-value="@(context.Request.Headers.GetValueOrDefault("X-Token", ""))" />`, "an API Management expression computes a value; it is not one");
 assert.equal(r(`Authorization: Bearer ${jwt}`), "Authorization: Bearer [REDACTED JWT #1]");
 assert.equal(r("Authorization: Bearer opaque-token-123"), "Authorization: Bearer [REDACTED Bearer token #1]");
 assert.equal(r(`curl -H "Authorization: Basic dXNlcjpwYXNz" -u bob:pw1 https://x`),
