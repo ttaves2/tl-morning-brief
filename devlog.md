@@ -4939,3 +4939,38 @@ Verified: `npm run check` passes. In the local preview at 375px, all three examp
 secrets: account key, Service Bus and SQL passwords; Functions code, JWT, APIM key, cookie, SAS sig; Entra secret,
 GitHub and npm tokens, Postgres password; the Key Vault reference and MaxTokens left alone), no horizontal scroll,
 no console errors. The hub shows 22 of 22 tools and Search everything finds it by "redact".
+
+## 2026-10-30T11:32:37Z — night run: hardening checklist covers GitHub Actions and CI
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: a "GitHub and CI" area on the hardening checklist**, five items, each from the official page it links:
+
+- *Third-party actions are locked with a lockfile or pinned to a full-length commit SHA* (GitHub Docs, Secure use
+  reference). The page now says a workflow dependency lockfile is the strongest protection and supersedes SHA
+  pinning; it does not say whether lockfiles are generally available, so the item names both, plus "check the SHA
+  is from the action's repository, not a fork" and Dependabot, both from the same page.
+- *GITHUB_TOKEN defaults to read-only contents; jobs raise only what they need* (same page).
+- *No pull_request_target or workflow_run on untrusted code; untrusted text goes through env* (same page: "can be
+  exploited to take over a repository", and the intermediate environment variable for
+  `${{ github.event.pull_request.title }}`).
+- *Deployments to Azure sign in with OpenID Connect, not a stored client secret* (Microsoft Learn: azure/login, a
+  federated identity credential on an Entra application or user-assigned managed identity, `id-token: write`).
+- *Push protection blocks secrets before they reach the repository* (GitHub Docs: needs GitHub Secret Protection;
+  write access can bypass with a reason; "used in tests" and "false positive" close their alert).
+
+Why: the checklist covered the apps (ASP.NET Core, Angular, Functions, Service Bus, APIM, AI) but not the
+pipeline that ships them, and a compromised action or a leaked deployment secret reaches all of them at once.
+Picked for breadth after a code review and a new tool: this is content on an existing page rather than code, in
+an area no recent run touched. Pairs with the new Redact secrets tool without extending it.
+
+Ids are new and permanent (`actions-pin`, `actions-token`, `actions-untrusted`, `actions-azure-oidc`,
+`github-push-protection`); no existing id changed, so nobody's ticks move. The task-list copy, backup/import and
+Search everything pick the items up with no code change.
+
+Files: `public/hardening.json` (items and `updated`), `scripts/check.mjs` (the area list), `public/hardening.html`
+(description), `public/tools.html` (card summary and keywords), `todo.md`.
+
+Verified: all three source pages fetched and read today; their URLs answer 200. `npm run check` passes. In the
+local preview at 375px the checklist shows 0 of 24 with "GitHub and CI" last, the `${{ … }}` expression shown as
+text, no horizontal scroll and no console errors.

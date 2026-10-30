@@ -105,6 +105,16 @@ thought of itself. This list is a floor, not a ceiling.
   or `?q=`; results open the page. Add anchors there if it proves annoying.
 - Not done: fuzzy matching or stemming ("patching" does not find "patch" twice). Literal is predictable.
 
+### Follow-ups to the hardening checklist
+
+- 2026-10-30: new area "GitHub and CI" (five items): actions locked or SHA-pinned, read-only GITHUB_TOKEN by
+  default, no pull_request_target/workflow_run on untrusted code plus env for untrusted text, OIDC sign-in to Azure,
+  push protection. Each read on its page that day (GitHub Docs "Secure use reference", Microsoft Learn's OIDC page,
+  GitHub's push protection page). GitHub now calls a workflow dependency lockfile stronger than SHA pinning; the item
+  names both because the lockfile page did not say whether it is generally available.
+- Not done: Azure Pipelines equivalents (workload identity federation service connections, pipeline permissions).
+  Add to the same area from Microsoft Learn when someone on Azure DevOps asks.
+
 ### Follow-ups to Redact secrets
 
 - Shipped 2026-10-30: `redact-tools.html` (`/redact`). Known token formats anywhere, plus values marked by a name

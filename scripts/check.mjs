@@ -208,7 +208,7 @@ if ((events.events?.length ?? 0) > 40) errs.push(`events.json has ${events.event
 // --- hardening.json --------------------------------------------------------
 // The hardening checklist. Readers' ticks are stored by id, so an id must never change or be
 // reused: renaming one silently unticks it for everyone, reusing one ticks something new.
-const AREAS = ["ASP.NET Core", "Angular", "Azure Functions", "Service Bus", "API Management", "AI and MCP", "Dependencies"];
+const AREAS = ["ASP.NET Core", "Angular", "Azure Functions", "Service Bus", "API Management", "AI and MCP", "Dependencies", "GitHub and CI"];
 const hard = load("hardening.json");
 const hardIds = new Set();
 if (!Date.parse(hard.updated)) errs.push("hardening.updated: not a parseable date");

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-27T18:28:30Z",
+  "updated": "2026-10-30T11:31:52Z",
   "items": [
     {
       "id": "aspnet-https",
@@ -152,6 +152,46 @@
       "why": "NuGetAuditMode defaults to all only for net10.0 and later; older targets audit direct packages unless you set it. Make NU1903 and NU1904 (high, critical) errors, or all audit warnings in a dedicated audit pipeline.",
       "url": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
       "source": "Microsoft Learn"
+    },
+    {
+      "id": "actions-pin",
+      "area": "GitHub and CI",
+      "title": "Third-party actions are locked with a lockfile or pinned to a full-length commit SHA",
+      "why": "A tag can be moved to new code by whoever controls the action's repository; a commit SHA cannot. A workflow dependency lockfile also covers transitive actions and is GitHub's strongest option. Check a SHA comes from the action's repository, not a fork, and let Dependabot keep it current.",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "source": "GitHub Docs"
+    },
+    {
+      "id": "actions-token",
+      "area": "GitHub and CI",
+      "title": "GITHUB_TOKEN defaults to read-only contents; jobs raise only what they need",
+      "why": "Every action in a workflow can use the token. GitHub recommends read access to repository contents as the default permission, increased for individual jobs in the workflow file where one needs to write.",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "source": "GitHub Docs"
+    },
+    {
+      "id": "actions-untrusted",
+      "area": "GitHub and CI",
+      "title": "No pull_request_target or workflow_run on untrusted code; untrusted text goes through env",
+      "why": "GitHub warns that these triggers with untrusted pull requests can be exploited to take over a repository. An expression like ${{ github.event.pull_request.title }} written into an inline script is script injection: set it as an environment variable and use that.",
+      "url": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "source": "GitHub Docs"
+    },
+    {
+      "id": "actions-azure-oidc",
+      "area": "GitHub and CI",
+      "title": "Deployments to Azure sign in with OpenID Connect, not a stored client secret",
+      "why": "azure/login with a federated identity credential on a Microsoft Entra application or user-assigned managed identity. The repository keeps only client, tenant and subscription IDs, so there is no secret to leak or rotate. The job needs id-token: write.",
+      "url": "https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect",
+      "source": "Microsoft Learn"
+    },
+    {
+      "id": "github-push-protection",
+      "area": "GitHub and CI",
+      "title": "Push protection blocks secrets before they reach the repository",
+      "why": "It needs GitHub Secret Protection. Anyone with write access can bypass it with a reason; each bypass is an alert and an audit log entry. \"It's used in tests\" and \"It's a false positive\" close their alert, so review those.",
+      "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection",
+      "source": "GitHub Docs"
     }
   ]
 }
