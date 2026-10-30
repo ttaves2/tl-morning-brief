@@ -1,7 +1,8 @@
 // Checks that every link the site publishes actually resolves, and that each news story's
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
-//                                             and the https links written into public/*.html
+//                                             and the https links written into public/*.html, plus the
+//                                             Learn pages apim-tools.js builds
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -185,6 +186,12 @@ async function main() {
       const url = raw.replaceAll("&amp;", "&");
       if (!links.has(url)) links.set(url, { where: `page: ${f}` });
     }
+  // Links a script builds from a base URL and a page name never appear as href="https://…", so the
+  // scan above misses them. The API Management tool lists its own (about 75 Learn reference pages).
+  globalThis.window = {};
+  new Function(readFileSync(new URL("../public/apim-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.ApimPolicy.links())
+    if (!links.has(url)) links.set(url, { where: "page: apim-tools.html (built in apim-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

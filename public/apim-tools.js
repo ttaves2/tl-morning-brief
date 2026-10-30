@@ -242,7 +242,8 @@ window.ApimPolicy = (() => {
     // Per-policy rules, on every element (a set-header inside send-request counts too).
     function walk(n, section) {
       const a = k => attr(n, k);
-      if (n.name === "cors" && section !== "inbound")
+      // A fragment runs wherever include-fragment puts it, so its section is unknown here.
+      if (n.name === "cors" && section !== "inbound" && section !== "fragment")
         add("high", n.line, "cors", `Only valid in inbound, but this one is in ${section}.`, LEARN + "cors-policy#usage");
       if (n.name === "cors") {
         const wild = [];
@@ -334,5 +335,8 @@ window.ApimPolicy = (() => {
   const LEVELS = ["high", "warn", "info"];
   function lineAt(text, pos) { let n = 1; for (let k = 0; k < pos; k++) if (text[k] === "\n") n++; return n; }
 
-  return { parse, analyze, POLICIES, SCOPES, LIMIT, LEARN };
+  // Every Learn page this tool links, for `npm run links`: they are built here, not written into the page.
+  const links = () => [...new Set([...Object.values(POLICIES).map(p => LEARN + p[0]), ...Object.values(SRC).map(u => u.split("#")[0])])];
+
+  return { parse, analyze, links, POLICIES, SCOPES, LIMIT, LEARN };
 })();

@@ -139,8 +139,8 @@ fair game, as long as it stays static.
                           test is not wired in, so this sentence cannot quietly go stale
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
-    scripts/check-links.mjs `npm run links`: does every published URL resolve (content files
-                          and links written into pages), and does each story's date match
+    scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
+                          links written into pages, and the Learn pages apim-tools.js builds), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

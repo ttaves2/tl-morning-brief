@@ -127,6 +127,12 @@ assert.equal(frag.kind, "fragment");
 assert.deepEqual(frag.sections[0].items[1].items.map(s => s.name), ["forward-request"]);
 assert.deepEqual(levels(frag), ["info:ip-filter", "info:include-fragment", "info:mock-response", "info:rate-limt"]);
 assert.equal(frag.sections[0].items[4].known, false);
+assert.deepEqual(levels(analyze("<fragment><cors><allowed-origins><origin>https://a.example</origin></allowed-origins><allowed-headers><header>x</header></allowed-headers></cors></fragment>")), [],
+  "a CORS fragment is not out of place: it runs wherever it is included");
+
+// npm run links checks the reference pages the tool builds; every one is a Learn page, without anchors.
+const built = window.ApimPolicy.links();
+assert.ok(built.length > 70 && built.every(u => u.startsWith(window.ApimPolicy.LEARN) && !u.includes("#")), "links() lists the Learn pages");
 
 // The page loads both scripts, the hub lists it, and it has a short address.
 const html = readFileSync(new URL("../public/apim-tools.html", import.meta.url), "utf8");

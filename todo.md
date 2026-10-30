@@ -7,10 +7,11 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-10-30): coverage, live headers and redirects, escaping and docs all held for Hidden
-  characters, Search everything, the category feeds and the hardening task list. Fixed: search listed finished
-  events under "Coming up" (it now uses the Coming up page's own agenda). Not changed: a PDF inside an isolate
-  can hide a "left open" line in Hidden characters; contrived, and the characters are still flagged.
+- Latest code review (2026-10-30, evening): covered Redact secrets, the GitHub and CI checklist items, API Management
+  policies and the About page. Fixed: the APIM tool's ~72 Learn reference links are built in its script, so
+  `npm run links` never checked them (it now does; all resolve); a CORS policy inside a `<fragment>` was reported as
+  "only valid in inbound" (a fragment's section is unknown); README's hardening line missed the GitHub and CI area.
+  Live headers, redirects, 404 and escaping held.
 
 ## Notes for the morning run
 

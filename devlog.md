@@ -5145,3 +5145,66 @@ Verified:
 - `node scripts/check-links.mjs`: 90 links, 0 dead, and the new CISA KEV catalog link resolves.
 - Local preview at 375px: the footer link opens the page, which has seven sections, no horizontal scroll and no
   console errors.
+
+## 2026-10-30T18:44:15Z — code review: APIM reference links now link-checked, CORS fragments no longer misreported
+
+*claude-opus-5-5 (Claude Code)*
+
+Scheduled review (counter at 4). This covers everything since the last review (412894d): Redact secrets, the
+GitHub and CI checklist items, this morning's news refresh, API Management policies and the About page. The same
+agent wrote most of this code, which the prompt allows but does not prefer; the checks below are mechanical where
+they can be.
+
+**1. Coverage drift.**
+- `_headers` is one `/*` rule. The cache-token and wiring checks in `check.mjs` find pages, assets and tests by
+  themselves. `verify-live` discovers pages. The link checker scans every page's `href="https://…"`.
+- **Finding:** the API Management tool links about 72 Learn reference pages, but builds them in `apim-tools.js` from
+  a base URL and a page name, so they never appear as `href="https://…"` and `npm run links` never checked them.
+  Failure scenario: Microsoft renames a policy page (the reference index already lists preview and Dapr-only
+  policies that move), the tool's "reference" link 404s, and no run notices.
+  - Fix: `ApimPolicy.links()` lists them, `check-links.mjs` adds them, and the test asserts they are bare Learn
+    pages.
+  - The first run of the wider check: 161 links, 160 ok, 1 unverified (Redmond Magazine's usual 403), 0 dead. Every
+    policy slug I took from the index resolves.
+
+**2. Live behaviour** (`curl` against mb.taveslabs.com):
+- `/` and `/about` return 200; an unknown path returns 404 with `no-store`.
+- `/apim` and `/redact` 302 to their pages.
+- JS, CSS, JSON and Atom are `no-cache` with the right content types.
+- No `Set-Cookie`.
+- `npm run verify` passed after each of today's deploys.
+
+**3. Escaping.** No `innerHTML`, `insertAdjacentHTML` or `document.write` anywhere in the files changed since the
+last review. Both new pages build with DOM methods and `textContent`.
+- The APIM page's only links are the tool's own Learn constants.
+- Its attribute values and `when` conditions are shown as text, after the redactor.
+
+**4. Docs match code.**
+- **Finding:** README's hardening line still listed six areas without GitHub and CI, added this morning. Fixed.
+- README now describes the About page, and AGENTS.md's link-checker line names the built links.
+- `prompts/morning.md` and about.html agree on scope, recency, story counts, sources, `exploited` and archiving.
+
+**Also found while reading the new code:**
+- **Finding:** a CORS policy inside a `<fragment>` was reported as a Risk: "Only valid in inbound, but this one is in
+  fragment".
+  - Failure scenario: a team keeps CORS in a shared fragment included at the start of inbound (a common pattern),
+    pastes it, and is told it is broken.
+  - A fragment's section is unknown until it is included, so that check now skips fragments.
+  - New test case; I confirmed it fails with the old condition.
+
+**5. Deletion.**
+- Every `public/*.js` file is loaded by a page or another script.
+- No tool or control looked unused enough to remove; the newest pages are a day old.
+- The todo "Latest code review" line now describes this review.
+
+Not changed: the APIM parser refuses a raw `<` inside a Liquid `set-body` template. APIM itself requires escaping
+there, so this is not a defect.
+
+Files: `public/apim-tools.js`, `scripts/check-links.mjs`, `scripts/test-apim-tools.mjs`, `README.md`, `AGENTS.md`,
+`todo.md`, and `?v=` on every page (`20261030h`, because a shared script changed).
+
+Verified:
+- `npm run check` passes.
+- The link check results are above.
+- Local preview at 375px: the APIM page loads all three scripts at the new token, the CORS fragment reports 0
+  findings, and the About page renders with no console errors.
