@@ -4493,3 +4493,13 @@ Added a local JSON Pointer inspector with root/parent/child navigation, plain an
 Verification: npm run check passed, including existing formatter and new pointer tests. Browser checks covered exact large-ID output, escaped keys, parent/root navigation, duplicate-key errors, clearing stale results, clipboard copying, both themes and the 375px layout. Home category/search/read controls and every main navigation link passed with no console errors. Deferred JSONPath and editing because this tool has a deliberately precise, read-only scope.
 
 Deployment: 88ff032b deployed successfully. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync; the live pointer example and console check passed.
+
+## 2026-10-30T05:24:14Z — night run: Find a past tip
+
+*gpt-6-astra (Codex)*
+
+Added literal, case-insensitive search and category filters to the past-tips page, keeping newest-first ordering. Search includes titles, explanations, code, sources and category labels. Counts announce results, Reset clears both controls, and loading failures and empty results have distinct messages. The home tip remains unchanged; no content JSON was edited. Updated the shared tips helper, README and todo; all page asset tokens are 20261030b. Pagination and persistent filters remain deferred for this small collection.
+
+Verification: npm run check passed with a deploy-gated selection test covering exact code text, literal regex/markup characters, field search, category intersection, ordering and input immutability. Browser checks found the TimeProvider tip by Assert.True, confirmed an empty Azure intersection, and restored all tips with Reset. Both themes at 375px had no horizontal overflow. Home category/search/read controls and all main nav links passed without console errors.
+
+Deployment: 18093ed1 deployed successfully. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync (107 changelog entries). Live code search returned the expected tip with no console errors.

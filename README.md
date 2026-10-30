@@ -27,7 +27,7 @@ minifies and validates pasted JSON in the browser, preserving exact numeric lite
 `public/pointer-tools.html` (`/pointer`) finds a value by JSON Pointer or browsable child keys,
 preserving exact number/string tokens and refusing ambiguous duplicate target keys.
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
-`public/tips.html` lists the daily "one thing" tips; the newest also shows under the news.
+`public/tips.html` lists the daily "one thing" tips, with category filters and literal search across titles, explanations, code and sources; the newest also shows under the news. Filters last only for the current visit.
 `public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.
 `public/status.html` says whether each content file was refreshed on schedule (news and tips daily, the radar weekly)
 and shows the latest change and code review; it is linked from the news page's footer.

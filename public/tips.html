@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261030a">
-<script src="theme.js?v=20261030a"></script>
-<script src="tips.js?v=20261030a"></script>
+<link rel="stylesheet" href="style.css?v=20261030b">
+<script src="theme.js?v=20261030b"></script>
+<script src="tips.js?v=20261030b"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -35,6 +35,19 @@
   </nav>
 
   <main id="main" tabindex="-1">
+    <div class="bar" role="group" aria-label="Tip categories">
+      <button class="pill" data-category="all" aria-pressed="true">All</button>
+      <button class="pill" data-category="security" aria-pressed="false">Security</button>
+      <button class="pill" data-category="dotnet" aria-pressed="false">.NET</button>
+      <button class="pill" data-category="angular" aria-pressed="false">Angular</button>
+      <button class="pill" data-category="azure" aria-pressed="false">Azure</button>
+      <button class="pill" data-category="ai" aria-pressed="false">AI</button>
+    </div>
+    <div class="bar">
+      <input type="search" id="tipquery" aria-label="Search past tips" placeholder="Search tips and code…" maxlength="200">
+      <button class="pill" id="tipreset" disabled>Reset</button>
+    </div>
+    <p class="sub" id="tipcount" role="status">Loading tips…</p>
     <div class="tip-list" id="tiplist"></div>
   </main>
 
@@ -42,11 +55,31 @@
 </div>
 <script>
 const stamp = document.getElementById("stamp"), list = document.getElementById("tiplist");
-fetch("tips.json?" + Date.now()).then(r => r.json()).then(d => {
-  const tips = (Array.isArray(d.tips) ? d.tips : []).slice().reverse();
+const query = document.getElementById("tipquery"), reset = document.getElementById("tipreset"), count = document.getElementById("tipcount");
+let tips = [], category = "all", loaded = false;
+function drawTips() {
+  document.querySelectorAll("[data-category]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.category === category)));
+  reset.disabled = category === "all" && !query.value;
+  if (!loaded) return;
+  const shown = Tips.select(tips, { category, query: query.value });
+  count.textContent = `${shown.length} of ${tips.length} tips · newest first`;
+  list.replaceChildren(...shown.map(t => Tips.card(t, "h2")));
+  if (!shown.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = tips.length ? "No tips match. Try another search or reset the filters." : "No tips yet. Check back after the next morning run.";
+    list.append(empty);
+  }
+}
+document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => { category = b.dataset.category; drawTips(); });
+query.addEventListener("input", drawTips);
+reset.onclick = () => { category = "all"; query.value = ""; drawTips(); query.focus(); };
+fetch("tips.json?" + Date.now()).then(r => { if (!r.ok) throw new Error("Tips unavailable"); return r.json(); }).then(d => {
+  tips = Array.isArray(d.tips) ? d.tips : [];
+  loaded = true;
   stamp.textContent = `${tips.length} tip${tips.length === 1 ? "" : "s"} · newest first`;
-  list.replaceChildren(...tips.map(t => Tips.card(t, "h2")));
-}).catch(() => { stamp.textContent = "Could not load the tips."; });
+  drawTips();
+}).catch(() => { stamp.textContent = "Could not load the tips."; count.textContent = "Tips could not be loaded. Reload to try again."; });
 </script>
 </body>
 </html>

@@ -47,5 +47,13 @@ window.Tips = (() => {
     return button;
   }
 
-  return { card };
+  // Literal, case-insensitive search includes code, but never treats a query as markup or a regex.
+  function select(tips, { category = "all", query = "" } = {}) {
+    const q = query.trim().toLowerCase();
+    return tips.filter(t => (category === "all" || t.category === category) &&
+      (!q || [t.title, t.body, t.code, t.source, LABEL[t.category]].some(v =>
+        String(v || "").toLowerCase().includes(q)))).slice().sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  return { card, select };
 })();

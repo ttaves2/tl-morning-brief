@@ -327,7 +327,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   It launched with one tip, not backdated ones nobody saw. It sits under the news, not above:
   the controls are already the biggest cost on a phone. If the morning run skips tips for
   days, the card keeps showing an old one with its date; a staleness note was left out until
-  that actually happens. No category filter on `tips.html` until there are enough tips to need one.
+  that actually happens. Past tips now have category filters and search across titles, explanations,
+  code and sources, with counts, empty states and Reset. Filters are per visit. Pagination and saved
+  filters remain deferred: the retained list is small and a single search covers it.
 
 ### Needs a backend — do not build these here
 
