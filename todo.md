@@ -105,6 +105,19 @@ thought of itself. This list is a floor, not a ceiling.
   or `?q=`; results open the page. Add anchors there if it proves annoying.
 - Not done: fuzzy matching or stemming ("patching" does not find "patch" twice). Literal is predictable.
 
+### Follow-ups to Redact secrets
+
+- Shipped 2026-10-30: `redact-tools.html` (`/redact`). Known token formats anywhere, plus values marked by a name
+  (JSON, YAML, .env, INI, connection strings, XML elements) or a place (Authorization, API key headers, cookies, URL
+  query parameters, URL and curl passwords). Only the value is replaced; the same secret keeps one number. Every
+  fake secret in the page and test is assembled from pieces, so the repository holds nothing push protection stops.
+  Patterns are bounded: 500,000 characters of adversarial input run in under 30 ms per case.
+- Not done: emails, IP addresses and hostnames (personal or internal data rather than secrets). Add as an opt-in
+  checkbox if someone wants logs clean enough for a public issue.
+- Not done: Azure DevOps PATs and Azure's newer identifiable keys by shape alone. Their formats are not documented
+  precisely enough to match without context; in a header, URL or named field they are already caught.
+- Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
+
 ### Follow-ups to "This week"
 
 - Shipped 2026-10-30: `week.html`, linked from the news footer. Stories published in the last seven UTC days

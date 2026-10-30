@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redact secrets — Morning Brief</title>
+<meta name="description" content="Paste a log, config file or HTTP trace and get a copy with keys, tokens, passwords and connection-string secrets replaced, ready for a ticket, a chat or an AI prompt. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030f">
+<script src="theme.js?v=20261030f"></script>
+<script src="redact-tools.js?v=20261030f"></script>
+<style>
+.editor textarea{min-height:140px}
+#redactoutput{min-height:140px}
+.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Redact secrets</h1><div class="sub">Take the keys out before you paste it anywhere.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a log, an exception, <code>appsettings.json</code>, a <code>.env</code> file or an HTTP trace you are about to put
+    in a ticket, a team chat or an AI prompt. You get a copy with the secrets replaced and everything else left as it was, so it still
+    explains the problem. Nothing is sent or saved.</p>
+    <div class="editor"><label for="redactinput">Text to clean</label>
+      <textarea id="redactinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste here"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="azure">Connection strings</button>
+      <button class="pill" type="button" data-example="http">HTTP trace</button>
+      <button class="pill" type="button" data-example="config">Config and .env</button>
+      <button class="pill" type="button" id="redactclear">Clear</button>
+    </div>
+    <p class="tool-status" id="redactresult" role="status">Paste text, or try an example.</p>
+    <ul class="findings" id="redactfindings"></ul>
+    <div class="editor" id="outputbox" hidden><label for="redactoutput">Redacted copy</label>
+      <textarea id="redactoutput" readonly spellcheck="false"></textarea></div>
+    <p class="view-tools" id="copybar" hidden><button class="pill" id="redactcopy" type="button">Copy redacted text</button> <span class="sub" id="copystatus" role="status"></span></p>
+    <dl class="fields" id="redactfields"></dl>
+    <p class="tool-note">Each secret becomes <code>[REDACTED kind #n]</code>; the same secret twice gets the same number, so you can still
+    tell whether two places use one key. It finds known formats (GitHub, npm, NuGet, AWS, Slack, Stripe, Google, OpenAI and Anthropic
+    keys, JWTs, private keys, Entra ID client secrets, Azure account keys) and values marked as secret by their name or place:
+    <code>Password=</code>, <code>AccountKey=</code>, <code>"client_secret":</code>, <code>Authorization:</code>, cookies, a SAS
+    <code>sig=</code>, a Functions <code>code=</code> and a password inside a URL. <strong>It cannot find a secret nobody labelled</strong>,
+    such as a password in a sentence or a key in an unnamed field: read the result before you paste it.</p>
+    <p class="tool-note">If the secret has already been pasted somewhere, redacting a copy does not take it back. Rotate it: see the
+    <a href="https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection" target="_blank" rel="noopener noreferrer">GitHub secret scanning</a> guidance, or regenerate the
+    <a href="https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage" target="_blank" rel="noopener noreferrer">storage account key</a>
+    or app secret in Azure.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("redactinput"), result = document.getElementById("redactresult");
+const findings = document.getElementById("redactfindings"), fields = document.getElementById("redactfields");
+const outputbox = document.getElementById("outputbox"), output = document.getElementById("redactoutput");
+const copybar = document.getElementById("copybar"), copystatus = document.getElementById("copystatus");
+// Fake values, assembled from pieces so this page holds nothing a secret scanner would flag.
+const j = (...parts) => parts.join("");
+const KEY = j("Zm9v".repeat(21), "Ym", "=="), JWT = j("ey", "JhbGciOiJSUzI1NiJ9.", "ey", "JhdWQiOiJhcGk6Ly9vcmRlcnMifQ.", "c2lnbmF0dXJl");
+const EXAMPLES = {
+  azure: [`"Storage": "DefaultEndpointsProtocol=https;AccountName=ordersprod;AccountKey=${KEY};EndpointSuffix=core.windows.net",`,
+    `"ServiceBus": "Endpoint=sb://orders.servicebus.windows.net/;SharedAccessKeyName=send;SharedAccessKey=${j("q1w2", "e3r4t5y6u7i8o9p0", "AbCdEf=")}",`,
+    `"Sql": "Server=tcp:orders.database.windows.net,1433;Database=orders;User ID=app;Password=${j("Spring", "2026!")};Encrypt=True"`].join("\n"),
+  http: [`POST https://orders-api.azure-api.net/v1/orders?code=${j("fn", "Key0123456789")} HTTP/1.1`,
+    `Authorization: Bearer ${JWT}`, `Ocp-Apim-Subscription-Key: ${j("0f1e2d3c", "4b5a69788796a5b4")}`,
+    "Cookie: .AspNetCore.Cookies=CfDJ8abc; ai_session=xyz", "",
+    "HTTP/1.1 500 Internal Server Error",
+    `Request to https://ordersprod.blob.core.windows.net/exports/day.csv?sv=2024-08-04&sp=r&se=2026-11-01T00:00:00Z&sig=${j("Ab3d", "%2Bef%3D")} failed`].join("\n"),
+  config: [`{`, `  "AzureAd": { "TenantId": "contoso.onmicrosoft.com", "ClientId": "app-orders", "ClientSecret": "${j("Ab1", "8Q", "~", "k".repeat(34))}" },`,
+    `  "OpenAI": { "Endpoint": "https://contoso.openai.azure.com/", "ApiKey": "@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/openai)", "MaxTokens": 800 }`, `}`,
+    `GITHUB_TOKEN=${j("gh", "p_", "R4nd0m".repeat(6))}`, `NPM_TOKEN=${j("np", "m_", "T0k3n".repeat(7), "x")}`,
+    `DATABASE_URL=postgres://orders:${j("pa", "ss", "word1")}@db.internal:5432/orders`].join("\n")
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+
+function run() {
+  findings.replaceChildren(); fields.replaceChildren(); outputbox.hidden = true; copybar.hidden = true; output.value = ""; copystatus.textContent = "";
+  if (!input.value) { report("Paste text, or try an example."); return; }
+  let out;
+  try { out = Redact.redact(input.value); }
+  catch (error) { report(error.message, true); return; }
+  output.value = out.text; outputbox.hidden = false; copybar.hidden = false;
+  if (!out.found.length) { report("Nothing recognised as a secret. Read it before you paste it: unlabelled secrets are not found."); return; }
+  const counts = new Map();
+  for (const f of out.found) counts.set(f.kind, (counts.get(f.kind) || new Set()).add(f.n));
+  for (const [kind, ids] of counts) {
+    const li = el("li"), uses = out.found.filter(f => f.kind === kind).length;
+    li.dataset.level = "high";
+    li.append(el("b", `${ids.size}×`), `${kind}${uses > ids.size ? `, in ${uses} places` : ""}`);
+    findings.append(li);
+  }
+  for (const f of out.found) fields.append(el("dt", `Line ${f.line}`), el("dd", `${f.kind} #${f.n} · ${f.length} characters`));
+  report(`${out.distinct} secret${out.distinct === 1 ? "" : "s"} redacted in ${out.found.length} place${out.found.length === 1 ? "" : "s"}.`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("redactclear").onclick = () => { input.value = ""; run(); input.focus(); };
+document.getElementById("redactcopy").onclick = async () => {
+  try { await navigator.clipboard.writeText(output.value); copystatus.textContent = "Copied."; }
+  catch { copystatus.textContent = "Automatic copy is unavailable. The text is selected: copy it from the box."; output.focus(); output.select(); }
+};
+</script>
+</body>
+</html>

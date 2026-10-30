@@ -4891,3 +4891,51 @@ the `?v=` token to `20261030f` on all 33 pages.
 
 Verified: `npm run check` passes; at 375px in the local preview, "patch tuesday" lists Patch Tuesday 2026-11-10 under
 Coming up and "conf" lists .NET Conf, no console errors; home page "Search everything" links intact.
+
+## 2026-10-30T11:29:01Z — night run: Redact secrets — logs and config made safe to paste
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Redact secrets** (`/redact-tools.html`, alias `/redact`, on the Tools hub). Paste a log, an exception,
+`appsettings.json`, a `.env` file or an HTTP trace; get a copy with the secrets replaced and everything else left
+as it was, plus a list of what was found and where (kind, line, length, never the value). Copy button with a
+select-the-box fallback.
+
+Why: the reader pastes logs and config into tickets, team chats and, more and more, AI prompts. Every other tool
+here takes secrets in; this is the one that takes them out. It is the step between "here is my error" and leaking
+a storage key into a chat history. Picked for breadth: the last three runs were the code review, the hardening
+task list and the category feeds, and the last bigger piece was Search everything.
+
+How it works (`public/redact-tools.js`):
+- Formats that are a secret anywhere: private key blocks, GitHub (`ghp_` and friends, `github_pat_`), npm, NuGet,
+  AWS key IDs, Slack tokens and webhooks, Stripe live keys, Google API keys, Anthropic and OpenAI keys, JWTs, Entra
+  ID client secrets (the `Q~` marker) and 88-character Azure account keys. The whole token goes.
+- Values a name or place marks: `Bearer`, `Authorization: Basic …`, `Ocp-Apim-Subscription-Key` and other key
+  headers, cookies (Set-Cookie keeps its attributes), URL query parameters (`sig`, `code`, `token`, `key`, …),
+  `user:password@` in URLs, `curl -u`, and any field whose name holds password, secret, token, api key, access key
+  or account key in JSON, YAML, `.env`, INI, connection strings or XML elements. Only the value goes, so the server
+  name, the header and the key name stay readable.
+- Not secrets: URLs, numbers (`max_tokens: 4096`), booleans, `${…}` placeholders, Key Vault references, and names
+  that only describe a secret (`SharedAccessKeyName`, `SecretUri`, `TokenType`).
+- Overlapping hits merge into one range named after the most specific rule, so no part of a secret survives.
+  The same secret twice keeps its number (`#1`), so "is it the same key?" is still answerable.
+- The page says plainly that it cannot find an unlabelled secret, and that redacting a copy does not un-leak one
+  already pasted: rotate it.
+
+Found and fixed while building: the URL-password rule's unbounded scheme made 500,000 characters of
+`eyJaaaaa.` take 15.7 s (quadratic). Bounded, it takes 28 ms; fifteen adversarial inputs at the size limit all
+run under 30 ms. The private-key body stops at the next `-----`, so a BEGIN without END cannot scan the text
+repeatedly.
+
+Every fake secret in the page and in `scripts/test-redact-tools.mjs` is joined from pieces at runtime, so the
+repository contains nothing GitHub push protection would block.
+
+Files: `public/redact-tools.html`, `public/redact-tools.js`, `scripts/test-redact-tools.mjs` (new, wired into
+`npm run check`), `public/tools.html` (card), `public/_redirects` (`/redact`), `scripts/test-tool-search.mjs`
+(22 tools; "connection string" now finds this tool and the SQL one), `package.json`, `AGENTS.md`, `README.md`,
+`todo.md`.
+
+Verified: `npm run check` passes. In the local preview at 375px, all three examples redact as expected (3, 5 and 4
+secrets: account key, Service Bus and SQL passwords; Functions code, JWT, APIM key, cookie, SAS sig; Entra secret,
+GitHub and npm tokens, Postgres password; the Key Vault reference and MaxTokens left alone), no horizontal scroll,
+no console errors. The hub shows 22 of 22 tools and Search everything finds it by "redact".

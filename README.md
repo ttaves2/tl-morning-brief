@@ -89,6 +89,12 @@ controls left open on a line (Trojan Source), zero-width and other invisible cha
 (decoded, since they hide instructions from people but not from AI models), unusual spaces, control characters and
 words that mix Latin with look-alike Cyrillic or Greek letters.
 
+`public/redact-tools.html` (`/redact`) returns a copy of a pasted log, config file or HTTP trace with secrets
+replaced by `[REDACTED kind #n]`: well-known token formats (GitHub, npm, NuGet, AWS, Slack, Stripe, Google, OpenAI,
+Anthropic), JWTs, private keys, Entra ID client secrets and Azure account keys anywhere, plus values marked by their
+name or place (`Password=`, `"client_secret":`, `Authorization:`, cookies, `sig=`, `code=`, URL passwords). Only the
+value is replaced, and the same secret keeps one number. It cannot find an unlabelled secret, and says so.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.
