@@ -15,7 +15,7 @@ Two of those are deliberately scoped, because unscoped they would swamp the rest
 
 Stories are filed by subject, not vendor: a Foundry release is `ai`, an APIM retirement is
 `azure`, an APIM auth bypass is `security`. `prompts/morning.md` holds the full scope rules
-— keep the two in step if the owner's interests change.
+— keep the two in step if the owner's interests change, and `public/about.html`, which explains them to readers.
 
 Live at **https://mb.taveslabs.com** (also https://morning-brief-25w.pages.dev).
 Cloudflare Pages project `morning-brief`, direct upload via wrangler, no git integration —
@@ -116,6 +116,8 @@ fair game, as long as it stays static.
     public/opensearch.xml lets a browser add the site as a search engine (type from _headers; verify-live checks it)
     public/week.html      "This week": the last 7 days (news + archive), exploited CVEs, deadlines, dates; copy as one note
     public/week.js        selects the week using patches.js, deadlines.js and events.js rules; the note is brief-copy.js's
+    public/about.html     "How this brief is made": who writes it, story rules, badges, what stays in the browser.
+                          Restates prompts/morning.md for readers; change a rule there, change it here. Linked from the news footer
     public/status.html    "Site status": is each content file refreshed on schedule? Linked from the news footer
     public/status.js      one row per content file with its morning.md cadence; late after 30 hours (daily) or 8 days (weekly)
     public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser

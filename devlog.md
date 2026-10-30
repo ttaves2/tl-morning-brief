@@ -5092,3 +5092,56 @@ Verified:
   - No horizontal scroll and no console errors.
 - The hub shows 23 of 23 tools, Search everything finds the tool by "apim", and Redact secrets and the news page
   still work.
+
+## 2026-10-30T18:41:10Z — night run: How this brief is made — who writes it and the rules it keeps
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: "How this brief is made" (`about.html`)**, linked from the news footer ("How is it made? About this
+brief."). It covers:
+- What the five categories cover, and why Azure and AI are narrow.
+- Who writes the brief: AI agents in morning and night runs, each named with its model in the changelog. The owner
+  sets the rules, and no one edits a story by hand before it goes out.
+- What makes a story, in a reader's terms, from `prompts/morning.md`:
+  - recency (7 days, gone after 14, with the two exceptions);
+  - primary sources, and saying so when there is only one secondary source;
+  - CVE ids named;
+  - "exploited" only on the word of the vendor, CISA KEV or a national CERT;
+  - every link fetched and every stated date checked before publishing;
+  - 18–26 stories, and fewer in a quiet week.
+- When stories leave: archived for eight weeks, or deleted if they were wrong.
+- What the badges mean: affects you, new, exploited.
+- What stays on the device: no accounts, cookies, ads or analytics; local storage only; exports; the tools blocked
+  from other hosts by the CSP.
+
+Why: the brief is written and published by AI agents, and until now a reader had no way to know that, or what rules
+keep it honest. The rules exist and are enforced (link checks, date checks, the archive gate), but only in prompts
+and scripts. This is breadth after a tool-heavy stretch: a reader-facing page in an area no run has touched, and no
+new code.
+
+First idea, rejected: an Angular version-compatibility check (TypeScript, RxJS and zone.js per Angular version) for
+the project checker, since Angular is the one interest with no tool. Reading the packages' own peerDependencies from
+the npm registry showed why it would not last. @angular/compiler-cli 21.0.0 wants TypeScript >=5.9 <6.0 and 21.2.0
+wants >=5.9 <6.1, while angular.dev's table still says <6.0 for 21.2 and stops at 22.0.x. An embedded table would go
+stale within one minor release, and `ng update` already checks this against the real packages. Recorded in
+`todo.md`.
+
+Every claim on the page was checked against the code:
+- No `Set-Cookie` on the live home page or tools page (`curl -sI`), and the CSP is `'self'` only.
+- "New" means not in the feed this browser last saw (`freshFor` in index.html).
+- The affects-you badge explains itself through its tooltip. My first draft said "hover or tap"; a `title` does not
+  show on tap, so the page now says "its tooltip names the item that matched".
+- Exports exist for saved stories, the stack, patch marks and checklist ticks. Read marks have none, so the page
+  lists those four rather than claiming "everything can be exported".
+
+The page restates a prompt, so it can drift. `AGENTS.md` (in the shape list and next to the scope rules) and
+`prompts/morning.md` (Rules) now say to change both together.
+
+Files: `public/about.html` (new), `public/index.html` (footer link), `AGENTS.md`, `prompts/morning.md`, `todo.md`.
+No shared asset changed, so the token stays `20261030g`.
+
+Verified:
+- `npm run check` passes.
+- `node scripts/check-links.mjs`: 90 links, 0 dead, and the new CISA KEV catalog link resolves.
+- Local preview at 375px: the footer link opens the page, which has seven sections, no horizontal scroll and no
+  console errors.

@@ -315,3 +315,5 @@ rows by name: `.NET 10`, `Angular 22`, and the words `in-process`, `Service Bus 
 - Do not change site code during the morning run. Content only. Code belongs to the
   night run — if you spot a bug or think of a feature, write it in `todo.md`.
 - Never invent a story, a URL, or a date.
+- `public/about.html` tells readers these rules (scope, recency, sources, `exploited`, archiving). If the owner
+  changes one here, the next night run updates that page; a morning run only notes it in `todo.md`.

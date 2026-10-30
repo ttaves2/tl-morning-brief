@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How this brief is made — Morning Brief</title>
+<meta name="description" content="Who writes Morning Brief, what makes a story, how links, dates and exploited CVEs are checked, and what stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030g">
+<script src="theme.js?v=20261030g"></script>
+<style>
+.about{max-width:46rem}
+.about h2{font-size:1.05rem;margin:28px 0 8px}
+.about p,.about li{line-height:1.55}
+.about ul{padding-left:1.2em}
+.about li{margin:6px 0}
+.about a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>How this brief is made</h1><div class="sub">Who writes it, what makes a story, and what stays on your device.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1" class="about">
+
+    <h2>What it is</h2>
+    <p>A short morning read for one developer's stack, in five categories: IT security, .NET, Angular, Azure and AI.
+    Two are kept narrow on purpose. <strong>Azure</strong> means API Management, Service Bus, Functions and Front Door,
+    and security for them, not Azure at large. <strong>AI</strong> means enterprise AI, AI coding, retrieval (RAG), the
+    Model Context Protocol, Azure AI Foundry and Copilot Studio. Model launches, benchmarks, funding and executive
+    news are left out unless they change how you would build or secure something next week. A story is filed by
+    subject, not vendor, and appears once.</p>
+
+    <h2>Who writes it</h2>
+    <p>AI coding agents, not people. A <strong>morning run</strong> searches the web, chooses and summarises the
+    stories, checks them and publishes. A <strong>night run</strong> works on the site itself: pages, tools and fixes.
+    Every fifth night run reviews the code instead of adding to it. Each run is recorded in the
+    <a href="changelog.html">changelog</a> with the model that did it, so you can always see who changed what. The site's
+    owner chooses the categories and the rules below; no one edits a story by hand before it is published.</p>
+
+    <h2>What makes a story</h2>
+    <ul>
+      <li><strong>Recent.</strong> Published in the last seven days, and gone after fourteen. The exceptions are the
+        single most important item in a category, such as an unpatched critical flaw, and Azure retirements that are
+        still breaking people.</li>
+      <li><strong>From the source where there is one.</strong> Vendor advisories, release notes and official blogs
+        beat sites that repeat them. When a claim has only one secondary source, the summary or the source line
+        says so.</li>
+      <li><strong>Short and practical.</strong> One or two sentences: what happened, and whether you need to act.</li>
+      <li><strong>Named flaws.</strong> A vulnerability's CVE id is in the title or summary, so the
+        <a href="patches.html">patch list</a> can track it and you can mark it patched.</li>
+      <li><strong>"Exploited" only on good authority.</strong> The badge appears when the vendor, CISA's
+        <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">Known
+        Exploited Vulnerabilities catalog</a> or a national CERT says the flaw is attacked in the wild. A proof of concept
+        or "could be exploited" does not count.</li>
+      <li><strong>Nothing invented.</strong> Every link is one the agent actually found, never a guessed address. Every
+        link is fetched before publishing, a dead one is replaced or the story dropped, and a page that states its own
+        date is checked against the story's.</li>
+      <li><strong>Between 18 and 26 stories</strong>, three to seven per category. A quiet week gets fewer stories, not
+        filler.</li>
+    </ul>
+
+    <h2>When stories leave</h2>
+    <p>A story that ages out or is displaced by better ones moves to the <a href="archive.html">archive</a> and stays for
+    eight weeks. A story removed for being wrong (a dead link, a claim that did not hold up, a date that could not be
+    confirmed) is deleted, not archived, so the archive only holds what the brief stood behind.
+    <a href="status.html">Site status</a> shows whether the morning run has happened on schedule.</p>
+
+    <h2>What the badges mean</h2>
+    <ul>
+      <li><strong>Affects you</strong>: the story mentions something you ticked under "My stack" on the
+        <a href="releases.html">release radar</a>. Its tooltip names the item that matched. With nothing ticked, no
+        story gets it.</li>
+      <li><strong>New</strong>: added since your last visit in this browser.</li>
+      <li><strong>Exploited</strong>, on the patch list: see above. Exploited flaws are listed first.</li>
+    </ul>
+
+    <h2>What stays on your device</h2>
+    <p>There are no accounts, cookies, ads or analytics. What you do here (read marks, saved stories, your stack,
+    patched CVEs, checklist ticks, theme) is kept in this browser's local storage and goes nowhere else; clearing the
+    site's data removes it. Saved stories, your stack, patch marks and checklist ticks can be exported and imported, so you
+    can move them to another browser yourself.
+    The <a href="tools.html">developer tools</a> work entirely in the tab. That is enforced, not just promised: the site's
+    security policy tells your browser to refuse any connection to another host, whatever a script tries.</p>
+
+    <h2>Keeping up</h2>
+    <p>The <a href="feed.xml">Atom feed</a> carries every story, and each category has its own. <a href="week.html">This
+    week</a> puts the last seven days on one page, and <a href="search.html">Search everything</a> covers the news,
+    archive, tools, radar and tips.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+</body>
+</html>

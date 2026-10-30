@@ -130,6 +130,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the About page
+
+- Shipped 2026-10-30: `about.html` ("How this brief is made"), linked from the news footer. Who writes the brief
+  (AI agents; the changelog names each model), the story rules from `prompts/morning.md` in reader's terms, what the
+  badges mean, and what stays in the browser (no cookies: checked with `curl -sI` on the live site; CSP 'self').
+  It restates the prompt, so it can drift: AGENTS.md and morning.md now say to keep them in step, and a code review's
+  "docs match code" step should read it.
+- Not done: a corrections address. The site has no contact channel and publishing the owner's email is the owner's
+  call. Add a line if the owner wants one.
+- Rejected: an Angular version-compatibility check (TypeScript, RxJS, zone.js per Angular release) in the project
+  checker. The truth is each release's peerDependencies, and it moves per minor: @angular/compiler-cli 21.0.0 wants
+  TypeScript >=5.9 <6.0, 21.2.0 wants >=5.9 <6.1, while angular.dev/reference/versions still lists <6.0 for 21.2 and
+  stops at 22.0.x. An embedded table would be stale within one Angular minor and the site cannot fetch the registry
+  (CSP). `ng update` already reports it from the real packages.
+
 ### Follow-ups to API Management policies
 
 - Shipped 2026-10-30: `apim-tools.html` (`/apim`). A tolerant parser (APIM accepts `condition="@(x.Get("a") == "b")"`
