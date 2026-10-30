@@ -86,9 +86,9 @@ fair game, as long as it stays static.
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
-    public/brief-copy.js  markdown notes of visible stories or CVEs, and the news view's link format
+    public/brief-copy.js  markdown notes (visible stories, CVEs, the week) with the escaping they share, and the news view's link format
     public/archive.html   stories retired from the front page, with filters, stack badges and Save
-    public/archive-weeks.js Monday-start UTC week grouping (published or retired) and archive filters
+    public/archive-weeks.js Monday-start UTC week grouping (published or retired), archive filters and their share-link format
     public/archive.json   archive content; the morning run moves retirees in and prunes
     public/news.json      home page content, rewritten by the morning run
     public/feed.xml       Atom feed rendered from news.json by scripts/feed.mjs; check.mjs fails if stale
@@ -98,7 +98,7 @@ fair game, as long as it stays static.
     public/changelog.json short public history; the long one is devlog.md
     public/changelog-seen.js marks changelog entries new since this browser's last visit
     public/tips.html      "One thing a day": every tip, newest first; linked from under the news
-    public/tips.js        renders one tip card with a Copy code button (DOM methods only); index + tips pages
+    public/tips.js        renders one tip card with a Copy code button (DOM methods only), and tips.html's literal search/category filter
     public/tips.json      tips content; the morning run appends one a day
     public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
     public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
