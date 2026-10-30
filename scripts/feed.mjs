@@ -1,7 +1,8 @@
 // Renders public/feed.xml, an Atom feed of the stories in public/news.json, so the brief can be
-// followed in a feed reader without opening the site.
+// followed in a feed reader without opening the site, and public/feed-<category>.xml, one per
+// category, for a reader who wants only part of it.
 //
-//   node scripts/feed.mjs        rewrite public/feed.xml from news.json (the morning run does this)
+//   node scripts/feed.mjs        rewrite all six feeds from news.json (the morning run does this)
 //
 // The site serves plain files, so the feed is a committed file rather than something rendered
 // per request. scripts/check.mjs renders it again in memory and fails if the file on disk is
@@ -20,8 +21,13 @@ const xml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 // → the feed as a string. Deterministic: the same news.json always gives the same bytes, which is
 // what lets check.mjs compare it. Each entry's id is the story URL (check.mjs keeps them unique)
 // and its date the published day, so a story carried over unchanged is not shown again as new.
-export function atom(news) {
-  const entries = (news.stories || []).map(s => `  <entry>
+// With a category, only that category's stories: a reader who wants security news alone
+// subscribes to feed-security.xml. Its page link is the news page filtered the same way.
+export function atom(news, category) {
+  const file = category ? `feed-${category}.xml` : "feed.xml";
+  const page = category ? `${SITE}?cat=${category}` : SITE;
+  const stories = (news.stories || []).filter(s => !category || s.category === category);
+  const entries = stories.map(s => `  <entry>
     <id>${xml(s.url)}</id>
     <title>${xml(s.title)}</title>
     <link rel="alternate" type="text/html" href="${xml(s.url)}"/>
@@ -32,11 +38,11 @@ export function atom(news) {
   </entry>`);
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <id>${SITE}</id>
-  <title>Morning Brief</title>
-  <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
-  <link rel="alternate" type="text/html" href="${SITE}"/>
-  <link rel="self" type="application/atom+xml" href="${SITE}feed.xml"/>
+  <id>${xml(page)}</id>
+  <title>${category ? `Morning Brief: ${xml(LABEL[category])}` : "Morning Brief"}</title>
+  <subtitle>${category ? `${xml(LABEL[category])} news from the Morning Brief` : "IT security, .NET, Angular, Azure and AI news"}, refreshed each morning.</subtitle>
+  <link rel="alternate" type="text/html" href="${xml(page)}"/>
+  <link rel="self" type="application/atom+xml" href="${SITE}${file}"/>
   <updated>${xml(news.updated)}</updated>
   <author><name>Morning Brief</name></author>
 ${entries.join("\n")}
@@ -44,10 +50,14 @@ ${entries.join("\n")}
 `;
 }
 
-export const feedPath = new URL("../public/feed.xml", import.meta.url);
-export const render = () => atom(JSON.parse(readFileSync(new URL("../public/news.json", import.meta.url), "utf8")));
+export const CATEGORIES = Object.keys(LABEL);
+// → [[file name in public/, contents]]: the whole brief, then one feed per category.
+export function feeds() {
+  const news = JSON.parse(readFileSync(new URL("../public/news.json", import.meta.url), "utf8"));
+  return [null, ...CATEGORIES].map(c => [c ? `feed-${c}.xml` : "feed.xml", atom(news, c || undefined)]);
+}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  writeFileSync(feedPath, render());
-  console.log("wrote public/feed.xml");
+  for (const [file, body] of feeds()) writeFileSync(new URL(`../public/${file}`, import.meta.url), body);
+  console.log(`wrote public/feed.xml and ${CATEGORIES.length} category feeds`);
 }

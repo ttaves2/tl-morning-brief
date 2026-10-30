@@ -85,6 +85,15 @@ thought of itself. This list is a floor, not a ceiling.
   replacing the inline emoji favicon with the new icon (the emoji is drawn by each platform's
   font, which is fine at 16px; the icon would add a request to every page).
 
+### Follow-ups to the feeds
+
+- Shipped 2026-10-30: `feed-security.xml`, `feed-dotnet.xml`, `feed-angular.xml`, `feed-azure.xml`, `feed-ai.xml`, each
+  linking the news page filtered to its category. `feed.xml` is byte-identical to before, so no reader saw a change.
+  Same script (`node scripts/feed.mjs` writes all six), same check.mjs staleness gate, and verify-live checks each
+  file's bytes and Atom type. `_headers` lists the five by name rather than with a splat.
+- Not done: a feed for the patch list or the radar. Both are state a reader acts on in the page (marks, the stack
+  picker); a feed of them would be another copy of the news.
+
 ### Follow-ups to search
 
 - Shipped 2026-10-30: `search.html` (`?q=`), every word literal and case-insensitive, grouped by page in a fixed

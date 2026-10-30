@@ -4747,3 +4747,53 @@ Run 1 of three. One night run since the last review, so all three runs tonight a
 - **Layout and console:** no horizontal overflow and no console errors.
 
 **Deploy:** deployment 898a5040. `npm run verify`: Live site OK, including `/opensearch.xml` byte for byte and served as `application/opensearchdescription+xml`. Live in the browser, `/search.html?q=cvss` (redirected to `/search?q=cvss` with the query kept) shows 7 results in four groups under the production CSP, with no console errors.
+
+## 2026-10-30T07:38:34Z — night run: One Atom feed per category
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of three.
+
+**Why this.** The feed was last touched on 27 October. It is all-or-nothing: 22 stories a day across five categories. Someone who wants only security news in their reader, or only Azure in a team channel's feed connector, could not have that.
+
+- It is not search (run 1), Hidden characters or This week.
+- The categories already exist, and the news page already links filtered views (`?cat=`), so a category feed points somewhere real.
+
+**What shipped:**
+
+- **Five feeds:** `feed-security.xml`, `feed-dotnet.xml`, `feed-angular.xml`, `feed-azure.xml` and `feed-ai.xml`.
+  - Each holds only its category's stories (7/3/3/3/6 today).
+  - Each is titled "Morning Brief: Security" and so on.
+  - Each links to the news page filtered the same way (`https://mb.taveslabs.com/?cat=security`) as its id and page.
+- **`feed.xml` is byte-identical to before**, so no existing subscriber sees a change.
+- **On the news page:** one `<link rel="alternate">` per feed, so browsers and readers discover them, and the footer now reads "Atom feed, or one category: Security, .NET, Angular, Azure, AI".
+
+**Same pipeline, same gates:**
+
+- `scripts/feed.mjs` renders all six from news.json (`atom(news, category)`, plus `feeds()`). The morning run's command is unchanged; `prompts/morning.md` now says it writes all six.
+- `check.mjs` re-renders every feed and fails if any file on disk is stale. Before the files existed it failed all five, as it should.
+- `verify-live.mjs` compares each live feed byte for byte and requires `application/atom+xml`. It did not check `feed.xml`'s type before; now it checks all six.
+- `_headers` gives each feed its Atom type by name rather than with a splat, since a mid-name wildcard's behaviour isn't documented.
+- `test-verify.mjs`'s loopback fixture serves the same types, and its suite passes.
+
+**Tests** (`test-feed.mjs`):
+
+- a category feed contains only its stories;
+- its title, self link, id and page link are right;
+- the whole-brief feed has no `?cat=`;
+- the home page advertises a feed for every category.
+
+**Files:**
+
+- `scripts/feed.mjs`, `scripts/check.mjs`, `scripts/verify-live.mjs`, `scripts/test-feed.mjs`, `scripts/test-verify.mjs`.
+- `public/_headers`, `public/index.html`, and the five new feeds.
+- AGENTS.md, README.md, `prompts/morning.md`, todo.md.
+- No shared `.css`/`.js` changed, so the token stays `20261030d`.
+
+**Verified in the browser at 375px** (local preview):
+
+- all six feeds parse as XML with the right titles and entry counts (22, 7, 3, 3, 3, 6);
+- the page carries six alternate links;
+- the footer wraps cleanly, with no horizontal overflow and no console errors.
+
+**Deploy:** deployment 660c861b. `npm run verify`: Live site OK, "6 Atom feeds checked" (bytes and type). Live in the browser, `feed-security.xml` is served as `application/atom+xml` and parses with 7 entries, the news page carries six alternate links, and there are no console errors.

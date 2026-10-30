@@ -53,8 +53,15 @@ for (const file of codeFiles.filter(f => f !== "404.html")) {
 }
 // This catches Pages' SPA fallback: a missing URL must serve our real 404, not index.html.
 await verifyCode(`/__verify_missing__/deep/${Date.now()}`, "404.html", 404);
-// The Atom feed is rendered from news.json at deploy time; the live copy must be that file.
-await verifyCode("/feed.xml", "feed.xml");
+// The Atom feeds are rendered from news.json before deploy; each live copy must be that file, and
+// served as Atom, or a feed reader may refuse it.
+const { feeds } = await import("./feed.mjs");
+for (const [file] of feeds()) {
+  await verifyCode(`/${file}`, file);
+  const type = (await fetch(`${BASE}/${file}?type=${Date.now()}`).catch(() => null))?.headers.get("content-type") || "missing";
+  if (!type.startsWith("application/atom+xml")) problems.push(`/${file}: served as ${type}, expected application/atom+xml`);
+}
+note.push(`${feeds().length} Atom feeds checked`);
 // The web app manifest and its icons: "Add to Home screen" takes the name and icon from these,
 // and a browser ignores a manifest served with the wrong type or an icon that does not load.
 await verifyCode("/manifest.webmanifest", "manifest.webmanifest");

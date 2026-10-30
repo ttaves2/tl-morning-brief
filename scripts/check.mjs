@@ -229,11 +229,13 @@ for (const [i, h] of (hard.items ?? []).entries()) {
 // The Atom feed is rendered from news.json by scripts/feed.mjs. Render it again here: if the
 // file differs, a run changed the news without regenerating the feed, and readers would get
 // yesterday's stories.
-const { render: renderFeed, feedPath } = await import("./feed.mjs");
-let feedOnDisk = "";
-try { feedOnDisk = readFileSync(feedPath, "utf8").replace(/\r\n/g, "\n"); } catch {}
-if (feedOnDisk !== renderFeed())
-  errs.push("public/feed.xml is out of date with news.json — run `node scripts/feed.mjs`");
+// The per-category feeds are checked the same way.
+const { feeds } = await import("./feed.mjs");
+for (const [file, body] of feeds()) {
+  let onDisk = "";
+  try { onDisk = readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8").replace(/\r\n/g, "\n"); } catch {}
+  if (onDisk !== body) errs.push(`public/${file} is out of date with news.json — run \`node scripts/feed.mjs\``);
+}
 
 // --- cache-busting token ---------------------------------------------------
 // The custom domain once rewrote Cache-Control for .css and .js to a 4-hour max-age,

@@ -27,6 +27,7 @@ const server = createServer((req, res) => {
   if (fault !== "csp") res.setHeader("content-security-policy", csp);
   // Like Pages, a type by extension; the manifest's and the OpenSearch description's come from _headers.
   const type = file === "opensearch.xml" ? "application/opensearchdescription+xml"
+    : /^feed(-[a-z]+)?\.xml$/.test(file) ? "application/atom+xml; charset=utf-8"
     : { png: "image/png", webmanifest: "application/manifest+json" }[file.split(".").pop()];
   if (type) res.setHeader("content-type", type);
   try {

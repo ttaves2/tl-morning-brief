@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://mb.taveslabs.com/?cat=angular</id>
+  <title>Morning Brief: Angular</title>
+  <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
+  <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
+  <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
+  <updated>2026-10-28T13:26:32Z</updated>
+  <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://www.infoq.com/news/2026/10/ngrx-22-angular/</id>
+    <title>NgRx 22 adds resource extensions and dynamic deep signals</title>
+    <link rel="alternate" type="text/html" href="https://www.infoq.com/news/2026/10/ngrx-22-angular/"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>InfoQ</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations.</summary>
+  </entry>
+  <entry>
+    <id>https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19</id>
+    <title>Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch</title>
+    <link rel="alternate" type="text/html" href="https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19"/>
+    <updated>2026-10-23T00:00:00Z</updated>
+    <author><name>HeroDevs (sells extended support)</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Fixes landed in 20.3.x, 21.2.x and 22.1.x; the highest-rated issue is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). Angular 19 and older need an upgrade for community fixes; this assessment comes from the vendor selling extended support.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/angular/angular/releases/tag/v22.2.3</id>
+    <title>Angular 22.2.3 hardens parameter encoding and JIT compilation</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.3"/>
+    <updated>2026-10-14T00:00:00Z</updated>
+    <author><name>Angular GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">The 14 October patch hardens parameter encoding and JIT compilation against prototype pollution, and fixes event replay when two apps share an APP_ID. It remains the latest stable release listed by the Angular repository.</summary>
+  </entry>
+</feed>

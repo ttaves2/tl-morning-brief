@@ -19,8 +19,19 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
 
-# The Atom feed's own media type, so feed readers and browsers recognise it.
+# The Atom feeds' own media type, so feed readers and browsers recognise them: the whole brief and
+# one per category. Listed one by one; scripts/verify-live.mjs checks each one's type live.
 /feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/feed-security.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/feed-dotnet.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/feed-angular.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/feed-azure.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/feed-ai.xml
   Content-Type: application/atom+xml; charset=utf-8
 
 # The web app manifest, so browsers offer "Install" / "Add to Home screen" with its icon and name.
