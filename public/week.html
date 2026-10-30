@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>This week — Morning Brief</title>
+<meta name="description" content="The last seven days of the brief on one page: exploited CVEs, every story by category, support ending within 30 days and the next dates, with a one-click note for your team.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261030d">
+<script src="theme.js?v=20261030d"></script>
+<script src="deadlines.js?v=20261030d"></script>
+<script src="patch-tuesday.js?v=20261030d"></script>
+<script src="events.js?v=20261030d"></script>
+<script src="patches.js?v=20261030d"></script>
+<script src="brief-copy.js?v=20261030d"></script>
+<script src="week.js?v=20261030d"></script>
+<style>
+.week h2{margin:22px 0 8px;font-size:1rem}
+.week ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.week li a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.week .meta{display:block;font-size:.78rem;color:var(--muted)}
+.week .exploited{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;color:var(--sec);font-weight:700}
+.week section[hidden]{display:none}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>This week</h1>
+      <div class="sub" id="stamp">Loading…</div>
+    </div>
+    <button class="pill" id="theme" title="Toggle theme">&#9680;</button>
+  </header>
+
+  <nav aria-label="Main">
+    <a href="index.html">News</a>
+    <a href="releases.html">Release radar</a>
+    <a href="patches.html">Patch list</a>
+    <a href="tools.html">Tools</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+
+  <main id="main" tabindex="-1" class="week">
+    <p class="view-tools"><button class="pill" id="copyweek" type="button" disabled>Copy as note</button> <span class="sub" id="copystatus" role="status">Titles and links in markdown, for a team chat or your own notes.</span></p>
+    <div class="editor" id="copyfallback" hidden>
+      <label for="copynote">Week note — select and copy</label>
+      <textarea id="copynote" readonly rows="10" spellcheck="false"></textarea>
+    </div>
+    <p class="tool-status" id="notice" role="status"></p>
+
+    <section id="exploitedbox" aria-labelledby="exploitedhead" hidden>
+      <h2 id="exploitedhead">Exploited: patch first</h2>
+      <ul id="exploitedlist"></ul>
+    </section>
+    <div id="stories"></div>
+    <section id="deadlinebox" aria-labelledby="deadlinehead" hidden>
+      <h2 id="deadlinehead">Support ending in the next 30 days</h2>
+      <ul id="deadlinelist"></ul>
+    </section>
+    <section id="eventbox" aria-labelledby="eventhead" hidden>
+      <h2 id="eventhead">Coming up in the next 14 days</h2>
+      <ul id="eventlist"></ul>
+    </section>
+  </main>
+
+  <footer>Stories published in the last seven days, from the front page and the <a href="archive.html">archive</a>.
+  Exploited means a story's source reports attacks in the wild. Deadlines are from the <a href="releases.html">release radar</a>.</footer>
+</div>
+<script>
+const LABEL = { security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI" };
+const $ = id => document.getElementById(id);
+const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+let week = null;
+
+// DOM methods and textContent only, like the rest of the site: nothing read from a file becomes markup.
+function el(tag, props, text) { const n = Object.assign(document.createElement(tag), props); if (text != null) n.textContent = text; return n; }
+const out = (url, text) => /^https:\/\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
+const show = (box, list, items) => { $(list).replaceChildren(...items); $(box).hidden = !items.length; };
+
+Promise.all(["news.json", "archive.json", "releases.json", "events.json"].map(json)).then(([news, archive, rel, ev]) => {
+  week = Week.pick({ news: news && news.stories, archive: archive && archive.stories,
+                     runtimes: rel && rel.runtimes, events: ev && ev.events });
+  const missing = [[news, "news"], [archive, "archive"], [rel, "release radar"], [ev, "events"]].filter(([d]) => !d).map(([, n]) => n);
+  $("notice").textContent = missing.length ? `Could not load the ${missing.join(", ")}; those parts are missing below.` : "";
+  $("stamp").textContent = `${week.from} to ${week.to} · ${week.stories.length} ${week.stories.length === 1 ? "story" : "stories"}`;
+
+  show("exploitedbox", "exploitedlist", week.exploited.map(r => {
+    const li = el("li");
+    li.append(el("span", { className: "exploited" }, r.ids.join(", ")), " ", out(r.story.url, r.story.title));
+    return li;
+  }));
+
+  const sections = [];
+  for (const s of week.stories) {
+    let sec = sections[sections.length - 1];
+    if (!sec || sec.cat !== s.category) {
+      sec = { cat: s.category, node: el("section"), list: el("ul") };
+      sec.node.append(el("h2", {}, LABEL[s.category] || s.category), sec.list);
+      sections.push(sec);
+    }
+    const li = el("li");
+    li.append(out(s.url, s.title), el("span", { className: "meta" }, `${s.source} · ${s.published}`));
+    sec.list.append(li);
+  }
+  $("stories").replaceChildren(...(sections.length ? sections.map(s => s.node) : [el("p", { className: "empty" }, "No stories were published in the last seven days.")]));
+
+  show("deadlinebox", "deadlinelist", week.deadlines.map(r => {
+    const li = el("li"), d = Deadlines.daysLeft(r.eol);
+    li.append(el("a", { href: "releases.html" }, r.name), ` · ${r.eol} · ${d === 0 ? "today" : `in ${d} day${d === 1 ? "" : "s"}`}`);
+    return li;
+  }));
+  show("eventbox", "eventlist", week.events.map(e => Events.line(e)));
+  $("copyweek").disabled = false;
+});
+
+$("copyweek").onclick = async () => {
+  if (!week) return;
+  const note = BriefCopy.weekMarkdown(week, { labels: LABEL, href: location.origin + location.pathname });
+  try {
+    await navigator.clipboard.writeText(note);
+    $("copystatus").textContent = "Copied. Paste it into a chat or a note.";
+  } catch {
+    $("copystatus").textContent = "Automatic copy is unavailable. Copy the selected note below.";
+    $("copyfallback").hidden = false;
+    $("copynote").value = note;
+    $("copynote").focus();
+    $("copynote").select();
+  }
+};
+</script>
+</body>
+</html>

@@ -103,6 +103,8 @@ fair game, as long as it stays static.
     public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
     public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
     public/events.json    dated events; the morning run adds them as they are announced
+    public/week.html      "This week": the last 7 days (news + archive), exploited CVEs, deadlines, dates; copy as one note
+    public/week.js        selects the week using patches.js, deadlines.js and events.js rules; the note is brief-copy.js's
     public/status.html    "Site status": is each content file refreshed on schedule? Linked from the news footer
     public/status.js      one row per content file with its morning.md cadence; late after 30 hours (daily) or 8 days (weekly)
     public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser

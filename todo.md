@@ -85,6 +85,16 @@ thought of itself. This list is a floor, not a ceiling.
   replacing the inline emoji favicon with the new icon (the emoji is drawn by each platform's
   font, which is fine at 16px; the icon would add a request to every page).
 
+### Follow-ups to "This week"
+
+- Shipped 2026-10-30: `week.html`, linked from the news footer. Stories published in the last seven UTC days
+  from news.json and archive.json, exploited CVEs grouped per story, deadlines in 30 days, dates in 14, and
+  a markdown note (titles and links only). On its first night it had only 6 stories: the 29 and 30 October
+  morning runs had not happened, so most of the front page is older than a week.
+- Not done: choosing the week (last week, a given Monday). The archive's week grouping covers history;
+  add a picker only if someone wants a past week's note.
+- Rejected: summaries in the note. A 22-story paste with summaries is too long for a chat; the links carry them.
+
 ### Follow-ups to site status
 
 - Shipped 2026-10-29: `status.html`, one row per content file with its morning.md cadence (news and

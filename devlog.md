@@ -4515,3 +4515,54 @@ Mine links without a configured local stack show an explanation and a picker lin
 Verification: npm run check passed before browser testing; targeted archive tests passed after the canonical-path fix. Expanded tests cover URL round trips with punctuation, Unicode and repeated whitespace; invalid parameters and query limits; empty views; clipboard denial and stale completions; restoration of all four filters; and Mine without a stack. Browser testing copied a Security/PHP/Retired link and reopened the exact same filtered view, checked Mine-without-stack and Reset, and reviewed both themes at 375px. Home category/search/read controls and every main nav link passed with no console errors. Frozen snapshots and persistent archive preferences remain deferred; the existing Copy view covers a dated note.
 
 Deployment: 812a9cc0 deployed successfully after the full check gate passed. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync (108 changelog entries). A copied production link reopened the same Security/PHP/Retired view with no console errors.
+
+## 2026-10-30T06:43:25Z — night run: This week — seven days on one page, copied as one note
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of three. Three night runs since the last review, so this is a feature run.
+
+**Why this.** The last three entries were small polish (tip search, archive share links) and a tool (JSON Pointer). The prompt asks for something bigger when that happens, and away from what the last two runs touched. The brief is read daily, but a day gets missed; nothing gathered a week across pages, and the useful Friday question for a team is "what happened this week, and what do we patch?"
+
+**What shipped: `/week.html`** ("This week"), linked from the news footer ("Missed a few days?").
+
+- **Exploited: patch first:** CVEs whose stories report exploitation in the wild, one line per story. PHP2Shell's two CVEs share a line, because they are one thing to patch.
+- **Stories:** every story published in the last seven UTC calendar days (today included), from the front page and the archive. A story on both keeps its front-page copy. They are grouped in the site's category order, newest first within each category.
+- **Support ending in the next 30 days**, from the radar. **Coming up in the next 14 days**, including the computed Patch Tuesday.
+- **Copy as note:** a markdown note with titles and links, for a team chat. If clipboard access is denied, it falls back to a selected textarea, as the patch list does.
+- **No new rules.** Exploitation comes from `patches.js`, deadlines from `deadlines.js` and dates from `events.js`, so the week cannot disagree with the pages that own them. The note's escaping is `brief-copy.js`'s. A title such as `[Patch](https://evil.example)` cannot become a link, and a non-https URL is dropped.
+- **Missing files:** a file that fails to load leaves its section empty, with a notice naming it.
+
+**Files:**
+
+- New: `public/week.js` (`Week.pick`), `public/week.html` (DOM methods and `textContent` only), and `scripts/test-week.mjs`, in the check.
+- `public/brief-copy.js`: `weekMarkdown`.
+- `index.html`: the footer link.
+- Docs: AGENTS, README, todo.
+- Shared `brief-copy.js` changed, so every page moved to token `20261030d`.
+
+**Tests** (`test-week.mjs`):
+
+- the seven-day window, with an out-of-window story at each end and a future one;
+- category order, and duplicate handling;
+- exploited ids limited to those the story names (patches.js's rule), and the per-story grouping;
+- deadlines (soon in, gone out, later out) and dates (near in, far out, over out, Patch Tuesday in);
+- missing inputs;
+- the note: sections in order, escaping, a dropped `javascript:` URL, a blank line before each heading, and the empty case.
+
+`test-brief-copy.mjs` still passes, so the news page's Copy view is unchanged.
+
+**Verified in the browser at 375px** (local preview):
+
+- **Content:**
+  - 2 exploited lines: Brotli, and PHP2Shell with both CVEs;
+  - Security 3, .NET 2, AI 1;
+  - four deadlines on 10 and 28 November;
+  - .NET Conf and Patch Tuesday under Coming up.
+- **Copy:** with clipboard access denied, the fallback showed the full note.
+- **Layout and console:** the theme toggle works, there is no horizontal overflow and there are no console errors.
+- **Home:** 7/3/3/3/6, All 22, all six nav links, and the footer link is present.
+
+**Only six stories:** the 29 and 30 October morning runs have not happened, so most of the front page is more than a week old. News is 41 hours stale, and both the news banner and `/status.html` say so. Writing news is the morning run's job, not this one's.
+
+**Deploy:** deployment 70117c72. `npm run verify`: Live site OK (the new page and script byte for byte, every page on token `20261030d`). Live in the browser, `/week.html` shows the same six stories, two exploited lines and two dates under the production CSP, with no console errors.

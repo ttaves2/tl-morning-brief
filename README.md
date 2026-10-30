@@ -29,6 +29,8 @@ preserving exact number/string tokens and refusing ambiguous duplicate target ke
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/tips.html` lists the daily "one thing" tips, with category filters and literal search across titles, explanations, code and sources; the newest also shows under the news. Filters last only for the current visit.
 `public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.
+`public/week.html` puts the last seven days on one page (exploited CVEs first, then every story by category,
+support ending within 30 days and dates within 14) and copies them as one markdown note for a team chat.
 `public/status.html` says whether each content file was refreshed on schedule (news and tips daily, the radar weekly)
 and shows the latest change and code review; it is linked from the news page's footer.
 `public/hardening.html` is a hardening checklist for the stack (ASP.NET Core, Angular, Functions,

@@ -110,6 +110,58 @@ window.BriefCopy = (() => {
     return lines.join("\n").trimEnd() + "\n";
   }
 
+  // The week as one note for a team chat: what is exploited, what was published, what ends and
+  // what is coming. Titles and links only; the summaries are a click away and would make a long
+  // paste. `week` is Week.pick()'s result.
+  function weekMarkdown(week = {}, { labels = {}, href = "" } = {}) {
+    const list = value => Array.isArray(value) ? value : [];
+    const stories = list(week.stories), lines = [`# Morning brief: ${inline(week.from)} to ${inline(week.to)}`];
+    lines.push(`${stories.length} ${stories.length === 1 ? "story" : "stories"} published in these seven days`);
+    const page = httpsUrl(href);
+    if (page) lines.push(page);
+    lines.push("");
+    const exploited = list(week.exploited).map(row => ({ story: row?.story || {},
+      ids: list(row?.ids).filter(id => /^CVE-\d{4}-\d{4,}$/.test(id)) })).filter(row => row.ids.length);
+    if (exploited.length) {
+      lines.push("## Exploited: patch first", "");
+      for (const row of exploited) {
+        lines.push(`- ${row.ids.join(", ")}: ${inline(row.story.title) || "Untitled"}`);
+        const url = httpsUrl(row.story.url);
+        if (url) lines.push(`  ${url}`);
+      }
+      lines.push("");
+    }
+    let category = null;
+    for (const story of stories) {
+      const cat = oneLine(story.category) || "other";
+      if (cat !== category) {
+        if (category !== null) lines.push("");
+        category = cat;
+        lines.push(`## ${oneLine(labels[cat] || cat)}`, "");
+      }
+      lines.push(`- ${inline(story.title) || "Untitled"}`);
+      const url = httpsUrl(story.url);
+      if (url) lines.push(`  ${url}`);
+      const meta = [inline(story.source), inline(story.published)].filter(Boolean).join(" · ");
+      if (meta) lines.push(`  ${meta}`);
+    }
+    if (stories.length) lines.push("");
+    const deadlines = list(week.deadlines);
+    if (deadlines.length) {
+      lines.push("## Support ending in the next 30 days", "");
+      for (const r of deadlines) lines.push(`- ${inline(r.name)}: ${inline(r.eol)}`);
+      lines.push("");
+    }
+    const events = list(week.events);
+    if (events.length) {
+      lines.push("## Coming up in the next 14 days", "");
+      for (const e of events) lines.push(`- ${inline(e.name)}: ${inline(e.start)}${e.end && e.end !== e.start ? ` to ${inline(e.end)}` : ""}`);
+      lines.push("");
+    }
+    if (!stories.length && !exploited.length && !deadlines.length && !events.length) lines.push("Nothing this week.");
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
   // The link is the only memory of a filtered view. It is not written to localStorage:
   // a later visit to the plain page must not silently hide stories.
   function readView(search, options = {}) {
@@ -143,5 +195,5 @@ window.BriefCopy = (() => {
     return /^\d{4}-\d{2}-\d{2}$/.test(day) ? `morning-brief-${day}.md` : "morning-brief.md";
   }
 
-  return { markdown, patchMarkdown, readView, writeView, scopeText, filename, httpsUrl };
+  return { markdown, patchMarkdown, weekMarkdown, readView, writeView, scopeText, filename, httpsUrl };
 })();

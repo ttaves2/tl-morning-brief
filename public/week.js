@@ -1,0 +1,34 @@
+// "This week": the last seven days of the brief in one place, for a Friday catch-up or a note to
+// the team. It only selects; every rule it applies belongs to the page that owns it, so the week
+// can never disagree with them: exploitation from patches.js, deadlines from deadlines.js, dates
+// from events.js. Story dates are calendar days in UTC, like the archive's weeks.
+window.Week = (() => {
+  const DAY = 864e5;
+  const ORDER = ["security", "dotnet", "angular", "azure", "ai"];
+  const day = t => new Date(t).toISOString().slice(0, 10);
+
+  // → { from, to, stories, exploited: [{ ids, story }], deadlines, events }. Every input may be missing: a file that
+  // did not load leaves its section empty rather than the page blank.
+  function pick({ news, archive, runtimes, events, now = Date.now() } = {}) {
+    const from = day(now - 6 * DAY), to = day(now);
+    const seen = new Set();
+    // The front page first, so a story that is on both keeps its live copy.
+    const stories = [...(Array.isArray(news) ? news : []), ...(Array.isArray(archive) ? archive : [])]
+      .filter(s => s && typeof s.url === "string" && typeof s.published === "string" &&
+                   s.published >= from && s.published <= to && !seen.has(s.url) && seen.add(s.url))
+      .sort((a, b) => (ORDER.indexOf(a.category) + 1 || 99) - (ORDER.indexOf(b.category) + 1 || 99)
+                   || b.published.localeCompare(a.published));
+    // One line per story: a story naming two exploited CVEs (PHP2Shell) is one thing to patch.
+    const exploited = [];
+    for (const r of window.Patches ? window.Patches.collect(stories).filter(r => r.exploited) : []) {
+      const same = exploited.find(e => e.story.url === r.stories[0].url);
+      if (same) same.ids.push(r.id); else exploited.push({ ids: [r.id], story: r.stories[0] });
+    }
+    const deadlines = window.Deadlines ? window.Deadlines.pressing(runtimes, { within: 30, expiredWithin: 0, now }) : [];
+    const soon = day(now + 14 * DAY);
+    const dates = window.Events ? window.Events.agenda(events, now, runtimes).filter(e => e.start <= soon) : [];
+    return { from, to, stories, exploited, deadlines, events: dates };
+  }
+
+  return { pick };
+})();
