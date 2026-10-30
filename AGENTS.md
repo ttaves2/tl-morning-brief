@@ -108,7 +108,7 @@ fair game, as long as it stays static.
     public/events.json    dated events; the morning run adds them as they are announced
     public/search.html    search everything: tools (read from tools.html's cards), news, archive, CVEs, radar,
                           hardening, tips, events, changelog; ?q= links; linked from the news footer and no-match hint
-    public/site-search.js builds the index from each file and matches literal words; results link only to https or own pages
+    public/site-search.js builds the index from each file (events as the Coming up page lists them) and matches literal words; results link only to https or own pages
     public/opensearch.xml lets a browser add the site as a search engine (type from _headers; verify-live checks it)
     public/week.html      "This week": the last 7 days (news + archive), exploited CVEs, deadlines, dates; copy as one note
     public/week.js        selects the week using patches.js, deadlines.js and events.js rules; the note is brief-copy.js's

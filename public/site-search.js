@@ -13,7 +13,7 @@ window.SiteSearch = (() => {
 
   // → [{ kind, title, text, meta, url }]. Every source is optional; one that did not load is just absent.
   // `url` is an https link or a page on this site, never anything else.
-  function index({ news, archive, tips, hardening, events, releases, changelog, tools } = {}) {
+  function index({ news, archive, tips, hardening, events, releases, changelog, tools, now = Date.now() } = {}) {
     const docs = [];
     const add = (kind, title, text, meta, url) => {
       if (typeof title === "string" && title && (https(url) || page(String(url).split("?")[0]))) docs.push({ kind, title, text, meta, url });
@@ -29,7 +29,9 @@ window.SiteSearch = (() => {
     for (const r of list(releases)) add("radar", r.name, `${r.track} ${r.version} ${r.note || ""} ${r.stack}`, `End of support ${r.eol}`, "releases.html");
     for (const h of list(hardening)) add("hardening", h.title, `${h.area} ${h.why} ${h.source}`, h.area, "hardening.html");
     for (const t of list(tips)) add("tip", t.title, `${t.body} ${t.code || ""} ${t.source}`, t.date, "tips.html");
-    for (const e of list(events)) add("event", e.name, `${e.where} ${e.about} ${e.source}`, e.end && e.end !== e.start ? `${e.start} to ${e.end}` : e.start, "events.html");
+    // What the Coming up page shows: finished events stay in the file until the morning run next touches it.
+    const upcoming = window.Events ? window.Events.agenda(list(events), now, list(releases)) : list(events);
+    for (const e of upcoming) add("event", e.name, `${e.where} ${e.about} ${e.source}`, e.end && e.end !== e.start ? `${e.start} to ${e.end}` : e.start, "events.html");
     for (const c of list(changelog)) add("change", c.title, `${c.summary} ${c.model} ${c.agent || ""}`, String(c.at || "").slice(0, 10), page(c.link) ? c.link : "changelog.html");
     return docs;
   }

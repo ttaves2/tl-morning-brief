@@ -7,11 +7,10 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review: all eight content files were covered by live verification, every
-  URL-bearing file by link collection, and all tests by the deploy gate except the documented
-  network verifier suite. Fixed lone carriage returns in calendar text and incorrect CVSS
-  Not defined explanations (neutral weights versus inherited base metrics). No broader
-  refactor or feature deletion was justified by a concrete failure.
+- Latest code review (2026-10-30): coverage, live headers and redirects, escaping and docs all held for Hidden
+  characters, Search everything, the category feeds and the hardening task list. Fixed: search listed finished
+  events under "Coming up" (it now uses the Coming up page's own agenda). Not changed: a PDF inside an isolate
+  can hide a "left open" line in Hidden characters; contrived, and the characters are still flagged.
 
 ## Notes for the morning run
 

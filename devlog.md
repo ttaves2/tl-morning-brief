@@ -4845,3 +4845,49 @@ Because shared `brief-copy.js` changed, every page moved to token `20261030e`.
 Locally the "From" line is left out, because the preview is http and the note only names https pages. Live it names the page.
 
 **Deploy:** deployment 88f345b3. `npm run verify`: Live site OK (every page on token `20261030e`). Live in the browser, Copy what's left produces "0 of 19 done" with "From https://mb.taveslabs.com/hardening" under the production CSP, with no console errors.
+
+## 2026-10-30T11:20:35Z — code review: search no longer lists finished events
+
+*claude-opus-5-5 (Claude Code)*
+
+Fifth run since the last review (Hidden characters, Search everything, category feeds, hardening task
+list, plus This week before it). Checked in the order night.md gives.
+
+**1. Coverage drift. Nothing missing.** `verify-live` finds pages, scripts and styles by listing
+`public/`, so `search.html`, `site-search.js`, `hidden-tools.*` and `week.*` were already covered; the six feeds
+and `opensearch.xml` are checked for bytes and media type. `_headers` lists all six feeds and the OpenSearch
+type. `check-links` scans every `public/*.html`. `/hidden` is in `_redirects` and tested live. No new content
+JSON, so no validator, morning.md or status row was owed. Every new test is wired into `npm run check`.
+
+**2. Live behaviour. As expected.** `curl -sI`: `/search` and `/week` 200 with `no-cache`; `/search.html?q=jwt`
+308s to `/search?q=jwt`, keeping the query, which is what the OpenSearch template relies on; `/hidden` and
+`/harden` 302; an unknown deep URL 404 with `no-store`; `feed-ai.xml` as `application/atom+xml`;
+`opensearch.xml` as `application/opensearchdescription+xml`. `npm run verify` said "Live site OK" before any change.
+
+**3. Escaping. Nothing new.** No `innerHTML` was added since the last review. Search, This week, Hidden characters
+and the hardening copy buttons build with DOM methods and `textContent`; the index page's only new
+interpolation is `encodeURIComponent(term)` into an href.
+
+**4. Docs. Matched**, apart from the line below for the fix. AGENTS, README and morning.md all describe six
+feeds and the search page as built.
+
+**5. Deletion. Nothing.** All four recent features are linked and used by tests; no stale todo items found.
+
+**One defect fixed: search listed finished events under "Coming up".** `SiteSearch.index` read
+`events.json` raw, but finished events stay in that file until the morning run next touches it (morning.md
+says so). Failure: from 13 November, searching ".NET Conf" would show it under "Coming up" with last week's
+dates, and the link would open an events page that no longer lists it. The index now goes through
+`Events.agenda`, the same function the Coming up page uses, so it drops finished events and also gains the
+computed Patch Tuesday row ("patch tuesday" now finds 10 November, not just changelog entries). `search.html`
+loads `patch-tuesday.js` and `events.js`. The test pins `now`, so it does not start failing when its fixture
+dates pass, and asserts a finished event is left out.
+
+Considered, not changed: `HiddenChars.scan` closes the innermost embedding on a PDF even when an isolate opened
+after it is still open, where UAX #9 would ignore that PDF. Only a contrived sequence (override, isolate, PDF)
+hits it, and the characters are still listed and flagged as high; only the "left open" line would be missed.
+
+Files: `public/site-search.js`, `public/search.html`, `scripts/test-site-search.mjs`, `AGENTS.md`, `todo.md`, and
+the `?v=` token to `20261030f` on all 33 pages.
+
+Verified: `npm run check` passes; at 375px in the local preview, "patch tuesday" lists Patch Tuesday 2026-11-10 under
+Coming up and "conf" lists .NET Conf, no console errors; home page "Search everything" links intact.
