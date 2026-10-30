@@ -175,13 +175,13 @@ const byButtons = ["published", "retired"].map(bName => {
   return b;
 });
 const elements = Object.fromEntries(
-  ["stamp", "out", "empty", "q", "mineonly", "archivereset", "archivestatus", "savestatus", "theme", "copyarchive", "copystatus", "copyfallback", "copynote"]
+  ["stamp", "out", "empty", "q", "mineonly", "archivereset", "archivestatus", "savestatus", "theme", "copyarchive", "copystatus", "copyfallback", "copynote", "copyarchivelink", "linkstatus", "linkfallback", "archivelink", "stackhint"]
     .map(id => [id, makeNode("div", { id })])
 );
 const pageStore = new Map();
 const page = {
   ...elements,
-  location: { href: "archive.html", search: "" },
+  location: { href: "https://mb.taveslabs.com/archive", search: "" },
   URLSearchParams,
   URL,
   navigator: {clipboard: {writeText: async text => { page.copied = text; }}},
@@ -221,10 +221,13 @@ assert.match(elements.archivestatus.textContent, /2 of 2 stories · 2 weeks · a
 assert.equal(elements.out.querySelectorAll("article").length, 2);
 assert.match(elements.out.allText(), /Published 2026-10-22 · Retired 2026-10-25/);
 assert.equal(elements.q.value, "", "a plain visit starts unfiltered");
+await elements.copyarchivelink.onclick();
+assert.equal(page.copied, 'https://mb.taveslabs.com/archive');
 
 // Clicking Mine with no stack configured sends the reader to the stack picker.
 elements.mineonly.onclick();
 assert.equal(page.location.href, "releases.html#stack");
+page.location.href = 'https://mb.taveslabs.com/archive';
 
 // Configure a stack item: badge and Mine filter now work on the archive page.
 pageCtx.Stack.toggle("asb", true);
@@ -240,6 +243,8 @@ assert.match(page.copied, /^# Morning brief archive\n1 story · matching your st
 assert.match(page.copied, /Published 2026-09-30 · Retired 2026-10-25/);
 assert.match(page.copied, /Matches your stack: Service Bus/);
 assert.doesNotMatch(page.copied, /litellm/);
+await elements.copyarchivelink.onclick();
+assert.equal(page.copied, 'https://mb.taveslabs.com/archive?mine=1&by=retired');
 
 // Save a retired story straight from the archive into SavedStories.
 const saveBtn = elements.out.querySelector('[data-action="save"]');
@@ -271,8 +276,30 @@ rejectCopy(Error("denied"));
 await pendingCopy;
 assert.equal(elements.copyfallback.hidden, true, "late failure cannot restore a stale note after filtering");
 
+// A shared filter link is still useful with zero results; clipboard fallback tracks filter revisions.
+page.navigator.clipboard.writeText = async () => { throw Error('denied'); };
+elements.q.oninput({target: {value: 'no matches & <tag>'}});
+await elements.copyarchivelink.onclick();
+assert.equal(elements.copyarchivelink.disabled, false);
+assert.equal(elements.linkfallback.hidden, false);
+assert.equal(elements.archivelink.selected, true);
+assert.equal(new URL(elements.archivelink.value).searchParams.get('q'), 'no matches & <tag>');
+page.navigator.clipboard.writeText = () => new Promise((resolve, reject) => { rejectCopy = reject; });
+const pendingLink = elements.copyarchivelink.onclick();
+elements.archivereset.onclick();
+rejectCopy(Error('denied'));
+await pendingLink;
+assert.equal(elements.linkfallback.hidden, true);
+assert.equal(elements.archivelink.value, '');
+
+const view = {cat: 'azure', query: 'Service  Bus + & # ☕', mineOnly: true, groupBy: 'retired'};
+assert.equal(JSON.stringify(pageCtx.ArchiveWeeks.readView(pageCtx.ArchiveWeeks.writeView(view))), JSON.stringify(view));
+assert.equal(pageCtx.ArchiveWeeks.writeView({}), '');
+assert.equal(JSON.stringify(pageCtx.ArchiveWeeks.readView('?cat=unknown&mine=yes&by=unknown&hide=read&saved=1')), JSON.stringify({cat:'all',query:'',mineOnly:false,groupBy:'published'}));
+assert.equal(pageCtx.ArchiveWeeks.readView('?q='+'x'.repeat(300)).query.length, 200);
+
 // The news page links here with ?q= when a live search finds nothing; the archive opens filtered.
-const linked = vm.createContext({ ...page, location: { href: "archive.html", search: "?q=Service%20Bus" } });
+const linked = vm.createContext({ ...page, location: { href: "https://mb.taveslabs.com/archive", search: "?cat=azure&q=Service%20Bus&mine=1&by=retired" } });
 linked.window = linked;
 for (const file of ["stack", "saved", "archive-weeks", "brief-copy"]) {
   vm.runInContext(readFileSync(new URL(`../public/${file}.js`, import.meta.url), "utf8"), linked);
@@ -283,6 +310,14 @@ await new Promise(r => setImmediate(r));
 await new Promise(r => setImmediate(r));
 assert.equal(elements.q.value, "Service Bus");
 assert.equal(elements.out.querySelectorAll("article").length, 1);
+assert.match(elements.archivestatus.textContent, /Azure · your stack · by retired week/);
+linked.Stack.clear();
+vm.runInContext('draw()', linked);
+assert.equal(elements.out.querySelectorAll('article').length, 0);
+assert.equal(elements.stackhint.hidden, false, 'Mine without a stack is explained, never silently widened');
+elements.mineonly.onclick();
+assert.equal(elements.out.querySelectorAll('article').length, 1, 'Mine can be switched off without a stack');
+assert.equal(elements.stackhint.hidden, true);
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
 console.log("archive weeks OK — Monday start, Sunday and year boundaries, ordering, filters and saves");

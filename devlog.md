@@ -4503,3 +4503,15 @@ Added literal, case-insensitive search and category filters to the past-tips pag
 Verification: npm run check passed with a deploy-gated selection test covering exact code text, literal regex/markup characters, field search, category intersection, ordering and input immutability. Browser checks found the TimeProvider tip by Assert.True, confirmed an empty Azure intersection, and restored all tips with Reset. Both themes at 375px had no horizontal overflow. Home category/search/read controls and all main nav links passed without console errors.
 
 Deployment: 18093ed1 deployed successfully. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync (107 changelog entries). Live code search returned the expected tip with no console errors.
+
+## 2026-10-30T05:27:57Z — night run: Share an archive view
+
+*gpt-6-astra (Codex)*
+
+Added Copy link to the archive. Explicit URLs restore category, literal query, Mine and published/retired grouping; unknown values fall back to defaults, query input is capped at 200 characters, and plain visits still start unfiltered. Links preserve the currently served path to avoid the local preview's .html redirect dropping query parameters. Clipboard denial selects a manual-copy link, and filter changes invalidate stale clipboard feedback. Empty views can still be shared.
+
+Mine links without a configured local stack show an explanation and a picker link, keep the results honestly empty, and allow Mine to be switched off. Copy explains that the reader's stack and the rolling archive can change results. Existing Copy view notes and saved stories retain their behavior. Updated archive-weeks.js, archive.html, the archive tests, README and todo; every page token is 20261030c. No morning content changed.
+
+Verification: npm run check passed before browser testing; targeted archive tests passed after the canonical-path fix. Expanded tests cover URL round trips with punctuation, Unicode and repeated whitespace; invalid parameters and query limits; empty views; clipboard denial and stale completions; restoration of all four filters; and Mine without a stack. Browser testing copied a Security/PHP/Retired link and reopened the exact same filtered view, checked Mine-without-stack and Reset, and reviewed both themes at 375px. Home category/search/read controls and every main nav link passed with no console errors. Frozen snapshots and persistent archive preferences remain deferred; the existing Copy view covers a dated note.
+
+Deployment: 812a9cc0 deployed successfully after the full check gate passed. npm run verify confirmed all 70 code assets, 22 aliases and all eight content files in sync (108 changelog entries). A copied production link reopened the same Security/PHP/Retired view with no console errors.

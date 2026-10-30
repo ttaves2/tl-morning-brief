@@ -20,7 +20,7 @@ CVEs, local statuses, exploitation flags and source links; Export backup still m
 These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the
 front page for eight weeks, grouped by published or retired week, with category/search/stack
-filters, Save buttons and Copy view notes with both dates. `public/feed.xml` is an Atom feed of the stories, rendered by `node scripts/feed.mjs`. `public/changelog.html` lists every change
+filters, Save buttons, Copy view notes with both dates, and Copy link for category/query/Mine/week-grouping URLs. Mine uses each reader's local stack; shared links do not freeze the eight-week archive. `public/feed.xml` is an Atom feed of the stories, rendered by `node scripts/feed.mjs`. `public/changelog.html` lists every change
 and which model made it, with search, model filtering and a New since last visit view.
 `public/json-tools.html` formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.

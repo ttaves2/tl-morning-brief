@@ -51,5 +51,22 @@ window.ArchiveWeeks = (() => {
     return [...weeks].sort((a, b) => b[0].localeCompare(a[0]));
   }
 
-  return { weekOf, matches, select, group };
+  function readView(search) {
+    const base = window.BriefCopy.readView(search);
+    const params = new URLSearchParams(search);
+    return { cat: base.cat, query: (params.get("q") || "").slice(0, 200),
+      mineOnly: base.mineOnly, groupBy: params.get("by") === "retired" ? "retired" : "published" };
+  }
+
+  function writeView(view = {}) {
+    // Reuse the common category/Mine format, but preserve literal whitespace in archive searches.
+    const params = new URLSearchParams(window.BriefCopy.writeView({cat: view.cat, mineOnly: view.mineOnly}));
+    const query = String(view.query || "").slice(0, 200).trim();
+    if (query) params.set("q", query);
+    if (view.groupBy === "retired") params.set("by", "retired");
+    const result = params.toString();
+    return result ? `?${result}` : "";
+  }
+
+  return { weekOf, matches, select, group, readView, writeView };
 })();

@@ -211,7 +211,8 @@ thought of itself. This list is a floor, not a ceiling.
 
 - Copy view includes only the displayed stories, in week order, with publication and
   retirement dates and explainable stack matches. Clipboard denial reveals a manual-copy
-  note. No archive share-link control yet: only explicit search links are supported.
+  note. Copy link now preserves category, query, Mine and week grouping, including empty views.
+  Mine uses the recipient's local stack; a link cannot freeze the archive as stories age out.
 - **It launched with two stories on purpose.** Of the 17 the first morning run dropped,
   most were removed for being wrong (a homepage link, unverified claims, duplicates of live
   stories) or had day-one dates that could not be verified, and the archive must not quietly
@@ -219,8 +220,8 @@ thought of itself. This list is a floor, not a ceiling.
 - Category pills, text search, `Mine` stack filtering, `Published week` / `Retired week`
   grouping, visible publication and retirement dates on phones, and `Save` / `Saved` buttons
   shipped on 2026-10-25. Filter state is per-visit so returning to the archive always shows
-  the full history first. The one exception is an explicit link: `archive.html?q=` pre-fills
-  the search, which the news page offers when a live search finds nothing (2026-10-26).
+  the full history first. Explicit links restore `cat`, `q`, `mine=1` and `by=retired`.
+  The news page's existing `archive.html?q=` links still work. URL filters are not stored.
 
 ### Follow-ups to date checking
 

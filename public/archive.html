@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261030b">
-<script src="stack.js?v=20261030b"></script>
-<script src="saved.js?v=20261030b"></script>
-<script src="theme.js?v=20261030b"></script>
-<script src="archive-weeks.js?v=20261030b"></script>
-<script src="brief-copy.js?v=20261030b"></script>
+<link rel="stylesheet" href="style.css?v=20261030c">
+<script src="stack.js?v=20261030c"></script>
+<script src="saved.js?v=20261030c"></script>
+<script src="theme.js?v=20261030c"></script>
+<script src="archive-weeks.js?v=20261030c"></script>
+<script src="brief-copy.js?v=20261030c"></script>
 <style>
 h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28px 0 10px;color:var(--muted)}
 .intro{margin:14px 0 0}
@@ -53,7 +53,7 @@ h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28
     <button class="pill" data-cat="angular" type="button" aria-pressed="false">Angular</button>
     <button class="pill" data-cat="azure" type="button" aria-pressed="false">Azure</button>
     <button class="pill" data-cat="ai" type="button" aria-pressed="false">AI</button>
-    <input type="search" id="q" placeholder="Filter archive&hellip;" aria-label="Filter archived stories">
+    <input type="search" id="q" placeholder="Filter archive&hellip;" aria-label="Filter archived stories" maxlength="200">
     <button class="pill" id="mineonly" type="button" aria-pressed="false" title="Only stories that touch your stack">Mine</button>
     <button class="pill" data-by="published" type="button" aria-pressed="true" title="Group by the week each story was published">Published week</button>
     <button class="pill" data-by="retired" type="button" aria-pressed="false" title="Group by the week each story left the front page">Retired week</button>
@@ -61,6 +61,7 @@ h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28
   </div>
 
   <p class="sub" id="archivestatus" role="status"></p>
+  <p class="sub" id="stackhint" hidden>This link asks for Mine. <a href="releases.html#stack">Choose your stack</a> to see matches, or use Reset to show all stories.</p>
   <p class="sub" id="savestatus" role="status"></p>
   <div id="out"></div>
   <p class="empty" id="empty" hidden>Nothing archived yet. Stories land here when they roll
@@ -68,7 +69,14 @@ h2.week{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:28
 
   <div class="bar">
     <button class="pill" id="copyarchive" type="button" disabled>Copy view</button>
+    <button class="pill" id="copyarchivelink" type="button" disabled>Copy link</button>
     <span class="sub">Take these stories into your notes, with both dates and source links.</span>
+  </div>
+  <p class="sub">Copy link keeps these filters and week grouping. The archive changes over time; Mine uses each reader’s own stack.</p>
+  <p class="sub" id="linkstatus" role="status"></p>
+  <div class="editor" id="linkfallback" hidden>
+    <label for="archivelink">Archive link — select and copy</label>
+    <textarea id="archivelink" readonly rows="2" spellcheck="false"></textarea>
   </div>
   <p class="sub" id="copystatus" role="status"></p>
   <div class="editor" id="copyfallback" hidden>
@@ -144,6 +152,11 @@ function draw() {
   const weeks = ArchiveWeeks.group(visible, groupBy);
   copyRows = weeks.flatMap(([, list]) => list);
   copyRevision++;
+  copyarchivelink.disabled = !loaded;
+  linkstatus.textContent = "";
+  linkfallback.hidden = true;
+  archivelink.value = "";
+  stackhint.hidden = !mineOnly || Stack.active;
   copyarchive.disabled = !copyRows.length;
   copystatus.textContent = "";
   copyfallback.hidden = true;
@@ -176,6 +189,26 @@ function draw() {
     : "No archived stories match these filters. Try All or Reset.";
 }
 
+copyarchivelink.onclick = async () => {
+  if (!loaded) return;
+  const revision = copyRevision;
+  const address = new URL(location.href);
+  address.search = ArchiveWeeks.writeView({cat, query, mineOnly, groupBy});
+  address.hash = "";
+  const link = address.href;
+  try {
+    await navigator.clipboard.writeText(link);
+    if (revision === copyRevision) linkstatus.textContent = "Archive link copied. Mine uses the reader’s own stack.";
+  } catch {
+    if (revision !== copyRevision) return;
+    linkstatus.textContent = "Automatic copy is unavailable. Copy the selected link below.";
+    linkfallback.hidden = false;
+    archivelink.value = link;
+    archivelink.focus();
+    archivelink.select();
+  }
+};
+
 copyarchive.onclick = async () => {
   if (!copyRows.length) return;
   const revision = copyRevision;
@@ -207,7 +240,7 @@ document.querySelectorAll("[data-by]").forEach(b => {
 });
 q.oninput = e => { query = e.target.value; savestatus.textContent = ""; draw(); };
 mineonly.onclick = () => {
-  if (!Stack.active) return void (location.href = "releases.html#stack");
+  if (!mineOnly && !Stack.active) return void (location.href = "releases.html#stack");
   mineOnly = !mineOnly;
   savestatus.textContent = "";
   draw();
@@ -241,9 +274,8 @@ out.addEventListener("click", e => {
 });
 
 Stack.load().then(() => { if (loaded) draw(); }).catch(() => {});
-// The news page links here with ?q= when a search finds nothing live. Only an explicit link
-// filters; a plain visit still starts with the full archive.
-query = (new URLSearchParams(location.search).get("q") || "").slice(0, 200);
+// Only explicit URL filters survive a visit; a plain visit starts with the full archive.
+({ cat, query, mineOnly, groupBy } = ArchiveWeeks.readView(location.search));
 q.value = query;
 fetch("archive.json?" + Date.now()).then(r => {
   if (!r.ok) throw Error("Could not load archive.json");

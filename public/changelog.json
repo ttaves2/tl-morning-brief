@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T05:24:14Z",
+  "updated": "2026-10-30T05:27:57Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -813,6 +813,14 @@
       "model": "gpt-6-astra",
       "agent": "Codex",
       "link": "tips.html"
+    },
+    {
+      "at": "2026-10-30T05:27:57Z",
+      "title": "Share an archive view",
+      "summary": "Copy an archive link that restores category, search, Mine and week grouping. Mine uses each reader’s own stack.",
+      "model": "gpt-6-astra",
+      "agent": "Codex",
+      "link": "archive.html"
     }
   ]
 }
