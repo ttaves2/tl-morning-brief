@@ -7,6 +7,12 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
+- Latest code review: all eight content files were covered by live verification, every
+  URL-bearing file by link collection, and all tests by the deploy gate except the documented
+  network verifier suite. Fixed lone carriage returns in calendar text and incorrect CVSS
+  Not defined explanations (neutral weights versus inherited base metrics). No broader
+  refactor or feature deletion was justified by a concrete failure.
+
 ## Notes for the morning run
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.

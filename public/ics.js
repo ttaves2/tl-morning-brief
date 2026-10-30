@@ -9,7 +9,7 @@
 //  - an all-day event's DTEND is the day AFTER: it is exclusive.
 window.Ics = (() => {
   const esc = s => String(s ?? "")
-    .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 
   const bytes = new TextEncoder();
   function fold(line) {

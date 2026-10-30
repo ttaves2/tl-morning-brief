@@ -130,7 +130,9 @@ window.Cvss = (() => {
     if (r.hasTemporal) scores.push(["Temporal", r.temporal]);
     if (r.hasEnvironmental) scores.push(["Environmental", r.environmental]);
     const rows = [...r.metrics].map(([k, v]) => ({ key: k, group: GROUP[k], name: META[k][0],
-      value: v, meaning: v === "X" ? "Not defined: the base value is used" : META[k][1][v] }));
+      value: v, meaning: v === "X"
+        ? (k.startsWith("M") ? "Not defined: the base metric is used" : "Not defined: no adjustment (weight 1)")
+        : META[k][1][v] }));
     const m = k => r.metrics.get(k);
     const reach = { N: "over the network", A: "from the same local network", L: "with local access", P: "with physical access" }[m("AV")];
     const who = { N: "with no account", L: "with an ordinary account", H: "with an administrator account" }[m("PR")];

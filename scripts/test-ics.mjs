@@ -39,6 +39,9 @@ ok(unfolded.includes("DTSTART;VALUE=DATE:20280228\r\nDTEND;VALUE=DATE:20280229")
 
 // Escaping of text values.
 ok(esc("a, b; c\\d\ne") === "a\\, b\\; c\\\\d\\ne", "escapes comma, semicolon, backslash, newline");
+ok(esc("A\rB\r\nC\nD") === "A\\nB\\nC\\nD", "every newline form is escaped, including a lone carriage return");
+const carriage = calendar([{ name: "Runtime\rSUMMARY:Wrong", eol: "2026-12-31", note: "Line\rnext" }]);
+ok(!carriage.replaceAll("\r\n", "").includes("\r"), "content cannot create bare carriage returns in a calendar");
 ok(unfolded.includes("SUMMARY:Year end\\, edge\\; case\\\\here end of support"), "summary is escaped");
 ok(unfolded.includes("DESCRIPTION:leap year\\nhttps://example.org/leap\\nHow to move off it: https://example.org/move\r\n"), "the migration guide follows the source link");
 

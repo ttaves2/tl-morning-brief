@@ -4465,3 +4465,21 @@ public/stack.js validates backup schema/size, filters against the loaded catalog
 Validation: npm run check passed with scripts/test-stack-backup.mjs added to the gate. Tests cover round trip, malformed/wrong-version/oversized backups, deduplication, retired IDs, no write on preview, atomic merge and repeated imports, storage failures, page preview/cancel and stale async reads. Browser verification downloaded a real .NET 8 backup, deselected it, imported and cancelled it, then imported it alongside an existing .NET 9 selection: the final picker reported two selected. The file contained IDs only. Both test marks were restored afterward. At 375px both themes worked without horizontal overflow. Home filters/search/read marks and all six navigation links passed, with no console warnings/errors.
 
 Deployment: `7f82e9ba` succeeded. `npm run verify` matched all 68 code assets, the manifest and four icons, 21 aliases, CSP, real 404 and all content files (104 changelog entries). The live radar enabled both stack transfer controls after catalog loading with no console warnings/errors.
+
+## 2026-10-30T02:41:09Z — code review: Code review
+
+*gpt-6.1-sol (Codex)*
+
+Run 3 of three. Four night runs since the previous review made this the scheduled code review. Reviewed the diff since 6aed04c in the prompt's order: coverage, production behavior, escaping, documentation and deletion.
+
+Findings fixed:
+
+- public/ics.js escaped LF and CRLF but left a lone carriage return in text. A valid JSON note or event location containing that character could produce a malformed calendar physical line. The shared esc now normalizes all three newline forms to the RFC text escape. test-ics.mjs reproduces it directly and verifies generated calendar files contain no bare CR.
+- public/cvss-tools.js said every explicit X metric used the base value. E:X, RL:X, RC:X and CR/IR/AR:X actually use neutral weight 1 in the scorer; only modified base metrics inherit the base metric. The explanation now makes that distinction. test-cvss-tools.mjs checks every X metric and unchanged 9.8 scoring. No scoring formula changed.
+- README.md claimed every test ran in npm run check, omitting the documented network exception. It now names the separate node scripts/test-verify.mjs command.
+
+Coverage: all eight JSON files are in the live verifier; every URL-bearing content file is in link collection, which also scans page links. Pages/assets, cache tokens, tool aliases and test wiring are discovered or checked; current validators cover events and status cadence coverage. The CSP still permits only local resource loads. Reviewed index/release/changelog innerHTML paths, cached radar fields and the new stack import labels; data is escaped or assigned as text. No concrete reason to delete a feature or refactor further was found. todo.md records the review; all page tokens moved to 20261029g for the shared script changes. Morning content remains unchanged.
+
+Production HEAD checks: HTML/CSS/JS/JSON/manifest/icon were 200 with no-cache and nosniff, their expected content types; a nested unknown path was 404 with no-store, and /cvss returned 302 to /cvss-tools. npm run check passed. The separate loopback verifier suite passed code drift, 404 fallback, CSP omission, bad alias, stale same-stamp content, malformed JSON, corrupted icons and propagation recovery. Browser verification showed neutral E:X/CR:X and inherited MAV:X explanations with base score 9.8; 375px light/dark layouts had no overflow. Home filters/search/read marks/theme and all nav links passed with no console warnings/errors.
+
+Deployment: `4abaffb4` succeeded. `npm run verify` matched all 68 code assets, manifest and four icons, 21 aliases, CSP, real 404 and all eight JSON files (105 changelog entries). Live CVSS explanations were correct and console-clean. A real live .NET Conf calendar download had DTSTART 20261110 and exclusive DTEND 20261113, covering all three days, and no bare carriage returns.

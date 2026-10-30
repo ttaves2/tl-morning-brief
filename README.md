@@ -82,7 +82,8 @@ and, if you add them, environmental metrics), explains each metric and says how 
 CVSS 4.0 vectors are refused by name, not yet scored.
 
     npm run dev      # local preview
-    npm run check    # every content validator and every scripts/test-*.mjs (a test left out fails it)
+    npm run check    # content validators and test-*.mjs, except the network verifier suite
+    node scripts/test-verify.mjs  # loopback verifier regression suite (needs network permission)
     npm run links    # do published URLs resolve, and do story dates match their pages? not a deploy gate
     npm run deploy   # Cloudflare Pages
     npm run verify   # confirm what is actually live matches local

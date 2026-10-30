@@ -75,7 +75,11 @@ is(explain("CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N").reach,
    "Exploitable over the network, with no account, but a user has to do something, under conditions the attacker does not control.", "reach with conditions");
 const env = explain("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/MAV:A/CR:X");
 is(env.scores.map(s => s.name), ["Base", "Environmental"], "environmental shown only when set");
-is(env.rows.find(r => r.key === "CR").meaning, "Not defined: the base value is used", "X explained");
+is(env.rows.find(r => r.key === "CR").meaning, "Not defined: no adjustment (weight 1)", "undefined requirement is neutral, not inherited");
+const defaults = explain("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:X/RL:X/RC:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MPR:X/MUI:X/MS:X/MC:X/MI:X/MA:X");
+for (const row of defaults.rows.filter(r => r.value === "X"))
+  is(row.meaning, row.key.startsWith("M") ? "Not defined: the base metric is used" : "Not defined: no adjustment (weight 1)", `undefined ${row.key} matches its scoring rule`);
+is(defaults.scores, [{ name: "Base", score: "9.8", severity: "Critical" }], "explicit defaults leave the base score unchanged");
 is(env.rows.find(r => r.key === "MAV").meaning.startsWith("In your environment: Adjacent"), true, "modified metric explained");
 is(explain("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:X").scores.length, 1, "an all-X temporal group is not shown");
 
