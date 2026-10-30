@@ -10,15 +10,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261029e">
-<script src="stack.js?v=20261029e"></script>
-<script src="deadlines.js?v=20261029e"></script>
-<script src="release-filters.js?v=20261029e"></script>
-<script src="release-groups.js?v=20261029e"></script>
-<script src="release-timeline.js?v=20261029e"></script>
-<script src="ics.js?v=20261029e"></script>
-<script src="radar-seen.js?v=20261029e"></script>
-<script src="theme.js?v=20261029e"></script>
+<link rel="stylesheet" href="style.css?v=20261029f">
+<script src="stack.js?v=20261029f"></script>
+<script src="deadlines.js?v=20261029f"></script>
+<script src="release-filters.js?v=20261029f"></script>
+<script src="release-groups.js?v=20261029f"></script>
+<script src="release-timeline.js?v=20261029f"></script>
+<script src="ics.js?v=20261029f"></script>
+<script src="radar-seen.js?v=20261029f"></script>
+<script src="theme.js?v=20261029f"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -84,6 +84,18 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
       browser only — nothing is sent anywhere.</p>
       <div id="pickbody"></div>
       <button class="pill" id="pickclear" style="margin-top:14px">Clear all</button>
+      <div class="bar" role="group" aria-label="Move stack selections between browsers">
+        <button class="pill" id="stackexport" type="button" disabled>Export stack</button>
+        <button class="pill" id="stackimport" type="button" disabled>Import stack</button>
+        <input id="stackfile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="sub">Export these selections to take them to another browser. Import adds to your current stack after a preview.</p>
+      <div id="stackpreview" hidden>
+        <p class="sub" id="stackpreviewtext"></p>
+        <ul id="stackpreviewitems"></ul>
+        <button class="pill" id="stackapply" type="button">Add selections</button>
+        <button class="pill" id="stackcancel" type="button">Cancel import</button>
+      </div>
       <p class="tool-status" id="pickstatus" role="status"></p>
     </div>
   </details>
@@ -261,7 +273,67 @@ fetch("releases.json?" + Date.now()).then(r => r.json()).then(d => {
   paint(d);
 }).catch(() => { stamp.textContent = "Could not load releases.json"; });
 
+let stackImportRevision = 0, pendingStack = null;
+const stackExport = document.getElementById('stackexport'), stackImport = document.getElementById('stackimport');
+const stackFile = document.getElementById('stackfile'), stackPreview = document.getElementById('stackpreview');
+const stackApply = document.getElementById('stackapply'), stackCancel = document.getElementById('stackcancel');
+const pickStatus = document.getElementById('pickstatus');
+function cancelStackImport() {
+  stackImportRevision++;
+  pendingStack = null;
+  stackPreview.hidden = true;
+  document.getElementById('stackpreviewitems').replaceChildren();
+}
+stackExport.onclick = () => {
+  const url = URL.createObjectURL(new Blob([Stack.backup()], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'morning-brief-stack.json' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  pickStatus.dataset.error = 'false';
+  pickStatus.textContent = 'Stack backup downloaded. Import it in your other browser.';
+};
+stackImport.onclick = () => { cancelStackImport(); stackFile.click(); };
+stackFile.onchange = async () => {
+  cancelStackImport();
+  const file = stackFile.files?.[0], revision = stackImportRevision;
+  stackFile.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 128 * 1024) throw Error('Choose a stack backup under 128 KiB.');
+    const text = await file.text();
+    if (revision !== stackImportRevision) return;
+    const preview = Stack.previewBackup(text);
+    pendingStack = preview.ids;
+    const added = preview.ids.filter(id => !Stack.chosen.has(id)).length;
+    document.getElementById('stackpreviewtext').textContent =
+      `${preview.ids.length} recognized, ${added} new selection${added === 1 ? '' : 's'}; ${preview.ignored} unknown or removed technologies ignored. Existing selections will be kept.`;
+    document.getElementById('stackpreviewitems').replaceChildren(...preview.ids.map(id => {
+      const li = document.createElement('li');
+      li.textContent = Stack.items.find(i => i.id === id).label;
+      return li;
+    }));
+    stackApply.disabled = !added;
+    stackPreview.hidden = false;
+    pickStatus.textContent = 'Review the stack selections before adding them.';
+    pickStatus.dataset.error = 'false';
+    (stackApply.disabled ? stackCancel : stackApply).focus();
+  } catch (e) {
+    if (revision !== stackImportRevision) return;
+    pickStatus.dataset.error = 'true';
+    pickStatus.textContent = e.message || 'Could not read the stack backup. No selections changed.';
+  }
+};
+stackApply.onclick = () => {
+  if (!pendingStack) return;
+  const saved = Stack.mergeBackup(pendingStack);
+  drawPicker(); draw();
+  if (saved) pickStatus.textContent = 'Stack selections added and saved in this browser.';
+  stackImport.focus();
+};
+stackCancel.onclick = () => { cancelStackImport(); pickStatus.dataset.error = 'false'; pickStatus.textContent = 'Import cancelled. No selections changed.'; stackImport.focus(); };
+
 function drawPicker() {
+  cancelStackImport();
   const groups = [...new Set(Stack.items.map(i => i.group))];
   pickbody.innerHTML = groups.map(g => `<div class="pickgroup"><h3>${esc(g)}</h3><div>${
     Stack.items.filter(i => i.group === g).map(i =>
@@ -290,7 +362,7 @@ pickclear.onclick = () => {
 // target scrolls a <details> into view but does not open it, so open it ourselves.
 if (location.hash === "#stack") stack.open = true;
 
-Stack.load().then(() => { drawPicker(); draw(); }).catch(() => {
+Stack.load().then(() => { stackExport.disabled = false; stackImport.disabled = false; drawPicker(); draw(); }).catch(() => {
   pickbody.innerHTML = "<p class=\"sub\">Could not load stack.json</p>";
 });
 

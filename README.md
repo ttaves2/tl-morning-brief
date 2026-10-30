@@ -8,6 +8,7 @@ bookmarked, and Copy view turns the stories on screen into a markdown note.
 `public/releases.json` for end-of-support dates, with stack/date filters, technology or
 monthly deadline grouping, a timeline of remaining support, and an
 "Add to calendar" `.ics` export; versions and dates that moved since your last visit are marked.
+My stack selections can be exported as JSON and merged into another browser after an import preview.
 Rows with an official migration page link to it ("How to move off it"), as do the project
 checker's findings and the calendar events.
 `public/patches.html` lists every CVE the brief has mentioned, exploited ones first, and lets you mark each patched

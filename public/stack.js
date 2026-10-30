@@ -11,6 +11,7 @@ window.Stack = (() => {
   const WORDY = /[a-z0-9]/i;
   const B = "\\b";
   let items = [];
+  let loaded = false;
   let error = '';
 
   const bound = kw => {
@@ -50,6 +51,7 @@ window.Stack = (() => {
       const valid = new Set([...chosen].filter(id => known.has(id)));
       if (valid.size !== chosen.size) error = 'Some saved technologies are no longer in the catalog. Only available selections are shown.';
       chosen = valid;
+      loaded = true;
       return items;
     }),
 
@@ -66,6 +68,35 @@ window.Stack = (() => {
       try { localStorage.removeItem(KEY); }
       catch { error = 'Your stack could not be cleared. Previous selections kept. Check browser storage and try again.'; return false; }
       chosen = new Set(); error = ''; return true;
+    },
+
+    backup() {
+      if (!loaded) throw Error('Load the stack catalog before exporting.');
+      return JSON.stringify({ type: 'morning-brief-stack', version: 1,
+        selected: items.filter(i => chosen.has(i.id)).map(i => i.id) }, null, 2) + '\n';
+    },
+
+    previewBackup(text) {
+      if (!loaded) throw Error('Load the stack catalog before importing.');
+      if (typeof text !== 'string' || text.length > 128 * 1024) throw Error('Choose a stack backup under 128 KiB.');
+      let data;
+      try { data = JSON.parse(text); } catch { throw Error('That file is not valid JSON. No selections changed.'); }
+      if (!data || data.type !== 'morning-brief-stack' || data.version !== 1 ||
+          !Array.isArray(data.selected) || data.selected.length > 500 ||
+          data.selected.some(id => typeof id !== 'string' || !id.length || id.length > 100))
+        throw Error('That is not a supported stack backup. No selections changed.');
+      const known = new Set(items.map(i => i.id)), ids = [...new Set(data.selected)];
+      return { ids: ids.filter(id => known.has(id)), ignored: ids.filter(id => !known.has(id)).length };
+    },
+
+    mergeBackup(ids) {
+      if (!loaded || !Array.isArray(ids) || ids.some(id => !items.some(i => i.id === id))) {
+        error = 'The backup selection is not in the loaded catalog.'; return false;
+      }
+      const next = new Set([...chosen, ...ids]);
+      try { localStorage.setItem(KEY, JSON.stringify([...next])); }
+      catch { error = 'Your stack could not be saved. Previous selections kept. Check browser storage and try again.'; return false; }
+      chosen = next; error = ''; return true;
     },
 
     // Returns [] when nothing is selected, so an unconfigured site behaves as before.

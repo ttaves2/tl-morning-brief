@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T02:32:54Z",
+  "updated": "2026-10-30T02:36:47Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -782,6 +782,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "events.html"
+    },
+    {
+      "at": "2026-10-30T02:36:47Z",
+      "title": "Take your stack to another browser",
+      "summary": "Export My stack selections, preview a backup on your phone or desktop, and add recognized technologies while keeping existing choices.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "releases.html"
     }
   ]
 }

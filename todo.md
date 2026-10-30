@@ -114,6 +114,12 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to "my stack"
 
+- Stack selections now have Export stack / Import stack on the radar. Backups contain only
+  catalog IDs; import previews recognized labels, new-selection counts and ignored old IDs,
+  then merges after Apply. Existing selections survive; storage failures keep the old set.
+  Async reads and previews are invalidated by picker edits or cancellation. No replacement
+  import or cloud sync: Clear all is still the explicit way to start fresh.
+
 - Storage failures now keep the previous selection and show a message in the picker.
   Damaged stored values are rejected; retired catalog IDs no longer activate Mine or
   inflate the selection count. Changes take effect only after storage succeeds.

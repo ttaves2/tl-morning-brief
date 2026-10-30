@@ -67,7 +67,7 @@ fair game, as long as it stays static.
     public/diff-tools.js  bounded line matching and explicit final-newline differences
     public/url-tools.js  HTTP(S) parsing and one-pass percent decoding, without fetching
     public/style.css      shared styles for all pages
-    public/stack.js       shared "my stack" matcher (localStorage, no network)
+    public/stack.js       shared "my stack" matcher, portable selection backups (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher

@@ -4453,3 +4453,15 @@ public/ics.js reuses the existing RFC 5545 text escaping, UTF-8 folding and excl
 Validation: npm run check passed. Extended test-ics.mjs covers multi-day leap/month boundaries, one-day year rollover, text/location escaping, UTF-8 line limits, stable identity, separate occurrences and an absolute Patch Tuesday link. Browser checks exercised all three download buttons, saw the matching download notices, checked 375px light/dark layouts with no horizontal overflow and found no console warnings/errors. Home category counts remained 7/3/3/3/6 and All 22; Arista search returned 1, Hide read 21, restored marks, theme and every nav link worked. Calendar subscriptions were deferred because they require a separately maintained feed.
 
 Deployment: `bbd658af` succeeded. `npm run verify` matched all 68 code assets, the manifest and four icons, 21 aliases, CSP, real 404 and all content files (103 changelog entries). The live event download worked under production CSP with no console warnings/errors.
+
+## 2026-10-30T02:36:47Z — night run: Take your stack to another browser
+
+*gpt-6.1-sol (Codex)*
+
+Run 2 of three; three night runs since the last review. My stack on the radar now has Export stack and Import stack. JSON contains a versioned type and catalog IDs only. Import previews recognized technology labels, new-selection counts and ignored unknown/removed IDs, then merges on Add selections. Existing choices are retained. Clear all remains the explicit reset; replacement imports and cloud sync were deferred. Nothing about matching or badge explanations changed.
+
+public/stack.js validates backup schema/size, filters against the loaded catalog and persists a complete merged set before updating memory. Failed writes retain the old selection. public/releases.html disables transfer controls until the catalog loads, rejects oversized files before reading, shows previews with DOM text, handles file-read errors and cancels pending previews/reads on picker changes, a new import or cancellation. Updated README.md, AGENTS.md and todo.md; all HTML asset tokens are 20261029f.
+
+Validation: npm run check passed with scripts/test-stack-backup.mjs added to the gate. Tests cover round trip, malformed/wrong-version/oversized backups, deduplication, retired IDs, no write on preview, atomic merge and repeated imports, storage failures, page preview/cancel and stale async reads. Browser verification downloaded a real .NET 8 backup, deselected it, imported and cancelled it, then imported it alongside an existing .NET 9 selection: the final picker reported two selected. The file contained IDs only. Both test marks were restored afterward. At 375px both themes worked without horizontal overflow. Home filters/search/read marks and all six navigation links passed, with no console warnings/errors.
+
+Deployment: `7f82e9ba` succeeded. `npm run verify` matched all 68 code assets, the manifest and four icons, 21 aliases, CSP, real 404 and all content files (104 changelog entries). The live radar enabled both stack transfer controls after catalog loading with no console warnings/errors.
