@@ -112,6 +112,13 @@ decided. Findings from Learn: Detection mode, access granted by spoofable `Remot
 Rule Set, rules made unreachable by a match-all, duplicate priorities, Redirect without a URL, rate-limit windows and low
 thresholds, unsupported regex, DRS before 2.0, `EqualsAny` exclusions and classic-tier policies.
 
+`public/actions-tools.html` (`/actions`) reads a GitHub Actions workflow (YAML, parsed in `actions-tools.js`: block and
+flow collections, block scalars, anchors and aliases; merge keys refused as GitHub refuses them) and lists its triggers,
+each job's effective token permissions and every action or reusable workflow with how it is pinned. Findings from GitHub
+Docs, each with its line: untrusted `github.event` text in `run` or `github-script`, `pull_request_target`/`workflow_run`
+jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
+`write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.

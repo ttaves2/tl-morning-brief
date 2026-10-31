@@ -141,6 +141,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to GitHub Actions workflows
+
+- Shipped 2026-10-31: `actions-tools.html` (`/actions`). Own YAML subset parser (block/flow collections, block
+  scalars, anchors and aliases; merge keys refused, as GitHub refuses them, per its September 2025 changelog). Findings
+  from GitHub Docs' secure-use, script-injections and workflow-syntax pages and Learn's OIDC page. Tested against five
+  real workflows (actions/checkout, angular/angular, dotnet/aspnetcore, microsoft/vscode, github/codeql-action): all
+  parsed; Angular's CI had no findings.
+- Untrusted-property list follows GitHub's suffix pattern (body, title, message, name, email, label, ref, head_ref,
+  page_name, default_branch). `github.event.repository.*`, `.organization.*` and `.enterprise.*` matches are a Check, not a
+  Risk: the repository's admins set those, but GitHub's list still includes them.
+- Not done: composite actions and `action.yml` (refused with a message), Azure Pipelines YAML (different schema; the
+  checklist's Azure DevOps item is also still open), `${{ }}` in `with:` inputs of arbitrary actions (whether that is
+  injection depends on the action), and artifact poisoning in `workflow_run` (needs to know what the downloaded artifact
+  is used for).
+- Not done: the repository's default token setting and whether a workflow lockfile exists are outside the file; the
+  page says so instead of guessing.
+
 ### Follow-ups to Front Door WAF policies
 
 - Shipped 2026-10-31: `waf-tools.html` (`/waf`). Custom rules as sentences in priority order with what happens next,
@@ -468,6 +485,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   Write such files with your editor/file-write tool rather than `cat <<EOF`, and run
   `node --check <file>` on any new .js regardless of which agent you are.
   This cost a broken deploy's worth of debugging on 2026-10-24.
+- `test-patch-copy.mjs` failed once on 2026-10-31 inside `npm run check` (an assertion on the copied text
+  "  Vendor · 2026-10-28"), then passed on the rerun and six standalone runs. The page under test is driven with the real
+  `setTimeout`, so a timing race is the likely cause. If it fails again, save the full output before rerunning.
 - The stack catalog only covers what has appeared in the news so far. Expect gaps for
   anything the owner runs that has not been in a story yet; add entries as they come up
   rather than trying to enumerate a whole stack up front.

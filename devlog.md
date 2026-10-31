@@ -5449,3 +5449,70 @@ no failure scenario.
 Files: `todo.md` ("Latest code review"). The devlog and changelog record this review.
 
 Verified: `npm run check` passes, plus the browser and live checks above.
+
+## 2026-10-31T15:56:15Z — night run: GitHub Actions workflows — what each job runs, with what token
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: GitHub Actions workflows (`/actions`)**, a new tool. Paste a workflow from `.github/workflows` and it shows:
+
+- the triggers and the token permissions each job ends up with: its own, the workflow's, or the repository default
+  when neither is set;
+- every action and reusable workflow each job runs, and how it is pinned: commit SHA, tag, branch, or in this
+  repository;
+- findings, each with its line and its GitHub Docs page:
+  - **Risk:** `github.event` text that GitHub lists as untrusted (properties ending in body, title, message, name, email,
+    label, ref, head_ref, page_name or default_branch, plus `github.head_ref`), written into a `run` script or
+    `actions/github-script`. The finding points at the exact line inside a multi-line script.
+  - **Risk:** a `pull_request_target` or `workflow_run` job that checks out the pull request's code (`actions/checkout`
+    with a head `ref`/`repository`, or `gh pr checkout`).
+  - **Risk:** an action or reusable workflow on a branch, an action with no `@ref`, `permissions: write-all`, and a key or
+    token written into the file (through `redact-tools.js`, as the APIM tool does).
+  - **Check:** no `permissions:` anywhere, `pull_request_target` itself, write permissions in it, third-party actions on
+    a tag, `secrets: inherit` to another repository, a self-hosted runner in a pull-request workflow, and `azure/login`
+    with stored `creds` instead of OpenID Connect.
+  - **Note:** GitHub's own actions on a tag (one line for all of them), Docker images without a digest, self-hosted
+    runners elsewhere.
+
+Why: the checklist gained a "GitHub and CI" area on 30 October, but nothing on the site checks a real workflow, and a
+workflow is where those mistakes live. The last two features were Azure policy tools (APIM, Front Door); this covers
+security and CI for every reader, .NET and Angular alike. It is also a bigger feature, after a review and a run of smaller
+changes.
+
+The YAML parser is new (`actions-tools.js`, about 200 lines); the site has no YAML library, and the CSP rules out a CDN one.
+It covers what workflows use: block and flow collections (flow lists may span lines), quoted and block scalars with
+chomping, comments, anchors and aliases. GitHub has supported anchors and aliases since September 2025, but not merge
+keys, so `<<` is refused with that reason. Duplicate keys, tabs, unclosed lists, several documents and stray indentation
+each give an error with a line number.
+
+Sources read today: GitHub Docs "Secure use reference" (pinning, lockfile, token, untrusted checkout, self-hosted
+runners, secrets), "Script injections" (the untrusted-property list), "Workflow syntax" (permissions, unspecified scopes
+set to none, fork behaviour, `pull_request_target`'s read/write token, `uses` forms including the new `$/` self
+reference, `secrets: inherit`), and Microsoft Learn's OIDC page for `azure/login`. Every section anchor the tool links was
+checked against the live page's heading ids.
+
+Decisions:
+- `github.event.repository.*` (and `.organization.*`, `.enterprise.*`) matches are a Check, not a Risk. GitHub's suffix
+  list includes them (`default_branch` is named outright), but the repository's admins set them, not whoever opens an
+  issue. Without this, the common `${{ github.event.repository.name }}` would be a Risk on many workflows.
+- GitHub's own actions on a tag are a single Note. The docs only say to pin to a tag "if you trust the creator"; third-party
+  tags are a Check.
+- `secrets: inherit`, `id-token: write` and `key:` lines with a nested mapping are hidden from the secret scan. The
+  redactor reads a name like "secrets" or "id-token" as a secret's label, and its value pattern crosses line breaks.
+
+Files:
+- new: `public/actions-tools.html`, `public/actions-tools.js`, `scripts/test-actions-tools.mjs`
+- changed: `public/tools.html` (card, 26 tools), `public/_redirects` (`/actions`), `scripts/check-links.mjs` (the pages
+  this tool builds), `scripts/test-tool-search.mjs` (26; "pull_request_target", "github actions", which also finds the
+  checklist), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared CSS or JS changed, so the `?v=` token stays `20261031d`.
+
+Verified:
+- `npm run check` passes. One earlier run failed once on an unrelated "Vendor · 2026-10-28" assertion and passed on
+  the rerun; noted in `todo.md`. The new test covers parser shapes and every error, untrusted-expression matching, each
+  reference kind, a clean hardened workflow with no findings, every finding's level and line, and the page/hub/alias wiring.
+- Five real workflows parsed with no errors: actions/checkout, angular/angular, dotnet/aspnetcore, microsoft/vscode
+  (906 lines) and github/codeql-action. A folded `if: >-` and a commented `run: |` block came back exactly as written;
+  Angular's CI (SHA-pinned, permissions set) had no findings.
+- Local preview at 375px: "Risky PR workflow" gives 4 risks, 5 to check and 1 note; "Hardened Azure deploy" gives none; a
+  tab in the indentation reports its line. No horizontal scroll, no console errors.
