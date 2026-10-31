@@ -5230,3 +5230,49 @@ The formulas are stated on the page. Read Microsoft's Retry pattern guidance and
 Verification: npm run check and node --check passed. Tests cover the first attempt, zero retries, geometric sums through 20 retries, caps below/above the initial delay, fixed delay, jitter bounds, exact budget edges and malformed/out-of-range input. Browser example showed four attempts completing in 8–11.5 seconds against a 10-second budget; fixed/no-jitter gave 9.5 seconds and zero retries 2 seconds. Blank budget was rejected and edits hid prior output. Both phone themes fit 375px without page overflow; home filters/search/read/theme and all nav links passed with no console errors.
 
 Deployment: f797c689 succeeded. npm run verify matched 83 code assets, 26 aliases, six feeds and all eight JSON files (123 changelog entries). The live /retry alias and example worked under production CSP without console errors.
+
+## 2026-10-31T06:41:30Z — night run: search results open the exact radar row, checklist item, tip or event
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: search results open the exact item**, not just its page. A radar, hardening-checklist, tip or event
+result now links to an anchor such as `releases.html#item-radar-Angular_20_20`. The destination page focuses that
+item, scrolls it to the middle and outlines it once it has rendered.
+
+Who did what: Codex (gpt-6-astra) wrote this after the retry-budget run (e04392d), then ran out of tokens before
+logging or committing it. I finished it. Codex's last message said the tip and event links worked, the checklist
+and radar checks were still to do, and it had added an explicit highlight because CSS `:target` is unreliable for
+elements inserted after navigation.
+
+How it works (Codex's design, kept):
+- `public/item-links.js` owns both sides. `id()` builds the anchor from the same stable key the search index uses:
+  the runtime name, the checklist item's permanent `id`, the tip's date, or the event's start date and name.
+  Anything outside `[A-Za-z0-9-]` is escaped as `_hex_`, including `_` itself, so no two keys can collide.
+- `site-search.js` links to `ItemLinks.href()`. Each destination page calls `ItemLinks.attach()` on what it renders
+  and `ItemLinks.reveal()` after each render.
+- `reveal()` waits for content that loads later, and does not move the reader again on a later redraw. It also
+  follows `hashchange`.
+- Morning content gets no new fields.
+
+**Fixed while finishing it:** the radar link outlined and scrolled to the item but lost keyboard focus. The radar
+draws once, then again when `Stack.load()` resolves, and the second `innerHTML` draw replaced the focused element,
+so focus fell back to the page. `reveal()` now handles that case: if the element it focused was replaced and focus
+is on the page body, the new copy gets focus without scrolling. If the reader moved focus elsewhere, it is left
+alone, so the no-stealing rule holds. New cases in `test-item-links.mjs`: the hand-over without scrolling, and
+leaving moved focus alone. I confirmed the hand-over case fails without the fix. Shared script changed, so every
+page's token moved from `20261031b` to `20261031c`.
+
+Files: `public/item-links.js` (new), `scripts/test-item-links.mjs` (new; wired into `npm run check`),
+`public/site-search.js`, `public/releases.html`, `public/hardening.html`, `public/tips.html`, `public/events.html`,
+`public/search.html`, `public/style.css` (the outline), `scripts/test-site-search.mjs`,
+`scripts/test-hardening-backup.mjs`, `?v=` on every page, `AGENTS.md`, `README.md`, `todo.md`.
+
+Verified:
+- `npm run check` passes.
+- Local preview at 375px, from Search everything:
+  - "github actions" goes to the checklist item: focused, outlined, in view. Ticking a box redraws the list without
+    moving the reader, and the outline stays.
+  - "angular 20" goes to the radar card: focused after the fix, outlined, centred. Switching to Timeline and
+    Deadline views keeps the outline on the matching element and does not jump the page.
+  - The first tip and .NET Conf 2026 both open focused and outlined.
+- No horizontal scroll and no console errors.

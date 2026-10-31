@@ -41,6 +41,8 @@ async function page({online=true}={}){
     document:{getElementById:id=>elements[id],createElement:()=>makeNode(),body:makeNode()},
     localStorage:{getItem:key=>stored.get(key),setItem(key,value){if(state.blocked)throw Error('full');stored.set(key,value);}},
     fetch:async()=>({ok:online,json:async()=>({items:catalog})})});
+  env.window=env;
+  vm.runInContext(readFileSync(new URL('../public/item-links.js',import.meta.url),'utf8'),env);
   vm.runInContext(script,env);await new Promise(resolve=>setImmediate(resolve));
   return {elements,stored,state,env};
 }

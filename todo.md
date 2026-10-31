@@ -104,8 +104,13 @@ thought of itself. This list is a floor, not a ceiling.
   No `<form>`: check.mjs forbids named fields in forms (a pasted secret must never reach a URL), so the page
   updates as you type and writes `?q=` with replaceState. The query is in the URL on purpose, like the archive's
   and the patch list's, so results can be linked and OpenSearch works.
-- Not done: deep links into the radar, hardening checklist, tips and events. Those pages have no per-item anchor
-  or `?q=`; results open the page. Add anchors there if it proves annoying.
+- Search results now link to stable item anchors on the radar, hardening checklist, tips and events.
+  Destination pages focus, scroll to and outline the match after loading. Keys use runtime name,
+  checklist ID, tip date, or event start/name; renamed or pruned content can invalidate an old link.
+  A shared helper owns both sides; no per-item IDs are added to morning content. Existing filters
+  remain per visit, and a later redraw does not force the reader back to the anchor.
+  If a redraw replaces the focused item (the radar draws again when the stack loads) and focus fell to the page,
+  focus moves to the new copy without scrolling; focus the reader moved elsewhere is left alone.
 - Not done: fuzzy matching or stemming ("patching" does not find "patch" twice). Literal is predictable.
 
 ### Follow-ups to the hardening checklist

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 globalThis.window = globalThis;
-for (const f of ["patches.js", "patch-tuesday.js", "events.js", "site-search.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
+for (const f of ["item-links.js", "patches.js", "patch-tuesday.js", "events.js", "site-search.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
 const load = f => JSON.parse(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"));
 
 const story = (title, extra = {}) => ({ category: "security", title, summary: "s", source: "Src", url: `https://example.com/${encodeURIComponent(title)}`, published: "2026-10-20", ...extra });
@@ -13,7 +13,7 @@ const docs = SiteSearch.index({
   news: [story("Patch CVE-2026-1111 in Node", { exploited: ["CVE-2026-1111"] }), story("Angular 21 ships", { category: "angular" })],
   archive: [story("Patch CVE-2026-1111 in Node"), story("Old token leak", { published: "2026-10-01" }), story("Newer token bug", { published: "2026-10-10" })],
   releases: [{ name: ".NET 8", track: "LTS", version: "8.0", eol: "2026-11-10", stack: "dotnet", note: "Move to .NET 10" }],
-  hardening: [{ title: "Require HTTPS metadata", area: "ASP.NET Core", why: "JWT bearer tokens", source: "Learn" }],
+  hardening: [{ id: "https-metadata", title: "Require HTTPS metadata", area: "ASP.NET Core", why: "JWT bearer tokens", source: "Learn" }],
   tips: [{ date: "2026-10-26", title: "First tip", body: "token", source: "x" }, { date: "2026-10-28", title: "Second tip", body: "token", source: "x" }],
   events: [{ name: ".NET Conf", start: "2026-11-10", end: "2026-11-12", where: "Online", about: "Launch", source: "MS" },
            { name: "Old .NET summit", start: "2026-10-01", end: "2026-10-02", where: "Online", about: "Over", source: "MS" }],
@@ -36,7 +36,7 @@ assert.match(cve.meta, /^Exploited · /);
 // Radar, events and links: every result points at an https page or a page on this site.
 assert.deepEqual(find(".net"), [["Release radar", [".NET 8"]], ["Hardening checklist", ["Require HTTPS metadata"]], ["Coming up", [".NET Conf", "Patch Tuesday"]]],
   "the checklist item matches through its area, ASP.NET Core; a finished event is left out, as on the Coming up page; Patch Tuesday is in, as there");
-assert.ok(docs.every(d => /^https:\/\//.test(d.url) || /^[a-z0-9-]+\.html(\?|$)/.test(d.url)), "no javascript: or other links");
+assert.ok(docs.every(d => /^https:\/\//.test(d.url) || /^[a-z0-9-]+\.html([?#]|$)/.test(d.url)), "no javascript: or other links");
 assert.equal(docs.find(d => d.title === "Fix").url, "changelog.html", "an unsafe changelog link falls back to the changelog page");
 assert.ok(!docs.some(d => d.title === "Bad"));
 // Title matches come first within a group.

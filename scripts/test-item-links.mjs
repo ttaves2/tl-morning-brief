@@ -1,0 +1,42 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const nodes=new Map(), listeners={};
+const context=vm.createContext({window:{location:{hash:''},addEventListener:(name,fn)=>listeners[name]=fn},document:{getElementById:id=>nodes.get(id)}});
+vm.runInContext(fs.readFileSync('public/item-links.js','utf8'),context);
+const links=context.window.ItemLinks;
+const id=name=>links.id('radar',{name});
+const keys=['.NET 8','.NET_20_8','a b','a_20_b','a/b','a?b','a#b','a"b','☕','😀','_1f600_','é','é'];
+assert.equal(new Set(keys.map(id)).size,keys.length,'punctuation/escape spellings never collide');
+for(const key of keys)assert.match(id(key),/^item-radar-[a-zA-Z0-9_-]+$/);
+assert.equal(links.href('tip',{date:'2026-10-30'}),'tips.html#item-tip-2026-10-30');
+assert.equal(links.id('hardening',{id:'persistent-id',title:'renamed'}),'item-hardening-persistent-id');
+assert.notEqual(links.id('event',{start:'2026-11-10',name:'Conference'}),links.id('event',{start:'2027-11-10',name:'Conference'}));
+assert.throws(()=>links.id('invalid',{}));
+const node={dataset:{},focusCount:0,scrollCount:0,focus(options){this.focusCount++;assert.equal(options.preventScroll,true);},scrollIntoView(options){this.scrollCount++;assert.equal(options.block,'center');}};
+links.attach(node,'tip',{date:'2026-10-30'});
+assert.equal(node.tabIndex,-1);
+context.window.location.hash='#'+node.id;
+assert.equal(links.reveal(),false,'wait for asynchronous content');
+nodes.set(node.id,node);
+assert.equal(links.reveal(),true);assert.equal(node.focusCount,1);assert.equal(node.scrollCount,1);
+assert.equal(node.dataset.linked,'true');
+assert.equal(links.reveal(),false,'later redraw does not steal focus or scroll');
+// A redraw that replaces the focused element (the radar draws again once the stack loads) hands focus to the new copy.
+const copy=(n=>({...n,dataset:{},focusCount:0,scrollCount:0}))(node);
+node.isConnected=false;nodes.set(node.id,copy);
+assert.equal(links.reveal(),false);assert.equal(copy.focusCount,1,'focus follows the replacement');assert.equal(copy.scrollCount,0,'without scrolling');
+assert.equal(copy.dataset.linked,'true');
+const third={...copy,dataset:{},focusCount:0,scrollCount:0};copy.isConnected=false;nodes.set(node.id,third);
+context.document.activeElement={};context.document.body={};
+links.reveal();assert.equal(third.focusCount,0,'focus the reader moved elsewhere is left alone');
+delete context.document.activeElement;copy.isConnected=true;node.isConnected=true;nodes.set(node.id,node);links.reveal();
+context.window.location.hash='#stack';listeners.hashchange();assert.equal(node.focusCount,1);
+assert.equal(node.dataset.linked,undefined);
+context.window.location.hash='#%E0%A4';listeners.hashchange();assert.equal(node.focusCount,1);
+context.window.location.hash='#'+node.id;listeners.hashchange();assert.equal(node.focusCount,2,'a newly followed hash can be revealed again');
+for(const [kind,file,field] of [['radar','releases','runtimes'],['hardening','hardening','items'],['tip','tips','tips'],['event','events','events']]){
+  const rows=JSON.parse(fs.readFileSync(`public/${file}.json`))[field];
+  assert.equal(new Set(rows.map(row=>links.id(kind,row))).size,rows.length,`${kind} anchors unique in the real content`);
+}
+console.log('Item links OK — stable unique keys, safe IDs, delayed content, keyboard focus, hash changes and redraw behavior.');

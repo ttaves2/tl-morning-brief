@@ -1,3 +1,4 @@
+[id^="item-"][data-linked="true"]{outline:2px solid var(--accent);outline-offset:4px;scroll-margin:24px}
 :root{
   --bg:#f6f7f9; --card:#fff; --fg:#14181d; --muted:#5d6672; --line:#e3e6ea;
   --accent:#2563eb; --sec:#dc2626; --net:#7c3aed; --ng:#be185d; --az:#0369a1; --ai:#0f766e;

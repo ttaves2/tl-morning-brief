@@ -10,9 +10,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261031a">
-<script src="theme.js?v=20261031a"></script>
-<script src="tips.js?v=20261031a"></script>
+<link rel="stylesheet" href="style.css?v=20261031c">
+<script src="theme.js?v=20261031c"></script>
+<script src="tips.js?v=20261031c"></script>
+<script src="item-links.js?v=20261031c"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -63,13 +64,14 @@ function drawTips() {
   if (!loaded) return;
   const shown = Tips.select(tips, { category, query: query.value });
   count.textContent = `${shown.length} of ${tips.length} tips · newest first`;
-  list.replaceChildren(...shown.map(t => Tips.card(t, "h2")));
+  list.replaceChildren(...shown.map(t => ItemLinks.attach(Tips.card(t, "h2"), "tip", t)));
   if (!shown.length) {
     const empty = document.createElement("p");
     empty.className = "empty";
     empty.textContent = tips.length ? "No tips match. Try another search or reset the filters." : "No tips yet. Check back after the next morning run.";
     list.append(empty);
   }
+  ItemLinks.reveal();
 }
 document.querySelectorAll("[data-category]").forEach(b => b.onclick = () => { category = b.dataset.category; drawTips(); });
 query.addEventListener("input", drawTips);

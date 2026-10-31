@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261031a">
-<script src="theme.js?v=20261031a"></script>
-<script src="patch-tuesday.js?v=20261031a"></script>
-<script src="events.js?v=20261031a"></script>
-<script src="ics.js?v=20261031a"></script>
+<link rel="stylesheet" href="style.css?v=20261031c">
+<script src="theme.js?v=20261031c"></script>
+<script src="item-links.js?v=20261031c"></script>
+<script src="patch-tuesday.js?v=20261031c"></script>
+<script src="events.js?v=20261031c"></script>
+<script src="ics.js?v=20261031c"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -60,7 +61,8 @@ Promise.all([json("events.json"), json("releases.json")]).then(([ev, rel]) => {
   const rows = Events.agenda(ev && ev.events, Date.now(), rel && rel.runtimes);
   stamp.textContent = ev ? `${rows.length} date${rows.length === 1 ? "" : "s"} · soonest first`
                          : "Could not load the events; showing the next Patch Tuesday only.";
-  list.replaceChildren(...rows.map(e => Events.card(e, Date.now(), downloadEvent)));
+  list.replaceChildren(...rows.map(e => ItemLinks.attach(Events.card(e, Date.now(), downloadEvent), "event", e)));
+  ItemLinks.reveal();
 });
 </script>
 </body>

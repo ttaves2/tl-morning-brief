@@ -32,6 +32,8 @@ preserving exact number/string tokens and refusing ambiguous duplicate target ke
 `public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.
 `public/search.html` searches every page at once (tools, news, archive, CVEs, support dates, hardening, tips,
 events and the changelog), and `public/opensearch.xml` lets a browser add it as a search engine.
+Radar, checklist, tip and event results jump to a focused, outlined item after its page loads;
+`public/item-links.js` shares their stable keys between search and destination pages.
 `public/week.html` puts the last seven days on one page (exploited CVEs first, then every story by category,
 support ending within 30 days and dates within 14) and copies them as one markdown note for a team chat.
 `public/status.html` says whether each content file was refreshed on schedule (news and tips daily, the radar weekly)

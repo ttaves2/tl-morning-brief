@@ -10,15 +10,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261031a">
-<script src="stack.js?v=20261031a"></script>
-<script src="deadlines.js?v=20261031a"></script>
-<script src="release-filters.js?v=20261031a"></script>
-<script src="release-groups.js?v=20261031a"></script>
-<script src="release-timeline.js?v=20261031a"></script>
-<script src="ics.js?v=20261031a"></script>
-<script src="radar-seen.js?v=20261031a"></script>
-<script src="theme.js?v=20261031a"></script>
+<link rel="stylesheet" href="style.css?v=20261031c">
+<script src="stack.js?v=20261031c"></script>
+<script src="deadlines.js?v=20261031c"></script>
+<script src="release-filters.js?v=20261031c"></script>
+<script src="release-groups.js?v=20261031c"></script>
+<script src="release-timeline.js?v=20261031c"></script>
+<script src="ics.js?v=20261031c"></script>
+<script src="radar-seen.js?v=20261031c"></script>
+<script src="theme.js?v=20261031c"></script>
+<script src="item-links.js?v=20261031c"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -146,7 +147,7 @@ function card(r) {
   const l = left(daysLeft(r.eol));
   const mine = ReleaseFilters.matches(r);
   const c = changed.get(r.name) || {};
-  return `<article class="rt">
+  return `<article class="rt" id="${esc(ItemLinks.id('radar',r))}" tabindex="-1">
     ${groupMode === 'deadline' ? `<span class="tag ${esc(r.stack)}">${esc(STACKS.find(([id])=>id===r.stack)?.[1] || r.stack)}</span>` : ''}
     <div class="top">
       <span class="name">${esc(r.name)}</span>
@@ -177,7 +178,7 @@ function timeline(rt) {
   return `<ol class="tl" aria-label="Support remaining, soonest first"><li class="ticks" aria-hidden="true">${labels}</li>${rows.map(({runtime: r, days, pct}) => {
     const l = left(days), mine = ReleaseFilters.matches(r);
     const tech = STACKS.find(([id]) => id === r.stack)?.[1] || r.stack;
-    return `<li>
+    return `<li id="${esc(ItemLinks.id('radar',r))}" tabindex="-1">
       <div class="lbl"><span class="name">${esc(r.name)}</span>
         ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
         <span class="meta">${esc(tech)} · ${esc(r.version)} · ends ${esc(r.eol)}</span>
@@ -232,11 +233,12 @@ function paint(d) {
     </div>` : `<div class="alert" style="border-left-color:var(--ok)">
       <strong>Nothing in this view expired or expiring in the next 60 days.</strong></div>`;
 
-  if (groupMode === 'timeline') { out.innerHTML = timeline(rt); return; }
+  if (groupMode === 'timeline') { out.innerHTML = timeline(rt); ItemLinks.reveal(); return; }
   out.innerHTML = ReleaseGroups.sections(rt, {mode:groupMode}).map(({label,rows}) =>
     `<h2 class="stack">${esc(label)} · ${rows.length}</h2>
       <div class="grid">${rows.map(card).join("")}</div>`
   ).join("");
+  ItemLinks.reveal();
 }
 
 mineButton.onclick = () => {
