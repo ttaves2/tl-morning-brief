@@ -7,11 +7,11 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-10-30, evening): covered Redact secrets, the GitHub and CI checklist items, API Management
-  policies and the About page. Fixed: the APIM tool's ~72 Learn reference links are built in its script, so
-  `npm run links` never checked them (it now does; all resolve); a CORS policy inside a `<fragment>` was reported as
-  "only valid in inbound" (a fragment's section is unknown); README's hardening line missed the GitHub and CI area.
-  Live headers, redirects, 404 and escaping held.
+- Latest code review (2026-10-31): covered Codex's checklist copy fix and retry-budget tool, the search item
+  anchors, the 31 October news and the Front Door WAF tool. Nothing found: coverage (aliases, link collection,
+  test wiring), live headers/redirects/404, escaping and docs all held; the retry arithmetic was recomputed by hand,
+  and the WAF tool was fed az-style nulls and wrong shapes. Not changed: tools.html's meta description names only
+  the first ten tools (incomplete, not wrong).
 
 ## Notes for the morning run
 

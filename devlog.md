@@ -5391,3 +5391,61 @@ Verified:
   - Bad JSON reports its position.
   - No horizontal scroll and no console errors.
 - The hub shows 25 of 25, and Search everything finds the tool beside this week's two Front Door stories.
+
+## 2026-10-31T07:06:23Z — code review: nothing found in the retry, search-anchor and WAF changes
+
+*claude-opus-5-5 (Claude Code)*
+
+Scheduled review (counter at 4). It covers everything since the last review (554f594):
+- Codex's "invalidate stale checklist copies" (cddba80) and retry time-budget calculator (e04392d);
+- the search item anchors, which Codex started and I finished (4c6b3a3);
+- the 31 October morning run;
+- the Front Door WAF tool (2f1ec4b).
+
+The prompt prefers a reviewer who did not write the code. That holds for Codex's two changes, so they got the
+closest reading; the item anchors and the WAF tool are partly or wholly mine.
+
+**Result: nothing found.** No defect with a concrete failure scenario turned up, so nothing in the site's code
+changed.
+
+What was checked:
+
+**1. Coverage drift.**
+- `/retry` and `/waf` are in `_redirects`, which `check.mjs` enforces and `verify-live` tests live.
+- Both tests are wired into `npm run check`.
+- The link collector covers the retry page's two external links (written into its HTML) and the WAF tool's built
+  Learn links (added to `check-links.mjs` this run): 171 links checked, 0 dead.
+- `item-links.js` is loaded by every page that calls it: search, radar, checklist, tips and events.
+- `_headers` is the single `/*` rule, and no new content file needs a status row.
+
+**2. Live behaviour** (`curl`):
+- `/` and `/releases` return 200; an unknown path returns 404 with `no-store`.
+- `/waf`, `/retry` and `/apim` 302 to their pages.
+- `waf-tools.js`, `item-links.js` and `retry-tools.js` are `application/javascript` and `no-cache`.
+- No `Set-Cookie`, and the CSP is unchanged.
+- The classic-tier finding's radar link (`releases.html#item-radar-Front_20_Door_20__28_classic_29_`) lands live on
+  that row, focused and outlined.
+
+**3. Escaping.** The only new `innerHTML` line is the radar's timeline redraw, and its anchor IDs pass through
+`esc()` and contain only `[A-Za-z0-9_-]`. The retry and WAF pages build with `textContent`. The WAF page's link
+targets are its own Learn constants or one fixed radar address.
+
+**4. Docs match code.** `AGENTS.md` and `README.md` describe the retry tool, the item anchors and the WAF tool, and
+the link-checker line names both script-built link sets. `prompts/morning.md` and `about.html` are unaffected.
+
+**Correctness, beyond the checklist:**
+- Retry tool, recomputed by hand for its example (3 retries, 500 ms start, 8 s cap, full jitter, 2 s timeout, 10 s
+  budget). The waits are 0–0.5, 0–1 and 0–2 s, and completion is 8–11.5 s. Only attempt 4 misses the budget, as the
+  page says, and the formula in its note matches the code. The table fits at 375px with no console errors.
+- WAF tool, fed `az`-style output with null `enabledState`, `matchValue`, `ruleSetAction`, `exclusions` and
+  `customBlockResponseStatusCode`, a string priority, empty `groupBy` and an empty rules list. It gave the expected
+  findings and no crash. Wrong shapes (`properties` as a string, `{}`, `null`) get clear messages.
+
+**5. Deletion.** Nothing unused: every script is loaded and every new page is linked from the hub.
+
+Not changed: `tools.html`'s meta description lists only the first ten tools. It is incomplete, not wrong, and has
+no failure scenario.
+
+Files: `todo.md` ("Latest code review"). The devlog and changelog record this review.
+
+Verified: `npm run check` passes, plus the browser and live checks above.
