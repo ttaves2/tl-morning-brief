@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>appsettings.json to app settings — Morning Brief</title>
+<meta name="description" content="Paste an ASP.NET Core appsettings.json to get environment variable names and App Service, Bicep, bash or PowerShell settings, flattened the way .NET reads them, with what won't survive the move. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261031d">
+<script src="theme.js?v=20261031d"></script>
+<script src="redact-tools.js?v=20261031d"></script>
+<script src="appsettings-tools.js?v=20261031d"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>appsettings.json to app settings</h1><div class="sub">The names and values .NET reads, ready for App Service, Bicep or a shell.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste an <code>appsettings.json</code> (comments and trailing commas are fine, as in .NET). Each value becomes a
+    setting whose name uses <code>__</code> for every <code>:</code>, which works on every platform and overrides the file once deployed.
+    Findings flag what won't carry over: names App Service refuses, periods that Linux changes, duplicate keys .NET refuses, and secrets
+    that belong in Key Vault. Nothing is sent or saved.</p>
+    <div class="bar">
+      <label for="asformat">Output</label>
+      <select class="pill" id="asformat"></select>
+      <button class="pill" type="button" id="asexample">Load example</button>
+      <button class="pill" type="button" id="ascopy" disabled>Copy output</button>
+      <button class="pill" type="button" id="asclear">Clear</button>
+    </div>
+    <p class="tool-status" id="asresult" role="status">Paste a file, or load the example.</p>
+    <ul class="findings" id="asfindings"></ul>
+    <div class="editors">
+      <div class="editor"><label for="asinput">appsettings.json</label><textarea id="asinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{ "Logging": { "LogLevel": { "Default": "Information" } } }'></textarea></div>
+      <div class="editor"><label for="asoutput">Settings</label><textarea id="asoutput" spellcheck="false" readonly></textarea></div>
+    </div>
+    <p class="tool-note">How .NET reads the file: keys are flattened with <code>:</code> and compared without case, array items get their
+    index (<code>Hosts:0</code>), numbers keep their exact text, an empty array is an empty string, and <code>null</code> or an empty
+    object is a null value, which no app setting can hold. Values that look like secrets are still written to the output, because
+    they are yours; the findings say which to move. Sources: <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/" target="_blank" rel="noopener noreferrer">Configuration in ASP.NET Core</a>
+    and <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-common" target="_blank" rel="noopener noreferrer">Configure an App Service app</a>.
+    For one connection string's settings, use <a href="sql-tools.html">SQL connection strings</a>; to scrub a file before sharing it, <a href="redact-tools.html">Redact secrets</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("asinput"), output = document.getElementById("asoutput"), format = document.getElementById("asformat");
+const result = document.getElementById("asresult"), findings = document.getElementById("asfindings"), copy = document.getElementById("ascopy");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const EXAMPLE = `{
+  // Development defaults; production values come from App Service.
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AzureAd": {
+    "Instance": "https://login.microsoftonline.com/",
+    "TenantId": "contoso.onmicrosoft.com",
+    "ClientId": "11111111-2222-3333-4444-555555555555",
+  },
+  "ConnectionStrings": {
+    "Orders": "Server=tcp:orders.database.windows.net;Database=orders;User ID=app;Password=Dev-Only-P4ss;Encrypt=True;"
+  },
+  "Retry": { "Count": 3, "DelaySeconds": 2.50 },
+  "AllowedOrigins": [ "https://app.contoso.com", "https://admin.contoso.com" ],
+  "Feature-Flags": { "NewCheckout": true },
+  "Cache": null
+}`;
+for (const [key, f] of Object.entries(AppSettings.FORMATS)) format.append(new Option(f.label, key));
+let revision = 0, settings = null;
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+
+function run() {
+  revision++; findings.replaceChildren(); output.value = ""; settings = null; copy.disabled = true;
+  if (!input.value.trim()) { report("Paste a file, or load the example."); return; }
+  let out;
+  try { out = AppSettings.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `Line ${f.line} · ${f.where}: ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  settings = out.settings;
+  write();
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.settings.length} setting${out.settings.length === 1 ? "" : "s"} · ${n("high")} risk${n("high") === 1 ? "" : "s"} · ${n("warn")} to check · ${n("info")} note${n("info") === 1 ? "" : "s"}`);
+}
+function write() { if (!settings) return; output.value = AppSettings.FORMATS[format.value].write(settings); copy.disabled = !output.value; }
+
+input.addEventListener("input", run);
+format.onchange = () => { revision++; write(); };
+document.getElementById("asexample").onclick = () => { input.value = EXAMPLE; run(); };
+document.getElementById("asclear").onclick = () => { input.value = ""; run(); input.focus(); };
+copy.onclick = async () => {
+  if (copy.disabled) return;
+  const r = revision, value = output.value;
+  try { await navigator.clipboard.writeText(value); if (r === revision) report("Output copied."); }
+  catch { if (r === revision) { output.focus(); output.select(); report("Clipboard unavailable. Output selected; copy it with your keyboard."); } }
+};
+</script>
+</body>
+</html>

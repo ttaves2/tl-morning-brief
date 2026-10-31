@@ -63,6 +63,8 @@ fair game, as long as it stays static.
     public/redact-tools.html paste a log, config or HTTP trace; get a copy with keys, tokens and passwords replaced
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
+    public/appsettings-tools.html appsettings.json flattened as .NET reads it: __ names, App Service/Bicep/bash/PowerShell output, findings
+    public/appsettings-tools.js JsonConfigurationFileParser rules (comments, trailing commas, case-insensitive duplicates); secrets via redact-tools.js
     public/actions-tools.html GitHub Actions workflow YAML: triggers, token per job, actions and their pins, GitHub Docs findings
     public/actions-tools.js YAML subset parser (anchors/aliases, no merge keys) and checks; secrets via redact-tools.js
     public/waf-tools.html Front Door WAF policy JSON: custom rules in words and evaluation order, managed sets, Learn findings
@@ -147,7 +149,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js and actions-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js and appsettings-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

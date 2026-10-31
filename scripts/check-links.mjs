@@ -2,7 +2,7 @@
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html, plus the
-//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js and actions-tools.js build
+//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js, actions-tools.js and appsettings-tools.js build
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -198,6 +198,9 @@ async function main() {
   new Function(readFileSync(new URL("../public/actions-tools.js", import.meta.url), "utf8"))();
   for (const url of window.ActionsWorkflow.links())
     if (!links.has(url)) links.set(url, { where: "page: actions-tools.html (built in actions-tools.js)" });
+  new Function(readFileSync(new URL("../public/appsettings-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.AppSettings.links())
+    if (!links.has(url)) links.set(url, { where: "page: appsettings-tools.html (built in appsettings-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

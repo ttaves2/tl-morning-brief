@@ -119,6 +119,13 @@ Docs, each with its line: untrusted `github.event` text in `run` or `github-scri
 jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
 `write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
 
+`public/appsettings-tools.html` (`/appsettings`) flattens an ASP.NET Core `appsettings.json` by the rules of .NET's
+`JsonConfigurationFileParser` (comments and trailing commas allowed, case-insensitive keys, exact number text, an empty
+array read as "" and an empty object or `null` as null) and writes the settings with `__` names as App Service Advanced
+edit JSON, Bicep `appSettings`, bash or PowerShell. Findings: names App Service refuses, periods that Linux replaces,
+keys that already contain `__`, duplicate keys .NET refuses at startup, secrets (via `redact-tools.js`), arrays and
+connection strings.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.

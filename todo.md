@@ -141,6 +141,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to appsettings.json to app settings
+
+- Shipped 2026-10-31: `appsettings-tools.html` (`/appsettings`). Flattening follows .NET's `JsonConfigurationFileParser`
+  (read in dotnet/runtime main that day): comments and trailing commas skipped, keys case-insensitive, a second leaf value
+  for a key throws "A duplicate key '…' was found", an empty object is null, an empty array is "". Names and the
+  Linux period rule come from Learn's "Configure an App Service app". Tried on four real files (eShop WebApp and
+  Identity.API, a microsoft-identity-web sample, and the aspnetcore Web API template, which is template source with
+  `#if` lines and correctly refused).
+- Values are written as the file has them (`true`, not .NET's `True`); both bind the same.
+- Not done: the reverse direction (app settings JSON or `az … list` output back to appsettings.json), Container Apps
+  and Functions `local.settings.json` formats, and App Service's separate Connection strings list (typed, prefixed).
+  Add one when someone asks; the App Service JSON already works with `az webapp config appsettings set --settings @file`.
+- Not done: merging appsettings.json with appsettings.{Environment}.json to show the effective values. Possible
+  (same flattening, later file wins), but it needs two inputs, and showing which file set each value is the bigger part of the UI.
+
 ### Follow-ups to GitHub Actions workflows
 
 - Shipped 2026-10-31: `actions-tools.html` (`/actions`). Own YAML subset parser (block/flow collections, block

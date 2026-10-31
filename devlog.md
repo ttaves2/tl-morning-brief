@@ -5516,3 +5516,67 @@ Verified:
   Angular's CI (SHA-pinned, permissions set) had no findings.
 - Local preview at 375px: "Risky PR workflow" gives 4 risks, 5 to check and 1 note; "Hardened Azure deploy" gives none; a
   tab in the indentation reports its line. No horizontal scroll, no console errors.
+
+## 2026-10-31T16:04:18Z — night run: appsettings.json to app settings — the names .NET reads back, for App Service, Bicep or a shell
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: appsettings.json to app settings (`/appsettings`)**, a new tool. Paste an ASP.NET Core `appsettings.json`
+and get every value as a setting named the way .NET reads it back (`Logging__LogLevel__Default`). It is written as one of:
+- App Service "Advanced edit" JSON, which `az webapp config appsettings set --settings @file.json` also takes;
+- a Bicep `appSettings` array;
+- bash `export` lines;
+- PowerShell `${env:…}` lines.
+
+Each format escapes values for its target (Bicep `\'`, `\${`; bash `'\''`; PowerShell `''`), and there is a copy button.
+
+Flattening follows .NET's own `JsonConfigurationFileParser`, read in dotnet/runtime today rather than assumed:
+- comments and trailing commas are allowed;
+- keys are compared without case;
+- array items get their index;
+- numbers keep their exact text (2.50 stays 2.50);
+- an empty array is an empty string, and an empty object or `null` is a null value;
+- a second value for the same key (in any case) throws "A duplicate key '…' was found", so the app does not start.
+
+Findings, each with its line and source:
+- **Risk:** a name App Service refuses (it allows only letters, digits, periods and underscores; a hyphen in a key is the
+  usual cause). Refused names are left out of the output, and the finding says why.
+- **Risk:** a duplicate key .NET refuses.
+- **Risk:** a secret in a value (through `redact-tools.js`: passwords in connection strings, API keys and the rest), with
+  Learn's advice: user secrets in development, a Key Vault reference or a managed identity in App Service.
+- **Check:** a period in a key. Learn tells Linux App Service users to replace it with an underscore, so the app reads a
+  different key and the setting never overrides the file. `Microsoft.AspNetCore` in every default Logging section is
+  the common case.
+- **Check:** a key that already contains `__`, which reads back as `:`.
+- **Note:** null and empty objects (nothing to set), arrays (a shorter later source does not remove items), and connection
+  strings (`ConnectionStrings__Name` works; App Service's typed list adds prefixes, and Learn says to choose Custom for
+  some types because of a .NET issue).
+
+Why: moving configuration from `appsettings.json` into App Service, a pipeline or a container is a weekly chore for the
+.NET and Azure readers this brief is for. The period rule and the duplicate-key startup failure are easy to miss and
+cost a deployment each. After two security tools (WAF, Actions), this one is plain day-to-day .NET work.
+
+Sources read today:
+- Learn's "Configuration in ASP.NET Core" (revised 9 October 2026): `__` on every platform, case-insensitive keys,
+  null values, arrays, the user-secrets guidance and the connection-string prefixes.
+- Learn's "Configure an App Service app": the name rules, the Linux period note, the bulk-edit JSON and the
+  connection-string types.
+- dotnet/runtime's `JsonConfigurationFileParser.cs` and its error strings.
+
+Files:
+- new: `public/appsettings-tools.html`, `public/appsettings-tools.js`, `scripts/test-appsettings-tools.mjs`
+- changed: `public/tools.html` (card, 27 tools), `public/_redirects` (`/appsettings`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (27; "appsettings.json", "environment variables"), `package.json`, `AGENTS.md`,
+  `README.md`, `todo.md`
+- No shared CSS or JS changed, so the `?v=` token stays `20261031d`.
+
+Verified:
+- `npm run check` passes. The new test covers .NET's flattening rules with line numbers, the refusals (a top-level array
+  with .NET's message, bad JSON, an unclosed comment, a byte-order mark), a clean file with a Key Vault reference and no
+  findings, every finding, and all four formats' escaping on a value with a quote, a backslash, `${` and a newline.
+- Four real files from GitHub: eShop's WebApp and Identity.API settings, a microsoft-identity-web sample with commented-out
+  array items, and the aspnetcore Web API template. The first three converted with only the expected period Checks and
+  array Note. The template is template-engine source with `#if` lines, and it is refused as invalid, as .NET would refuse
+  it.
+- Local preview at 375px: the example gives 10 settings, 2 risks, 1 to check and 3 notes. All four formats render and
+  Copy is enabled. No horizontal scroll and no console errors.
