@@ -80,6 +80,13 @@ const previewPanel = document.getElementById("backuppreview"), previewSummary = 
 const previewItems = document.getElementById("backupitems"), applyButton = document.getElementById("backupapply");
 let items = [], done = new Set();
 let preview = null, fileRevision = 0;
+let copyRevision = 0;
+function invalidateCopy() {
+  copyRevision++;
+  document.getElementById("copystatus").textContent = "";
+  document.getElementById("copyfallback").hidden = true;
+  document.getElementById("copynote").value = "";
+}
 
 function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
 
@@ -95,6 +102,7 @@ function save(next) {
   try { localStorage.setItem(KEY, JSON.stringify([...next])); }
   catch { status.textContent = "This browser would not save the tick (storage is blocked or full)."; status.dataset.error = "true"; return false; }
   done = next;
+  invalidateCopy();
   return true;
 }
 function progress() {
@@ -192,14 +200,18 @@ applyButton.onclick = () => {
 // Copy as a task list. The ticks are this browser's, so the note says so; it is a starting point
 // for a backlog, not a record of what the app does.
 async function copyTasks(openOnly) {
+  invalidateCopy();
+  const revision = copyRevision;
   const note = BriefCopy.taskMarkdown(items, done, { openOnly, href: location.origin + location.pathname, at: new Date().toISOString().slice(0, 10) });
   const copyStatus = document.getElementById("copystatus"), fallback = document.getElementById("copyfallback"), box = document.getElementById("copynote");
   const left = items.filter(i => !done.has(i.id)).length;
   try {
     await navigator.clipboard.writeText(note);
+    if (revision !== copyRevision) return;
     copyStatus.textContent = openOnly ? `Copied ${left} open item${left === 1 ? "" : "s"}.` : `Copied all ${items.length} items, ticked ones marked done.`;
     fallback.hidden = true;
   } catch {
+    if (revision !== copyRevision) return;
     copyStatus.textContent = "Automatic copy is unavailable. Copy the selected list below.";
     fallback.hidden = false; box.value = note; box.focus(); box.select();
   }

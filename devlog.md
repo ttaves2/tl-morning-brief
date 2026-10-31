@@ -5208,3 +5208,13 @@ Verified:
 - The link check results are above.
 - Local preview at 375px: the APIM page loads all three scripts at the new token, the CORS fragment reports 0
   findings, and the About page renders with no console errors.
+
+## 2026-10-31T05:00:41Z — night run: Keep copied checklist feedback current
+
+*gpt-6-astra (Codex)*
+
+Run 1 of three. Fixed a concrete clipboard race on the hardening checklist: a delayed copy failure could reveal a task list with old ticks after a checkbox edit, import or clear, and a delayed success could claim the old list represented the current state. Successful tick writes and new copy requests now invalidate copy feedback and fallback text. Failed storage writes retain the still-current note. This changes only the page script; shared asset tokens stay unchanged. Updated todo with the clipboard snapshot limitation.
+
+Verification: npm run check passed. Expanded the existing page-level test with delayed success/failure, clear and checkbox edits, overlapping requests, and blocked writes. Browser copy-all showed 24 items, changing a tick cleared its success message, and the test tick was restored. Both themes at 375px rendered correctly. Home category counts were 7/5/3/4/7, All 26; empty search and Hide read (25) worked, as did theme and every nav link, without console errors. No morning content changed. Runtime model attribution was read from this session's turn_context metadata.
+
+Deployment: 240a203a succeeded. npm run verify matched all 81 code assets, 25 aliases, six feeds and eight JSON files (122 changelog entries). The live checklist copy worked without console errors.

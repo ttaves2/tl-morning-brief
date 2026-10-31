@@ -42,7 +42,7 @@ async function page({online=true}={}){
     localStorage:{getItem:key=>stored.get(key),setItem(key,value){if(state.blocked)throw Error('full');stored.set(key,value);}},
     fetch:async()=>({ok:online,json:async()=>({items:catalog})})});
   vm.runInContext(script,env);await new Promise(resolve=>setImmediate(resolve));
-  return {elements,stored,state};
+  return {elements,stored,state,env};
 }
 const {elements:e,stored,state}=await page();
 assert.equal(e.stamp.textContent,'1 of 3 done');
@@ -99,4 +99,30 @@ e.backupfile.files=[{size:10,text:async()=>{throw Error('Cannot read file');}}];
 await e.backupfile.onchange();assert.match(e.status.textContent,/Cannot read file/);
 const unavailable=(await page({online:false})).elements;
 assert.equal(unavailable.backupexport.disabled,true);assert.equal(unavailable.backupfile.disabled,true);
+
+// A delayed copy must not advertise old ticks or restore a stale manual-copy list.
+const race=await page(), r=race.elements;
+let settleCopy;
+race.env.navigator.clipboard.writeText=()=>new Promise((resolve,reject)=>{settleCopy={resolve,reject};});
+const oldFailure=r.copyall.onclick();
+r.clear.onclick();
+settleCopy.reject(Error('denied'));await oldFailure;
+assert.equal(r.copyfallback.hidden,true);
+assert.equal(r.copynote.value,'');
+assert.equal(r.copystatus.textContent,'');
+const oldSuccess=r.copyopen.onclick();
+const checkbox=r.checklist.children[1].children[0].children[0].children[0];
+checkbox.checked=true;checkbox.onchange();
+settleCopy.resolve();await oldSuccess;
+assert.equal(r.copystatus.textContent,'','old success cannot claim current ticks were copied');
+const earlier=r.copyopen.onclick(), earlierSettlement=settleCopy;
+const latest=r.copyall.onclick();
+settleCopy.reject(Error('denied'));await latest;
+const latestNote=r.copynote.value;
+earlierSettlement.reject(Error('denied'));await earlier;
+assert.equal(r.copynote.value,latestNote,'an earlier copy cannot replace a newer fallback');
+race.state.blocked=true;checkbox.checked=false;checkbox.onchange();
+assert.equal(r.copynote.value,latestNote,'failed storage writes leave the still-current note intact');
+race.state.blocked=false;checkbox.checked=false;checkbox.onchange();
+assert.equal(r.copyfallback.hidden,true);assert.equal(r.copynote.value,'');
 console.log('Hardening backup OK — round trip, schema rejection, preview/cancel, atomic writes, current-state merge, obsolete IDs, stale reads and loading failures.');

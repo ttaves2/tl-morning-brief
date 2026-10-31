@@ -110,6 +110,11 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the hardening checklist
 
+- Copy task lists now invalidate their status and manual-copy text when ticks change or another
+  copy starts. Late clipboard successes/failures cannot restore an older list; failed storage
+  writes keep the current list because no tick changed. Clipboard contents already written are
+  a snapshot and cannot be recalled; the next copy reflects current ticks.
+
 - 2026-10-30: new area "GitHub and CI" (five items): actions locked or SHA-pinned, read-only GITHUB_TOKEN by
   default, no pull_request_target/workflow_run on untrusted code plus env for untrusted text, OIDC sign-in to Azure,
   push protection. Each read on its page that day (GitHub Docs "Secure use reference", Microsoft Learn's OIDC page,
