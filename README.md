@@ -106,6 +106,12 @@ scopes for the scope you pick, and reports what Microsoft Learn warns about: a m
 policy, CORS wildcards and order, `validate-jwt` without expiry, signature or audience checks, secrets written into the
 XML, keys in URLs, plain-HTTP backends, body reads that consume the stream, and missing timeouts. Each finding links its page.
 
+`public/waf-tools.html` (`/waf`) reads an Azure Front Door WAF policy as JSON (ARM template, resource, `az` output or bare
+custom rules) and writes each custom rule as a sentence in evaluation order, then the managed rule sets that run if no rule
+decided. Findings from Learn: Detection mode, access granted by spoofable `RemoteAddr`, Allow rules that skip the Default
+Rule Set, rules made unreachable by a match-all, duplicate priorities, Redirect without a URL, rate-limit windows and low
+thresholds, unsupported regex, DRS before 2.0, `EqualsAny` exclusions and classic-tier policies.
+
 `public/cvss-tools.html` (`/cvss`) scores a CVSS 3.1 or 3.0 vector with FIRST's formulas (base, temporal
 and, if you add them, environmental metrics), explains each metric and says how reachable the flaw is.
 CVSS 4.0 vectors are refused by name, not yet scored.

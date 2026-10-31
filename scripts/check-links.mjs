@@ -2,7 +2,7 @@
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html, plus the
-//                                             Learn pages apim-tools.js builds
+//                                             Learn pages apim-tools.js and waf-tools.js build
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -192,6 +192,9 @@ async function main() {
   new Function(readFileSync(new URL("../public/apim-tools.js", import.meta.url), "utf8"))();
   for (const url of window.ApimPolicy.links())
     if (!links.has(url)) links.set(url, { where: "page: apim-tools.html (built in apim-tools.js)" });
+  new Function(readFileSync(new URL("../public/waf-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.WafPolicy.links())
+    if (!links.has(url)) links.set(url, { where: "page: waf-tools.html (built in waf-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

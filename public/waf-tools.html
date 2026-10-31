@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Front Door WAF policies — Morning Brief</title>
+<meta name="description" content="Paste an Azure Front Door WAF policy as JSON: every custom rule in words and in evaluation order, the managed rule sets, and what Microsoft Learn warns about. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261031d">
+<script src="theme.js?v=20261031d"></script>
+<script src="waf-tools.js?v=20261031d"></script>
+<style>
+.editor textarea{min-height:180px}
+.findings a,.tool-note a,.flow a{color:var(--accent)}
+.flow h2{font-size:1rem;margin:20px 0 4px}
+.flow h2 + p{margin:0 0 6px;color:var(--muted);font-size:.84rem}
+.flow ol{margin:4px 0;padding-left:1.5em;font-size:.88rem}
+.flow li{margin:8px 0;overflow-wrap:anywhere}
+.flow .then{display:block;font-weight:600}
+.flow .meta{display:block;color:var(--muted);font-size:.8rem}
+.flow li.off{color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Front Door WAF policies</h1><div class="sub">Every rule in words, in the order the WAF runs them.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste an Azure Front Door WAF policy as JSON: an ARM template, the portal's JSON view, the output of
+    <code>az network front-door waf-policy show</code>, or just the custom rules. You get each custom rule as a sentence, in priority
+    order, what happens after it, the managed rule sets that run if no rule decided first, and findings from Microsoft Learn's
+    Front Door WAF pages. Nothing is sent or saved.</p>
+    <div class="editor"><label for="wafinput">Policy JSON</label>
+      <textarea id="wafinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{ "properties": { "policySettings": … } }'></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="gaps">Policy with gaps</button>
+      <button class="pill" type="button" data-example="baseline">Premium baseline</button>
+      <button class="pill" type="button" data-example="rules">Custom rules only</button>
+      <button class="pill" type="button" id="wafclear">Clear</button>
+    </div>
+    <p class="tool-status" id="wafresult" role="status">Paste a policy, or try an example.</p>
+    <ul class="findings" id="waffindings"></ul>
+    <div class="flow" id="wafflow"></div>
+    <p class="tool-note">How Front Door evaluates: custom rules run first, lowest priority number first. Evaluation stops at the
+    first match whose action is anything but Log; an <strong>Allow</strong> also skips the managed rule sets. Only requests that no
+    custom rule decided reach the Default Rule Set and Bot Manager. In Detection mode every action is only logged. Not covered:
+    Application Gateway WAF policies (a different resource), which route or domain a policy is attached to, and what your logs show.
+    The portal and <code>az</code> remain the authority on what is deployed.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("wafinput"), result = document.getElementById("wafresult");
+const findings = document.getElementById("waffindings"), flow = document.getElementById("wafflow");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const C = (matchVariable, operator, matchValue, extra = {}) => ({ matchVariable, operator, negateCondition: false, matchValue, ...extra });
+const EXAMPLES = {
+  gaps: {
+    type: "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies", apiVersion: "2026-04-01", name: "ordersWaf",
+    sku: { name: "Premium_AzureFrontDoor" },
+    properties: {
+      policySettings: { enabledState: "Enabled", mode: "Detection", requestBodyCheck: "Disabled" },
+      customRules: { rules: [
+        { name: "AllowOfficeIps", priority: 10, ruleType: "MatchRule", action: "Allow", matchConditions: [C("RemoteAddr", "IPMatch", ["203.0.113.0/24"])] },
+        { name: "AllowAzure", priority: 20, ruleType: "MatchRule", action: "Allow", matchConditions: [C("SocketAddr", "ServiceTagMatch", ["AzureCloud"])] },
+        { name: "OldLinks", priority: 30, ruleType: "MatchRule", action: "Redirect", matchConditions: [C("RequestUri", "BeginsWith", ["/v1/"])] },
+        { name: "LoginFlood", priority: 30, ruleType: "RateLimitRule", rateLimitDurationInMinutes: 2, rateLimitThreshold: 100, action: "Block", matchConditions: [C("RequestUri", "Contains", ["/login"])] }
+      ] },
+      managedRules: { managedRuleSets: [{ ruleSetType: "Microsoft_DefaultRuleSet", ruleSetVersion: "1.1", ruleSetAction: "Block",
+        exclusions: [{ matchVariable: "RequestHeaderNames", selectorMatchOperator: "EqualsAny", selector: "*" }] }] }
+    }
+  },
+  baseline: {
+    type: "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies", apiVersion: "2026-04-01", name: "ordersWaf",
+    sku: { name: "Premium_AzureFrontDoor" },
+    properties: {
+      policySettings: { enabledState: "Enabled", mode: "Prevention", requestBodyCheck: "Enabled", customBlockResponseStatusCode: 403 },
+      customRules: { rules: [
+        { name: "AllowMonitorHealth", priority: 10, ruleType: "MatchRule", action: "Allow",
+          matchConditions: [C("SocketAddr", "ServiceTagMatch", ["AzureMonitor"]), C("RequestUri", "BeginsWith", ["/health"], { transforms: ["Lowercase"] })] },
+        { name: "BlockAdminOutsideOffice", priority: 20, ruleType: "MatchRule", action: "Block",
+          matchConditions: [C("RequestUri", "BeginsWith", ["/admin"], { transforms: ["Lowercase"] }), C("SocketAddr", "IPMatch", ["203.0.113.0/24"], { negateCondition: true })] },
+        { name: "PerIpLimit", priority: 30, ruleType: "RateLimitRule", rateLimitDurationInMinutes: 5, rateLimitThreshold: 1000, action: "Block",
+          matchConditions: [C("RequestUri", "Contains", ["/"])] }
+      ] },
+      managedRules: { managedRuleSets: [
+        { ruleSetType: "Microsoft_DefaultRuleSet", ruleSetVersion: "2.2", ruleSetAction: "Block" },
+        { ruleSetType: "Microsoft_BotManagerRuleSet", ruleSetVersion: "1.1" }
+      ] }
+    }
+  },
+  rules: [
+    { name: "BlockPUT", priority: 2, ruleType: "MatchRule", action: "Block", matchConditions: [C("RequestMethod", "Equal", ["PUT"])] },
+    { name: "AllowFromTrustedSites", priority: 1, ruleType: "MatchRule", action: "Allow",
+      matchConditions: [C("RequestHeader", "Equal", ["www.mytrustedsites.com/referpage.html"], { selector: "Referer" }), C("QueryString", "Contains", ["password"], { negateCondition: true })] }
+  ]
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url, text = "Source") { const a = el("a", text); a.href = url; if (/^https:/.test(url)) { a.target = "_blank"; a.rel = "noopener noreferrer"; } return a; }
+
+function run() {
+  findings.replaceChildren(); flow.replaceChildren();
+  if (!input.value.trim()) { report("Paste a policy, or try an example."); return; }
+  let out;
+  try { out = WafPolicy.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `${f.where}: ${f.text} `, link(f.url, /^https:/.test(f.url) ? "Source" : "Radar"));
+    findings.append(li);
+  }
+  if (out.settings) {
+    const s = out.settings;
+    flow.append(el("h2", "Policy"), el("p", [out.sku || "tier not stated", `${s.state}`, `mode ${s.mode}`,
+      s.requestBodyCheck ? `body inspection ${s.requestBodyCheck}` : "", s.status ? `blocked requests get ${s.status}` : "",
+      s.redirectUrl ? `redirects go to ${s.redirectUrl}` : ""].filter(Boolean).join(" · ")));
+  }
+  flow.append(el("h2", "1. Custom rules"), el("p", "Lowest priority number first. The first match that is not Log decides the request."));
+  if (out.rules.length) {
+    const ol = el("ol");
+    for (const r of out.rules) {
+      const li = el("li"); if (!r.enabled) li.className = "off";
+      li.append(el("span", `${r.name} · priority ${r.priority}${r.rate ? " · rate limit" : ""}${r.enabled ? "" : " · disabled"}`, "meta"),
+        `When ${r.when}`, el("span", `→ ${r.then}`, "then"));
+      ol.append(li);
+    }
+    flow.append(ol);
+  } else flow.append(el("p", "None.", "sub"));
+  if (!out.onlyRules) {
+    flow.append(el("h2", "2. Managed rule sets"), el("p", "Only for requests no custom rule decided."));
+    if (out.sets.length) {
+      const ol = el("ol");
+      for (const m of out.sets) ol.append(el("li", `${m.type} ${m.version}${m.action ? ` · action ${m.action}` : ""}` +
+        `${m.overrides ? ` · ${m.overrides} group override${m.overrides === 1 ? "" : "s"}` : ""}${m.disabled ? ` · ${m.disabled} rule${m.disabled === 1 ? "" : "s"} disabled` : ""}` +
+        `${m.exclusions ? ` · ${m.exclusions} set-wide exclusion${m.exclusions === 1 ? "" : "s"}` : ""}`));
+      flow.append(ol);
+    } else flow.append(el("p", "None.", "sub"));
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.rules.length} custom rule${out.rules.length === 1 ? "" : "s"}${out.onlyRules ? "" : ` · ${out.sets.length} managed rule set${out.sets.length === 1 ? "" : "s"}`} · ${n("high")} risk${n("high") === 1 ? "" : "s"} · ${n("warn")} to check · ${n("info")} note${n("info") === 1 ? "" : "s"}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = JSON.stringify(EXAMPLES[b.dataset.example], null, 2); run(); });
+document.getElementById("wafclear").onclick = () => { input.value = ""; run(); input.focus(); };
+</script>
+</body>
+</html>

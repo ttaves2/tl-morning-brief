@@ -141,6 +141,18 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Front Door WAF policies
+
+- Shipped 2026-10-31: `waf-tools.html` (`/waf`). Custom rules as sentences in priority order with what happens next,
+  managed rule sets, and Learn-sourced findings (custom rules, policy settings, DRS, service tag, rate limit, exclusion
+  pages and the ARM reference, API 2026-04-01). Rule-set types are recognised by "DefaultRuleSet"/"BotManager" in
+  `ruleSetType`, because no Learn page read today states the exact strings.
+- Not done: Application Gateway WAF policies (different resource and rule semantics), Bicep input (paste the JSON
+  from `az ... show` or the portal's JSON view), and per-rule DRS details (which rule IDs a disabled override turns
+  off would need the 2.2 rule table, ~200 rows that change with each version).
+- Not done: checking IP ranges in `IPMatch` values (overlaps, private ranges that never reach Front Door). The
+  CIDR tool does the arithmetic; worth combining only if a real policy shows the problem.
+
 ### Follow-ups to the About page
 
 - Shipped 2026-10-30: `about.html` ("How this brief is made"), linked from the news footer. Who writes the brief

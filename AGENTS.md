@@ -63,6 +63,8 @@ fair game, as long as it stays static.
     public/redact-tools.html paste a log, config or HTTP trace; get a copy with keys, tokens and passwords replaced
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
+    public/waf-tools.html Front Door WAF policy JSON: custom rules in words and evaluation order, managed sets, Learn findings
+    public/waf-tools.js   accepts ARM templates, resources, az/REST output or bare rules; case-insensitive keys
     public/apim-tools.js  tolerant policy parser (unescaped @(...) C# expressions), rules with their Learn page; secrets via redact-tools.js
     public/cvss-tools.html CVSS 3.1/3.0 vector explained: base, temporal and environmental scores, each metric in words
     public/cvss-tools.js  FIRST's weights and formulas for both versions (they differ in rounding); 4.0 and 2.0 refused by name
@@ -143,7 +145,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the Learn pages apim-tools.js builds), and does each story's date match
+                          links written into pages, and the Learn pages apim-tools.js and waf-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

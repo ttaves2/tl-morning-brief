@@ -5312,3 +5312,82 @@ unchanged). `test-stack.mjs` passes.
 
 **Radar:** not refreshed; it was updated on 30 October (Angular 22.2.4). The full weekly check is due around
 2 November.
+
+## 2026-10-31T07:03:27Z — night run: Front Door WAF policies — every rule in words, in evaluation order
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Front Door WAF policies (`/waf`)**, a new tool. Paste a Front Door WAF policy as JSON, in any of these
+shapes:
+- an ARM template;
+- a resource, from the REST API or `az ... show`;
+- the flattened properties;
+- just the custom rules (an array or a single rule).
+
+Property names are matched case-insensitively, so PowerShell's PascalCase works too. It shows:
+
+- the policy line: tier, state, mode, body inspection, block status and redirect URL;
+- **every custom rule as a sentence, in evaluation order**, with what happens next. For example: "When client IP
+  from X-Forwarded-For (RemoteAddr) is in 203.0.113.0/24 → Allow: no later custom rule or managed rule set looks at
+  the request". A rate rule reads "more than N requests per M minutes, counted per SocketAddr, among requests where
+  …";
+- the managed rule sets that only see requests no custom rule decided, with overrides, disabled rules and
+  exclusions counted;
+- findings, each linked to its Learn page:
+  - The policy is disabled, in Detection mode, or has body inspection off.
+  - A block status Front Door does not support.
+  - A classic-tier policy (linked to the radar's Front Door (classic) row through the item anchors that shipped this
+    morning).
+  - Duplicate or missing priorities.
+  - Rules that can never run, because a match-all rule earlier stops evaluation (Log does not stop it).
+  - Redirect without a policy `redirectUrl`.
+  - Access granted by `RemoteAddr` (Allow when it matches, or Block unless it matches): a Risk, because
+    X-Forwarded-For is caller-supplied. Other `RemoteAddr` IP rules are a Check, because a caller can dodge them.
+  - Allowing the AzureCloud service tag.
+  - A note on every Allow rule, raised to Risk when it matches every request, because an Allow skips the Default Rule
+    Set and Bot Manager.
+  - A rate-limit window other than one or five minutes.
+  - A threshold under about 200 per minute: the per-server counters can let requests over it through.
+  - Preview groupings (keep a per-IP rule alongside).
+  - Regex features Front Door refuses: lookarounds, backreferences, atomic groups and possessive quantifiers.
+  - ARM template expressions shown unevaluated.
+  - DRS before 2.0, which has no anomaly scoring. The finding notes that the portal resets customisations on
+    upgrade.
+  - DRS 2.x with ruleSetAction Log.
+  - `EqualsAny` exclusions at any level, and rule-set-wide exclusions.
+  - No Default Rule Set, and no Bot Manager.
+
+Why: Front Door was the one Azure service in the brief's scope with no tool (APIM, Functions timers and Service Bus
+tokens have one). This week's news was about Front Door WAF twice: service-tag matching went GA, and there was the
+custom rule against the Brotli CVE for older rule sets. A WAF policy is long JSON, and the two mistakes that matter
+most do not show in it: an Allow that silently skips the managed rules, and a `RemoteAddr` match anyone can forge.
+This is a bigger feature after a run of fixes and a small search feature.
+
+Sources read today:
+- the custom rules, policy settings, DRS, service tag match condition, rate limiting and exclusion pages;
+- the ARM template reference (API 2026-04-01), for every property name and enum value.
+
+Two decisions:
+- No Learn page stated the managed rule-set type strings, so the tool recognises a set by "DefaultRuleSet" or
+  "BotManager" in `ruleSetType` rather than by an exact name.
+- Custom-rules page examples are test cases, and the "Custom rules only" example.
+
+Files:
+- new: `public/waf-tools.html`, `public/waf-tools.js`, `scripts/test-waf-tools.mjs`
+- changed: `public/tools.html` (card), `public/_redirects` (`/waf`), `scripts/test-tool-search.mjs` (25 tools;
+  "front door waf", "socketaddr"), `scripts/check-links.mjs` (the Learn pages this tool builds, like the APIM tool's),
+  `package.json`
+- `?v=` on every page (`20261031d`); `AGENTS.md`, `README.md`, `todo.md`
+
+Verified:
+- `npm run check` passes. The new test covers every finding, all accepted shapes, parse errors, the limit, and the
+  classic finding's radar link, which is checked against `ItemLinks.href`.
+- `node scripts/check-links.mjs`: 171 links, 0 dead. Every new Learn page resolves. One news link timed out
+  (transient).
+- Local preview at 375px:
+  - "Policy with gaps" gives 3 risks, 6 checks and 5 notes, as designed.
+  - "Premium baseline" gives a single note.
+  - "Custom rules only" reads Learn's examples in priority order.
+  - Bad JSON reports its position.
+  - No horizontal scroll and no console errors.
+- The hub shows 25 of 25, and Search everything finds the tool beside this week's two Front Door stories.
