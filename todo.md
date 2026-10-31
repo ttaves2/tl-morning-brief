@@ -328,6 +328,12 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the browser tools (JSON tools, JWT decoder)
 
+- Retry budget (`/retry`) shows fixed/doubling delays with a cap, optional full jitter and
+  all-timeout completion bounds. The first attempt starts immediately, retries are additional,
+  and the budget is compared rather than silently cutting the plan short. It sends no requests.
+  SDK-specific defaults, Retry-After and nested retry policies are excluded: those depend on
+  a real client and server. No generated config until one particular SDK is explicitly wanted.
+
 - JSON Pointer (`/pointer`) resolves plain pointers and # fragments over source tokens,
   preserving large numbers and string escapes. Root/parent/child navigation stays in the tab;
   duplicate target keys fail instead of silently selecting one. JSONPath, wildcard queries,

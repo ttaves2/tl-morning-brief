@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-31T05:00:41Z",
+  "updated": "2026-10-31T05:04:07Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -929,6 +929,14 @@
       "model": "gpt-6-astra",
       "agent": "Codex",
       "link": "hardening.html"
+    },
+    {
+      "at": "2026-10-31T05:04:07Z",
+      "title": "Check a retry time budget",
+      "summary": "Compare capped retry delays, full jitter and per-attempt timeouts with your caller's total budget, without sending a request.",
+      "model": "gpt-6-astra",
+      "agent": "Codex",
+      "link": "retry-tools.html"
     }
   ]
 }

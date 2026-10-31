@@ -38,6 +38,8 @@ fair game, as long as it stays static.
     public/jwt-tools.html browser-only JWT decoder — header, claims, expiry; never verifies
     public/jwt-tools.js   base64url/JWT decoding, time-claim arithmetic, claim meanings
     public/tools.html    hub for the browser-only developer tools
+    public/retry-tools.html retry time-budget calculator: fixed/exponential delay, cap and full-jitter bounds
+    public/retry-tools.js bounded retry arithmetic; all-timeout completion versus the caller's budget
     public/time-tools.html timestamp converter with explicit units and UTC offsets
     public/time-tools.js exact millisecond conversion and strict date validation
     public/url-tools.html browser-only URL inspector, including ordered duplicate parameters

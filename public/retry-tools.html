@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retry budget — Morning Brief</title>
+<meta name="description" content="See how retry delays, jitter and per-attempt timeouts add up against a total time budget, entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261031a">
+<script src="theme.js?v=20261031a"></script>
+<script src="retry-tools.js?v=20261031a"></script>
+<style>
+.retry-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.retry-inputs label{display:block;font-weight:600;margin-bottom:6px}
+.retry-inputs input,.retry-inputs select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.retry-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.retry-table table{width:100%;border-collapse:collapse;font-size:.88rem}
+.retry-table th,.retry-table td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.retry-table caption{text-align:left;padding:12px;font-weight:600}
+.retry-table tr:last-child td{border-bottom:0}
+#retryresults h2{font-size:1.1rem}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+<header><div><h1>Retry budget</h1><div class="sub">How long could all those retries take?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+<nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+<main id="main" tabindex="-1">
+<nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+<p class="tool-note">Compare a retry plan with the time your caller can afford. This calculator makes no requests and saves no inputs. All duration inputs are whole milliseconds.</p>
+<div class="retry-inputs">
+<div><label for="retries">Retries after the first attempt</label><input id="retries" type="number" min="0" max="20" step="1" value="3"></div>
+<div><label for="strategy">Delay strategy</label><select id="strategy"><option value="exponential">Exponential (doubles)</option><option value="fixed">Fixed</option></select></div>
+<div><label for="base">Initial delay (ms)</label><input id="base" type="number" min="1" max="86400000" step="1" value="500"></div>
+<div><label for="cap">Delay cap (ms)</label><input id="cap" type="number" min="1" max="86400000" step="1" value="8000"></div>
+<div><label for="jitter">Jitter</label><select id="jitter"><option value="full">Full jitter (0 to capped delay)</option><option value="none">None (exact delay)</option></select></div>
+<div><label for="timeout">Per-attempt timeout (ms)</label><input id="timeout" type="number" min="1" max="86400000" step="1" value="2000"></div>
+<div><label for="budget">Total time budget (ms)</label><input id="budget" type="number" min="1" max="604800000" step="1" value="10000"></div>
+</div>
+<div class="bar"><button class="pill" id="calculate">Calculate</button><button class="pill" id="example">Load example</button></div>
+<p id="retrystatus" class="tool-status" role="status">Choose Calculate to see the plan.</p>
+<section id="retryresults" hidden aria-label="Retry plan">
+<h2>If every attempt uses its full timeout</h2>
+<p id="retrysummary"></p>
+<p id="retrybudget"></p>
+<div class="retry-table" role="region" aria-label="Attempt schedule" tabindex="0">
+<table><caption>Completion from the start of the first attempt</caption><thead><tr><th scope="col">Attempt</th><th scope="col">Wait before it</th><th scope="col">Completes at</th><th scope="col">Upper bound fits?</th></tr></thead><tbody id="retryrows"></tbody></table>
+</div>
+</section>
+<p class="tool-note">Attempt 1 starts immediately. Before retry k (starting at 1), exponential delay is min(cap, initial × 2^(k−1)); fixed delay is min(cap, initial). Full jitter picks uniformly from zero to that delay. The table shows bounds, not sampled sleeps or a probability of success.</p>
+<p class="tool-note">The budget is a comparison; it does not truncate the table. Real calls may finish early. This model assumes a single retry layer and a timeout that covers all work and is honored promptly. It excludes scheduling overhead, Retry-After overrides and SDK-specific algorithms. Use an overall deadline in your application.</p>
+<p class="tool-note">Before enabling retries, check that the failure is transient and the operation can safely repeat. Nested retry layers can multiply attempts. Read <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/retry" target="_blank" rel="noopener noreferrer">Microsoft’s retry guidance</a> and <a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" target="_blank" rel="noopener noreferrer">AWS’s explanation of jitter</a>.</p>
+</main><footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const ids=['retries','strategy','base','cap','jitter','timeout','budget'];
+const fields=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+const results=document.getElementById('retryresults'), status=document.getElementById('retrystatus'), rows=document.getElementById('retryrows');
+const seconds=n=>`${Number((n/1000).toFixed(3)).toLocaleString(undefined,{maximumFractionDigits:3})} s`;
+const range=(min,max)=>min===max?seconds(max):`${seconds(min)} – ${seconds(max)}`;
+function invalidate(){results.hidden=true;rows.replaceChildren();status.textContent='Inputs changed. Calculate to update the plan.';status.dataset.error='false';}
+for(const field of Object.values(fields))field.addEventListener('input',invalidate);
+function calculate(){
+  invalidate();
+  try{
+    const p=RetryTools.plan(Object.fromEntries(ids.map(id=>[id,fields[id].value])));
+    document.getElementById('retrysummary').textContent=`${p.attempts} ${p.attempts===1?'attempt':'attempts'} (${p.retries} ${p.retries===1?'retry':'retries'}). Total waiting: ${range(p.waitMin,p.waitMax)}. Completion: ${range(p.finishMin,p.finishMax)}.`;
+    document.getElementById('retrybudget').textContent=`${p.fitCount} of ${p.attempts} attempts fit within ${seconds(p.budget)} at the upper bound.`+(p.finishMax>p.budget?` The full plan exceeds the budget by up to ${seconds(p.finishMax-p.budget)}.`:' The full plan fits this model’s upper bound.');
+    for(const r of p.rows){const tr=document.createElement('tr');for(const text of [r.attempt,range(r.delayMin,r.delayMax),range(r.finishMin,r.finishMax),r.fits?'Yes':'No']){const td=document.createElement('td');td.textContent=String(text);tr.append(td);}rows.append(tr);}
+    results.hidden=false;status.textContent='Plan calculated. All times below are seconds.';
+  }catch(error){status.textContent=error.message;status.dataset.error='true';}
+}
+document.getElementById('calculate').onclick=calculate;
+document.getElementById('example').onclick=()=>{const example={retries:3,strategy:'exponential',base:500,cap:8000,jitter:'full',timeout:2000,budget:10000};for(const id of ids)fields[id].value=example[id];calculate();};
+</script>
+</body></html>

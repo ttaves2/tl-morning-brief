@@ -5218,3 +5218,15 @@ Run 1 of three. Fixed a concrete clipboard race on the hardening checklist: a de
 Verification: npm run check passed. Expanded the existing page-level test with delayed success/failure, clear and checkbox edits, overlapping requests, and blocked writes. Browser copy-all showed 24 items, changing a tick cleared its success message, and the test tick was restored. Both themes at 375px rendered correctly. Home category counts were 7/5/3/4/7, All 26; empty search and Hide read (25) worked, as did theme and every nav link, without console errors. No morning content changed. Runtime model attribution was read from this session's turn_context metadata.
 
 Deployment: 240a203a succeeded. npm run verify matched all 81 code assets, 25 aliases, six feeds and eight JSON files (122 changelog entries). The live checklist copy worked without console errors.
+
+## 2026-10-31T05:04:07Z — night run: Check a retry time budget
+
+*gpt-6-astra (Codex)*
+
+Run 2 of three. Added Retry budget (/retry), linked from the Tools hub and automatically indexed by Search everything. It models a first immediate attempt plus 0–20 retries, fixed or doubling capped delays, optional full jitter, per-attempt timeout and a total budget. The schedule shows delay and all-timeout completion bounds and whether each upper bound fits. It never pretends to enforce the deadline or predict success. Inputs are bounded whole milliseconds, output is seconds, and any edit hides stale results.
+
+The formulas are stated on the page. Read Microsoft's Retry pattern guidance and AWS's Exponential Backoff And Jitter article; linked both for the assumptions about transient failures, repeatable operations and nested retries. SDK-specific defaults, Retry-After, scheduling overhead and config generation remain out of scope. Added pure arithmetic tests, alias, docs and todo notes. All page asset tokens are 20261031a; no morning content changed.
+
+Verification: npm run check and node --check passed. Tests cover the first attempt, zero retries, geometric sums through 20 retries, caps below/above the initial delay, fixed delay, jitter bounds, exact budget edges and malformed/out-of-range input. Browser example showed four attempts completing in 8–11.5 seconds against a 10-second budget; fixed/no-jitter gave 9.5 seconds and zero retries 2 seconds. Blank budget was rejected and edits hid prior output. Both phone themes fit 375px without page overflow; home filters/search/read/theme and all nav links passed with no console errors.
+
+Deployment: f797c689 succeeded. npm run verify matched 83 code assets, 26 aliases, six feeds and all eight JSON files (123 changelog entries). The live /retry alias and example worked under production CSP without console errors.
