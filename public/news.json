@@ -1,6 +1,18 @@
 {
-  "updated": "2026-10-30T12:54:13Z",
+  "updated": "2026-10-31T06:44:42Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "CISA adds two more exploited Ivanti Connect Secure flaws, chained with the October zero-day",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA; fix status from Ivanti's 29 October advisory update (via SecurityOnline)",
+      "summary": "CVE-2026-111357 (privilege escalation to root) and CVE-2026-118527 were used together with the 13 October authentication bypass CVE-2026-104935. Ivanti says fixes now exist for all three: upgrade Connect Secure along its advisory's path and check appliances for compromise.",
+      "published": "2026-10-30",
+      "exploited": [
+        "CVE-2026-111357",
+        "CVE-2026-118527"
+      ]
+    },
     {
       "category": "security",
       "title": "CISA: critical GitLab CI flaw CVE-2026-97229 is exploited, with a 1 November federal deadline",
@@ -63,14 +75,6 @@
       "published": "2026-10-21"
     },
     {
-      "category": "security",
-      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
-      "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
-      "source": "Oracle",
-      "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
-      "published": "2026-10-21"
-    },
-    {
       "category": "dotnet",
       "title": "Syncfusion open-sources a Blazor toolkit under MIT and contributes ASP.NET Core fixes",
       "url": "https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/",
@@ -101,14 +105,6 @@
       "source": ".NET Blog",
       "summary": "An app built with Xcode 27 that only uses the old application lifecycle shows its splash screen and disappears. Add a SceneDelegate deriving from MauiUISceneDelegate and a scene manifest in Info.plist, move to .NET MAUI 10.0.110 or later, and retest deep links and notification taps.",
       "published": "2026-10-19"
-    },
-    {
-      "category": "dotnet",
-      "title": "dotnetup preview manages user-local .NET SDKs and runtimes",
-      "url": "https://devblogs.microsoft.com/dotnet/introducing-dotnetup/",
-      "source": ".NET Blog",
-      "published": "2026-10-15",
-      "summary": "The new tool tracks SDK and runtime channels, installs updates without administrator rights and respects global.json pins. Windows system-level installation management is not supported yet, and updating a developer machine still requires republishing self-contained apps."
     },
     {
       "category": "angular",

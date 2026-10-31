@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T12:54:13Z",
+  "updated": "2026-10-31T06:44:42Z",
   "items": [
     {
       "id": "net10",
@@ -240,7 +240,7 @@
     },
     {
       "id": "vpnfw",
-      "label": "Fortinet/Palo Alto/Citrix/Cisco VPN",
+      "label": "Fortinet/Palo Alto/Citrix/Cisco/Ivanti VPN",
       "group": "Infra",
       "match": [
         "fortinet",
@@ -249,7 +249,8 @@
         "check point",
         "fortisiem",
         "cisco asa",
-        "secure firewall asa"
+        "secure firewall asa",
+        "ivanti"
       ]
     },
     {

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T12:54:13Z",
+  "updated": "2026-10-31T06:44:42Z",
   "stories": [
     {
       "category": "security",
@@ -114,6 +114,24 @@
       "summary": "Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.",
       "published": "2026-10-15",
       "retired": "2026-10-30"
+    },
+    {
+      "category": "security",
+      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
+      "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
+      "source": "Oracle",
+      "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
+      "published": "2026-10-21",
+      "retired": "2026-10-31"
+    },
+    {
+      "category": "dotnet",
+      "title": "dotnetup preview manages user-local .NET SDKs and runtimes",
+      "url": "https://devblogs.microsoft.com/dotnet/introducing-dotnetup/",
+      "source": ".NET Blog",
+      "published": "2026-10-15",
+      "summary": "The new tool tracks SDK and runtime channels, installs updates without administrator rights and respects global.json pins. Windows system-level installation management is not supported yet, and updating a developer machine still requires republishing self-contained apps.",
+      "retired": "2026-10-31"
     }
   ]
 }

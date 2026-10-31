@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T12:54:13Z",
+  "updated": "2026-10-31T06:44:42Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -34,6 +34,15 @@
       "body": "Without these, any web page open in your browser can reach a local MCP server through DNS rebinding. The spec says servers MUST validate the Origin header on every incoming connection and answer an invalid one with HTTP 403 Forbidden, SHOULD bind only to localhost (127.0.0.1) rather than 0.0.0.0 when running locally, and SHOULD authenticate all connections. Wildcard CORS on a local server undoes the first rule.",
       "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
       "source": "Model Context Protocol specification"
+    },
+    {
+      "date": "2026-10-31",
+      "category": "dotnet",
+      "title": "Find vulnerable packages your dependencies pull in: dotnet package list --vulnerable --include-transitive",
+      "body": "--vulnerable lists packages with known vulnerabilities; --include-transitive adds the packages your top-level references depend on, which is where most flagged versions hide. From .NET SDK 9.0.300 it reads vulnerability data from <AuditSources> in your NuGet config, else from <PackageSources>. It cannot be combined with --outdated or --deprecated. On the .NET 9 SDK or earlier the command is dotnet list package.",
+      "code": "dotnet package list --vulnerable --include-transitive\ndotnet package list --include-transitive --vulnerable --format json >> dependencyReport.json",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-list",
+      "source": "Microsoft Learn"
     }
   ]
 }

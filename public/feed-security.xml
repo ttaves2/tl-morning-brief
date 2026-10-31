@@ -5,8 +5,17 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-10-30T12:54:13Z</updated>
+  <updated>2026-10-31T06:44:42Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
+    <title>CISA adds two more exploited Ivanti Connect Secure flaws, chained with the October zero-day</title>
+    <link rel="alternate" type="text/html" href="https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog"/>
+    <updated>2026-10-30T00:00:00Z</updated>
+    <author><name>CISA; fix status from Ivanti&apos;s 29 October advisory update (via SecurityOnline)</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-111357 (privilege escalation to root) and CVE-2026-118527 were used together with the 13 October authentication bypass CVE-2026-104935. Ivanti says fixes now exist for all three: upgrade Connect Secure along its advisory&apos;s path and check appliances for compromise.</summary>
+  </entry>
   <entry>
     <id>https://www.cisa.gov/news-events/alerts/2026/10/29/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
     <title>CISA: critical GitLab CI flaw CVE-2026-97229 is exploited, with a 1 November federal deadline</title>
@@ -60,14 +69,5 @@
     <author><name>GitLab</name></author>
     <category term="security" label="Security"/>
     <summary type="text">CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.</summary>
-  </entry>
-  <entry>
-    <id>https://www.oracle.com/security-alerts/alert-cve-2026-91403.html</id>
-    <title>Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw</title>
-    <link rel="alternate" type="text/html" href="https://www.oracle.com/security-alerts/alert-cve-2026-91403.html"/>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <author><name>Oracle</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle&apos;s security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.</summary>
   </entry>
 </feed>

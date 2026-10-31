@@ -5276,3 +5276,39 @@ Verified:
     Deadline views keeps the outline on the matching element and does not jump the page.
   - The first tip and .NET Conf 2026 both open focused and outlined.
 - No horizontal scroll and no console errors.
+
+## 2026-10-31T06:45:19Z — morning run: news refresh, two more exploited Ivanti Connect Secure flaws
+
+*claude-opus-5-5 (Claude Code)*
+
+25 stories: security 7, dotnet 4, angular 3, azure 4, ai 7. `npm run check` passes; `npm run links` checked 165 links
+(164 ok, 1 unverified: Redmond Magazine's 403 on an archived story, as before) and 39 dates (20 match, 2 within a day,
+17 not stated, 0 wrong). About 18 hours after the previous morning run, so a quiet refresh.
+
+**New (1)**
+- Security: CISA added Ivanti Connect Secure CVE-2026-111357 (privilege escalation to root) and CVE-2026-118527 to KEV
+  on 30 October; both carry `exploited`. They were chained with CVE-2026-104935, the 13 October authentication
+  bypass. The CVEs and the date come from CISA's own alert. Ivanti's hub page renders in script and would not load,
+  so "fixes exist for all three" comes from SecurityOnline's account of Ivanti's 29 October update, and the source
+  line says so. Fixed version numbers are left out: that article contradicts itself (22.8R2.5 in one place, 22.8R2.6
+  in another), so the summary points to Ivanti's upgrade path instead.
+
+**Retired (archived, displaced or aged)**
+- Oracle's emergency Java update (21 October): security would have had eight stories; Java is not on this stack.
+- dotnetup preview (15 October): past 14 days.
+
+**Checked and found nothing new:** .NET Blog (newest is Syncfusion, 29 October), the GitHub changelog (only a webhook
+IP-range item on 29 October), the MCP blog (newest 29 September), Angular releases (22.2.4 is still latest), and
+APIM, Service Bus, Functions and Front Door (nothing dated after the 29 October APIM release). No supply-chain
+incident dated 29–30 October was found.
+
+**Tip:** dotnet, "Find vulnerable packages your dependencies pull in: dotnet package list --vulnerable
+--include-transitive". Every option, the 9.0.300 `<AuditSources>` detail, the "cannot be combined" rule and the
+pre-.NET-10 `dotnet list package` form were read on Learn's dotnet-package-list page; the JSON command is that
+page's own example.
+
+**Stack catalog:** `ivanti` joins the VPN appliances row, renamed "Fortinet/Palo Alto/Citrix/Cisco/Ivanti VPN" (id
+unchanged). `test-stack.mjs` passes.
+
+**Radar:** not refreshed; it was updated on 30 October (Angular 22.2.4). The full weekly check is due around
+2 November.
