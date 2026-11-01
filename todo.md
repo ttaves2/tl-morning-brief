@@ -330,8 +330,13 @@ thought of itself. This list is a floor, not a ceiling.
 
 - Tools hub search matches card titles, descriptions and explicit keywords (PEM, sha256,
   csproj, epoch and similar). Every word must match; filtering stays in the current visit.
-  Add useful keywords to a new tool's card. Categories and favorites are deferred until
-  search proves insufficient; the hub still works as a plain list without JavaScript.
+  Add useful keywords to a new tool's card. The hub still works without JavaScript.
+- 2026-11-01: the hub, at 29 cards, is grouped into Review for security (9), Azure and .NET (7) and Everyday
+  formats (13), each a heading with a one-line description and jump links at the top. Search runs across all
+  groups and hides a group left empty. Card titles became h3 under the group h2 (styled in tools.html, so the shared
+  `article h2` rule and the URL inspector's h3s are untouched); search.html reads either. The meta description now
+  describes the groups instead of listing ten tools. Not done: favourites or recently used tools (needs evidence
+  that people return to the hub rather than to a tool's short address).
 - Browser tools now share the Tools hub, leaving six main links. Before adding another
   main link, check 360px and 375px; do not shrink text further to force more links in.
 

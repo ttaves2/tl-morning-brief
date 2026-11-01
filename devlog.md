@@ -5854,3 +5854,42 @@ Verified:
   - the hardened example gives none;
   - the project checker still works with its new export;
   - no console errors.
+
+## 2026-11-01T03:34:38Z — night run: Tools hub grouped by topic — security, Azure and .NET, everyday formats
+
+*claude-opus-5-5 (Claude Code)*
+
+**Changed: the Tools hub is grouped by topic.** At 29 cards the hub was one long list, about twenty-five screens of
+scrolling on a phone. It now has three sections, each with a heading and a one-line description:
+- **Review for security** (9): Dockerfiles, GitHub Actions, MCP configs, response headers, the hardening checklist,
+  redaction, hidden characters, CVSS and certificates.
+- **Azure and .NET** (7): Front Door WAF, API Management, appsettings.json, SQL connection strings, SAS tokens, timer
+  schedules and the project checker.
+- **Everyday formats** (13): JSON, JSON Pointer, JSON to C#/TypeScript, JWT, Base64, URLs, timestamps, UUIDs, SHA-256,
+  text compare, CIDR, version ranges and the retry budget.
+
+Jump links under the search go to each group. Search still runs across every card; a group with no matches hides, heading
+included, and the count stays "n of 29 tools". Within a group the hub keeps its newest-first order.
+
+Why: breadth after four tools in a row, and the hub is where all of them are found. An earlier note deferred categories
+"until search proves insufficient". Search is fine; browsing is the problem, and the list has doubled since that
+note. The long-standing review note that the meta description names only ten tools is also fixed: it now describes the
+three groups.
+
+Details:
+- Card titles are now h3 under the group's h2, for a correct outline. Their style lives in `tools.html`, not the
+  shared `article h2` rule, so other pages (the URL inspector's h3s sit in articles) are untouched and no cache token
+  changes. `search.html`, which reads the hub's cards to index tools, accepts h2 or h3 titles.
+- `AGENTS.md` now says a new tool goes newest-first into the group that fits, and `test-tool-search.mjs` checks every
+  card is in exactly one group, the headings, and that a search hides empty groups and Clear search shows them again.
+  One expected order changed ("azure certificate" now lists the certificate decoder, in the security group, first).
+
+Files: `public/tools.html`, `public/search.html`, `scripts/test-tool-search.mjs`, `AGENTS.md`, `todo.md`.
+
+Verified:
+- `npm run check` passes.
+- Local preview at 375px:
+  - 29 of 29 tools in groups of 9, 7 and 13;
+  - searching "bicep" leaves only Azure and .NET visible (2 tools), and clearing restores all three;
+  - search.html still finds the Dockerfile checker as a tool;
+  - no horizontal scroll and no console errors.

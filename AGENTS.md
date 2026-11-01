@@ -37,7 +37,7 @@ fair game, as long as it stays static.
     public/uuid-tools.js  UUID normalization, variant/version and v1/v6/v7 UTC timestamps
     public/jwt-tools.html browser-only JWT decoder — header, claims, expiry; never verifies
     public/jwt-tools.js   base64url/JWT decoding, time-claim arithmetic, claim meanings
-    public/tools.html    hub for the browser-only developer tools
+    public/tools.html    hub for the browser-only developer tools, in three topic groups with search across all
     public/retry-tools.html retry time-budget calculator: fixed/exponential delay, cap and full-jitter bounds
     public/retry-tools.js bounded retry arithmetic; all-timeout completion versus the caller's budget
     public/time-tools.html timestamp converter with explicit units and UTC offsets
@@ -185,7 +185,8 @@ fair game, as long as it stays static.
 
 - Every page is reachable from the home page. No orphans. Top-level sections are in the nav
   (six, and full on a phone); developer tools are one level down on the Tools hub,
-  `tools.html`. A new tool is added there, not to the nav.
+  `tools.html`. A new tool is added there, not to the nav: newest first inside the group that fits (Review for
+  security, Azure and .NET, Everyday formats). `test-tool-search.mjs` checks every card is in exactly one group.
 - Shared CSS/JS lives in a file both pages load — extracted the second time it is needed,
   not the first.
 - A new content JSON file comes with validation in `scripts/check.mjs`, refresh

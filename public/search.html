@@ -66,7 +66,7 @@ const json = f => fetch(`${f}?${Date.now()}`).then(r => r.ok ? r.json() : null).
 // The tool list is the Tools hub itself, so a new card is searchable here without touching this page.
 const tools = fetch(`tools.html?${Date.now()}`).then(r => r.ok ? r.text() : "").catch(() => "").then(html =>
   [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("#toolcards article")].map(a => {
-    const link = a.querySelector("h2 a");
+    const link = a.querySelector("h2 a, h3 a");
     return { title: (link?.textContent || "").replace(/\s*→\s*$/, ""), url: link?.getAttribute("href") || "",
              summary: a.querySelector(".sum")?.textContent || "", keywords: a.dataset.keywords || "" };
   }));
