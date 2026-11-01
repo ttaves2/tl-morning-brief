@@ -11,13 +11,13 @@
 <link rel="search" type="application/opensearchdescription+xml" title="Morning Brief" href="opensearch.xml">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261031d">
-<script src="theme.js?v=20261031d"></script>
-<script src="patches.js?v=20261031d"></script>
-<script src="patch-tuesday.js?v=20261031d"></script>
-<script src="events.js?v=20261031d"></script>
-<script src="item-links.js?v=20261031d"></script>
-<script src="site-search.js?v=20261031d"></script>
+<link rel="stylesheet" href="style.css?v=20261101a">
+<script src="theme.js?v=20261101a"></script>
+<script src="patches.js?v=20261101a"></script>
+<script src="patch-tuesday.js?v=20261101a"></script>
+<script src="events.js?v=20261101a"></script>
+<script src="item-links.js?v=20261101a"></script>
+<script src="site-search.js?v=20261101a"></script>
 <style>
 .results h2{margin:22px 0 8px;font-size:1rem}
 .results h2 span{color:var(--muted);font-weight:400}
@@ -108,11 +108,12 @@ function draw(expand) {
 
 q.value = (new URLSearchParams(location.search).get("q") || "").slice(0, 200);
 const files = ["news", "archive", "tips", "hardening", "events", "releases", "changelog"];
-Promise.all([...files.map(f => json(`${f}.json`)), tools]).then(([news, archive, tips, hardening, events, releases, changelog, toolList]) => {
+// kev.json only adds the Exploited label to CVEs CISA lists; without it search works as before.
+Promise.all([...files.map(f => json(`${f}.json`)), tools, json("kev.json")]).then(([news, archive, tips, hardening, events, releases, changelog, toolList, kev]) => {
   missing = files.filter((f, i) => ![news, archive, tips, hardening, events, releases, changelog][i]);
   if (!toolList.length) missing.push("tools");
   docs = SiteSearch.index({ news: news?.stories, archive: archive?.stories, tips: tips?.tips, hardening: hardening?.items,
-    events: events?.events, releases: releases?.runtimes, changelog: changelog?.entries, tools: toolList });
+    events: events?.events, releases: releases?.runtimes, changelog: changelog?.entries, tools: toolList, kev });
   draw();
 });
 // Live as you type; the address keeps the query, so Back and a bookmark return to the same results.

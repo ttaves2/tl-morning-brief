@@ -1,0 +1,78 @@
+{
+  "updated": "2026-11-01T01:29:14Z",
+  "catalogVersion": "2026.10.30",
+  "catalogReleased": "2026-10-30T17:02:45.3665Z",
+  "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+  "entries": [
+    {
+      "cve": "CVE-2026-76418",
+      "added": "2026-10-29",
+      "due": "2026-11-01",
+      "ransomware": false,
+      "product": "Cisco Secure Firewall ASA Software and Cisco Secure FTD Software"
+    },
+    {
+      "cve": "CVE-2026-76519",
+      "added": "2026-10-14",
+      "due": "2026-10-17",
+      "ransomware": false,
+      "product": "Cisco Secure Email Gateway"
+    },
+    {
+      "cve": "CVE-2026-97229",
+      "added": "2026-10-29",
+      "due": "2026-11-01",
+      "ransomware": false,
+      "product": "GitLab Community Edition and Enterprise Edition"
+    },
+    {
+      "cve": "CVE-2026-104935",
+      "added": "2026-10-13",
+      "due": "2026-10-16",
+      "ransomware": false,
+      "product": "Ivanti Connect Secure"
+    },
+    {
+      "cve": "CVE-2026-109618",
+      "added": "2026-10-26",
+      "due": "2026-10-29",
+      "ransomware": false,
+      "product": "PHP Group PHP"
+    },
+    {
+      "cve": "CVE-2026-109619",
+      "added": "2026-10-26",
+      "due": "2026-10-29",
+      "ransomware": false,
+      "product": "PHP Group PHP"
+    },
+    {
+      "cve": "CVE-2026-111357",
+      "added": "2026-10-30",
+      "due": "2026-11-02",
+      "ransomware": false,
+      "product": "Ivanti Connect Secure"
+    },
+    {
+      "cve": "CVE-2026-111497",
+      "added": "2026-10-27",
+      "due": "2026-11-10",
+      "ransomware": false,
+      "product": "Google Brotli"
+    },
+    {
+      "cve": "CVE-2026-114625",
+      "added": "2026-10-23",
+      "due": "2026-10-26",
+      "ransomware": false,
+      "product": "Arista VeloCloud Orchestrator"
+    },
+    {
+      "cve": "CVE-2026-118527",
+      "added": "2026-10-30",
+      "due": "2026-11-13",
+      "ransomware": false,
+      "product": "Ivanti Connect Secure"
+    }
+  ]
+}

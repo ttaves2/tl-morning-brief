@@ -7,9 +7,10 @@ window.Week = (() => {
   const ORDER = ["security", "dotnet", "angular", "azure", "ai"];
   const day = t => new Date(t).toISOString().slice(0, 10);
 
+  // `kev` is kev.json (CISA KEV entries), which marks a CVE exploited as it does on the patch list.
   // → { from, to, stories, exploited: [{ ids, story }], deadlines, events }. Every input may be missing: a file that
   // did not load leaves its section empty rather than the page blank.
-  function pick({ news, archive, runtimes, events, now = Date.now() } = {}) {
+  function pick({ news, archive, runtimes, events, kev, now = Date.now() } = {}) {
     const from = day(now - 6 * DAY), to = day(now);
     const seen = new Set();
     // The front page first, so a story that is on both keeps its live copy.
@@ -20,7 +21,7 @@ window.Week = (() => {
                    || b.published.localeCompare(a.published));
     // One line per story: a story naming two exploited CVEs (PHP2Shell) is one thing to patch.
     const exploited = [];
-    for (const r of window.Patches ? window.Patches.collect(stories).filter(r => r.exploited) : []) {
+    for (const r of window.Patches ? window.Patches.collect(stories, kev).filter(r => r.exploited) : []) {
       const same = exploited.find(e => e.story.url === r.stories[0].url);
       if (same) same.ids.push(r.id); else exploited.push({ ids: [r.id], story: r.stories[0] });
     }

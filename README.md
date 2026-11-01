@@ -11,7 +11,8 @@ monthly deadline grouping, a timeline of remaining support, and an
 My stack selections can be exported as JSON and merged into another browser after an import preview.
 Rows with an official migration page link to it ("How to move off it"), as do the project
 checker's findings and the calendar events.
-`public/patches.html` lists every CVE the brief has mentioned, exploited ones first, and lets you mark each patched
+`public/patches.html` lists every CVE the brief has mentioned, exploited ones first (a story said so, or CISA's KEV
+lists it; KEV entries show their federal due date and ransomware use from `kev.json`, soonest first), and lets you mark each patched
 or not affected, under a line saying when the next Patch Tuesday lands. Visiting it saves validated story snapshots locally, so open work stays
 listed even after a story leaves the archive. Feed failures show available snapshots and
 an explicit notice. Search by CVE, title, summary or source intersects the status filters;

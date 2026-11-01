@@ -225,6 +225,27 @@ for (const [i, h] of (hard.items ?? []).entries()) {
   if ((h.why?.length ?? 0) > 400) errs.push(`${at}: why over 400 characters`);
 }
 
+// --- kev.json --------------------------------------------------------------
+// CISA KEV entries for the brief's CVEs, written by scripts/kev.mjs, never by hand. An entry for a CVE no story
+// names any more is a file that was not regenerated after the archive was pruned.
+const kevFile = load("kev.json");
+const namedCves = new Set([...(news.stories ?? []), ...(archive.stories ?? [])].flatMap(s => `${s.title} ${s.summary}`.match(/\bCVE-\d{4}-\d{4,}\b/g) ?? []));
+if (!isStamp(kevFile.updated)) errs.push("kev.updated: must be a UTC stamp — run node scripts/kev.mjs");
+if (!isUrl(kevFile.source)) errs.push("kev.source: must be https");
+if (!Array.isArray(kevFile.entries)) errs.push("kev.entries: must be an array");
+const kevSeen = new Set();
+for (const [i, e] of (kevFile.entries ?? []).entries()) {
+  const at = `kev.entries[${i}] ${e.cve ?? "?"}`;
+  if (!/^CVE-\d{4}-\d{4,}$/.test(e.cve ?? "")) errs.push(`${at}: cve must be a CVE id`);
+  if (kevSeen.has(e.cve)) errs.push(`${at}: listed twice`);
+  kevSeen.add(e.cve);
+  if (!isDate(e.added) || !isDate(e.due)) errs.push(`${at}: added and due must be real YYYY-MM-DD dates`);
+  else if (e.due < e.added) errs.push(`${at}: due before it was added`);
+  if (typeof e.ransomware !== "boolean") errs.push(`${at}: ransomware must be true or false`);
+  if (!e.product?.trim?.()) errs.push(`${at}: missing product`);
+  if (!namedCves.has(e.cve)) errs.push(`${at}: no story in news.json or archive.json names it — run node scripts/kev.mjs`);
+}
+
 // --- feed.xml --------------------------------------------------------------
 // The Atom feed is rendered from news.json by scripts/feed.mjs. Render it again here: if the
 // file differs, a run changed the news without regenerating the feed, and readers would get

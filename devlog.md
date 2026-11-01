@@ -5580,3 +5580,61 @@ Verified:
   it.
 - Local preview at 375px: the example gives 10 settings, 2 risks, 1 to check and 3 notes. All four formats render and
   Copy is enabled. No horizontal scroll and no console errors.
+
+## 2026-11-01T01:30:24Z — night run: CISA KEV due dates on the patch list — exploited CVEs in deadline order
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: CISA KEV due dates on the patch list.** Every CVE in CISA's Known Exploited Vulnerabilities catalog has a
+date CISA added it, a due date (the deadline for US federal agencies, and the priority most security teams borrow) and
+a known-ransomware flag. The brief named that information only in the occasional summary ("with a 1 November federal
+deadline"). Now:
+
+- `scripts/kev.mjs` fetches CISA's catalog (JSON feed) and writes `public/kev.json` with the entries for CVEs the
+  stories and archive name. The page cannot ask CISA itself, since the CSP allows only this site.
+- The patch list shows, on each listed CVE, "CISA KEV since 2026-10-29 · federal due date 2026-11-01, today", plus
+  "known ransomware use" when CISA says so. The line is highlighted while the CVE is open and the date is within a
+  week or past.
+- Exploited CVEs now sort by soonest due date, so overdue open work comes first.
+- A KEV listing marks a CVE exploited by itself. On its first day this caught the Ivanti zero-day CVE-2026-104935:
+  the story names it (the new flaws were chained with it) but no story marked it exploited.
+- The week page's "Exploited: patch first", search's Exploited label and the patch list's copied note use the same
+  data, so they agree. The note gains a "CISA KEV due date" line under each listed CVE.
+
+Why: the patch list exists to answer "what do I patch first?". "Exploited" was one bit; the KEV due date turns it
+into an order, from the source the morning prompt already trusts. This is breadth after three new tools: the patch
+list had not been touched since 27 October.
+
+Decision: no check that forces `exploited` onto stories KEV lists. The first run printed six such stories (the .NET
+Brotli update and the first PHP2Shell report, among others). They were written before CISA listed the flaws, and
+editing them would rewrite the morning run's news. A per-CVE KEV mark gives the reader the same signal without
+touching them.
+
+Morning run: `prompts/morning.md` step 2 now ends with `node scripts/kev.mjs`, and the file table has a row for it.
+If CISA cannot be reached, the run leaves the file alone and says so; the status page shows it late after 30 hours.
+`npm run check` validates the file and fails on an entry no story names, which means the file was not rerun after
+pruning. `about.html` says where the dates come from.
+
+Files:
+- new: `scripts/kev.mjs`, `public/kev.json`, `scripts/test-kev.mjs`
+- changed: `public/patches.js` (`collect(stories, kev)`, `kevText`), `public/patches.html`, `public/brief-copy.js`,
+  `public/week.js`, `public/week.html`, `public/site-search.js`, `public/search.html`, `public/status.js` (row,
+  daily), `public/about.html`
+- changed: `scripts/check.mjs` (kev.json validation), `scripts/verify-live.mjs` (kev.json compared live),
+  `scripts/test-patches.mjs`, `scripts/test-patch-copy.mjs`, `package.json`, `prompts/morning.md`, `AGENTS.md`,
+  `README.md`, `todo.md`
+- Shared JS changed, so `?v=` is now `20261101a` on every page.
+
+Verified:
+- `npm run check` passes.
+  - The new KEV cases cover listing-only exploitation, due-date order, malformed and damaged entries, UTC
+    calendar-day wording (today, tomorrow, days ago) and the ransomware note.
+  - The copy note writes only a plain date.
+  - `kev.mjs`'s filter, order and ransomware mapping are tested, and a damaged catalog is refused.
+- `node scripts/kev.mjs` against CISA's live feed (catalog 2026.10.30): 10 entries.
+- Local preview at 375px:
+  - The patch list shows the due lines in order (overdue first, then today's GitLab and Cisco deadlines).
+  - The week page lists the Ivanti zero-day with its siblings.
+  - Search labels CVE-2026-104935 Exploited.
+  - The status page shows the new row on time.
+  - No console errors.

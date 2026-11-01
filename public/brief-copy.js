@@ -91,12 +91,13 @@ window.BriefCopy = (() => {
       `${visible.length} ${visible.length === 1 ? "CVE" : "CVEs"} · ${names[status] || "All"}${query.trim() ? ` · matching "${inline(query)}"` : ""}`];
     if (at) lines.push(`Copied ${inline(at)}`);
     lines.push("Statuses are local to this browser. This note is a snapshot, not a backup.",
-      "Exploited means a story reports attacks in the wild; no flag does not mean no exploitation.");
+      "Exploited means a story reports attacks in the wild or CISA's KEV lists the CVE; no flag does not mean no exploitation.");
     if (notice) lines.push(`Notice: ${inline(notice)}`);
     lines.push("");
     if (!visible.length) lines.push("Nothing in this view.");
     for (const row of visible) {
       lines.push(`## ${row.id} — ${names[row.state] || "Open"}${row.exploited === true ? " · Exploited" : ""}`, "");
+      if (row.kev && /^\d{4}-\d{2}-\d{2}$/.test(row.kev.due)) lines.push(`CISA KEV due date ${row.kev.due}${row.kev.ransomware === true ? " · known ransomware use" : ""}`, "");
       for (const story of row.stories || []) {
         lines.push(`- ${inline(story.title) || "Untitled"}`);
         const url = httpsUrl(story.url);

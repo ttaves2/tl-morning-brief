@@ -141,6 +141,20 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to CISA KEV due dates
+
+- Shipped 2026-11-01: `scripts/kev.mjs` writes `public/kev.json` (CISA's KEV entries for CVEs the stories name: added,
+  due, ransomware use, product). The patch list shows the due date on each listed CVE, sorts exploited CVEs soonest due
+  first, and treats a KEV listing as exploited by itself; the week page, search and the copy note agree. On its first
+  day 10 of the brief's 17 CVEs were listed, including the Ivanti zero-day CVE-2026-104935 that no story marked.
+- Rejected: making check.mjs fail when a KEV-listed CVE's story lacks `exploited`. Six older stories (the .NET Brotli
+  update, the first PHP2Shell report) predate CISA's listing; flagging them would mean rewriting news that belongs to
+  the morning run. A KEV entry marks the CVE per CVE instead.
+- Not done: KEV `requiredAction` and `notes` text (long, and the story already says what to do), and a reminder in
+  .ics form for due dates (federal deadlines are a priority signal for most readers, not their own deadline).
+- If CISA is unreachable one morning, `kev.json` keeps yesterday's entries and the status page shows it late after 30
+  hours. A new CVE in that day's news simply has no KEV line until the next refresh.
+
 ### Follow-ups to appsettings.json to app settings
 
 - Shipped 2026-10-31: `appsettings-tools.html` (`/appsettings`). Flattening follows .NET's `JsonConfigurationFileParser`

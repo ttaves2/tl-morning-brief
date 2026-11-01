@@ -95,6 +95,13 @@ made-up news is not. See the capability table in `AGENTS.md`.
    Atom feed readers subscribe to) and the five `public/feed-<category>.xml` feeds from `news.json`. `npm run check` fails if you forget,
    because a stale feed shows readers yesterday's stories.
 
+   **Then refresh the CISA KEV dates: `node scripts/kev.mjs`.** It fetches CISA's Known Exploited
+   Vulnerabilities catalog and rewrites `public/kev.json` with the entries for CVEs the stories name (added date,
+   federal due date, known ransomware use), which the patch list shows. A KEV entry marks its CVE exploited on the
+   patch list by itself, so it does not change the rule for `exploited` above: set that from the story's own source.
+   If CISA cannot be reached, leave `kev.json` as it is and say so in the devlog; the status page will show it late.
+   `npm run check` fails if `kev.json` lists a CVE no story names, which means it was not rerun after pruning.
+
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
    Then **`npm run links`**, which fetches every URL you are about to publish. `check`
@@ -196,6 +203,7 @@ instructions for refreshing it.
 | `public/changelog.json` | Short public history with model attribution | Append one entry per run — step 4, not a refresh |
 | `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
 | `public/feed.xml`, `public/feed-<category>.xml` | Atom feeds of the stories (all, and one per category) | Never by hand: `node scripts/feed.mjs` after step 2 |
+| `public/kev.json` | CISA KEV entries (due date, ransomware use) for the CVEs the stories name | Never by hand: `node scripts/kev.mjs` after step 2 |
 | `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
 | `public/hardening.json` | The hardening checklist on `hardening.html` | Rarely — see below |
 | `public/events.json` | "Coming up": conferences and launches on `events.html` and under the news | When one is announced — see below |

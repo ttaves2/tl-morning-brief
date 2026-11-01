@@ -42,6 +42,29 @@ is(collect([{ ...story("2026-10-10", "Not an array", "CVE-2026-20001."), exploit
 is(collect([]), [], "no stories");
 is(collect(undefined), [], "missing stories");
 
+// --- CISA KEV (kev.json) ---------------------------------------------------------------
+const kev = { entries: [
+  { cve: "CVE-2026-50001", added: "2026-10-30", due: "2026-11-13", ransomware: false },
+  { cve: "CVE-2026-30001", added: "2026-10-29", due: "2026-11-01", ransomware: true },
+  { cve: "CVE-2026-40001", added: "2026-10-29", due: "2026-02-30" },          // not a real date: ignored
+  { cve: "not-a-cve", added: "2026-10-29", due: "2026-11-01" }, null] };
+const listed = collect([
+  story("2026-10-24", "New and quiet", "CVE-2026-50001 has no known exploitation."),
+  { ...story("2026-10-10", "Older but attacked", "CVE-2026-40001 and CVE-2026-40002."), exploited: ["CVE-2026-40002"] },
+  story("2026-10-12", "Written before CISA listed it", "CVE-2026-30001."),
+], kev);
+is(listed.map(r => [r.id, r.exploited, r.kev && r.kev.due]), [["CVE-2026-30001", true, "2026-11-01"], ["CVE-2026-50001", true, "2026-11-13"],
+   ["CVE-2026-40002", true, null], ["CVE-2026-40001", false, null]],
+   "a KEV listing marks a CVE exploited without any story saying so; soonest due date first, then unlisted exploited; a malformed entry counts for nothing");
+const { kevText } = globalThis.window.Patches;
+const at = Date.parse("2026-10-31T23:30:00Z");
+is(kevText(listed[0].kev, at), "CISA KEV since 2026-10-29 · federal due date 2026-11-01, tomorrow · known ransomware use", "UTC calendar days");
+is(kevText(listed[1].kev, at), "CISA KEV since 2026-10-30 · federal due date 2026-11-13, in 13 days", "no ransomware note when unknown");
+is(kevText({ added: "2026-10-13", due: "2026-10-16" }, at), "CISA KEV since 2026-10-13 · federal due date 2026-10-16, 15 days ago", "a passed date");
+is(kevText({ added: "2026-10-13", due: "2026-10-31" }, at), "CISA KEV since 2026-10-13 · federal due date 2026-10-31, today", "today");
+is(kevText(null), "", "no entry, no text");
+is(collect([story("2026-10-24", "x", "CVE-2026-50001.")], { entries: "nope" })[0].exploited, false, "a damaged kev.json flags nothing");
+
 // Exact IDs must not pull in a sibling CVE mentioned in the same story.
 is(search(rows, '  cve-2026-109618  ').map(r=>r.id), ['CVE-2026-109618'], 'complete CVE selects only its row');
 is(search(rows, 'CVE-2026-99999'), [], 'absent complete CVE');

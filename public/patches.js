@@ -40,9 +40,21 @@ window.Patches = (() => {
     return [...new Set(s.exploited.filter(id => typeof id === "string" && named.includes(id)))];
   }
 
-  // → [{ id, stories, exploited }]. Exploited CVEs first, since they are the ones to patch
-  // today; then by newest story, newest first.
-  function collect(stories) {
+  // kev.json's entries (CISA's Known Exploited Vulnerabilities, copied by scripts/kev.mjs) → Map of CVE → entry.
+  // Anything malformed is dropped rather than shown with a wrong date.
+  function kevMap(kev) {
+    const map = new Map();
+    for (const e of Array.isArray(kev && kev.entries) ? kev.entries : [])
+      if (e && IS_CVE.test(e.cve) && realDate(e.added) && realDate(e.due))
+        map.set(e.cve, { added: e.added, due: e.due, ransomware: e.ransomware === true });
+    return map;
+  }
+
+  // → [{ id, stories, exploited, kev }]. Exploited CVEs first, since they are the ones to patch today: a story's
+  // source said so, or CISA's KEV lists the CVE (CISA's word, even for a story written before the listing).
+  // Among them, the soonest KEV due date first; then by newest story, newest first.
+  function collect(stories, kev) {
+    const listed = kevMap(kev);
     const by = new Map();
     for (const s of stories || []) {
       for (const id of new Set(`${s.title} ${s.summary}`.match(CVE) || [])) {
@@ -52,10 +64,20 @@ window.Patches = (() => {
     }
     return [...by]
       .map(([id, list]) => ({ id, stories: list.sort((a, b) => b.published.localeCompare(a.published)),
-                              exploited: list.some(s => exploitedIn(s).includes(id)) }))
+                              exploited: listed.has(id) || list.some(s => exploitedIn(s).includes(id)), kev: listed.get(id) || null }))
       .sort((a, b) => b.exploited - a.exploited
+                   || (a.kev ? a.kev.due : "9999").localeCompare(b.kev ? b.kev.due : "9999")
                    || b.stories[0].published.localeCompare(a.stories[0].published)
                    || b.id.localeCompare(a.id, undefined, { numeric: true }));
+  }
+
+  // "CISA KEV since 2026-10-30 · federal due date 2026-11-13, in 12 days". Days count UTC calendar days, as
+  // CISA's dates are plain dates.
+  function kevText(entry, now = Date.now()) {
+    if (!entry) return "";
+    const days = Math.round((Date.parse(entry.due) - Date.parse(new Date(now).toISOString().slice(0, 10))) / 864e5);
+    const when = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 ? `in ${days} days` : days === -1 ? "yesterday" : `${-days} days ago`;
+    return `CISA KEV since ${entry.added} · federal due date ${entry.due}, ${when}${entry.ransomware ? " · known ransomware use" : ""}`;
   }
 
   // A complete CVE selects that row, even when its story names several CVEs.
@@ -181,5 +203,5 @@ window.Patches = (() => {
   // becomes a URL; anything else gets no link.
   const recordUrl = id => IS_CVE.test(id) ? `https://www.cve.org/CVERecord?id=${id}` : null;
 
-  return { collect, search, open, recordUrl };
+  return { collect, search, open, recordUrl, kevText };
 })();

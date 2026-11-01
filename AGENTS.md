@@ -93,7 +93,7 @@ fair game, as long as it stays static.
     public/radar-seen.js  radar rows whose version or end date moved since this browser's last visit
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
     public/patches.js     CVE extraction/search, exploited-first order (a story's optional `exploited`
-                          list), per-CVE status, validated local story snapshots, and an
+                          list, or a kev.json entry; soonest KEV due date first), per-CVE status, validated local story snapshots, and an
                           all-or-nothing backup/restore for moving marks between browsers
     public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list,
                           and which radar rows lose support that day
@@ -106,6 +106,7 @@ fair game, as long as it stays static.
     public/archive.json   archive content; the morning run moves retirees in and prunes
     public/news.json      home page content, rewritten by the morning run
     public/feed.xml       Atom feed rendered from news.json by scripts/feed.mjs; check.mjs fails if stale
+    public/kev.json       CISA KEV entries (added, due, ransomware) for CVEs the stories name; scripts/kev.mjs writes it
     public/feed-<category>.xml one Atom feed per category (security, dotnet, angular, azure, ai), same script and gate
     public/releases.json  radar content: per row a support-date source `url` and an optional migration `guide`
     public/stack.json     catalog of technologies that can be ticked as "mine"
@@ -143,6 +144,7 @@ fair game, as long as it stays static.
     public/icon-*.png, public/apple-touch-icon.png the home-screen icons, drawn by
                           `python scripts/icons.py public` (needs Pillow); the PNGs are what ships
     scripts/check.mjs     validates every content file; gates deploy
+    scripts/kev.mjs       morning run: fetches CISA's KEV catalog, writes public/kev.json for the brief's CVEs
     scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`
                           except test-verify.mjs (needs network); check.mjs fails if a new
                           test is not wired in, so this sentence cannot quietly go stale

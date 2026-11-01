@@ -10,17 +10,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261031d">
-<script src="theme.js?v=20261031d"></script>
-<script src="stack.js?v=20261031d"></script>
-<script src="patches.js?v=20261031d"></script>
-<script src="brief-copy.js?v=20261031d"></script>
-<script src="patch-tuesday.js?v=20261031d"></script>
+<link rel="stylesheet" href="style.css?v=20261101a">
+<script src="theme.js?v=20261101a"></script>
+<script src="stack.js?v=20261101a"></script>
+<script src="patches.js?v=20261101a"></script>
+<script src="brief-copy.js?v=20261101a"></script>
+<script src="patch-tuesday.js?v=20261101a"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
 .cve li{margin:2px 0}
 .cve li .meta{display:inline;font-size:.75rem;margin-left:6px}
+.cve .kev{margin:2px 0 6px;font-size:.8rem;color:var(--muted)}
+.cve .kev.due{color:var(--sec);font-weight:600}
 .cve a{color:var(--accent);overflow-wrap:anywhere}
 #patchload:empty{display:none}
 .cve.done{background:var(--bg)}
@@ -88,7 +90,9 @@
   <p class="empty" id="empty" hidden></p>
   </main>
 
-  <footer>CVE ids come from story titles and summaries; Exploited means a story's source reports attacks in the wild.
+  <footer>CVE ids come from story titles and summaries; Exploited means a story's source reports attacks in the wild, or the CVE is in
+  <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA's Known Exploited Vulnerabilities catalog</a>,
+  whose due date is the deadline for US federal agencies and a fair priority for everyone else.
   Marks and snapshots stay in this browser only.
   Clearing site data removes them. Resolved history may be trimmed after 500 stories.</footer>
 </div>
@@ -96,7 +100,8 @@
 <script>
 const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: "Azure", ai: "AI"};
 const NAMES = {open: "Open", patched: "Patched", na: "Not affected"};
-let rows = [], show = "open", current = [];   // current: the live and archived stories, kept for re-syncing after an import
+// current: the live and archived stories, kept for re-syncing after an import; kev: kev.json, CISA's entries for them
+let rows = [], show = "open", current = [], kev = null;
 let copyRows = [], copyRevision = 0;
 const marks = Patches.open({
   getItem: k => localStorage.getItem(k),
@@ -111,7 +116,7 @@ function el(tag, props = {}, text) {
   return node;
 }
 
-function card({ id, stories, exploited }) {
+function card({ id, stories, exploited, kev: listed }) {
   const state = marks.get(id);
   const a = el("article", { className: `cve${state === "open" ? "" : " done"}` });
   a.dataset.cve = id;
@@ -122,13 +127,19 @@ function card({ id, stories, exploited }) {
   const mine = Stack.hits(stories.map(s => `${s.title} ${s.summary}`).join(" "));
   if (mine.length) row.append(el("span", { className: "mine", title: `Matches your stack: ${mine.join(", ")}` }, "affects you"));
   if (exploited) row.append(el("span", { className: "exploited",
-    title: "A story in the brief reports this CVE exploited in the wild. Listed first for that reason." }, "Exploited"));
+    title: listed ? "CISA's Known Exploited Vulnerabilities catalog lists this CVE. Listed first for that reason, soonest due date first."
+                  : "A story in the brief reports this CVE exploited in the wild. Listed first for that reason." }, "Exploited"));
   if (state !== "open") row.append(el("span", { className: "state" }, NAMES[state]));
   const heading = el("h2");
   const record = Patches.recordUrl(id);
   heading.append(record ? el("a", { href: record, target: "_blank", rel: "noopener noreferrer",
     title: `${id} on CVE.org: the official description and score` }, id) : id);
   a.append(row, heading);
+  // Federal due date from CISA's KEV: highlighted while the CVE is still open and the date is within a week or past.
+  if (listed) {
+    const soon = Date.parse(listed.due) - Date.now() < 7 * 864e5;
+    a.append(el("p", { className: `kev${state === "open" && soon ? " due" : ""}` }, Patches.kevText(listed)));
+  }
 
   const list = el("ul");
   for (const s of stories) {
@@ -235,7 +246,7 @@ patchfile.onchange = async () => {
     patchstatus.textContent = "Could not import that file: it is not a patch backup, or something in it failed a check. Nothing was changed.";
     return;
   }
-  rows = Patches.collect(marks.sync(current).stories);
+  rows = Patches.collect(marks.sync(current).stories, kev);
   draw();
   patchstatus.textContent = `Imported ${result.marks} mark${result.marks === 1 ? "" : "s"} and ` +
     `${result.stories} ${result.stories === 1 ? "story" : "stories"}.`;
@@ -256,11 +267,14 @@ const get = async f => {
   patchquery.value = linked;
   if (/^CVE-\d{4}-\d{4,}$/i.test(linked)) show = "all";
 }
-Promise.allSettled([get("news.json"), get("archive.json"), Stack.load()]).then(results => {
+// kev.json is optional: without it the list is as before, flagged only by the stories.
+const kevLoad = fetch(`kev.json?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+Promise.allSettled([get("news.json"), get("archive.json"), Stack.load(), kevLoad]).then(results => {
+  kev = results[3].value || null;
   const feeds = results.slice(0, 2);
   current = feeds.flatMap(r => r.status === "fulfilled" ? r.value : []);
   const merged = marks.sync(current);
-  rows = Patches.collect(merged.stories);
+  rows = Patches.collect(merged.stories, kev);
   draw();
   const notices = [];
   if (feeds.some(r => r.status === "rejected")) notices.push("Some stories could not load. Showing available stories and saved snapshots; this list may be incomplete.");

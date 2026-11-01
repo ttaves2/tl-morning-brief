@@ -82,4 +82,8 @@ assert.doesNotMatch(unsafe, /secret|\n# Heading|\n<img| · Exploited/);
 assert.ok(unsafe.includes(String.raw`\[Click\](https://evil.example) \<img src=x>`));
 assert.match(unsafe, /saved locally/);
 assert.match(patchMarkdown(), /Nothing in this view/);
+const listed = patchMarkdown({ rows: [{ id: "CVE-2026-1234", state: "open", exploited: true, kev: { due: "2026-11-01", ransomware: true }, stories: [] },
+  { id: "CVE-2026-1235", state: "open", exploited: true, kev: { due: "1 Nov\n# x" }, stories: [] }] });
+assert.match(listed, /## CVE-2026-1234 — Open · Exploited\n\nCISA KEV due date 2026-11-01 · known ransomware use\n/);
+assert.doesNotMatch(listed, /1 Nov|# x/, "only a plain date reaches the note");
 console.log("patch copy OK — displayed order, search/status intersection, local marks, safe text, incomplete feeds, clipboard fallback and stale rejection");
