@@ -143,6 +143,19 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the Dockerfile checker
+
+- Shipped 2026-11-01: `docker-tools.html` (`/docker`). Sources read that day: Docker's building best practices (anchors
+  checked), the build checks reference and its SecretsUsedInArgOrEnv page, the build secrets page, and Learn's .NET 8
+  breaking changes for the 8080 port and the `app` user. Radar dates come from `ProjectTools.support`, exported from
+  the project checker so both tools read versions the same way.
+- Tried on nine of dotnet/dotnet-docker's sample Dockerfiles (.NET 11, SHA-free tags, `USER $APP_UID`, port 8080): no
+  findings, as they follow the guidance. A VS Code dev-container Dockerfile gets the root Check, which is fair: dev
+  containers often run as root on purpose.
+- Not done: `.dockerignore` (CopyIgnoredFile needs it), Docker Compose files, Windows-container specifics, and the
+  style-only build checks (casing rules). A base image's own default USER cannot be seen, so the root Check fires for
+  images that already switch user (node's images do not; distroless "nonroot" tags do).
+
 ### Follow-ups to MCP server configs
 
 - Shipped 2026-11-01: `mcp-tools.html` (`/mcp`). Reads VS Code's `servers` (mcp.json or settings' `mcp.servers`) and any

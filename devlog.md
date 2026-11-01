@@ -5785,3 +5785,72 @@ Changed patches.js, its page wiring and tooltip, brief-copy.js, regression tests
 Model attribution was read from this session's runtime turn_context: gpt-6-astra (Codex).
 
 Deployment: succeeded (Cloudflare Pages 67afc346). The deploy gate passed the full check suite. npm run verify confirmed all 93 page/script/style files, 30 aliases, six Atom feeds, CSP, true 404, icons/manifest and all content files, including changelog entry 133. The live patch page rendered its KEV badge/date correctly with no console errors or warnings.
+
+## 2026-11-01T03:30:22Z — night run: Dockerfile checker — what the final image runs and as whom
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Dockerfile checker (`/docker`)**, a new tool. Paste a Dockerfile and see each build stage with the image it
+really starts from (aliases followed), plus the final image's user, exposed ports and command. Findings, each with
+its line and source:
+
+- **Risk:**
+  - a key or token in ARG or ENV (through `redact-tools.js`);
+  - `COPY .env`, `.npmrc`, `id_rsa`, `*.pem` and similar files that bake credentials into a layer;
+  - a duplicate stage name;
+  - a base image whose .NET or Node version is out of support on the radar.
+- **Check:**
+  - an untagged or `latest` base image;
+  - a .NET or Node image whose support ends within 60 days (today `aspnet:8.0` and `sdk:8.0`, 10 November);
+  - the final image running as root;
+  - an ARG or ENV whose name suggests a secret;
+  - `apt-get update` in its own RUN;
+  - `curl … | bash`;
+  - shell-form CMD or ENTRYPOINT (signals don't reach the app);
+  - repeated CMD, ENTRYPOINT or HEALTHCHECK;
+  - EXPOSE with a host mapping.
+- **Check, for .NET 8+ images:**
+  - `EXPOSE 80` without `ASPNETCORE_HTTP_PORTS`, because Microsoft's images listen on 8080 since .NET 8;
+  - creating a user named `app`, which those images already have (Learn's breaking-change pages).
+- **Note:** `apt-get install` without update, ADD of a URL without `--checksum`, sudo, MAINTAINER, the legacy ENV
+  form, and a relative WORKDIR.
+
+Why: the radar shows .NET 8 and 9 ending in nine days, and many teams meet that in a Dockerfile's FROM line rather
+than a .csproj. The two .NET 8 container changes (port 8080, the `app` user) are the most common migration surprises.
+This is security, .NET and Azure hosting in one place, after the AI (MCP) tool and the patch-list work.
+
+Sources read today:
+- Docker's "Building best practices" (every anchor checked on the page);
+- the build checks reference and its "SecretsUsedInArgOrEnv" page;
+- Docker's build secrets page;
+- Learn's two .NET 8 container breaking-change pages.
+
+Shared code: `project-tools.js` now exports `support(product, major, runtimes, subject)`, the project checker's own
+version-versus-radar rule, so the Dockerfile checker reads .NET and Node versions the same way. The project checker's
+test is unchanged and passes.
+
+Bug caught while testing: ENV and USER set in a parent stage (`FROM base`) were ignored, so a final stage inheriting
+`USER app` or `ASPNETCORE_HTTP_PORTS=80` was wrongly flagged. The final checks now follow the stage chain. The parser
+also refuses words that are not Dockerfile instructions.
+
+Files:
+- new: `public/docker-tools.html`, `public/docker-tools.js`, `scripts/test-docker-tools.mjs`
+- changed: `public/project-tools.js` (`support`), `public/tools.html` (card, 29 tools), `public/_redirects`
+  (`/docker`), `scripts/check-links.mjs`, `scripts/test-tool-search.mjs`, `package.json`, `AGENTS.md`, `README.md`,
+  `todo.md`
+- Shared JS changed, so `?v=` is now `20261101e` on every page.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - continuations with comments inside, heredocs and the backtick escape directive;
+  - image references, refusals and a hardened .NET 10 file with no findings;
+  - sixteen risky lines, each with its levels;
+  - inherited ENV and USER, out-of-support Node 18, and alias resolution;
+  - the key never repeated in the output.
+- Nine of Microsoft's dotnet-docker sample Dockerfiles: no findings. A dev-container Dockerfile: the expected root Check
+  and sudo Note.
+- Local preview at 375px:
+  - the ".NET 8" example gives 8 to check and 1 note;
+  - the hardened example gives none;
+  - the project checker still works with its new export;
+  - no console errors.

@@ -154,5 +154,10 @@ window.ProjectTools = (() => {
     return { found: [...found], read, findings };
   }
 
-  return { scan, angularMajor };
+  // One product's major version against the radar, for other tools (the Dockerfile checker reads image tags).
+  const PRODUCTS = { ".NET": /^\.NET (\d+)$/, "Node": /^Node (\d+)$/, "Angular": /^Angular (\d+)$/ };
+  const support = (product, major, runtimes, subject, now = Date.now()) =>
+    versioned(subject, major, byMajor(Array.isArray(runtimes) ? runtimes : [], PRODUCTS[product]), product, now);
+
+  return { scan, angularMajor, support };
 })();

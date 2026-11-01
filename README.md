@@ -121,6 +121,13 @@ Docs, each with its line: untrusted `github.event` text in `run` or `github-scri
 jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
 `write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
 
+`public/docker-tools.html` (`/docker`) reads a Dockerfile (continuations, heredocs, the escape directive) into its stages
+and the final image's user, ports and command. Findings from Docker's best practices and build checks: unpinned base
+images, running as root (inherited USER and ENV followed through stage aliases), secrets in ARG/ENV or copied credential
+files, `apt-get update` split from install, piped install scripts, shell-form CMD/ENTRYPOINT, repeated CMDs, duplicate
+stage names; for .NET 8+ images the port 8080 change and the built-in `app` user; and .NET or Node image versions against
+the radar through `ProjectTools.support`.
+
 `public/mcp-tools.html` (`/mcp`) reads an MCP config (VS Code's `servers` in `mcp.json` or settings, or any `mcpServers`
 file such as Claude Code's `.mcp.json` and `claude_desktop_config.json`; comments allowed via the shared `jsonc.js`) and
 shows each server's exact command or URL and the names of what it is given. Findings from the MCP spec's security best
