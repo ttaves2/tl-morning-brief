@@ -65,6 +65,18 @@ assert.deepEqual(at(r, "keys"), ["warn"], "an SSH key path");
 assert.ok(!JSON.stringify(r).includes(ghToken), "the token itself is never repeated");
 assert.ok(r.findings.every((f, k, a) => !k || "hwi".indexOf(a[k - 1].level[0]) <= "hwi".indexOf(f.level[0])), "most severe first");
 
+// Review fixes (2026-11-01): a reference behind any auth scheme or inside a longer value is not a secret; a home
+// folder is as broad as the disk; docker options that take a value are not the image.
+const refs = analyze(J({ servers: {
+  a: { type: "http", url: "https://x.example/mcp", headers: { Authorization: "Token ${input:t}", "x-api-key": "${env:KEY}" } },
+  b: { command: "node", args: ["s.js"], env: { API_KEY: "prefix-${API_KEY_PART}", PASSWORD: "${input:pw}" } } } }));
+assert.deepEqual(refs.findings, []);
+assert.deepEqual(at(analyze(J({ servers: { b: { command: "node", args: ["s.js"], env: { API_KEY: "sk-ant-" + "x".repeat(30) + "${X}" } } } })), "b"), ["high"], "a literal key next to a reference is still found");
+assert.deepEqual(at(analyze(J({ mcpServers: { fs: { command: "npx", args: ["@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/me"] } } })), "fs"), ["warn"]);
+assert.deepEqual(at(analyze(J({ mcpServers: { fs: { command: "npx", args: ["@modelcontextprotocol/server-filesystem@2025.8.21", "C:\\Users\\me\\"] } } })), "fs"), ["warn"]);
+assert.deepEqual(at(analyze(J({ mcpServers: { fs: { command: "npx", args: ["@modelcontextprotocol/server-filesystem@2025.8.21", "/Users/me/projects/site"] } } })), "fs"), [], "one project folder is what the spec asks for");
+assert.deepEqual(at(analyze(J({ mcpServers: { d: { command: "docker", args: ["run", "-i", "--rm", "--pull", "always", "--platform", "linux/amd64", "ghcr.io/a/b:1.2"] } } })), "d"), [], "the image is ghcr.io/a/b:1.2, pinned by tag");
+
 // VS Code's sandbox note and settings.json shape.
 const sandboxed = analyze(J({ mcp: { servers: { s: { command: "node", args: ["s.js"], sandboxEnabled: true } } } }));
 assert.equal(sandboxed.format, "VS Code settings (mcp.servers)");

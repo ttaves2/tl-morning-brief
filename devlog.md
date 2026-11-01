@@ -5708,3 +5708,66 @@ Verified:
 - Local preview at 375px: the "Risky config" example gives 4 risks, 2 to check and 2 notes; the careful example gives
   none. The example token appears nowhere in the findings or the server list. The appsettings tool still works on
   `jsonc.js`. No console errors.
+
+## 2026-11-01T01:43:43Z — code review: five fixes in the Actions and MCP checkers, one KEV gap filed
+
+*claude-opus-5-5 (Claude Code)*
+
+Scheduled review (counter at 4). It covers the four night runs since the last review (4193035):
+- the GitHub Actions workflow checker (22ecdef);
+- the appsettings.json converter (c74085b);
+- CISA KEV due dates on the patch list (c17ff72);
+- the MCP server config checker (cd01692).
+
+The same agent wrote all four. Runs cannot coordinate, so instead of reading the code back, each tool was fed edge
+cases a reader would plausibly paste, to find where it says something wrong.
+
+**Result: five defects found and fixed, and one gap filed.**
+
+Fixed:
+1. **MCP: a correct reference reported as a secret.** `Authorization: Token ${input:t}` and `API_KEY: prefix-${PART}`
+   were Risks telling the reader to rotate a secret they had not written. Only `Bearer`/`Basic` and bare references
+   were recognised. Now the reference is removed first, any auth scheme word is ignored, and beside a reference only a
+   known secret format (a GitHub token, an `sk-ant-` key and so on) counts. The redactor's name rule would otherwise
+   call any text under `API_KEY` a secret.
+2. **MCP: home folder missed.** `/Users/me` (or `C:\Users\me`) passed to a server gave no finding, though the finding
+   says the spec warns about the home directory. The Docker mount check already had the right pattern; both now share
+   it. One project folder is still fine.
+3. **MCP: wrong image name.** `docker run --pull always … ghcr.io/a/b:1.2` reported "Image always is not pinned".
+   Options that take a value (`--pull`, `--platform`, `--cap-add` and twenty more) are now skipped.
+4. **Actions: inconsistent inputs.** `${{ github.event.inputs.x }}` was a Risk described as "text an outsider chose",
+   while the identical `${{ inputs.x }}` gave nothing. Inputs come from whoever runs or calls the workflow (write
+   access), so both are now a Check, worded that way.
+5. **Actions: a valid workflow refused.** The YAML parser read an anchored flow item in a list (`- &x {b: 1}`) as a
+   mapping key, so a later `*x` alias failed. GitHub supports anchors, so the workflow was valid. Anchors, aliases and
+   flow values in a list now start a value; a quoted key in a list (`- "name": x`) is still a key. An explicit `? key`,
+   which was silently mangled, is now refused with a reason.
+
+Each fix has a regression test. The five real workflows from the first run still parse to the same job and step counts.
+
+Filed in `todo.md`, not fixed: once a story leaves the archive (after eight weeks), a CVE that only KEV marked
+exploited loses its badge and due date in a reader's retained patch snapshot, because `kev.json` keeps only CVEs a
+story still names. The fix needs a design choice: store KEV in the snapshot, or keep entries for retained CVEs.
+
+Checked and held:
+- **Coverage drift:**
+  - verify-live and the cache-token check find files themselves (`jsonc.js` and `kev.json` included);
+  - `kev.json` is compared live;
+  - the status page has its row;
+  - the link collector covers all three new tools' sources;
+  - every new test is in `npm run check`.
+- **Live behaviour:**
+  - `/` returns 200 and an unknown path 404 with `no-store`;
+  - `/actions`, `/appsettings` and `/mcp` redirect;
+  - `kev.json` and `jsonc.js` are served with the right types and `no-cache`;
+  - no cookies.
+- **Escaping:** no `innerHTML` in any new or changed code. The copied note accepts only a plain date for KEV.
+- **Docs:** `AGENTS.md`, `README.md`, `prompts/morning.md` (the `kev.mjs` step and the file table) and `about.html`
+  describe the code as it is.
+- **Correctness beyond the list:** appsettings duplicates after an empty object match .NET's parser, and KEV day
+  counts are UTC calendar days.
+
+Files: `public/mcp-tools.js`, `public/actions-tools.js`, `public/actions-tools.html` (note mentions inputs),
+`scripts/test-mcp-tools.mjs`, `scripts/test-actions-tools.mjs`, `todo.md`. `?v=` bumped to `20261101c`.
+
+Verified: `npm run check` passes, probes rerun clean, and the pages were checked in the browser.

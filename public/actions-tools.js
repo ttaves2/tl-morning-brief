@@ -56,6 +56,7 @@ window.ActionsWorkflow = (() => {
     function node(parent) {
       if (i >= lines.length || lines[i].indent <= parent) return null;
       const { indent, content } = lines[i];
+      if (/^\?(?:\s|$)/.test(content)) fail(lines[i].n, "an explicit key (?); workflows do not use them");
       if (isSeq(content)) return seq(indent);
       if (keyOf(content)) return map(indent);
       const n = lines[i++].n;
@@ -85,7 +86,8 @@ window.ActionsWorkflow = (() => {
         const rest = content.replace(/^-\s*/, "");
         out[LINE].push(n);
         if (!rest || rest.startsWith("#")) { i++; out.push(node(indent)); continue; }
-        if (keyOf(rest) || isSeq(rest)) {
+        // An anchor, alias or flow value starts a value, even when a colon follows inside it.
+        if (!/^[&*[{]/.test(rest) && (keyOf(rest) || isSeq(rest))) {
           // "- key: value" starts a mapping (or "- - x" a sequence) at the column after the dash.
           lines[i] = { indent: indent + content.length - rest.length, content: rest, n };
           out.push(node(indent));
@@ -246,8 +248,10 @@ window.ActionsWorkflow = (() => {
       for (const p of m[1].matchAll(/\bgithub\s*\.\s*(?:head_ref\b|event(?:\s*\.\s*[\w-]+|\s*\[[^\]]*\])+)/g)) {
         const path = p[0].replace(/\s+/g, "").replace(/\[['"]([\w-]+)['"]\]/g, ".$1");
         const last = path.replace(/\[[^\]]*\]/g, "").split(".").pop();
-        if (path === "github.head_ref" || UNTRUSTED.test(last)) out.push({ expr: m[0].trim(), path });
+        if (path === "github.head_ref" || UNTRUSTED.test(last) || path.startsWith("github.event.inputs.")) out.push({ expr: m[0].trim(), path });
       }
+      // Workflow inputs (inputs.x is github.event.inputs.x for a manual run): whoever runs or calls the workflow types them.
+      for (const p of m[1].matchAll(/(?<![\w.])inputs\s*\.\s*[\w-]+/g)) out.push({ expr: m[0].trim(), path: p[0].replace(/\s+/g, "") });
     }
     return out;
   }
@@ -349,7 +353,11 @@ window.ActionsWorkflow = (() => {
           for (const u of untrusted(script)) {
             // The repository's own name and default branch are set by its admins, not by whoever opens an issue.
             const own = /^github\.event\.(?:repository|organization|enterprise)\./.test(u.path);
-            add(own ? "warn" : "high", find(u.expr, line), label, `${u.path} is written straight into the ${key === "run" ? "shell script" : "github-script code"}, so ${own ? "a name with shell characters in it" : "text an outsider chose (a title, a branch name, a commit message)"} can run as code. GitHub lists properties ending in "${u.path.split(".").pop()}" as untrusted. Set it as an environment variable (env:) and use "$VAR" in the script.`, key === "run" ? SRC.env : SRC.injection);
+            const input = /^(?:github\.event\.)?inputs\./.test(u.path);
+            const who = own ? "a name with shell characters in it" : input ? "a value with shell characters in it, typed by whoever runs or calls the workflow,"
+              : "text an outsider chose (a title, a branch name, a commit message)";
+            const why = input ? "" : ` GitHub lists properties ending in "${u.path.split(".").pop()}" as untrusted.`;
+            add(own || input ? "warn" : "high", find(u.expr, line), label, `${u.path} is written straight into the ${key === "run" ? "shell script" : "github-script code"}, so ${who} can run as code.${why} Set it as an environment variable (env:) and use "$VAR" in the script.`, key === "run" ? SRC.env : SRC.injection);
           }
 
         // Checking out the pull request's code in a privileged workflow.

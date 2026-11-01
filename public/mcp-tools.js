@@ -18,6 +18,10 @@ window.McpConfig = (() => {
   const REF = /\$\{(?:input:|env:)?[A-Za-z_][\w.-]*(?::-[^}]*)?\}/;   // ${input:x}, ${env:X}, ${X}, ${X:-default}
   const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;
   const SENSITIVE = /(?:^|[\\/=])(?:\.ssh|\.aws|\.azure|\.kube|\.gnupg|\.docker|\.config[\\/]gcloud)(?:[\\/]|$)|^\/etc(?:\/|$)|id_rsa|id_ed25519/i;
+  // The whole disk or a home folder: /, C:\, ~, $HOME, /Users/me, /home/me, C:\Users\me.
+  const BROAD = /^(?:\/|[A-Za-z]:[\\/]?|~|\$HOME|\$\{HOME\}|%USERPROFILE%|\/Users\/[^/]+|\/home\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)[\\/]?$/i;
+  // docker run options that take a value, so the word after them is not the image.
+  const DOCKER_VALUE = /^(?:-v|--volume|--mount|-e|--env|--env-file|--name|--network|--net|-p|--publish|-w|--workdir|-u|--user|--entrypoint|--pull|--platform|--cap-add|--cap-drop|-l|--label|-m|--memory|--cpus|--add-host|--device|--restart|-h|--hostname|--security-opt|--tmpfs|--ulimit|--dns|--gpus|--runtime|--log-driver|--log-opt)$/;
 
   const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
   const lineAt = (text, key) => { const k = text.indexOf(JSON.stringify(key)); return k < 0 ? 1 : text.slice(0, k).split("\n").length; };
@@ -76,8 +80,13 @@ window.McpConfig = (() => {
       // Secrets written into env, headers or the URL, rather than a reference the client fills in.
       const secretsIn = (obj, what) => {
         for (const [k, v] of Object.entries(isObj(obj) ? obj : {})) {
-          if (typeof v !== "string" || !v || REF.test(v) && v.replace(new RegExp(REF.source, "g"), "").replace(/^Bearer\s+|^Basic\s+/i, "").trim() === "") continue;
-          const hit = window.Redact && window.Redact.redact(what === "header" ? `${k}: ${v}` : `"${k}": ${JSON.stringify(v)}`).found[0];
+          if (typeof v !== "string" || !v) continue;
+          // A reference is filled in by the client, not written here: only the literal text around it can be a secret.
+          const literal = v.replace(new RegExp(REF.source, "g"), "").replace(/^(?:Bearer|Basic|Token|ApiKey|Digest)\s*/i, "").trim();
+          if (!literal) continue;
+          // Beside a reference, only a known secret format counts: the name alone (API_KEY) says nothing about "prefix-".
+          const formats = REF.test(v) && window.Redact ? new Set(window.Redact.RULES.filter(r => r[1] === 0).map(r => r[0])) : null;
+          const hit = window.Redact && window.Redact.redact(what === "header" ? `${k}: ${v}` : `"${k}": ${JSON.stringify(v)}`).found.find(f => !formats || formats.has(f.kind));
           if (hit) add("high", lineAt(src, k), where, `${hit.kind} written into the ${what} ${k} (${hit.length} characters). Use a reference the client fills in at start: \${input:id} with "password": true in VS Code, \${env:NAME} or \${NAME} in .mcp.json, and rotate this one if the file was ever shared or committed.`, claudeShape ? SRC.claudeEnv : SRC.vscodeSecrets);
         }
       };
@@ -113,14 +122,14 @@ window.McpConfig = (() => {
             if (mount == null) continue;
             const hostPath = (mount.match(/(?:^|,)(?:source|src)=([^,]+)/) || [])[1] || mount.split(":").slice(0, /^[A-Za-z]:[\\/]/.test(mount) ? 2 : 1).join(":");
             if (/docker\.sock/.test(hostPath)) add("high", line, where, "Mounts the Docker socket: the server can start containers on the host, which is root on the host.", SRC.local);
-            else if (/^(?:\/|[A-Za-z]:[\\/]?|~|\$HOME|\$\{HOME\}|%USERPROFILE%|\/Users\/[^/]+|\/home\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)[\\/]?$/i.test(hostPath))
+            else if (BROAD.test(hostPath))
               add("warn", line, where, `Mounts ${hostPath} into the container: the whole disk or home folder, SSH keys included. Mount only the folder the server needs.`, SRC.local);
           }
-          const image = args.slice(1).find((a, k, rest) => !a.startsWith("-") && !/^(?:-v|--volume|--mount|-e|--env|--env-file|--name|--network|--net|-p|--publish|-w|--workdir|-u|--user|--entrypoint)$/.test(rest[k - 1] || ""));
+          const image = args.slice(1).find((a, k, rest) => !a.startsWith("-") && !DOCKER_VALUE.test(rest[k - 1] || ""));
           if (image && !/@sha256:/.test(image) && (!/:[^/]+$/.test(image) || /:latest$/.test(image)))
             add("info", line, where, `Image ${image} is not pinned: without a tag (or with :latest) each pull can bring a new build. A digest (@sha256:…) fixes it.`, SRC.local);
         }
-        for (const a of args) if (SENSITIVE.test(a) || /^(?:\/|~|[A-Za-z]:\\?)$/.test(a)) {
+        for (const a of args) if (SENSITIVE.test(a) || BROAD.test(a)) {
           add("warn", line, where, `Passes ${a} to the server. The spec asks clients to warn about access to the home directory, SSH keys and system directories; give the server only the folder it needs.`, SRC.local);
           break;
         }

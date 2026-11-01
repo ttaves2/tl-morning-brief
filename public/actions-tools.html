@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261101b">
-<script src="theme.js?v=20261101b"></script>
-<script src="redact-tools.js?v=20261101b"></script>
-<script src="actions-tools.js?v=20261101b"></script>
+<link rel="stylesheet" href="style.css?v=20261101c">
+<script src="theme.js?v=20261101c"></script>
+<script src="redact-tools.js?v=20261101c"></script>
+<script src="actions-tools.js?v=20261101c"></script>
 <style>
 .editor textarea{min-height:200px}
 .findings a,.tool-note a{color:var(--accent)}
@@ -47,7 +47,7 @@
     <div class="flow" id="wfflow"></div>
     <p class="tool-note">What it reads: <code>${{ }}</code> expressions that put text from an issue, pull request, comment or commit
     into a <code>run</code> script or <code>github-script</code> (GitHub lists properties ending in body, title, message, name,
-    email, label, ref, head_ref, page_name and default_branch as untrusted); <code>pull_request_target</code> and
+    email, label, ref, head_ref, page_name and default_branch as untrusted), and workflow inputs, as a lesser risk; <code>pull_request_target</code> and
     <code>workflow_run</code> jobs that check out the pull request's code; actions and reusable workflows not pinned to a
     full-length commit SHA; missing or <code>write-all</code> permissions; self-hosted runners; <code>secrets: inherit</code>;
     <code>azure/login</code> with a stored secret; and keys or tokens written into the file. Not covered: a workflow lockfile

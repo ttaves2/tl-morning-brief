@@ -23,6 +23,10 @@ assert.deepEqual(plain(parse(y(["on:", "  push:", "    branches: [", "      main
 assert.deepEqual(plain(parse(y(["x: &base", "  runs-on: ubuntu-latest", "y: *base", "z:", "  - - nested", "    - list", "  -", "    k: v", "c: |+", "  keep", "", "d: end"]))),
   { x: { "runs-on": "ubuntu-latest" }, y: { "runs-on": "ubuntu-latest" }, z: [["nested", "list"], { k: "v" }], c: "keep\n\n", d: "end" }, "anchors, aliases, nested sequences, keep chomping");
 assert.equal(parse(y(["a:", "  b: c", "d: e"]))[LINE].d, 3, "line numbers are kept");
+// Review fix (2026-11-01): an anchored or flow item in a list is a value, even with a colon inside; a quoted key is still a key.
+assert.deepEqual(plain(parse(y(["a:", "  - &x {b: 1}", "  - *x", "  - \"name\": x", "  - \"q: v\"", "  - [1, 2]"]))),
+  { a: [{ b: "1" }, { b: "1" }, { name: "x" }, "q: v", ["1", "2"]] });
+assert.throws(() => parse(y(["? complex", ": x"])), /explicit key/);
 assert.equal(parse("url: https://example.com/a:b").url, "https://example.com/a:b");
 assert.equal(parse(y(["k: first", "  continued"])).k, "first continued");
 for (const [src, msg] of [
@@ -40,6 +44,12 @@ assert.throws(() => parse(" ".repeat(LIMIT + 1)), /under 500,000/);
 // Untrusted expressions and action references.
 assert.deepEqual(untrusted("echo ${{ github.event.issue.title }} ${{ github.event.issue.number }} ${{ github.head_ref }} ${{ github.event['pull_request']['body'] }} ${{ github.event.commits[0].message }} ${{ github.ref }}").map(u => u.path),
   ["github.event.issue.title", "github.head_ref", "github.event.pull_request.body", "github.event.commits[0].message"]);
+// Review fix (2026-11-01): both spellings of a workflow input are caught, once each, as a Check.
+assert.deepEqual(untrusted("${{ github.event.inputs.env_name }} ${{ inputs.env_name }} ${{ steps.inputs.outputs.x }}").map(u => u.path), ["github.event.inputs.env_name", "inputs.env_name"]);
+const inputs = analyze(y(["on: workflow_dispatch", "permissions: {}", "jobs:", "  j:", "    runs-on: ubuntu-latest", "    steps:",
+  "      - run: echo \"${{ github.event.inputs.env_name }}\"", "      - run: echo \"${{ inputs.env_name }}\""]));
+assert.deepEqual(inputs.findings.map(f => [f.line, f.level]), [[7, "warn"], [8, "warn"]]);
+assert.doesNotMatch(inputs.findings[0].text, /outsider/);
 assert.equal(ref("actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955").pin, "sha");
 assert.equal(ref("actions/checkout@v4.2.1").pin, "tag");
 assert.equal(ref("some/action@main").pin, "branch");

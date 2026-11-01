@@ -7,11 +7,13 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-10-31): covered Codex's checklist copy fix and retry-budget tool, the search item
-  anchors, the 31 October news and the Front Door WAF tool. Nothing found: coverage (aliases, link collection,
-  test wiring), live headers/redirects/404, escaping and docs all held; the retry arithmetic was recomputed by hand,
-  and the WAF tool was fed az-style nulls and wrong shapes. Not changed: tools.html's meta description names only
-  the first ten tools (incomplete, not wrong).
+- Latest code review (2026-11-01): covered the GitHub Actions checker, appsettings converter, CISA KEV due dates and
+  MCP config checker (all written by the reviewing agent; probed adversarially to make up for it). Fixed: the MCP
+  checker called a correct reference a secret when an auth scheme other than Bearer/Basic or literal text surrounded
+  it, missed a home folder passed as an argument, and named a docker option's value as the image; the Actions checker
+  flagged github.event.inputs.x as outsider text (Risk) but ignored the identical inputs.x (both now a Check); its YAML
+  parser read an anchored flow item in a list (- &x {b: 1}) as a key, refusing a valid workflow. Coverage, live
+  headers/redirects/404, escaping and docs held. Filed below: KEV marks lost when a story leaves the archive.
 
 ## Notes for the morning run
 
@@ -163,6 +165,11 @@ thought of itself. This list is a floor, not a ceiling.
 - Rejected: making check.mjs fail when a KEV-listed CVE's story lacks `exploited`. Six older stories (the .NET Brotli
   update, the first PHP2Shell report) predate CISA's listing; flagging them would mean rewriting news that belongs to
   the morning run. A KEV entry marks the CVE per CVE instead.
+- **Known gap (review 2026-11-01):** kev.json keeps only CVEs a current or archived story names (check.mjs enforces
+  it). Eight weeks after a story is pruned, a reader who kept that CVE open in their local snapshot loses its Exploited
+  badge and due date if only KEV marked it (the story's own `exploited` survives in the snapshot). Fix by storing the
+  KEV entry in the patch snapshot, or by letting kev.json keep entries for CVEs in retained snapshots — neither is
+  visible to the script, so it needs a design choice.
 - Not done: KEV `requiredAction` and `notes` text (long, and the story already says what to do), and a reminder in
   .ics form for due dates (federal deadlines are a priority signal for most readers, not their own deadline).
 - If CISA is unreachable one morning, `kev.json` keeps yesterday's entries and the status page shows it late after 30
