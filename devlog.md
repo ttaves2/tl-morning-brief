@@ -5893,3 +5893,61 @@ Verified:
   - searching "bicep" leaves only Azure and .NET visible (2 tools), and clearing restores all three;
   - search.html still finds the Dockerfile checker as a tool;
   - no horizontal scroll and no console errors.
+
+## 2026-11-01T03:39:47Z — night run: Angular security scan — where a component steps around Angular's XSS protection
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Angular security scan (`/angular`)**, the site's first Angular-specific tool. Angular escapes interpolation
+and sanitizes `[innerHTML]` and URL bindings; this finds the places a component switches that off. Paste a
+component, service or template (several at once is fine). Each finding has its line and a link to the matching section
+of angular.dev's security guide:
+
+- **Risk:**
+  - `bypassSecurityTrustHtml`, `…Script`, `…Style` or `…Url` on anything but a fixed string literal;
+  - `bypassSecurityTrustResourceUrl` on a built value (resource URLs run as code and can never be sanitized);
+  - HTML written through the DOM (`.innerHTML =` or `+=`, `.outerHTML`, `insertAdjacentHTML`, `document.write`,
+    `createContextualFragment`);
+  - `Renderer2.setProperty(…, 'innerHTML')`;
+  - `sanitize(SecurityContext.NONE)`, which returns the value unchanged;
+  - a component template built from strings or `${…}`.
+- **Check:**
+  - `[innerHTML]` through a pipe named safe, trust, bypass or sanitize (such a pipe usually calls
+    `bypassSecurityTrustHtml`);
+  - runtime JIT compilation;
+  - `withNoXsrfProtection()` or `HttpClientXsrfModule.disable()`.
+- **Note:** a trust call on a fixed literal, which is fine, but Trusted Types enforcement then needs the
+  `angular#unsafe-bypass` policy.
+
+Comments are skipped (`//`, `/* */`, `<!-- -->`). Quoted text is masked while looking for them, so
+`accept="image/*"` or a URL with `//` does not hide the lines after it; a test pins that. `[innerHTML]` and `ElementRef`
+on their own are not reported: Angular sanitizes the binding, and `ElementRef` is harmless without a write.
+
+Why: Angular was the one area of the brief with no tool, and Angular 20's support ends on 28 November. XSS through a
+trust call or a direct DOM write is the Angular-specific mistake that review tools and code reviewers most often miss.
+This is breadth after a Dockerfile tool and the hub regrouping. It went into the hub's new "Review for security" group.
+
+Source read today: angular.dev "Security" (sanitization and security contexts, trusting safe values, direct DOM APIs and
+explicit sanitization, the XSS security model and AOT compiler, Trusted Types, and disabling XSRF protection). Every
+anchor linked was checked in the page's HTML.
+
+Checked against Angular's own security examples from angular/angular (adev): the bypass-security component gives two
+Risks (both trust calls take variables, one built from a parameter), and the `[innerHTML]` example gives nothing.
+
+Files:
+- new: `public/angular-tools.html`, `public/angular-tools.js`, `scripts/test-angular-tools.mjs`
+- changed: `public/tools.html` (card in Review for security, 30 tools), `public/_redirects` (`/angular`),
+  `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (30; "bypasssecuritytrust"; "security" now also finds this
+  tool), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared CSS or JS changed, so `?v=` stays `20261101e`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - a careful component whose comments mention the risky calls, giving only the fixed-literal Note;
+  - twelve risky lines, each with its level (including `+=`, but not `==`);
+  - the counts, the ordering and every link's section.
+- Local preview at 375px:
+  - "Risky component" gives 2 risks and 2 to check;
+  - "Careful component" gives 1 note;
+  - the hub shows 30 tools as 10, 7 and 13;
+  - no console errors.

@@ -143,6 +143,19 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the Angular security scan
+
+- Shipped 2026-11-01: `angular-tools.html` (`/angular`), the first Angular-specific tool. Every rule comes from
+  angular.dev's security guide (anchors checked that day). Angular's own security examples (adev's bypass-security and
+  inner-html-binding) give the two expected Risks for variable values and nothing else.
+- It reads patterns line by line, so it cannot follow a value from where it is read to where it is trusted: a trust call
+  on a variable is a Risk even when the variable is safe. That is stated on the page. A call split across lines (the
+  argument on the next line) is judged on the first line only, so it is treated as not fixed.
+- Rejected: flagging every ElementRef or [innerHTML] binding. Angular sanitizes [innerHTML], and ElementRef is common
+  and harmless on its own; only the writes that skip sanitization are reported.
+- Not done: angular.json (`security.autoCsp`), the CSP itself (the security headers tool checks it), and SSR-specific
+  advice (trusted proxy headers).
+
 ### Follow-ups to the Dockerfile checker
 
 - Shipped 2026-11-01: `docker-tools.html` (`/docker`). Sources read that day: Docker's building best practices (anchors

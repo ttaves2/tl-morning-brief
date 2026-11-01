@@ -121,6 +121,12 @@ Docs, each with its line: untrusted `github.event` text in `run` or `github-scri
 jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
 `write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
 
+`public/angular-tools.html` (`/angular`) scans pasted Angular code or templates, line by line with comments skipped, for
+what angular.dev's security guide says steps around Angular's XSS protection: `bypassSecurityTrust…` (a Note for a fixed
+literal, a Risk otherwise; resource URLs are never sanitizable), HTML written through the DOM or `Renderer2.setProperty`,
+`sanitize(SecurityContext.NONE)`, `[innerHTML]` through a safe/trust pipe, templates built from strings, runtime
+compilation and `withNoXsrfProtection()`.
+
 `public/docker-tools.html` (`/docker`) reads a Dockerfile (continuations, heredocs, the escape directive) into its stages
 and the final image's user, ports and command. Findings from Docker's best practices and build checks: unpinned base
 images, running as root (inherited USER and ENV followed through stage aliases), secrets in ARG/ENV or copied credential
