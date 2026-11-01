@@ -97,7 +97,8 @@ fair game, as long as it stays static.
     public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
     public/patches.js     CVE extraction/search, exploited-first order (a story's optional `exploited`
                           list, or a kev.json entry; soonest KEV due date first), per-CVE status, validated local story snapshots, and an
-                          all-or-nothing backup/restore for moving marks between browsers
+                          all-or-nothing backup/restore for moving marks between browsers. Snapshots retain validated KEV
+                          metadata; current listings/corrections win, and cached fallback dates are labelled as saved data.
     public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list,
                           and which radar rows lose support that day
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)

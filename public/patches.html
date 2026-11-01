@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261101c">
-<script src="theme.js?v=20261101c"></script>
-<script src="stack.js?v=20261101c"></script>
-<script src="patches.js?v=20261101c"></script>
-<script src="brief-copy.js?v=20261101c"></script>
-<script src="patch-tuesday.js?v=20261101c"></script>
+<link rel="stylesheet" href="style.css?v=20261101d">
+<script src="theme.js?v=20261101d"></script>
+<script src="stack.js?v=20261101d"></script>
+<script src="patches.js?v=20261101d"></script>
+<script src="brief-copy.js?v=20261101d"></script>
+<script src="patch-tuesday.js?v=20261101d"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -127,7 +127,7 @@ function card({ id, stories, exploited, kev: listed }) {
   const mine = Stack.hits(stories.map(s => `${s.title} ${s.summary}`).join(" "));
   if (mine.length) row.append(el("span", { className: "mine", title: `Matches your stack: ${mine.join(", ")}` }, "affects you"));
   if (exploited) row.append(el("span", { className: "exploited",
-    title: listed ? "CISA's Known Exploited Vulnerabilities catalog lists this CVE. Listed first for that reason, soonest due date first."
+    title: listed ? `${listed.saved ? "Saved CISA KEV data lists this CVE; check CISA for updates." : "CISA's Known Exploited Vulnerabilities catalog lists this CVE."} Listed first for that reason, soonest due date first.`
                   : "A story in the brief reports this CVE exploited in the wild. Listed first for that reason." }, "Exploited"));
   if (state !== "open") row.append(el("span", { className: "state" }, NAMES[state]));
   const heading = el("h2");
@@ -246,7 +246,7 @@ patchfile.onchange = async () => {
     patchstatus.textContent = "Could not import that file: it is not a patch backup, or something in it failed a check. Nothing was changed.";
     return;
   }
-  rows = Patches.collect(marks.sync(current).stories, kev);
+  rows = Patches.collect(marks.sync(current, kev).stories, kev);
   draw();
   patchstatus.textContent = `Imported ${result.marks} mark${result.marks === 1 ? "" : "s"} and ` +
     `${result.stories} ${result.stories === 1 ? "story" : "stories"}.`;
@@ -267,13 +267,13 @@ const get = async f => {
   patchquery.value = linked;
   if (/^CVE-\d{4}-\d{4,}$/i.test(linked)) show = "all";
 }
-// kev.json is optional: without it the list is as before, flagged only by the stories.
+// If KEV cannot load, previously saved listings remain visible and are labelled as saved data.
 const kevLoad = fetch(`kev.json?${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
 Promise.allSettled([get("news.json"), get("archive.json"), Stack.load(), kevLoad]).then(results => {
   kev = results[3].value || null;
   const feeds = results.slice(0, 2);
   current = feeds.flatMap(r => r.status === "fulfilled" ? r.value : []);
-  const merged = marks.sync(current);
+  const merged = marks.sync(current, kev);
   rows = Patches.collect(merged.stories, kev);
   draw();
   const notices = [];

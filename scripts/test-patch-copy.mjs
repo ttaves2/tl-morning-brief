@@ -36,6 +36,8 @@ assert.ok(copied.indexOf("## CVE-2026-1234") < copied.indexOf("## CVE-2026-5678"
 assert.match(copied, /## CVE-2026-1234 — Open · Exploited/);
 assert.match(copied, /## CVE-2026-5678 — Open\n/);
 assert.match(copied, /Statuses are local to this browser/);
+assert.match(page.BriefCopy.patchMarkdown({rows:[{id:'CVE-2026-1234', kev:{due:'2026-11-01',saved:true}}]}),
+  /saved KEV data; check CISA for updates/);
 
 vm.runInContext('marks.set("CVE-2026-1234", "patched"); draw();', ctx);
 await elements.copypatches.onclick();

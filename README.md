@@ -14,7 +14,8 @@ checker's findings and the calendar events.
 `public/patches.html` lists every CVE the brief has mentioned, exploited ones first (a story said so, or CISA's KEV
 lists it; KEV entries show their federal due date and ransomware use from `kev.json`, soonest first), and lets you mark each patched
 or not affected, under a line saying when the next Patch Tuesday lands. Visiting it saves validated story snapshots locally, so open work stays
-listed even after a story leaves the archive. Feed failures show available snapshots and
+listed even after a story leaves the archive. Snapshots and backups also retain KEV listings;
+fallback dates are labelled as saved data, and current feed corrections replace them. Feed failures show available snapshots and
 an explicit notice. Search by CVE, title, summary or source intersects the status filters;
 a complete CVE ID selects that row alone. Copy view makes a markdown work note of the visible
 CVEs, local statuses, exploitation flags and source links; Export backup still moves the saved data.

@@ -97,7 +97,7 @@ window.BriefCopy = (() => {
     if (!visible.length) lines.push("Nothing in this view.");
     for (const row of visible) {
       lines.push(`## ${row.id} — ${names[row.state] || "Open"}${row.exploited === true ? " · Exploited" : ""}`, "");
-      if (row.kev && /^\d{4}-\d{2}-\d{2}$/.test(row.kev.due)) lines.push(`CISA KEV due date ${row.kev.due}${row.kev.ransomware === true ? " · known ransomware use" : ""}`, "");
+      if (row.kev && /^\d{4}-\d{2}-\d{2}$/.test(row.kev.due)) lines.push(`CISA KEV due date ${row.kev.due}${row.kev.ransomware === true ? " · known ransomware use" : ""}${row.kev.saved ? " · saved KEV data; check CISA for updates" : ""}`, "");
       for (const story of row.stories || []) {
         lines.push(`- ${inline(story.title) || "Untitled"}`);
         const url = httpsUrl(story.url);

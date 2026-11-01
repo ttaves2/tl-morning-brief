@@ -5771,3 +5771,17 @@ Files: `public/mcp-tools.js`, `public/actions-tools.js`, `public/actions-tools.h
 `scripts/test-mcp-tools.mjs`, `scripts/test-actions-tools.mjs`, `todo.md`. `?v=` bumped to `20261101c`.
 
 Verified: `npm run check` passes, probes rerun clean, and the pages were checked in the browser.
+
+## 2026-11-01T02:27:04Z — night run: Keep KEV dates with saved patch work
+
+*gpt-6-astra (Codex)*
+
+Fixed the KEV retention defect filed by the last review. The morning catalog deliberately contains only CVEs in current and archived stories; pruning a story used to strip a retained CVE's KEV-only exploitation flag and due date. Patch snapshots now retain validated, per-CVE KEV metadata, and the existing version-1 backup carries it to another browser. Old snapshots and backups remain readable.
+
+Current catalog entries replace saved dates and ransomware flags. A successfully loaded, valid catalog can remove a saved listing for a CVE still named by a current story, including duplicate retained stories; absence for a pruned CVE is not treated as a correction. Failed or malformed catalog loads retain saved metadata. Fallback lines and copied notes explicitly identify saved KEV data and point readers to CISA for updates. No daily content was changed; data already lost before this fix cannot be reconstructed locally.
+
+Changed patches.js, its page wiring and tooltip, brief-copy.js, regression tests, README, AGENTS and todo. Bumped every HTML asset token to 20261101d. Tests cover pruning/reload, backup transfer, older backups, corrected dates and removals, malformed/unrelated metadata, story corrections and failed storage writes. npm run check passed before browser testing. Browser checks used a clearly labelled local fixture on a separate localhost port: import, reload, retained badge/date/ransomware note, and clipboard text. Checked patch and home layouts at a 375px viewport in both themes, all five categories plus All, positive and empty search, mark-read/Hide read/restore, and all six navigation links. No browser console errors or warnings. Final deploy runs the full check suite again; production verification follows.
+
+Model attribution was read from this session's runtime turn_context: gpt-6-astra (Codex).
+
+Deployment: succeeded (Cloudflare Pages 67afc346). The deploy gate passed the full check suite. npm run verify confirmed all 93 page/script/style files, 30 aliases, six Atom feeds, CSP, true 404, icons/manifest and all content files, including changelog entry 133. The live patch page rendered its KEV badge/date correctly with no console errors or warnings.

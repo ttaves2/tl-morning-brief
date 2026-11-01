@@ -132,6 +132,52 @@ is(cache.sync([original]).stories[0].localSnapshot, undefined, 'live stories los
 is(cache.sync([{...original,title:'Correction: issue withdrawn',summary:'No CVE applies.'}]).stories.length,
   0, 'current correction removing a CVE supersedes its cached version');
 
+// KEV-only exploitation survives archive pruning, reloads and moving to another browser.
+{
+  const mem = () => { const m = new Map(); return {getItem:k => m.get(k) || null, setItem:(k,v) => m.set(k,v)}; };
+  const st = mem();
+  const entry = {cve:'CVE-2026-99999', added:'2026-10-20', due:'2026-11-01', ransomware:true};
+  const catalog = {entries:[entry]};
+  open(st).sync([original], catalog);
+  const pruned = open(st);
+  const row = collect(pruned.sync([], {entries:[]}).stories, {entries:[]})[0];
+  is([row.exploited, row.kev.due, row.kev.ransomware, row.kev.saved], [true, entry.due, true, true],
+    'KEV-only exploitation, due date and ransomware survive pruning and reload');
+  is(kevText(row.kev, at).includes('saved KEV data; check CISA for updates'), true, 'cached catalog data is labelled');
+  const phone = open(mem());
+  is(phone.importJSON(pruned.exportJSON()).ok, true, 'backup accepts saved KEV metadata');
+  is(collect(phone.sync([], {entries:[]}).stories)[0].kev, row.kev, 'KEV metadata travels in a backup');
+  for (const badLoad of [null, {entries:'broken'}, {entries:[{...entry, due:'2026-02-30'}]}]) {
+    const fallback = collect(open(st).sync([original], badLoad).stories, badLoad)[0];
+    is([fallback.exploited, fallback.kev.due], [true, entry.due], 'failed or malformed catalog cannot erase saved listing');
+  }
+  const corrected = {...entry, due:'2026-11-13', ransomware:false};
+  const fresh = collect(open(st).sync([original], {entries:[corrected]}).stories, {entries:[corrected]})[0];
+  is([fresh.kev.due, fresh.kev.ransomware, fresh.kev.saved], [corrected.due, false, undefined], 'fresh listing replaces saved fields and label');
+  // Same CVE in an old retained story must also lose its saved listing after a current correction.
+  open(st).sync([{...original, url:'https://example.com/second'}], catalog);
+  const removed = collect(open(st).sync([original], {entries:[]}).stories, {entries:[]})[0];
+  is([removed.exploited, removed.kev], [false, null], 'current catalog removal clears every saved copy of this CVE');
+  is(collect(open(st).sync([], {entries:[]}).stories)[0].exploited, false, 'removal survives another reload and pruning');
+  const correctedStory = open(mem());
+  correctedStory.sync([original], catalog);
+  is(correctedStory.sync([{...original,title:'Withdrawn',summary:'No CVE applies.'}], catalog).stories, [], 'story correction removes KEV with its CVE');
+  const backedUp = JSON.parse(pruned.exportJSON());
+  const before = phone.exportJSON();
+  for (const invalid of [null, {}, [{...entry,cve:'CVE-2026-11111'}], [{...entry,due:'2026-02-30'}],
+    [{...entry,due:'2026-10-01'}], [{...entry,ransomware:'true'}], [entry,entry]]) {
+    const broken = {...backedUp,stories:[{...original,kev:invalid}]};
+    is(phone.importJSON(JSON.stringify(broken)).ok, false, 'malformed/unrelated KEV metadata rejects the whole backup');
+  }
+  is(phone.exportJSON(), before, 'rejected metadata leaves marks and snapshots unchanged');
+  const legacy = open(mem());
+  is(legacy.importJSON(JSON.stringify({...backedUp,stories:[original]})).ok, true, 'older backups without KEV still import');
+  const blockedWrite = {getItem:st.getItem,setItem(){throw Error('quota');}};
+  const attempted = open(blockedWrite).sync([original], catalog);
+  is(attempted.saved, false, 'failed KEV snapshot write is reported');
+  is(collect(attempted.stories, catalog)[0].exploited, true, 'current KEV still displays if storage fails');
+}
+
 const hostile = [original, {...original,url:'javascript:alert(1)'}, {...original,published:'2026-02-30'},
   {...original,category:'invented'}, {...original,title:'x'.repeat(1001)}, {url:'https://example.com'}];
 memory.set('patch-stories', JSON.stringify({version:1,stories:hostile}));

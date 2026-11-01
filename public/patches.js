@@ -29,6 +29,12 @@ window.Patches = (() => {
     if (s.retired) clean.retired = s.retired;
     const exploited = exploitedIn(s);
     if (exploited.length) clean.exploited = exploited;
+    if (s.kev !== undefined) {
+      if (!Array.isArray(s.kev) || s.kev.length > ids(s).length ||
+          s.kev.some(e => !validKev(e) || !ids(s).includes(e.cve)) ||
+          new Set(s.kev.map(e => e.cve)).size !== s.kev.length) return null;
+      clean.kev = [...kevMap({entries:s.kev})].map(([cve, e]) => ({cve, ...e}));
+    }
     return clean;
   }
 
@@ -42,10 +48,12 @@ window.Patches = (() => {
 
   // kev.json's entries (CISA's Known Exploited Vulnerabilities, copied by scripts/kev.mjs) → Map of CVE → entry.
   // Anything malformed is dropped rather than shown with a wrong date.
+  const validKev = e => e && typeof e.cve === "string" && IS_CVE.test(e.cve) &&
+    realDate(e.added) && realDate(e.due) && e.due >= e.added && typeof e.ransomware === "boolean";
   function kevMap(kev) {
     const map = new Map();
     for (const e of Array.isArray(kev && kev.entries) ? kev.entries : [])
-      if (e && IS_CVE.test(e.cve) && realDate(e.added) && realDate(e.due))
+      if (validKev(e))
         map.set(e.cve, { added: e.added, due: e.due, ransomware: e.ransomware === true });
     return map;
   }
@@ -55,6 +63,10 @@ window.Patches = (() => {
   // Among them, the soonest KEV due date first; then by newest story, newest first.
   function collect(stories, kev) {
     const listed = kevMap(kev);
+    // Cached metadata is a fallback, never a replacement for the current catalog entry.
+    for (const s of stories || [])
+      for (const [id, entry] of kevMap({entries:s.kev}))
+        if (ids(s).includes(id) && !listed.has(id)) listed.set(id, {...entry, saved:true});
     const by = new Map();
     for (const s of stories || []) {
       for (const id of new Set(`${s.title} ${s.summary}`.match(CVE) || [])) {
@@ -77,7 +89,7 @@ window.Patches = (() => {
     if (!entry) return "";
     const days = Math.round((Date.parse(entry.due) - Date.parse(new Date(now).toISOString().slice(0, 10))) / 864e5);
     const when = days === 0 ? "today" : days === 1 ? "tomorrow" : days > 1 ? `in ${days} days` : days === -1 ? "yesterday" : `${-days} days ago`;
-    return `CISA KEV since ${entry.added} · federal due date ${entry.due}, ${when}${entry.ransomware ? " · known ransomware use" : ""}`;
+    return `CISA KEV since ${entry.added} · federal due date ${entry.due}, ${when}${entry.ransomware ? " · known ransomware use" : ""}${entry.saved ? " · saved KEV data; check CISA for updates" : ""}`;
   }
 
   // A complete CVE selects that row, even when its story names several CVEs.
@@ -115,15 +127,32 @@ window.Patches = (() => {
 
     return {
       get: id => marks[id] || "open",
-      sync(current) {
+      sync(current, kev) {
         const live = (current || []).map(snapshot).filter(Boolean);
+        const listed = kevMap(kev);
+        // The published subset covers only IDs still in the feeds. Absence can correct a
+        // current CVE, but says nothing about a CVE whose last story has been pruned.
+        // Failed/malformed catalog loads must not erase a previously saved listing.
+        const authoritative = Array.isArray(kev && kev.entries) && kev.entries.every(validKev);
+        const currentIds = new Set(live.flatMap(ids));
         const urls = new Set(live.map(s => s.url));
         const by = new Map(snapshots.map(s => [s.url, s]));
+        const previous = new Map();
+        for (const s of snapshots) for (const [id, e] of kevMap({entries:s.kev})) previous.set(id, e);
         for (const s of live) {
           // A corrected current story that no longer names a CVE supersedes its old copy.
           if (ids(s).length) by.set(s.url, s); else by.delete(s.url);
         }
-        const all = [...by.values()].sort((a,b) => b.published.localeCompare(a.published));
+        const all = [...by.values()].map(s => {
+          const clean = {...s};
+          delete clean.kev;
+          const entries = ids(s).flatMap(cve => {
+            const entry = listed.get(cve) || (authoritative && currentIds.has(cve) ? null : previous.get(cve));
+            return entry ? [{cve, ...entry}] : [];
+          });
+          if (entries.length) clean.kev = entries;
+          return clean;
+        }).sort((a,b) => b.published.localeCompare(a.published));
         const pending = s => ids(s).some(id => !marks[id]);
         const unresolved = all.filter(pending);
         // Evict resolved history first. Never silently evict unresolved work to make room.
