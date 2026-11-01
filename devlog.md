@@ -5638,3 +5638,73 @@ Verified:
   - Search labels CVE-2026-104935 Exploited.
   - The status page shows the new row on time.
   - No console errors.
+
+## 2026-11-01T01:37:27Z — night run: MCP server configs — the command or URL behind each AI tool server
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: MCP server configs (`/mcp`)**, a new tool. Paste any of these:
+- VS Code's `mcp.json` (or the `mcp` section of settings);
+- Claude Code's `.mcp.json`;
+- `claude_desktop_config.json`;
+- any file with `mcpServers`.
+
+It shows the exact command each local server runs, or the URL a remote one uses, and the names (never the values) of
+the env variables and headers it is given. Findings, each with its line and source:
+
+- **Risk:**
+  - a secret written into env, headers or the URL instead of a reference (`${input:id}` with `"password": true` in VS
+    Code, `${env:NAME}` or `${NAME}` in `.mcp.json`), through `redact-tools.js`;
+  - `sudo` or `rm -rf` in the command line (the spec names both);
+  - a shell that downloads and runs something, or runs an encoded command;
+  - `docker run --privileged`, or the Docker socket mounted;
+  - a remote server over plain http (the spec allows http only for loopback);
+  - a url with no type in an `mcpServers` file (Claude Code reads that as stdio).
+- **Check:**
+  - `npx`, `bunx`, `uvx`, `pnpm dlx`, `yarn dlx` or `pipx run` fetching a package with no fixed version, worded more
+    strongly with `-y`;
+  - a shell wrapper around the real command;
+  - `--network host`;
+  - the home folder or whole disk mounted;
+  - `/`, `~`, `.ssh`, `.aws`, `.azure` and similar paths passed as arguments (the filesystem server given `/` is the
+    common case).
+- **Note:**
+  - a Docker image without a tag or digest;
+  - the deprecated SSE transport;
+  - VS Code's `sandboxEnabled`, which auto-approves the server's tool calls.
+
+Why: the brief's AI readers had news and the checklist's "AI and MCP" items, but no tool, while an MCP config is one of
+the riskiest files a developer now edits. It runs packages fetched at every start with their privileges, and it is where
+API tokens get pasted. This covers the AI part of the brief after a .NET tool, a CI tool and the patch-list change.
+
+Sources read today:
+- the MCP spec's Security Best Practices for 2026-07-28: "Local MCP Server Compromise" (consent, highlight sudo,
+  `rm -rf` and sensitive paths, sandboxing) and the HTTPS-except-loopback rule;
+- the spec's transports page (stdio and Streamable HTTP only);
+- VS Code's MCP configuration reference: inputs, `${env:}`, sandbox and auto-approval;
+- Claude Code's MCP page: `${VAR}` and `${VAR:-default}` expansion, SSE deprecated, a url with no type read as stdio,
+  the trust warning.
+
+Every section anchor linked was checked on the live page.
+
+Shared code: the JSONC parser (comments and trailing commas) moved out of `appsettings-tools.js` into `public/jsonc.js`
+now that a second tool needs it. Both tools load it, and the appsettings test still passes unchanged.
+
+Files:
+- new: `public/mcp-tools.html`, `public/mcp-tools.js`, `public/jsonc.js`, `scripts/test-mcp-tools.mjs`
+- changed: `public/appsettings-tools.js` and `.html` (use `jsonc.js`), `scripts/test-appsettings-tools.mjs`,
+  `public/tools.html` (card, 28 tools), `public/_redirects` (`/mcp`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs`, `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- `?v=` is now `20261101b` on every page.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - package-spec parsing (scoped names, `--from`, Windows paths);
+  - a careful VS Code config with comments that gives no findings;
+  - ten risky servers, each with its expected levels;
+  - the token never appearing in the output;
+  - the settings shape and sandbox note;
+  - refusals and wiring.
+- Local preview at 375px: the "Risky config" example gives 4 risks, 2 to check and 2 notes; the careful example gives
+  none. The example token appears nowhere in the findings or the server list. The appsettings tool still works on
+  `jsonc.js`. No console errors.

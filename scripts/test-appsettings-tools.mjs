@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 globalThis.window = {};
-for (const f of ["redact-tools.js", "appsettings-tools.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
+for (const f of ["redact-tools.js", "jsonc.js", "appsettings-tools.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
 const { flatten, analyze, FORMATS, links, LIMIT } = window.AppSettings;
 const at = (r, key) => r.findings.filter(f => f.where === key).map(f => f.level);
 

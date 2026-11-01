@@ -120,6 +120,14 @@ Docs, each with its line: untrusted `github.event` text in `run` or `github-scri
 jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
 `write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
 
+`public/mcp-tools.html` (`/mcp`) reads an MCP config (VS Code's `servers` in `mcp.json` or settings, or any `mcpServers`
+file such as Claude Code's `.mcp.json` and `claude_desktop_config.json`; comments allowed via the shared `jsonc.js`) and
+shows each server's exact command or URL and the names of what it is given. Findings from the MCP spec's security best
+practices (2026-07-28) and the VS Code and Claude Code docs: secrets written into env, headers or URLs instead of
+references, packages fetched by npx/uvx/dlx without a version, sudo, `rm -rf`, shell wrappers and download-and-run,
+Docker `--privileged`, socket and home mounts, plain-HTTP remotes, the deprecated SSE transport, SSH-key and whole-disk
+paths, and VS Code's sandbox auto-approval.
+
 `public/appsettings-tools.html` (`/appsettings`) flattens an ASP.NET Core `appsettings.json` by the rules of .NET's
 `JsonConfigurationFileParser` (comments and trailing commas allowed, case-insensitive keys, exact number text, an empty
 array read as "" and an empty object or `null` as null) and writes the settings with `__` names as App Service Advanced

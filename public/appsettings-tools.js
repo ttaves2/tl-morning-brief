@@ -16,33 +16,10 @@ window.AppSettings = (() => {
     parser: "https://github.com/dotnet/runtime/blob/main/src/libraries/Microsoft.Extensions.Configuration.Json/src/JsonConfigurationFileParser.cs"
   };
 
-  // Comments become spaces and trailing commas are dropped, outside strings, so positions (and lines) hold.
-  function strict(text) {
-    let out = "", lastComma = -1;
-    for (let k = 0; k < text.length; k++) {
-      const c = text[k];
-      if (c === '"') {
-        let j = k + 1;
-        while (j < text.length && text[j] !== '"' && text[j] !== "\n") j += text[j] === "\\" ? 2 : 1;
-        out += text.slice(k, j + 1); k = j; lastComma = -1; continue;
-      }
-      if (c === "/" && text[k + 1] === "/") { let j = k; while (j < text.length && text[j] !== "\n") j++; out += " ".repeat(j - k); k = j - 1; continue; }
-      if (c === "/" && text[k + 1] === "*") {
-        const end = text.indexOf("*/", k + 2);
-        if (end < 0) throw new Error("A /* comment is never closed.");
-        out += text.slice(k, end + 2).replace(/[^\n]/g, " "); k = end + 1; continue;
-      }
-      if ((c === "}" || c === "]") && lastComma >= 0) out = out.slice(0, lastComma) + " " + out.slice(lastComma + 1);
-      if (c === ",") lastComma = out.length; else if (!/\s/.test(c)) lastComma = -1;
-      out += c;
-    }
-    return out;
-  }
-
   // → [{ key, value (string or null), kind, line }] in document order, as the provider reads them.
   function flatten(text) {
     if (text.length > LIMIT) throw new Error("Paste a file under 500,000 characters.");
-    const src = strict(text.replace(/^\uFEFF/, ""));
+    const src = window.Jsonc.strict(text.replace(/^\uFEFF/, ""));
     if (!src.trim()) throw new Error("Paste an appsettings.json file.");
     try { JSON.parse(src); }
     catch (e) { throw new Error(`Not valid JSON, even allowing comments and trailing commas: ${e.message}`); }

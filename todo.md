@@ -141,6 +141,19 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to MCP server configs
+
+- Shipped 2026-11-01: `mcp-tools.html` (`/mcp`). Reads VS Code's `servers` (mcp.json or settings' `mcp.servers`) and any
+  `mcpServers` file (Claude Code `.mcp.json`, Claude Desktop, Cursor). Sources read that day: the MCP spec's security
+  best practices for 2026-07-28 (local server compromise, HTTPS except loopback), its transports page (only stdio and
+  Streamable HTTP), VS Code's MCP configuration reference (inputs, `${env:}`, sandbox) and Claude Code's MCP page
+  (`${VAR}` expansion, SSE deprecated, a url with no type read as stdio).
+- `jsonc.js` was extracted from the appsettings tool on its second use; both tools load it.
+- Line numbers point at the first occurrence of the server name or key in the file, which is right for every config
+  seen; a server named like an unrelated key elsewhere could be pointed one place early.
+- Not done: Cursor- and Windsurf-specific fields, VS Code's `inputs` checks (a token input without `"password": true`),
+  `envFile` contents (outside the paste), and anything about a server's tools (needs running it).
+
 ### Follow-ups to CISA KEV due dates
 
 - Shipped 2026-11-01: `scripts/kev.mjs` writes `public/kev.json` (CISA's KEV entries for CVEs the stories name: added,
