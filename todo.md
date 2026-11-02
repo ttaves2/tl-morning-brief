@@ -143,6 +143,16 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the global.json SDK resolver
+
+- Shipped 2026-11-02: `sdk-tools.html` (`/sdk`). Rules from Learn's "global.json overview" (revised March 2026), read that
+  day, including Learn's own examples as test cases. Policy names are matched without case; an unknown one is reported
+  as an error rather than guessed. The chosen SDK's major goes through `ProjectTools.support`.
+- Modelled from the documented table, not run against the real host (`hostfxr`): the sandbox does not run downloaded
+  code. If a reader finds a case where `dotnet --version` disagrees, the host's `sdk_resolver` is the authority.
+- Not done: the directory search (which global.json applies), `paths` contents, Visual Studio's prerelease default, and
+  `msbuild-sdks`. Runtime roll-forward (`RollForward` in a project or runtimeconfig.json) is a different mechanism.
+
 ### Follow-ups to the hardening checklist's Containers area
 
 - Shipped 2026-11-02: four items (non-root user, pinned and rebuilt base images, no secrets in ARG/ENV/copied files,

@@ -63,13 +63,15 @@ fair game, as long as it stays static.
     public/redact-tools.html paste a log, config or HTTP trace; get a copy with keys, tokens and passwords replaced
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
+    public/sdk-tools.html global.json + dotnet --list-sdks → the SDK dotnet picks, each rollForward policy's pick, radar date
+    public/sdk-tools.js   Learn's roll-forward table (feature bands, SemVer prereleases); jsonc.js, ProjectTools.support
     public/angular-tools.html Angular code/templates scanned for what steps around its XSS protection (angular.dev security guide)
     public/angular-tools.js line-by-line patterns, comments masked; fixed-literal trust calls are a Note, others a Risk
     public/docker-tools.html Dockerfile: stages, final user/ports/command, Docker best-practice and build-check findings
     public/docker-tools.js parser (continuations, heredocs, escape directive); .NET/Node image dates via ProjectTools.support
     public/mcp-tools.html MCP configs (VS Code servers, mcpServers files): each server's command or URL, spec-sourced findings
     public/mcp-tools.js   package pins, sudo/shell/rm -rf, Docker flags, plain http, SSE; secrets via redact-tools.js
-    public/jsonc.js       JSON with comments and trailing commas made strict; shared by appsettings-tools and mcp-tools
+    public/jsonc.js       JSON with comments and trailing commas made strict; shared by appsettings, mcp and sdk tools
     public/appsettings-tools.html appsettings.json flattened as .NET reads it: __ names, App Service/Bicep/bash/PowerShell output, findings
     public/appsettings-tools.js JsonConfigurationFileParser rules (comments, trailing commas, case-insensitive duplicates); secrets via redact-tools.js
     public/actions-tools.html GitHub Actions workflow YAML: triggers, token per job, actions and their pins, GitHub Docs findings
@@ -159,7 +161,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js and angular-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js and sdk-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

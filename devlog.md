@@ -6062,3 +6062,56 @@ Verified:
   - the week page lists the Ivanti, GitLab, Cisco and Brotli lines with CISA due dates 16 Oct, 1 Nov, 1 Nov and 10 Nov,
     in that order;
   - no horizontal scroll and no console errors.
+
+## 2026-11-02T00:11:23Z — night run: global.json SDK resolver — which .NET SDK dotnet will use, and why
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: global.json SDK resolver (`/sdk`)**, a new tool. Paste a `global.json` (or nothing, for "no global.json") and
+the output of `dotnet --list-sdks` from your machine or build agent. You see:
+- the SDK `dotnet` will use;
+- a table of what each of the nine `rollForward` policies would pick from the same list;
+- findings, each linked to Learn:
+  - **Risk:** an invalid version (with dotnet's own message: "Version '10.0' is not valid for the 'sdk/version'
+    value"), an unknown policy, or no matching SDK (with the file's own `errorMessage` when it has one);
+  - **Check:** the chosen SDK's .NET version is near or past end of support on the radar (today: .NET 8 and 9 on
+    10 November), or a `rollForward` without a version;
+  - **Note:** the default `patch` policy (and why `latestFeature` is the usual CI choice), installed previews when
+    `allowPrerelease` is unset, a prerelease SDK chosen, `paths` folders, and ignored lines in the pasted list.
+
+Why: .NET 8 and 9 end support in eight days, and the SDK a repository builds with is decided by these rules, not by the
+target framework. "Works on my machine, fails on the agent" after an SDK feature band moves is a classic failure, and the
+policy table shows the one-word fix. The project checker only reads the version out of global.json; this answers which
+SDK actually runs.
+
+The rules follow Learn's "global.json overview" (revised March 2026, read today):
+- x.y.znn, where z is the feature band and nn the patch;
+- `patch` when a version has no `rollForward`; `latestMajor` when there is no version;
+- prerelease SDKs considered unless `allowPrerelease` is false;
+- each policy exactly as the table describes it. The non-"latest" policies take the latest patch in the requested band,
+  then the nearest higher band.
+
+Prerelease versions are ordered by SemVer (rc.10 after rc.2, previews before RCs, a release after its prereleases).
+
+Shared code: `jsonc.js` (comments allowed, as the SDK allows them) and `ProjectTools.support` for the radar date.
+
+Not verified against the real host (`hostfxr`): the sandbox does not run downloaded code. The tests use Learn's own
+examples (latestPatch 8.0.102 picks 8.0.199, latestFeature 8.0.302 picks 8.0.402, latestMajor 7.0.200 allows 8.0 and
+later), and `todo.md` names the host's resolver as the authority if a case disagrees.
+
+Files:
+- new: `public/sdk-tools.html`, `public/sdk-tools.js`, `scripts/test-sdk-tools.mjs`
+- changed: `public/tools.html` (card in Azure and .NET, 31 tools), `public/_redirects` (`/sdk`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (31; "rollforward"; "global.json" now finds both tools), `package.json`, `AGENTS.md`,
+  `README.md`, `todo.md`
+- No shared JS changed, so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new test covers version parsing and SemVer order, `--list-sdks` parsing (duplicates, junk),
+  every policy including fail cases, defaults, prerelease exclusion, invalid input, the error message, `paths`, policy
+  case and the radar date.
+- Local preview at 375px:
+  - "Pinned to .NET 8" picks 8.0.416 with the .NET 8 date Check;
+  - "Band moved on CI" fails with the custom message, and the table shows latestFeature would pick 10.0.200;
+  - "No global.json" picks the RC with its notes;
+  - no console errors.

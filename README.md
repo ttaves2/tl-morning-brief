@@ -121,6 +121,12 @@ Docs, each with its line: untrusted `github.event` text in `run` or `github-scri
 jobs that check out the pull request's code, actions on a branch or tag rather than a full-length SHA, missing or
 `write-all` permissions, self-hosted runners, `secrets: inherit`, `azure/login` with stored `creds`, and secrets in the file.
 
+`public/sdk-tools.html` (`/sdk`) takes a `global.json` (comments allowed, via `jsonc.js`) and the output of
+`dotnet --list-sdks`, and shows the SDK `dotnet` picks by Learn's roll-forward table (feature bands, `patch` as the default
+for a pinned version, `latestMajor` without one, prerelease SDKs unless `allowPrerelease` is false), what each of the nine
+policies would pick, invalid versions and policies, a custom `errorMessage`, `paths`, and the chosen SDK's .NET support
+date from the radar.
+
 `public/angular-tools.html` (`/angular`) scans pasted Angular code or templates, line by line with comments skipped, for
 what angular.dev's security guide says steps around Angular's XSS protection: `bypassSecurityTrust…` (a Note for a fixed
 literal, a Risk otherwise; resource URLs are never sanitizable), HTML written through the DOM or `Renderer2.setProperty`,
