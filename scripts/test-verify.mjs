@@ -47,7 +47,9 @@ const server = createServer((req, res) => {
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
-const verify = () => exec(process.execPath, [fileURLToPath(new URL("./verify-live.mjs", import.meta.url)), base], { timeout: 30000 });
+// 90 s per run: a faulty file is retried for 12 s on top of a full pass over every page, and at 44 pages (November 2026)
+// the icon case no longer fitted in the 30 s this started with, so its stderr came back empty.
+const verify = () => exec(process.execPath, [fileURLToPath(new URL("./verify-live.mjs", import.meta.url)), base], { timeout: 90000 });
 try {
   assert.match((await verify()).stdout, /Live site OK/);
   for (const [mode, expected] of [["deadline", /deadlines\.js: live code differs/], ["404", /expected 404/],

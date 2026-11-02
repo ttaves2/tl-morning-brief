@@ -86,17 +86,29 @@ window.SdkResolver = (() => {
     const { versions: installed, bad } = parseInstalled(installedText);
     if (bad.length) add("info", "installed list", `Ignored ${bad.length} line${bad.length === 1 ? "" : "s"} that ${bad.length === 1 ? "is not an SDK version" : "are not SDK versions"}: ${bad.slice(0, 3).join(" · ")}${bad.length > 3 ? " …" : ""}`, SRC.rules);
 
+    // An invalid version or policy does not stop dotnet: hostfxr logs "Invalid global.json … Ignoring SDK settings in
+    // global.json: the latest installed .NET SDK (including prereleases) will be used", visible only with COREHOST_TRACE=1
+    // (tried with the 10.0.202 SDK on 2 November 2026). So the pin silently does nothing.
+    const ignored = (what, message, url, fix) => {
+      add("high", what, `dotnet finds this global.json invalid ("${message}") and ignores its whole sdk section without an error: you only see why with COREHOST_TRACE=1. It uses the latest installed SDK instead, previews included. ${fix}`, url);
+      const chosen = pick("latestMajor", null, installed);
+      supportCheck(chosen);
+      findings.sort((x, y) => LEVELS.indexOf(x.level) - LEVELS.indexOf(y.level));
+      return { requested: null, policy: "latestMajor", chosen, installed, findings, table: [], hasFile, allowPre: true, ignored: true };
+    };
+    const supportCheck = chosen => {
+      if (!chosen || !window.ProjectTools) return;
+      const r = window.ProjectTools.support(".NET", chosen.major, runtimes, `SDK ${chosen.text}`, now);
+      if (r.level === "high" || r.level === "warn") add(r.level, `SDK ${chosen.text}`, `The chosen SDK is .NET ${chosen.major}: ${r.text} Builds keep working, but that SDK gets no more security fixes.`, r.url || SRC.rules);
+    };
     let requested = null;
     if (sdk.version !== undefined) {
       requested = parseVersion(sdk.version);
-      if (!requested) {
-        add("high", "version", `Version '${sdk.version}' is not valid for the 'sdk/version' value. global.json needs the full version, such as 10.0.100: no 10, 10.0, 10.0.x, wildcards or ranges. dotnet stops with that message.`, SRC.version);
-        return { requested: null, policy: null, chosen: null, installed, findings, table: [] };
-      }
+      if (!requested) return ignored("version", `Version '${sdk.version}' is not valid for the 'sdk/version' value`, SRC.version, "Write the full version, such as 10.0.100: not 10, 10.0, 10.0.x, a wildcard or a range.");
     }
     let policy = sdk.rollForward === undefined ? (requested ? "patch" : "latestMajor") : String(sdk.rollForward);
     const known = POLICIES.find(p => p.toLowerCase() === policy.toLowerCase());
-    if (!known) { add("high", "rollForward", `"${policy}" is not a roll-forward policy. The values are ${POLICIES.join(", ")}.`, SRC.rollForward); return { requested, policy, chosen: null, installed, findings, table: [] }; }
+    if (!known) return ignored("rollForward", `The roll-forward policy '${policy}' is not supported for the 'sdk/rollForward' value`, SRC.rollForward, `The values are ${POLICIES.join(", ")}.`);
     policy = known;
     if (sdk.rollForward !== undefined && !requested && policy !== "latestMajor")
       add("warn", "rollForward", `rollForward is ${policy} but there is no version. Learn: a version must be specified with a rollForward value, unless it is latestMajor; without one the highest installed SDK is used.`, SRC.rollForward);
@@ -115,10 +127,7 @@ window.SdkResolver = (() => {
       add("info", "paths", `paths (.NET 10 SDK and later) searches ${sdk.paths.join(", ")} in order and uses the first match there, so the installed list you pasted may not be where the SDK comes from.`, SRC.paths);
     if (!installed.length) add("warn", "installed list", "Paste the output of dotnet --list-sdks to see which SDK is chosen.", SRC.rules);
     else if (!chosen) add("high", "no match", `No installed SDK satisfies ${requested ? `${requested.text} with ${effective}` : "this file"}${!allowPre && installed.some(v => v.pre) ? " (prerelease SDKs are excluded)" : ""}, so dotnet fails${typeof sdk.errorMessage === "string" ? ` with your message: "${sdk.errorMessage}"` : ""}. Install a matching SDK, or widen rollForward.`, SRC.rollForward);
-    if (chosen && window.ProjectTools) {
-      const r = window.ProjectTools.support(".NET", chosen.major, runtimes, `SDK ${chosen.text}`, now);
-      if (r.level === "high" || r.level === "warn") add(r.level, `SDK ${chosen.text}`, `The chosen SDK is .NET ${chosen.major}: ${r.text} Builds keep working, but that SDK gets no more security fixes.`, r.url || SRC.rules);
-    }
+    supportCheck(chosen);
     if (chosen && chosen.pre) add("info", `SDK ${chosen.text}`, "The chosen SDK is a prerelease. Builds print \"You're using a preview version of .NET\".", SRC.prerelease);
 
     const table = requested ? POLICIES.map(p => ({ policy: p, chosen: pick(p, requested, pool), current: p === policy })) : [];

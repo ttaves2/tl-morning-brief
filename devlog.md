@@ -6239,3 +6239,90 @@ Verified:
   - ticking one gives "1 of 33 done";
   - search.html for "auto-approve" finds three of the new items, with item links;
   - no horizontal scroll and no console errors.
+
+## 2026-11-02T03:36:44Z — code review: SDK resolver and host.json checker tested against real .NET — two wrong rules fixed, verifier test timeout
+
+*claude-opus-5-5 (Claude Code)*
+
+Review of everything since the last review (`9fbd537`):
+- the hardening checklist's Containers area and the weekly page's CISA due dates (`71d9e95`);
+- the global.json SDK resolver (`4d72ac4`);
+- the Functions host.json checker (`5c91a12`);
+- the AI coding agent checklist items (`3e2f868`).
+
+The reviewer wrote all of this code, so I looked for outside evidence rather than rereading my own reasoning. This machine
+has a real .NET SDK (10.0.202, hostfxr 10.0.6) and PowerShell's .NET, and both tools were checked against them for the
+first time. Both had a defect.
+
+**Findings and fixes:**
+
+1. **The SDK resolver told readers dotnet stops on an invalid global.json, but it doesn't.** I ran 16 global.json files
+   through `dotnet --version`. `"version": "10.0"` and `"rollForward": "newest"` both ran 10.0.202 with exit code 0.
+   `COREHOST_TRACE=1` shows why: "Invalid global.json … Ignoring SDK settings in global.json: the latest installed .NET SDK
+   (including prereleases) will be used".
+   - *Failure scenario:* a reader pastes a file with a typo in rollForward. The tool says builds fail with an error, so they
+     expect CI to catch it. In fact every machine silently builds with whatever SDK is newest, previews included.
+   - *Fix:* both cases are still a Risk, but the text now says the whole sdk section is ignored without an error. The tool
+     shows the SDK that is really chosen (the highest, previews included) and runs the radar check on it.
+   - All 16 host-run files are now test cases, with the host's answers. The other 14 already matched: patch, feature, major,
+     minor, disable, case-insensitive policy, errorMessage, rollForward without a version.
+2. **The host.json checker read functionTimeout by Learn's documented format, not by what .NET parses.** I tried the values
+   with `[TimeSpan]::Parse(…, InvariantCulture)` in PowerShell:
+   - `"00:05"` is five minutes (hh:mm), but the tool called it a Risk ("not in the format");
+   - `"10"` is ten days;
+   - `"24:00:00"` is 24 days, not 24 hours: three parts with the first over 23 are read as d:hh:mm, so `"100:00:00"` is
+     100 days;
+   - `"24:30:00"`, `"24:00"` and `"1.24:00:00"` throw.
+
+   *Failure scenario:* a reader with `"00:05"` is told their file is broken when it works. A reader with `"24:00:00"` on
+   Premium (no maximum) is told only that hours run to 23, not that their functions may run for 24 days.
+
+   *Fix:* `parseTimeSpan` now follows those measured rules:
+   - `d:hh:mm` (the 24:00:00 case) is a Risk saying "reads as 24 days";
+   - a bare number is a Check ("10" is 10 days);
+   - hh:mm and d:hh:mm:ss are Notes;
+   - unparseable values are a Risk.
+
+   The plan maximum checks then run on the real duration. The tests list each value with what .NET did.
+3. **`scripts/test-verify.mjs` failed** (it runs outside `npm run check` because it needs a loopback server). The icon case's
+   stderr came back empty because the verifier was killed at the 30-second timeout per run. A faulty file costs 12 s of
+   retries on top of a full pass over every page, and at 44 pages it no longer fitted.
+   - *Failure scenario:* the next person to change the verifier sees a failing regression suite for no reason, or stops
+     running it.
+   - *Fix:* 90 s per run, with a comment saying why. All nine fault cases pass, taking 2m19s in total.
+
+**Held:**
+- **Coverage.** `_headers` is one wildcard rule. `verify-live.mjs` discovers every page and script. The link collector
+  includes sdk-tools.js and hostjson-tools.js. check.mjs's AREAS includes Containers, and every `scripts/test-*.mjs` except
+  test-verify (documented) is in `npm run check`.
+- **Live.** An unknown URL gives a 404 with no-store. `/sdk`, `/hostjson`, `/docker` and `/angular` give 302 to their tool.
+  JS, CSS, JSON and Atom all carry no-cache and the CSP, and `.html` gets a 308 to the clean URL.
+- **Escaping.** No innerHTML line was added or changed since the last review. The new pages and the weekly due date use
+  textContent.
+- **Docs.** AGENTS.md and README describe both new tools. README now says invalid values are silently ignored. One stale
+  todo note was corrected: `deadlines.js` has six pages, not two, and `pressing()` is used by two of them.
+
+**Deletion:** nothing found that is not earning its place.
+
+**Not checked against a real host:** the host.json checker's claim that top-level `http`/`queues` (the 1.x layout) are not
+read. Functions Core Tools isn't installed here. The claim rests on Learn's layout and is filed in todo.md.
+
+Files:
+- `public/sdk-tools.js`, `public/sdk-tools.html` (status line), `scripts/test-sdk-tools.mjs`
+- `public/hostjson-tools.js`, `scripts/test-hostjson-tools.mjs`
+- `scripts/test-verify.mjs`, `README.md`, `todo.md`
+- No shared JS changed, so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes, and `node scripts/test-verify.mjs` passes.
+- Local preview at 375px:
+  - the SDK resolver on `"version": "10.0"` with an RC installed reports "sdk section ignored: highest installed" and
+    picks the RC;
+  - the host.json checker on `"00:05"` with Consumption gives a Note (5 minutes, hh:mm) and no Risk;
+  - "Carried over from 1.x" shows "timeout 24 days";
+  - no console errors.
+
+Deploy: the first `npm run deploy` stopped inside its pre-deploy check with a Node error. I kept only the last line of the
+output, so I can't name the script; that breaks the known-issue rule to save the full output first. The rerun passed
+and deployed, and `npm run verify` says "Live site OK". `test-patch-copy.mjs`, the known flaky test, then passed 8
+standalone runs.

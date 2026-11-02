@@ -37,17 +37,24 @@ window.HostJson = (() => {
     return k === undefined ? undefined : obj[k];
   };
 
-  // Learn: "[d.]hh:mm:ss", hours 0–23, minutes and seconds 0–59; "-1" is unbounded. A fraction of a second is accepted,
-  // as TimeSpan reads one. → { seconds } | { unbounded: true } | { error }
+  // The value as .NET's TimeSpan.Parse reads it (invariant culture; each form below was tried in PowerShell on 2 November
+  // 2026), since that is what the host binds. Learn documents only "[d.]hh:mm:ss"; "-1" is unbounded. The other forms
+  // parse too and come back with `form` saying how: a bare number is days, two parts are hh:mm, four are d:hh:mm:ss, and
+  // three parts whose first is over 23 are d:hh:mm, so "24:00:00" is 24 days. → { seconds, form? } | { unbounded } | { error }
   function parseTimeSpan(value) {
     const s = String(value).trim();
     if (s === "-1") return { unbounded: true };
-    const m = /^(?:(\d+)\.)?(\d{1,2}):(\d{1,2}):(\d{1,2})(?:\.\d{1,7})?$/.exec(s);
-    if (!m) return { error: `"${s}" is not in the [d.]hh:mm:ss format Learn documents (for example 00:10:00 for ten minutes).` };
-    const [d, h, min, sec] = [+(m[1] || 0), +m[2], +m[3], +m[4]];
-    if (h > 23) return { error: `"${s}" has ${h} hours, but hours run from 0 to 23. Learn: for a 24-hour timeout write one day, "1.00:00:00" (or "23:59:59").` };
-    if (min > 59 || sec > 59) return { error: `"${s}" has minutes or seconds over 59.` };
-    return { seconds: ((d * 24 + h) * 60 + min) * 60 + sec };
+    const ok = (d, h, min, sec, form) => h > 23 || min > 59 || sec > 59 ? { error: `"${s}" has hours over 23 or minutes or seconds over 59, which .NET cannot read as a time span.` }
+      : { seconds: ((d * 24 + h) * 60 + min) * 60 + sec, ...(form ? { form } : {}) };
+    let m;
+    if ((m = /^(\d+)$/.exec(s))) return ok(+m[1], 0, 0, 0, "days");
+    if ((m = /^(?:(\d+)\.)?(\d+):(\d+):(\d+)(?:\.\d{1,7})?$/.exec(s))) {
+      if (!m[1] && +m[2] > 23 && !s.includes(".")) return ok(+m[2], +m[3], +m[4], 0, "d:hh:mm");
+      return ok(+(m[1] || 0), +m[2], +m[3], +m[4]);
+    }
+    if ((m = /^(?:(\d+)\.)?(\d+):(\d+)$/.exec(s))) return ok(+(m[1] || 0), +m[2], +m[3], 0, "hh:mm");
+    if ((m = /^(\d+):(\d+):(\d+):(\d+)(?:\.\d{1,7})?$/.exec(s))) return ok(+m[1], +m[2], +m[3], +m[4], "d:hh:mm:ss");
+    return { error: `"${s}" is not a time span .NET can read. Learn's format is [d.]hh:mm:ss, for example 00:10:00 for ten minutes.` };
   }
   function words(seconds) {
     const parts = [[86400, "day"], [3600, "hour"], [60, "minute"], [1, "second"]].map(([n, w]) => {
@@ -97,6 +104,9 @@ window.HostJson = (() => {
     if (rawTimeout !== undefined) {
       timeout = parseTimeSpan(rawTimeout);
       if (timeout.error) add("high", "functionTimeout", timeout.error, SRC.timeout);
+      else if (timeout.form === "d:hh:mm") add("high", "functionTimeout", `.NET reads "${rawTimeout}" as ${words(timeout.seconds)}, not hours: with three parts and the first over 23, they are days, hours and minutes. Learn: for a 24-hour timeout write one day, "1.00:00:00" (or "23:59:59").`, SRC.timeout);
+      else if (timeout.form === "days") add("warn", "functionTimeout", `A bare number is days to .NET, so "${rawTimeout}" is ${words(timeout.seconds)}. Write it in Learn's [d.]hh:mm:ss form so nobody reads it as minutes.`, SRC.timeout);
+      else if (timeout.form) add("info", "functionTimeout", `.NET reads "${rawTimeout}" as ${words(timeout.seconds)} (${timeout.form}). Learn documents only [d.]hh:mm:ss, which says the same thing unambiguously.`, SRC.timeout);
     }
     const consumptionMax = PLANS.consumption.max * 60;
     if (timeout && timeout.unbounded) {

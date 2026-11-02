@@ -8,15 +8,21 @@ const { parseTimeSpan, bundleRange, analyze, links, PLANS } = window.HostJson;
 const what = out => out.findings.map(f => `${f.level}:${f.what}`);
 const has = (out, level, re) => out.findings.some(f => f.level === level && re.test(f.text));
 
-// functionTimeout: Learn's [d.]hh:mm:ss, hours 0–23; -1 unbounded.
-assert.equal(parseTimeSpan("00:05:00").seconds, 300);
-assert.equal(parseTimeSpan("1.00:00:00").seconds, 86400);
-assert.equal(parseTimeSpan("23:59:59").seconds, 86399);
-assert.equal(parseTimeSpan("00:00:30.5").seconds, 30);
+// functionTimeout as .NET's TimeSpan.Parse reads it (each value tried in PowerShell): Learn's [d.]hh:mm:ss plus the
+// other forms, which come back with `form`. -1 is unbounded.
+assert.deepEqual(parseTimeSpan("00:05:00"), { seconds: 300 });
+assert.deepEqual(parseTimeSpan("1.00:00:00"), { seconds: 86400 });
+assert.deepEqual(parseTimeSpan("23:59:59"), { seconds: 86399 });
+assert.deepEqual(parseTimeSpan("00:00:30.5"), { seconds: 30 });
+assert.deepEqual(parseTimeSpan(" 00:05:00 "), { seconds: 300 });
 assert.ok(parseTimeSpan("-1").unbounded);
-assert.match(parseTimeSpan("24:00:00").error, /1\.00:00:00/, "Learn's tip: 24 hours is one day");
-assert.ok(parseTimeSpan("00:61:00").error);
-assert.ok(parseTimeSpan("10m").error);
+assert.deepEqual(parseTimeSpan("24:00:00"), { seconds: 24 * 86400, form: "d:hh:mm" }, "TimeSpan.Parse: 24.00:00:00");
+assert.deepEqual(parseTimeSpan("100:00:00"), { seconds: 100 * 86400, form: "d:hh:mm" });
+assert.deepEqual(parseTimeSpan("00:05"), { seconds: 300, form: "hh:mm" });
+assert.deepEqual(parseTimeSpan("1.2:3"), { seconds: 86400 + 7380, form: "hh:mm" });
+assert.deepEqual(parseTimeSpan("10"), { seconds: 10 * 86400, form: "days" });
+assert.deepEqual(parseTimeSpan("2:03:04:05"), { seconds: 2 * 86400 + 3 * 3600 + 4 * 60 + 5, form: "d:hh:mm:ss" });
+for (const bad of ["24:30:00", "24:00", "23:75", "00:61:00", "1.24:00:00", "0:0:0:0:0", "10m"]) assert.ok(parseTimeSpan(bad).error, `${bad}: OverflowException or FormatException in .NET`);
 
 // Bundle ranges in NuGet interval notation: the highest major the host can take.
 assert.deepEqual(bundleRange("[4.0.0, 5.0.0)"), { low: 4, high: 4, exact: false });
@@ -60,11 +66,17 @@ assert.equal(analyze(`{ "version": "2.0", "functionTimeout": "-1" }`, "consumpti
 assert.ok(has(analyze(`{ "version": "2.0", "functionTimeout": "-1" }`, "dedicated"), "warn", /Always On/));
 assert.ok(has(analyze(`{ "version": "2.0", "functionTimeout": "02:00:00" }`, "premium"), "info", /60 minutes' grace/));
 assert.ok(!has(analyze(`{ "version": "2.0", "functionTimeout": "00:03:00" }`, "flex"), "info", /230 seconds/), "three minutes fits inside the HTTP limit");
+out = analyze(`{ "version": "2.0", "functionTimeout": "00:05" }`, "consumption");
+assert.ok(!out.findings.some(f => f.level === "high"), "hh:mm parses in .NET: five minutes, not an error");
+assert.ok(has(out, "info", /reads "00:05" as 5 minutes \(hh:mm\)/));
+out = analyze(`{ "version": "2.0", "functionTimeout": "10" }`, "consumption");
+assert.ok(has(out, "warn", /"10" is 10 days/) && has(out, "high", /over the Consumption \(legacy\) plan's maximum/));
 
 // Carried over from 1.x: no version, 24:00:00, top-level bindings, functions list, retry. Keys without case.
 out = analyze(`{ "functionTimeout": "24:00:00", "HTTP": { "routePrefix": "api" }, "queues": {}, "functions": ["ProcessOrders"],
   "retry": { "strategy": "fixedDelay" }, "watchDirectories": ["Shared"], "loging": {} }`, "premium");
 assert.deepEqual(what(out).filter(w => !w.startsWith("info")), ["high:version", "high:functionTimeout", "warn:retry", "warn:HTTP, queues", "warn:functions"]);
+assert.ok(has(out, "high", /reads "24:00:00" as 24 days, not hours/));
 assert.ok(has(out, "warn", /inside "extensions"/));
 assert.ok(has(out, "info", /loging is not on Learn's host.json reference/), "a misspelt key is a note; watchDirectories is known");
 assert.ok(has(out, "warn", /AzureWebJobs\.<name>\.Disabled/));

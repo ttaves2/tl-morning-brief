@@ -106,7 +106,7 @@ function run() {
     }
     table.append(t);
   }
-  report(`${out.installed.length} SDK${out.installed.length === 1 ? "" : "s"} installed · ${out.requested ? `${out.requested.text} with ${out.policy}` : "no version pinned: highest installed"}${out.allowPre === false ? " · previews excluded" : ""}`);
+  report(`${out.installed.length} SDK${out.installed.length === 1 ? "" : "s"} installed · ${out.ignored ? "sdk section ignored: highest installed" : out.requested ? `${out.requested.text} with ${out.policy}` : "no version pinned: highest installed"}${out.allowPre === false ? " · previews excluded" : ""}`);
 }
 
 for (const box of [gj, sdks]) box.addEventListener("input", run);

@@ -124,7 +124,7 @@ jobs that check out the pull request's code, actions on a branch or tag rather t
 `public/sdk-tools.html` (`/sdk`) takes a `global.json` (comments allowed, via `jsonc.js`) and the output of
 `dotnet --list-sdks`, and shows the SDK `dotnet` picks by Learn's roll-forward table (feature bands, `patch` as the default
 for a pinned version, `latestMajor` without one, prerelease SDKs unless `allowPrerelease` is false), what each of the nine
-policies would pick, invalid versions and policies, a custom `errorMessage`, `paths`, and the chosen SDK's .NET support
+policies would pick, invalid versions and policies (which make dotnet silently ignore the sdk section), a custom `errorMessage`, `paths`, and the chosen SDK's .NET support
 date from the radar.
 
 `public/hostjson-tools.html` (`/hostjson`) checks an Azure Functions `host.json` against the chosen hosting plan, from

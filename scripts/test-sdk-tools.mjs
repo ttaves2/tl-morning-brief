@@ -52,18 +52,37 @@ assert.deepEqual(r.findings.map(f => f.what), ["SDK 8.0.403", "rollForward", "al
 assert.match(r.findings[0].text, /\.NET 8 support ends 2026-11-10/);
 assert.equal(r.table.find(t => t.policy === "latestMajor").chosen.text, "11.0.100-rc.2.25502.107");
 r = resolve('{ "sdk": { "version": "10.0" } }', inst);
-assert.equal(r.chosen, null);
-assert.match(r.findings[0].text, /Version '10.0' is not valid for the 'sdk\/version' value/);
+assert.equal(r.chosen.text, "11.0.100-rc.2.25502.107", "an invalid version makes dotnet ignore the sdk section: latest, previews included");
+assert.ok(r.ignored);
+assert.equal(r.findings[0].level, "high");
+assert.match(r.findings[0].text, /Version '10.0' is not valid for the 'sdk\/version' value.*ignores its whole sdk section/);
 r = resolve('{ "sdk": { "version": "10.0.200", "rollForward": "latestPatch", "errorMessage": "Run ./install.sh" } }', inst);
 assert.equal(r.findings[0].level, "high");
 assert.match(r.findings[0].text, /dotnet fails with your message: "Run \.\/install\.sh"/);
 r = resolve('{ "sdk": { "rollForward": "latestFeature" } }', inst);
 assert.ok(r.findings.some(f => f.level === "warn" && /must be specified/.test(f.text)));
-assert.equal(resolve('{ "sdk": { "version": "10.0.100", "rollForward": "newest" } }', inst).findings[0].level, "high");
+r = resolve('{ "sdk": { "version": "10.0.100", "rollForward": "newest", "allowPrerelease": false } }', inst);
+assert.equal(r.findings[0].level, "high");
+assert.match(r.findings[0].text, /The roll-forward policy 'newest' is not supported/);
+assert.equal(r.chosen.text, "11.0.100-rc.2.25502.107", "the whole section is ignored, allowPrerelease included");
 assert.equal(resolve('{ "sdk": { "version": "10.0.100", "rollForward": "LatestFeature" } }', inst).policy, "latestFeature", "policy names are matched without case");
 assert.throws(() => resolve("{ nope", inst), /not valid JSON/);
 assert.ok(resolve('{ "sdk": { "version": "10.0.100", "paths": [".dotnet", "$host$"] } }', inst).findings.some(f => /\.dotnet, \$host\$/.test(f.text)));
 assert.deepEqual(POLICIES.length, 9);
+
+// The real host: each file below was run with `dotnet --version` against one installed SDK, 10.0.202 (hostfxr 10.0.6),
+// on 2 November 2026. null = dotnet failed to find an SDK.
+const HOST = [
+  ['{"sdk":{"version":"10.0.200"}}', "10.0.202"], ['{"sdk":{"version":"10.0.203"}}', null],
+  ['{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}', "10.0.202"], ['{"sdk":{"version":"10.0.100"}}', null],
+  ['{"sdk":{"version":"10.0.100","rollForward":"feature"}}', "10.0.202"], ['{"sdk":{"version":"9.0.100","rollForward":"major"}}', "10.0.202"],
+  ['{"sdk":{"version":"9.0.100","rollForward":"minor"}}', null], ['{"sdk":{"version":"10.0.202","rollForward":"disable"}}', "10.0.202"],
+  ['{"sdk":{"version":"10.0"}}', "10.0.202"], ['{"sdk":{"version":"10.0.100","rollForward":"LatestFeature"}}', "10.0.202"],
+  ['{"sdk":{"allowPrerelease":false}}', "10.0.202"], ['{"sdk":{"version":"10.0.100","rollForward":"newest"}}', "10.0.202"],
+  ['{"sdk":{"version":"10.0.300","rollForward":"latestMajor"}}', null], ['{"sdk":{"version":"10.0.100","rollForward":"latestPatch","errorMessage":"Install the 1xx SDK"}}', null],
+  ['{"sdk":{"rollForward":"latestFeature"}}', "10.0.202"], ['{"sdk":{"version":"10.0.150","rollForward":"latestPatch"}}', null]
+];
+for (const [file, want] of HOST) assert.equal(resolve(file, "10.0.202").chosen?.text ?? null, want, file);
 
 // Wiring.
 assert.deepEqual(links(), ["https://learn.microsoft.com/en-us/dotnet/core/tools/global-json"]);
@@ -71,4 +90,4 @@ assert.match(readFileSync(new URL("../public/sdk-tools.html", import.meta.url), 
 assert.match(readFileSync(new URL("../public/tools.html", import.meta.url), "utf8"), /href="sdk-tools\.html"/);
 assert.match(readFileSync(new URL("../public/_redirects", import.meta.url), "utf8"), /^\/sdk +\/sdk-tools +302$/m);
 
-console.log("SDK resolver OK — feature bands, SemVer prereleases, every roll-forward policy (Learn's examples), defaults, errors and radar dates.");
+console.log("SDK resolver OK — feature bands, SemVer prereleases, every roll-forward policy (Learn's examples and 16 files run on the real host), defaults, errors and radar dates.");

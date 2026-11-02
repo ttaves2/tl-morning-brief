@@ -7,7 +7,14 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-02): covered Codex's KEV retention (patch snapshots and backups keep per-CVE KEV data),
+- Latest code review (2026-11-02, second): covered the containers checklist, weekly due dates, the SDK resolver, the
+  host.json checker and the AI agent checklist items. Both tools were checked against real .NET this time, and both were
+  wrong somewhere. The SDK resolver said an invalid version or policy stops dotnet; the real host (10.0.202) silently
+  ignores the sdk section and uses the latest SDK. 16 host-run files are now tests. The host.json checker followed
+  Learn's format strictly: TimeSpan.Parse (tried in PowerShell) reads "00:05" as five minutes (it was called a Risk), "10" as
+  ten days and "24:00:00" as 24 days. All three now say what .NET does. `test-verify.mjs` (outside `npm run check`) had
+  outgrown its 30 s per run at 44 pages; now 90 s. Coverage, live headers and redirects, escaping and docs held.
+- Previous code review (2026-11-02): covered Codex's KEV retention (patch snapshots and backups keep per-CVE KEV data),
   the Dockerfile checker, the grouped Tools hub and the Angular scan. Codex's change held: saved KEV data is only a
   fallback, a loaded catalog corrects a current CVE including retained duplicates, failed loads keep labelled saved data.
   Fixed (all false positives in the reviewer's own tools): the Dockerfile checker missed `apt-get -qq update` and so
@@ -162,8 +169,10 @@ thought of itself. This list is a floor, not a ceiling.
 - Shipped 2026-11-02: `sdk-tools.html` (`/sdk`). Rules from Learn's "global.json overview" (revised March 2026), read that
   day, including Learn's own examples as test cases. Policy names are matched without case; an unknown one is reported
   as an error rather than guessed. The chosen SDK's major goes through `ProjectTools.support`.
-- Modelled from the documented table, not run against the real host (`hostfxr`): the sandbox does not run downloaded
-  code. If a reader finds a case where `dotnet --version` disagrees, the host's `sdk_resolver` is the authority.
+- Checked against the real host in the 2026-11-02 review: 16 global.json files run with `dotnet --version` on this
+  machine's only SDK (10.0.202, hostfxr 10.0.6) are now test cases. That found one wrong rule: an invalid version or
+  unknown policy does not stop dotnet; hostfxr ignores the whole sdk section (visible only with `COREHOST_TRACE=1`) and
+  uses the latest SDK, previews included. Multi-SDK cases (bands, previews) still rest on Learn's table.
 - Not done: the directory search (which global.json applies), `paths` contents, Visual Studio's prerelease default, and
   `msbuild-sdks`. Runtime roll-forward (`RollForward` in a project or runtimeconfig.json) is a different mechanism.
 
@@ -363,8 +372,8 @@ thought of itself. This list is a floor, not a ceiling.
 
 - It shows three items. If `releases.json` ever carries a lot more, consider a threshold
   other than 30 days rather than a longer line.
-- `deadlines.js` is loaded by both pages but only the news page uses `pressing()`. If a
-  third consumer appears, that is the moment to think about what else belongs in it.
+- `deadlines.js` now has six pages (news, radar, week and three tools through `Deadlines.load()`); `pressing()` is used by
+  the news page and week.js. Corrected in the 2026-11-02 review; nothing in it is unused.
 
 ### Follow-ups to "my stack"
 
@@ -614,6 +623,9 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 - `test-patch-copy.mjs` failed once on 2026-10-31 inside `npm run check` (an assertion on the copied text
   "  Vendor · 2026-10-28"), then passed on the rerun and six standalone runs. The page under test is driven with the real
   `setTimeout`, so a timing race is the likely cause. If it fails again, save the full output before rerunning.
+  On 2026-11-02 (second review) a deploy's pre-deploy check failed once with only "Node.js v26.5.0" kept from the output,
+  then passed on the rerun; `test-patch-copy.mjs` passed 8 standalone runs afterwards. Unknown which script. Pipe
+  `npm run deploy` through `tee` to a file so the next one is caught.
 - The stack catalog only covers what has appeared in the news so far. Expect gaps for
   anything the owner runs that has not been in a story yet; add entries as they come up
   rather than trying to enumerate a whole stack up front.
