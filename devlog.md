@@ -6115,3 +6115,81 @@ Verified:
   - "Band moved on CI" fails with the custom message, and the table shows latestFeature would pick 10.0.200;
   - "No global.json" picks the RC with its notes;
   - no console errors.
+
+## 2026-11-02T03:18:24Z — night run: Azure Functions host.json checker — timeouts per plan, bundle support, 1.x leftovers
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Azure Functions host.json checker (`/hostjson`)**, a new tool. Paste a Functions `host.json` and choose the
+hosting plan (or "not sure"). You see a one-line summary (schema, the timeout that applies, the bundle's highest major,
+sampling), findings linked to Learn, and a table of every value with the app setting that overrides it
+(`AzureFunctionsJobHost__logging__…`).
+
+Findings:
+- **Risk:**
+  - no `"version": "2.0"`, or another version;
+  - a `functionTimeout` outside Learn's `[d.]hh:mm:ss` format. That includes `24:00:00`, where Learn's own tip says to write
+    `1.00:00:00`.
+  - a timeout over the plan's maximum (Consumption: 10 minutes), or `-1` on Consumption;
+  - a bundle with no id or version, or a range that isn't NuGet interval notation.
+- **Check:**
+  - a bundle range ending on 3.x or older (deprecated per Learn's table);
+  - a range with no upper bound, or one past 4.x;
+  - the preview bundle;
+  - an unknown bundle id;
+  - `http`/`queues`/`serviceBus`… at the top level, the 1.x layout (they belong under `extensions`);
+  - a `retry` block (retry policies are per function today);
+  - a non-empty `functions` list (Learn: local only);
+  - `fileLoggingMode: always`;
+  - full SQL command text sent to Application Insights;
+  - `-1` with no plan chosen;
+  - over 10 minutes with no plan chosen.
+- **Note:**
+  - the 230-second HTTP limit whenever the timeout is longer;
+  - the 60-minute scale-in grace on Flex Consumption and Premium;
+  - Always On for long timeouts on Dedicated;
+  - Consumption being legacy, with Linux retiring on 30 September 2028;
+  - sampling hiding executions unless `Request` is excluded;
+  - custom or exact bundle ranges;
+  - bundles being for non-.NET languages;
+  - managed dependencies and OpenTelemetry mode;
+  - unknown keys (a typo is ignored silently).
+
+Why: Functions is one of the Azure services this brief covers, and host.json is where its quiet failures hide:
+- a Consumption app whose timeout is silently capped at 10 minutes;
+- a bundle still on deprecated 3.x;
+- 1.x settings at the top level that the host never reads;
+- an HTTP function that times out at 230 seconds whatever the file says.
+
+None of the site's tools read this file until now.
+
+Sources (read today):
+- Learn's host.json reference (updated June 2026);
+- Extension bundles (4.x Active; 3.x, 2.x, 1.x Deprecated);
+- Azure Functions scale and hosting (revised September 2026): Consumption 5 minutes default and 10 maximum; every other plan
+  30 minutes and unbounded; HTTP 230 seconds;
+- Error handling and retries: retry policies are set per function (attributes, decorators, function.json), for Cosmos DB,
+  Event Hubs, Kafka and timer triggers.
+
+Keys are compared without case, as .NET configuration reads them. Comments are accepted (shared `jsonc.js`). Override names
+come from `AppSettings.flatten`, so arrays get their index, as Learn's override rule says.
+
+Breadth: the last three runs were a code review, the hardening checklist plus the weekly page, and the .NET SDK resolver. This is a
+different product (Functions) and file.
+
+Files:
+- new: `public/hostjson-tools.html`, `public/hostjson-tools.js`, `scripts/test-hostjson-tools.mjs`
+- changed: `public/tools.html` (card in Azure and .NET, 32 tools, meta description), `public/_redirects` (`/hostjson`),
+  `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (32; "functiontimeout"), `package.json`, `AGENTS.md`, `README.md`,
+  `todo.md`
+- No shared JS changed, so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new test covers the timespan format (including 24:00:00 and fractions), bundle ranges (open,
+  exact, spanning majors, invalid), each plan's limits, the template file (notes only), the 1.x leftovers, logging, refusals
+  and override names.
+- Local preview at 375px:
+  - "Long job on Consumption" gives the 10-minute Risk, the deprecated 3.x bundle and file logging;
+  - "Carried over from 1.x" gives the version and 24:00:00 Risks, plus the top-level http/queues, retry and functions Checks;
+  - the card is in the Azure and .NET group (32 cards);
+  - no horizontal scroll and no console errors.

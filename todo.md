@@ -143,6 +143,20 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the Functions host.json checker
+
+- Shipped 2026-11-02: `hostjson-tools.html` (`/hostjson`). Sources read that day: Learn's host.json reference (updated June
+  2026), Extension bundles (4.x Active; 3.x, 2.x, 1.x Deprecated), the scale page's timeout table (revised September 2026:
+  Consumption 5 default / 10 maximum, every other plan 30 / unbounded, 230 s for HTTP) and the error-handling page (retry
+  policies are per function, not host.json). Override names reuse `AppSettings.flatten`, loaded from appsettings-tools.js.
+- A top-level `http`/`queues`/… section is reported as "not read" from Learn's layout (binding settings live under
+  `extensions` in 2.x+); not run against the real host, which the sandbox cannot start.
+- Not done: the binding settings inside `extensions` (Service Bus `maxConcurrentCalls`, queue `maxDequeueCount`, HTTP
+  `routePrefix`; each has its own Learn page), Durable Functions settings, `local.settings.json`, and the 1.x host.json
+  schema itself (refused only by the missing version). Add one when someone pastes a file that needs it.
+- Rejected: a bundle-to-extension-version table (which Service Bus or Cosmos DB extension each 4.x bundle carries). It moves
+  with every bundle release and the bundle's own `extensions.json` is the source.
+
 ### Follow-ups to the global.json SDK resolver
 
 - Shipped 2026-11-02: `sdk-tools.html` (`/sdk`). Rules from Learn's "global.json overview" (revised March 2026), read that

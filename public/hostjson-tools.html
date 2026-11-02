@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure Functions host.json checker — Morning Brief</title>
+<meta name="description" content="Paste an Azure Functions host.json and choose your hosting plan: see the effective timeout, the extension bundle's support state, sampling, misplaced 1.x settings and the app setting that overrides each value. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261102b">
+<script src="theme.js?v=20261102b"></script>
+<script src="jsonc.js?v=20261102b"></script>
+<script src="appsettings-tools.js?v=20261102b"></script>
+<script src="hostjson-tools.js?v=20261102b"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+.plan{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.plan select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+table.overrides{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.overrides th,table.overrides td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.overrides td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Azure Functions host.json checker</h1><div class="sub">Timeouts, bundles and logging, by your hosting plan.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a Functions <code>host.json</code> (2.x and later) and choose the hosting plan. You get the timeout that
+    applies, whether the extension bundle is still supported, what sampling hides, settings left in the 1.x layout, and the app setting
+    that overrides each value per environment. Every finding links to Microsoft Learn. Nothing is sent or saved.</p>
+    <div class="plan"><label for="hjplan">Hosting plan</label>
+      <select id="hjplan">
+        <option value="">Not sure / any</option>
+        <option value="flex">Flex Consumption</option>
+        <option value="premium">Premium</option>
+        <option value="dedicated">Dedicated (App Service)</option>
+        <option value="containerapps">Container Apps</option>
+        <option value="consumption">Consumption (legacy)</option>
+      </select></div>
+    <div class="editor"><label for="hjinput">host.json</label><textarea id="hjinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{ "version": "2.0", "extensionBundle": { "id": "Microsoft.Azure.Functions.ExtensionBundle", "version": "[4.0.0, 5.0.0)" } }'></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="template">New project template</button>
+      <button class="pill" type="button" data-example="consumption">Long job on Consumption</button>
+      <button class="pill" type="button" data-example="v1">Carried over from 1.x</button>
+      <button class="pill" type="button" id="hjclear">Clear</button>
+    </div>
+    <p class="tool-status" id="hjresult" role="status">Paste a host.json, or try an example.</p>
+    <ul class="findings" id="hjfindings"></ul>
+    <div id="hjtable"></div>
+    <p class="tool-note">Rules from Learn's <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-host-json" target="_blank" rel="noopener noreferrer">host.json reference</a>,
+    <a href="https://learn.microsoft.com/en-us/azure/azure-functions/extension-bundles" target="_blank" rel="noopener noreferrer">Extension bundles</a> and
+    <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale#function-app-timeout-duration" target="_blank" rel="noopener noreferrer">timeouts per plan</a>.
+    Keys are compared without case, as .NET configuration reads them. Not checked: the binding settings inside <code>extensions</code>
+    (each has its own page), app settings already overriding a value, and which triggers your functions use. For appsettings.json, see
+    <a href="appsettings-tools.html">appsettings.json to app settings</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("hjinput"), plan = document.getElementById("hjplan"), result = document.getElementById("hjresult");
+const findings = document.getElementById("hjfindings"), table = document.getElementById("hjtable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const EXAMPLES = {
+  template: ["", `{
+  "version": "2.0",
+  "logging": {
+    "applicationInsights": {
+      "samplingSettings": {
+        "isEnabled": true,
+        "excludedTypes": "Request"
+      }
+    }
+  },
+  "extensionBundle": {
+    "id": "Microsoft.Azure.Functions.ExtensionBundle",
+    "version": "[4.*, 5.0.0)"
+  }
+}`],
+  consumption: ["consumption", `{
+  "version": "2.0",
+  // The nightly export takes about 20 minutes
+  "functionTimeout": "00:30:00",
+  "logging": { "fileLoggingMode": "always" },
+  "extensionBundle": {
+    "id": "Microsoft.Azure.Functions.ExtensionBundle",
+    "version": "[3.3.0, 4.0.0)"
+  }
+}`],
+  v1: ["premium", `{
+  "functionTimeout": "24:00:00",
+  "http": { "routePrefix": "api" },
+  "queues": { "maxDequeueCount": 5 },
+  "functions": [ "ProcessOrders" ],
+  "retry": { "strategy": "fixedDelay", "maxRetryCount": 3, "delayInterval": "00:00:05" }
+}`]
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste a host.json, or try an example."); return; }
+  let out;
+  try { out = HostJson.analyze(input.value, plan.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `${f.what}: ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.settings.length) {
+    const t = el("table", null, "overrides"), head = el("tr");
+    head.append(el("th", "Setting"), el("th", "Value"), el("th", "App setting that overrides it"));
+    t.append(head);
+    for (const s of out.settings) {
+      const tr = el("tr"), name = el("td"); name.append(el("code", s.name));
+      tr.append(el("td", s.key), el("td", s.value === null ? "null" : s.value), name);
+      t.append(tr);
+    }
+    const note = el("p", "Set one of these as an app setting (or in local.settings.json's Values) to change a value for one environment without editing host.json. ", "tool-note");
+    note.append(link(HostJson.SRC.override));
+    table.append(t, note);
+  }
+  const risks = out.findings.filter(f => f.level === "high").length;
+  report(`${out.plan ? out.plan.name : "Any plan"} · ${out.summary.join(" · ")}${risks ? ` · ${risks} risk${risks === 1 ? "" : "s"}` : ""}`);
+}
+
+input.addEventListener("input", run);
+plan.addEventListener("change", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { [plan.value, input.value] = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("hjclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

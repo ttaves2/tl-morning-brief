@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Developer tools — Morning Brief</title>
-<meta name="description" content="Browser-only developer tools in three groups: security reviews of Dockerfiles, GitHub Actions, MCP configs and response headers; Azure and .NET (Front Door WAF, API Management, app settings, SAS, SQL connection strings); and everyday formats such as JSON, JWT, timestamps and CIDR ranges.">
+<meta name="description" content="Browser-only developer tools in three groups: security reviews of Dockerfiles, GitHub Actions, MCP configs and response headers; Azure and .NET (Front Door WAF, API Management, Functions host.json, app settings, SAS, SQL connection strings); and everyday formats such as JSON, JWT, timestamps and CIDR ranges.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -65,6 +65,7 @@
         <h2 id="group-azure">Azure and .NET</h2>
         <p class="sub">Read Azure policies, settings and tokens the way the service does.</p>
         <div class="category-grid">
+        <article data-keywords="azure functions host.json functiontimeout timeout extension bundle extensionbundle consumption flex premium sampling application insights azurefunctionsjobhost serverless"><h3><a href="hostjson-tools.html">Azure Functions host.json checker →</a></h3><p class="sum">Paste a Functions host.json and pick your plan: the timeout that applies, whether the extension bundle is still supported, sampling, 1.x leftovers and the app setting that overrides each value.</p></article>
         <article data-keywords="global.json sdk dotnet --list-sdks rollforward roll forward latestfeature latestpatch allowprerelease feature band ci build agent .net 8 9 10 11"><h3><a href="sdk-tools.html">global.json SDK resolver →</a></h3><p class="sum">Paste a global.json and dotnet --list-sdks to see which SDK dotnet will use and why, what each rollForward policy would pick, and whether that SDK is still supported.</p></article>
         <article data-keywords="appsettings appsettings.json asp.net core configuration environment variables env app service app settings advanced edit bicep bash powershell double underscore key vault reference iconfiguration"><h3><a href="appsettings-tools.html">appsettings.json to app settings →</a></h3><p class="sum">Paste an appsettings.json to get the names and values .NET reads, ready for App Service, Bicep, bash or PowerShell, with what won't carry over: refused names, periods on Linux, secrets.</p></article>
         <article data-keywords="azure front door waf web application firewall custom rules rate limit managed rule set drs bot manager remoteaddr socketaddr service tag"><h3><a href="waf-tools.html">Front Door WAF policies →</a></h3><p class="sum">Paste a Front Door WAF policy to read every custom rule as a sentence, in the order the WAF runs them, with Learn's warnings: spoofable RemoteAddr, broad Allow rules, old rule sets.</p></article>

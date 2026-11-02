@@ -127,6 +127,13 @@ for a pinned version, `latestMajor` without one, prerelease SDKs unless `allowPr
 policies would pick, invalid versions and policies, a custom `errorMessage`, `paths`, and the chosen SDK's .NET support
 date from the radar.
 
+`public/hostjson-tools.html` (`/hostjson`) checks an Azure Functions `host.json` against the chosen hosting plan, from
+Learn's host.json reference, Extension bundles and timeout-per-plan pages: `functionTimeout` format and plan maximum
+(Consumption 10 minutes, `-1` unbounded elsewhere), the 230-second HTTP limit, the extension bundle range's highest major
+and its support state (3.x and older deprecated, open or preview ranges), 1.x-layout binding sections at the top level,
+`functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
+(flattened by `appsettings-tools.js`).
+
 `public/angular-tools.html` (`/angular`) scans pasted Angular code or templates, line by line with comments skipped, for
 what angular.dev's security guide says steps around Angular's XSS protection: `bypassSecurityTrust…` (a Note for a fixed
 literal, a Risk otherwise; resource URLs are never sanitizable), HTML written through the DOM or `Renderer2.setProperty`,
