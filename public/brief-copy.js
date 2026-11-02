@@ -121,12 +121,12 @@ window.BriefCopy = (() => {
     const page = httpsUrl(href);
     if (page) lines.push(page);
     lines.push("");
-    const exploited = list(week.exploited).map(row => ({ story: row?.story || {},
+    const exploited = list(week.exploited).map(row => ({ story: row?.story || {}, due: /^\d{4}-\d{2}-\d{2}$/.test(row?.due || "") ? row.due : "",
       ids: list(row?.ids).filter(id => /^CVE-\d{4}-\d{4,}$/.test(id)) })).filter(row => row.ids.length);
     if (exploited.length) {
       lines.push("## Exploited: patch first", "");
       for (const row of exploited) {
-        lines.push(`- ${row.ids.join(", ")}: ${inline(row.story.title) || "Untitled"}`);
+        lines.push(`- ${row.ids.join(", ")}: ${inline(row.story.title) || "Untitled"}${row.due ? ` (CISA due ${row.due})` : ""}`);
         const url = httpsUrl(row.story.url);
         if (url) lines.push(`  ${url}`);
       }

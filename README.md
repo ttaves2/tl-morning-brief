@@ -36,14 +36,14 @@ preserving exact number/string tokens and refusing ambiguous duplicate target ke
 events and the changelog), and `public/opensearch.xml` lets a browser add it as a search engine.
 Radar, checklist, tip and event results jump to a focused, outlined item after its page loads;
 `public/item-links.js` shares their stable keys between search and destination pages.
-`public/week.html` puts the last seven days on one page (exploited CVEs first, then every story by category,
+`public/week.html` puts the last seven days on one page (exploited CVEs first, soonest CISA due date first, then every story by category,
 support ending within 30 days and dates within 14) and copies them as one markdown note for a team chat.
 `public/status.html` says whether each content file was refreshed on schedule (news and tips daily, the radar weekly)
 and shows the latest change and code review; it is linked from the news page's footer.
 `public/about.html` ("How this brief is made") tells readers who writes the brief, the rules a story must meet,
 what the badges mean and what stays in the browser; it restates `prompts/morning.md`, so change them together.
 `public/hardening.html` is a hardening checklist for the stack (ASP.NET Core, Angular, Functions,
-Service Bus, API Management, AI, GitHub Actions and CI), each item linked to its official source; ticks stay in the browser.
+Service Bus, API Management, AI, GitHub Actions and CI, containers), each item linked to its official source; ticks stay in the browser.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
 meanings, expiry in local time — and never verifies a signature, because it has no keys.
 `public/time-tools.html` converts Unix seconds, milliseconds and ISO timestamps to UTC

@@ -8,7 +8,7 @@ window.Week = (() => {
   const day = t => new Date(t).toISOString().slice(0, 10);
 
   // `kev` is kev.json (CISA KEV entries), which marks a CVE exploited as it does on the patch list.
-  // → { from, to, stories, exploited: [{ ids, story }], deadlines, events }. Every input may be missing: a file that
+  // → { from, to, stories, exploited: [{ ids, story, due }], deadlines, events }. Every input may be missing: a file that
   // did not load leaves its section empty rather than the page blank.
   function pick({ news, archive, runtimes, events, kev, now = Date.now() } = {}) {
     const from = day(now - 6 * DAY), to = day(now);
@@ -23,8 +23,12 @@ window.Week = (() => {
     const exploited = [];
     for (const r of window.Patches ? window.Patches.collect(stories, kev).filter(r => r.exploited) : []) {
       const same = exploited.find(e => e.story.url === r.stories[0].url);
-      if (same) same.ids.push(r.id); else exploited.push({ ids: [r.id], story: r.stories[0] });
+      const due = r.kev ? r.kev.due : null;
+      if (same) { same.ids.push(r.id); if (due && (!same.due || due < same.due)) same.due = due; }
+      else exploited.push({ ids: [r.id], story: r.stories[0], due });
     }
+    // The soonest CISA due date first, as on the patch list; stories with none keep their order after them.
+    exploited.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
     const deadlines = window.Deadlines ? window.Deadlines.pressing(runtimes, { within: 30, expiredWithin: 0, now }) : [];
     const soon = day(now + 14 * DAY);
     const dates = window.Events ? window.Events.agenda(events, now, runtimes).filter(e => e.start <= soon) : [];

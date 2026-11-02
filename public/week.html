@@ -10,19 +10,20 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261102a">
-<script src="theme.js?v=20261102a"></script>
-<script src="deadlines.js?v=20261102a"></script>
-<script src="patch-tuesday.js?v=20261102a"></script>
-<script src="events.js?v=20261102a"></script>
-<script src="patches.js?v=20261102a"></script>
-<script src="brief-copy.js?v=20261102a"></script>
-<script src="week.js?v=20261102a"></script>
+<link rel="stylesheet" href="style.css?v=20261102b">
+<script src="theme.js?v=20261102b"></script>
+<script src="deadlines.js?v=20261102b"></script>
+<script src="patch-tuesday.js?v=20261102b"></script>
+<script src="events.js?v=20261102b"></script>
+<script src="patches.js?v=20261102b"></script>
+<script src="brief-copy.js?v=20261102b"></script>
+<script src="week.js?v=20261102b"></script>
 <style>
 .week h2{margin:22px 0 8px;font-size:1rem}
 .week ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
 .week li a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
 .week .meta{display:block;font-size:.78rem;color:var(--muted)}
+.week .when{font-size:.78rem;color:var(--muted);white-space:nowrap}
 .week .exploited{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;color:var(--sec);font-weight:700}
 .week section[hidden]{display:none}
 </style>
@@ -94,6 +95,7 @@ Promise.all(["news.json", "archive.json", "releases.json", "events.json", "kev.j
   show("exploitedbox", "exploitedlist", week.exploited.map(r => {
     const li = el("li");
     li.append(el("span", { className: "exploited" }, r.ids.join(", ")), " ", out(r.story.url, r.story.title));
+    if (r.due) li.append(" ", el("span", { className: "when", title: "CISA's federal due date for the soonest of these CVEs, from its Known Exploited Vulnerabilities catalog" }, `CISA due ${r.due}`));
     return li;
   }));
 

@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261102a">
-<script src="theme.js?v=20261102a"></script>
-<script src="deadlines.js?v=20261102a"></script>
-<script src="project-tools.js?v=20261102a"></script>
-<script src="redact-tools.js?v=20261102a"></script>
-<script src="docker-tools.js?v=20261102a"></script>
+<link rel="stylesheet" href="style.css?v=20261102b">
+<script src="theme.js?v=20261102b"></script>
+<script src="deadlines.js?v=20261102b"></script>
+<script src="project-tools.js?v=20261102b"></script>
+<script src="redact-tools.js?v=20261102b"></script>
+<script src="docker-tools.js?v=20261102b"></script>
 <style>
 .editor textarea{min-height:220px}
 .findings a,.tool-note a{color:var(--accent)}
@@ -50,7 +50,7 @@
     <div class="flow" id="dfflow"></div>
     <p class="tool-note">This reads the file, not the build: it cannot see your <code>.dockerignore</code>, what a base image already sets
     (its default user, for example), or what a <code>RUN</code> script downloads. Settings in your hosting (an App Service or Container Apps
-    port, a Kubernetes securityContext) can change what runs. Secrets are named, never shown.</p>
+    port, a Kubernetes securityContext) can change what runs. Secrets are named, never shown. The <a href="hardening.html">hardening checklist</a> has the container items to tick off.</p>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>

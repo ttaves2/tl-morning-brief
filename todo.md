@@ -143,6 +143,16 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the hardening checklist's Containers area
+
+- Shipped 2026-11-02: four items (non-root user, pinned and rebuilt base images, no secrets in ARG/ENV/copied files,
+  the smallest .NET image that works), each from Docker's best practices or build secrets page or Learn's .NET container
+  images page, read that day. Area added to check.mjs's AREAS; the Dockerfile checker links to the checklist.
+- Not done: image vulnerability scanning (Defender for Containers or a registry scanner) and Kubernetes
+  securityContext items. Add from Microsoft Learn when someone deploys to AKS.
+- The weekly page now carries each exploited story's soonest CISA due date and sorts by it, as the patch list does;
+  the copied note adds "(CISA due …)". A story listing three CVEs shows the earliest (the Ivanti zero-day's 16 October).
+
 ### Follow-ups to the Angular security scan
 
 - Shipped 2026-11-01: `angular-tools.html` (`/angular`), the first Angular-specific tool. Every rule comes from

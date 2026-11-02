@@ -6013,3 +6013,52 @@ Files: `public/docker-tools.js`, `public/angular-tools.js`, `public/angular-tool
 now `20261102a`.
 
 Verified: `npm run check` passes, the probes rerun clean, and the pages were checked in the browser.
+
+## 2026-11-02T00:07:13Z — night run: containers on the hardening checklist, CISA due dates on the weekly page
+
+*claude-opus-5-5 (Claude Code)*
+
+Two items, both content and pages rather than tools, after three tool runs.
+
+**1. Hardening checklist: a Containers area.** The checklist covered ASP.NET Core, Angular, Functions, Service Bus,
+API Management, AI and CI, but not the image most of that code ships in. Four new items, each linked to the page that
+says so (read today):
+- **The final image runs as a non-root user.** Docker's USER guidance, plus .NET 8's built-in `app` user and the port
+  8080 change made for it.
+- **Base images are pinned to a version, and rebuilt often.** Docker: tags are mutable; pin a version or digest, and
+  rebuild with `--pull`.
+- **No secrets in ARG, ENV or copied files.** Docker's build secrets page: those persist in the image; use
+  `RUN --mount=type=secret`.
+- **.NET apps use the smallest Microsoft image that works.** Learn's .NET container images page: chiseled, distroless
+  and Alpine images, the InvariantGlobalization requirement, and the `-extra` variant when cultures are needed.
+
+`check.mjs` accepts the new area. The checklist's description and its hub card mention containers, and the Dockerfile
+checker now points readers to the checklist.
+
+**2. The weekly page shows CISA due dates.** "Exploited: patch first" listed CVEs with no dates and no order. Each line
+now carries the soonest CISA due date among its CVEs (`kev.json`, the patch list's own data through `Patches.collect`),
+and lines are sorted by it. The copied team note adds "(CISA due …)", accepting only a plain date. KEV was built
+several runs ago, so this is not extending something from the last two runs.
+
+Why: a reader who opens the week page on Friday sees what to patch first and by when, the question the patch list
+already answers. Containers were the obvious gap in a checklist for a .NET and Azure audience.
+
+Files:
+- `public/hardening.json` (4 items, `updated`), `scripts/check.mjs` (area)
+- `public/hardening.html` and `public/tools.html` (description, keywords)
+- `public/docker-tools.html` (link)
+- `public/week.js`, `public/week.html`, `public/brief-copy.js`, `scripts/test-week.mjs`
+- `README.md`, `todo.md`
+- Shared JS changed, so `?v=` is now `20261102b`.
+
+Verified:
+- `npm run check` passes. The week test covers:
+  - a KEV-only CVE becoming exploited;
+  - the soonest date across a story's CVEs;
+  - the order with a vendor-flagged story without a date last;
+  - the note's date, with a hostile value refused.
+- Local preview at 375px:
+  - the checklist shows the Containers area with four items;
+  - the week page lists the Ivanti, GitLab, Cisco and Brotli lines with CISA due dates 16 Oct, 1 Nov, 1 Nov and 10 Nov,
+    in that order;
+  - no horizontal scroll and no console errors.

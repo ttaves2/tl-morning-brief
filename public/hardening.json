@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T11:31:52Z",
+  "updated": "2026-11-02T00:05:18Z",
   "items": [
     {
       "id": "aspnet-https",
@@ -192,6 +192,38 @@
       "why": "It needs GitHub Secret Protection. Anyone with write access can bypass it with a reason; each bypass is an alert and an audit log entry. \"It's used in tests\" and \"It's a false positive\" close their alert, so review those.",
       "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection",
       "source": "GitHub Docs"
+    },
+    {
+      "id": "containers-non-root",
+      "area": "Containers",
+      "title": "The final image runs as a non-root user",
+      "why": "Docker: if a service can run without privileges, switch with USER. .NET 8 and later images include a non-root user, app (USER app or USER $APP_UID), and ASP.NET Core in them listens on 8080, an unprivileged port, for that reason.",
+      "url": "https://docs.docker.com/build/building/best-practices/#user",
+      "source": "Docker Docs"
+    },
+    {
+      "id": "containers-pinned-base",
+      "area": "Containers",
+      "title": "Base images are pinned to a version, and rebuilt often",
+      "why": "Image tags are mutable: a publisher can point a tag at a new image. Pin a version, or a digest for a fixed image, and rebuild regularly with --pull so security fixes in the base image reach yours.",
+      "url": "https://docs.docker.com/build/building/best-practices/#pin-base-image-versions",
+      "source": "Docker Docs"
+    },
+    {
+      "id": "containers-no-secrets",
+      "area": "Containers",
+      "title": "No secrets in ARG, ENV or copied files",
+      "why": "ARG and ENV values persist in the final image and its metadata, and a copied .env or key file stays in its layer even if a later step deletes it. Pass secrets to the build with RUN --mount=type=secret, which never persists.",
+      "url": "https://docs.docker.com/build/building/secrets/",
+      "source": "Docker Docs"
+    },
+    {
+      "id": "containers-small-dotnet-image",
+      "area": "Containers",
+      "title": ".NET apps use the smallest Microsoft image that works",
+      "why": "Chiseled, distroless and Alpine images leave out a shell, a package manager and, unless you choose an -extra variant, ICU and tzdata: less to patch and less for an attacker to use. They need InvariantGlobalization, or the -extra tag when the app needs cultures.",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/docker/container-images",
+      "source": "Microsoft Learn"
     }
   ]
 }

@@ -29,6 +29,15 @@ assert.deepEqual(e.exploited.map(r => r.ids), [["CVE-2026-1111"]]);
 // Two exploited CVEs in one story are one line: one thing to patch.
 const both = Week.pick({ news: [{ ...cve, exploited: ["CVE-2026-1111", "CVE-2026-2222"] }], now }).exploited;
 assert.deepEqual(both.map(r => [r.ids.sort(), r.story.url]), [[["CVE-2026-1111", "CVE-2026-2222"], cve.url]]);
+// CISA due dates: a KEV listing marks a CVE exploited, the story's line carries its soonest due date, and lines sort by it.
+const kev = { entries: [{ cve: "CVE-2026-2222", added: "2026-10-27", due: "2026-11-17", ransomware: false },
+                        { cve: "CVE-2026-1111", added: "2026-10-27", due: "2026-11-10", ransomware: false },
+                        { cve: "CVE-2026-3333", added: "2026-10-27", due: "2026-11-03", ransomware: false }] };
+const other = story("2026-10-29", { title: "CVE-2026-3333 in another product" }), plain = story("2026-10-30", { title: "CVE-2026-4444 flagged by its vendor", exploited: ["CVE-2026-4444"] });
+const dated = Week.pick({ news: [plain, { ...cve, exploited: undefined }, other], kev, now }).exploited;
+assert.deepEqual(dated.map(r => [r.ids.sort().join(" "), r.due]), [["CVE-2026-3333", "2026-11-03"], ["CVE-2026-1111 CVE-2026-2222", "2026-11-10"], ["CVE-2026-4444", null]]);
+assert.match(window.BriefCopy.weekMarkdown({ from: "a", to: "b", exploited: dated }), /- CVE-2026-3333: CVE-2026-3333 in another product \(CISA due 2026-11-03\)/);
+assert.doesNotMatch(window.BriefCopy.weekMarkdown({ exploited: [{ ids: ["CVE-2026-1"], story: { title: "x" }, due: "soon\n# h" }] }), /soon|# h/, "only a plain date reaches the note");
 
 // Deadlines: the next 30 days, not ones already gone. Events: the next 14 days, Patch Tuesday included.
 const runtimes = [{ name: "Soon", eol: "2026-11-10" }, { name: "Gone", eol: "2026-10-20" }, { name: "Later", eol: "2027-01-01" }];
