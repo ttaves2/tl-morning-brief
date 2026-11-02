@@ -167,6 +167,18 @@ thought of itself. This list is a floor, not a ceiling.
 - Not done: the directory search (which global.json applies), `paths` contents, Visual Studio's prerelease default, and
   `msbuild-sdks`. Runtime roll-forward (`RollForward` in a project or runtimeconfig.json) is a different mechanism.
 
+### Follow-ups to the hardening checklist's AI coding agent items
+
+- Shipped 2026-11-02: five items in the existing "AI and MCP" area (now 8): approvals and no global auto-approve,
+  restricted mode for unreviewed repositories, sandboxed agent commands, manual approval for edits to secret files, MCP
+  servers from trusted providers. Sources read that day: VS Code's "Security considerations for AI" page (anchors
+  `_approvals-and-review`, `_trust-boundaries`, `_recommended-security-baseline` checked in its HTML) and Claude Code's
+  security page (`#mcp-security`). Kept in the existing area rather than a new one: they are the same reader's AI setup.
+- Not done: GitHub Copilot coding agent (cloud) settings such as its firewall and branch rules, and Cursor/Windsurf
+  equivalents. Add from the vendor's own docs when someone uses them.
+- Rejected: a checker tool for Claude Code `settings.json` / VS Code auto-approve settings. The checklist says what to set;
+  a tool would need each product's whole permission-rule syntax, which changes monthly.
+
 ### Follow-ups to the hardening checklist's Containers area
 
 - Shipped 2026-11-02: four items (non-root user, pinned and rebuilt base images, no secrets in ARG/ENV/copied files,

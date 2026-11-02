@@ -6193,3 +6193,49 @@ Verified:
   - "Carried over from 1.x" gives the version and 24:00:00 Risks, plus the top-level http/queues, retry and functions Checks;
   - the card is in the Azure and .NET group (32 cards);
   - no horizontal scroll and no console errors.
+
+## 2026-11-02T03:22:31Z — night run: AI coding agents on the hardening checklist — approvals, untrusted repos, sandboxing, secrets, MCP
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: AI coding agents on the hardening checklist.** Five new items in the existing "AI and MCP" area (now 8 items; the
+checklist has 33):
+- **Coding agents ask before running commands; global auto-approve stays off.** VS Code's global auto-approval
+  (`chat.tools.global.autoApprove`, Allow all, Autopilot) bypasses every approval. Terminal approval rules have known
+  limits (aliases, quote concatenation). Claude Code's equivalent is allow and deny rules.
+- **Unreviewed repositories open in restricted mode, not straight into an agent.** Restricted mode disables agents.
+  MCP servers in a repository's `.vscode/mcp.json` or `.mcp.json` inherit Workspace Trust.
+- **Agent shell commands run in a sandbox or a dev container.** Claude Code's sandbox isolates filesystem and network.
+  VS Code's agent sandbox leaves outbound network on by default, so it is one layer and no reason to auto-approve.
+- **Edits to .env and other secret files always need manual approval.** Set `chat.tools.edits.autoApprove` with
+  `"**/.env": false`. Context sent to the model can expose keys.
+- **MCP servers come from you or a provider you trust.** Anthropic reviews directory connectors but security-audits no
+  server. Servers also come from user settings, connectors and plugins, so `.mcp.json` is not the full list.
+
+Why: the reader cares about AI coding and security, and the agent in their own editor is now the most privileged AI they
+run. It executes commands with their credentials and reads files that might carry injected instructions. The checklist's
+AI items until now covered the apps they build (Foundry keys, prompt injection, MCP tokens), not the agent on their machine.
+The MCP config checker links to this area already.
+
+Breadth: the last two runs built tools (the .NET SDK resolver and the Functions host.json checker). This is
+content, not another tool. The checklist's last change was three runs ago (Containers), outside the
+two-run window.
+
+Sources (read today):
+- VS Code's "Security considerations for using AI" page. Its anchors (`_approvals-and-review`, `_trust-boundaries`,
+  `_recommended-security-baseline`) were confirmed in the page's HTML.
+- Claude Code's security page, including `#mcp-security`.
+
+Every claim in a "why" comes from those pages. One phrase is my wording of "inherit Workspace Trust": "trusting the folder
+trusts them too".
+
+Files: `public/hardening.json` (5 items, `updated`), `public/hardening.html` (meta description), `public/tools.html`
+(hardening card summary and keywords), `todo.md`. No shared JS or CSS changed, so `?v=` stays.
+
+Verified:
+- `npm run check` passes: the validator covers ids, area, lengths and https.
+- Local preview at 375px:
+  - the AI and MCP area shows 8 items;
+  - ticking one gives "1 of 33 done";
+  - search.html for "auto-approve" finds three of the new items, with item links;
+  - no horizontal scroll and no console errors.

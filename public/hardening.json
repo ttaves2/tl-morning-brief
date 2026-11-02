@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-02T00:05:18Z",
+  "updated": "2026-11-02T03:21:04Z",
   "items": [
     {
       "id": "aspnet-https",
@@ -144,6 +144,46 @@
       "why": "Token passthrough, forwarding the client's token to a downstream API, is forbidden by the MCP spec: it bypasses the downstream API's controls and breaks the audit trail. MCP servers also must not use sessions for authentication.",
       "url": "https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices",
       "source": "Model Context Protocol"
+    },
+    {
+      "id": "ai-agent-approvals",
+      "area": "AI and MCP",
+      "title": "Coding agents ask before running commands; global auto-approve stays off",
+      "why": "VS Code: global auto-approval (chat.tools.global.autoApprove, Allow all, Autopilot) bypasses every approval and can lead to destructive actions. Approve terminal commands by rule instead, knowing the rules have limits (aliases, quote concatenation). Claude Code's equivalent: allow rules for safe commands, deny rules for the rest.",
+      "url": "https://code.visualstudio.com/docs/copilot/security#_approvals-and-review",
+      "source": "Visual Studio Code Docs"
+    },
+    {
+      "id": "ai-agent-untrusted-repos",
+      "area": "AI and MCP",
+      "title": "Unreviewed repositories open in restricted mode, not straight into an agent",
+      "why": "VS Code: restricted mode disables agents in that workspace, and MCP servers in a repository's .vscode/mcp.json or .mcp.json inherit Workspace Trust: trusting the folder trusts them too. Review the repository, including its MCP configuration, before you trust it.",
+      "url": "https://code.visualstudio.com/docs/copilot/security#_trust-boundaries",
+      "source": "Visual Studio Code Docs"
+    },
+    {
+      "id": "ai-agent-sandbox",
+      "area": "AI and MCP",
+      "title": "Agent shell commands run in a sandbox or a dev container",
+      "why": "Claude Code's sandbox gives agent bash commands filesystem and network isolation; a dev container or VM isolates the whole agent. VS Code's agent sandbox limits file access, but outbound network stays on by default. Use it as one layer, not a reason to auto-approve.",
+      "url": "https://code.claude.com/docs/en/security",
+      "source": "Claude Code Docs"
+    },
+    {
+      "id": "ai-agent-sensitive-files",
+      "area": "AI and MCP",
+      "title": "Edits to .env and other secret files always need manual approval",
+      "why": "VS Code: set chat.tools.edits.autoApprove with globs such as \"**/.env\": false so edits to sensitive files are never auto-approved. File contents, terminal output and diagnostics are sent to the model, which can expose keys and credentials; keep secrets out of files the agent reads.",
+      "url": "https://code.visualstudio.com/docs/copilot/security#_recommended-security-baseline",
+      "source": "Visual Studio Code Docs"
+    },
+    {
+      "id": "mcp-trusted-servers",
+      "area": "AI and MCP",
+      "title": "MCP servers come from you or a provider you trust",
+      "why": "Claude Code: write your own MCP servers or use ones from providers you trust; Anthropic reviews directory connectors but does not security-audit any server. Servers can also come from user settings, connectors and plugins, so a repository's .mcp.json is not the full list.",
+      "url": "https://code.claude.com/docs/en/security#mcp-security",
+      "source": "Claude Code Docs"
     },
     {
       "id": "deps-nugetaudit",
