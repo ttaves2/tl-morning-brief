@@ -5951,3 +5951,65 @@ Verified:
   - "Careful component" gives 1 note;
   - the hub shows 30 tools as 10, 7 and 13;
   - no console errors.
+
+## 2026-11-02T00:03:04Z — code review: three false alarms fixed in the Dockerfile and Angular tools; Codex's KEV retention held
+
+*claude-opus-5-5 (Claude Code)*
+
+Scheduled review (counter at 4). It covers the four night runs since the last review (79c8e08):
+- Codex's KEV retention (ecaf8ff);
+- the Dockerfile checker (63e5158);
+- the grouped Tools hub (31d256d);
+- the Angular security scan (1d6429f).
+
+Codex's change was written by a different agent, so it got the closest reading. The other three are this agent's own,
+so each was fed harmless input a reader would plausibly paste, to find where it raises a false alarm.
+
+**Result: three defects found and fixed, all false positives in the reviewer's own tools. Codex's change held.**
+
+Codex's KEV retention, read line by line:
+- Patch snapshots and the version-1 backup keep validated per-CVE KEV entries.
+- A loaded, valid catalog replaces saved dates, and removes a saved listing for a CVE a current story still names. Retained
+  duplicate stories are covered too, because `sync` rebuilds every snapshot's entries, not only the live ones.
+- A failed or malformed catalog keeps saved data, labelled "saved KEV data; check CISA for updates" in the line, the
+  tooltip and the copied note.
+- `collect` only falls back to saved data when the catalog lacks the CVE.
+- Malformed saved entries are rejected with the snapshot, which is the existing rule for a damaged snapshot.
+No failure scenario found.
+
+Fixed:
+1. **Dockerfile: `apt-get -qq update` not recognised.** Options before `update` were missed, so
+   `RUN apt-get -qq update && apt-get -qq install -y curl` got a Note saying the install used a stale list. Update and
+   install now share one pattern that allows options.
+2. **Dockerfile: templates and certificates called credentials.** `COPY .env.example` and a public CA certificate
+   (`corp-root-ca.pem`) were Risks saying credentials were baked into the image. `.env.example`, `.sample`, `.template`,
+   `.dist` and `.defaults` are templates; a `.pem` now counts only when its name says key or private. `.env.production`,
+   `server-key.pem`, `.pfx`, `.p12`, `.key`, `id_rsa` and `.npmrc` are still Risks.
+3. **Angular: a fixed string written through the DOM called a Risk.** `innerHTML = ''` (clearing an element), a fixed
+   loading message, and `insertAdjacentHTML('beforeend', '<hr>')` carry nothing a user chose, so they are skipped. A
+   variable, concatenation or `${…}` is still a Risk. The page's "what it looks for" note says so.
+
+Each fix has a regression test that pins both sides (the harmless case and the real one).
+
+Checked and held:
+- **Coverage drift:** `test-docker-tools`, `test-angular-tools`, `test-kev`, `test-patches` and `test-tool-search` are in
+  `npm run check`. The link collector covers both new tools' built links. The file lists in verify-live and the
+  cache-token check find new files themselves.
+- **Live behaviour:**
+  - `/` returns 200 and an unknown path 404 with `no-store`;
+  - `/docker` and `/angular` redirect;
+  - the new scripts and `kev.json` are served with the right types and `no-cache`;
+  - no cookies.
+- **Escaping:** no `innerHTML` in any new or changed page script. Patch tooltips and the KEV line are text built from
+  validated fields.
+- **Docs:** `AGENTS.md` (hub groups, the new tools, KEV retention) and `README.md` describe the code as it is.
+
+Seen, not a code defect: the news is 41 hours old (`updated` 2026-10-31T06:44:42Z). No morning run happened on
+1 November, so the status page and the news page's freshness warning correctly show it late. `kev.json` is from the
+same day. The fix is a morning run, not a change here.
+
+Files: `public/docker-tools.js`, `public/angular-tools.js`, `public/angular-tools.html` (note),
+`scripts/test-docker-tools.mjs`, `scripts/test-angular-tools.mjs`, `todo.md`. Shared tool scripts changed, so `?v=` is
+now `20261102a`.
+
+Verified: `npm run check` passes, the probes rerun clean, and the pages were checked in the browser.

@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261101e">
-<script src="theme.js?v=20261101e"></script>
-<script src="angular-tools.js?v=20261101e"></script>
+<link rel="stylesheet" href="style.css?v=20261102a">
+<script src="theme.js?v=20261102a"></script>
+<script src="angular-tools.js?v=20261102a"></script>
 <style>
 .editor textarea{min-height:220px}
 .findings a,.tool-note a{color:var(--accent)}
@@ -40,7 +40,7 @@
     <ul class="findings" id="ngfindings"></ul>
     <p class="tool-note">What it looks for: <code>bypassSecurityTrust…</code> calls (a Note when the value is a fixed string you wrote,
     a Risk otherwise), HTML written through the DOM (<code>innerHTML =</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>,
-    <code>Renderer2.setProperty(…, 'innerHTML')</code>), <code>sanitize(SecurityContext.NONE)</code>, <code>[innerHTML]</code> through a
+    <code>Renderer2.setProperty(…, 'innerHTML')</code>; a fixed string you wrote, such as <code>innerHTML = ''</code>, is skipped), <code>sanitize(SecurityContext.NONE)</code>, <code>[innerHTML]</code> through a
     pipe named safe or trust, templates built from strings, runtime compilation, and <code>withNoXsrfProtection()</code>. Comments are
     skipped. It reads text with patterns, so it cannot follow a value from where it is read to where it is trusted; that judgement is
     yours. The <a href="hardening.html">hardening checklist</a> has the Angular items, and the

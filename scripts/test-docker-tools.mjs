@@ -80,6 +80,11 @@ assert.deepEqual(old.findings.map(f => f.level), ["high"], "Node 18 is older tha
 const alias = analyze(D(["FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base", "FROM base AS final", "EXPOSE 80"]), runtimes, NOW);
 assert.ok(alias.findings.some(f => f.line === 2 && /8080/.test(f.text)), "the final stage's base image is followed through the alias");
 
+// Review fixes (2026-11-02): apt-get with options before update; templates and certificates are not credentials.
+assert.deepEqual(analyze(D(["FROM debian:12", "RUN apt-get -qq update && apt-get -qq install -y curl", "USER 1000", "CMD [\"curl\"]"]), runtimes, NOW).findings, []);
+assert.deepEqual(analyze(D(["FROM node:24", "COPY .env.example .env.sample ./", "COPY corp-root-ca.pem /usr/local/share/ca-certificates/corp.crt", "USER node", "CMD [\"node\", \"s.js\"]"]), runtimes, NOW).findings, []);
+assert.deepEqual(analyze(D(["FROM node:24", "COPY server-key.pem /c/", "COPY site.pfx /c/", "COPY .env.production ./", "USER node", "CMD [\"node\", \"s.js\"]"]), runtimes, NOW).findings.map(f => f.line), [2, 3, 4]);
+
 // Wiring.
 assert.ok(links().length >= 5 && links().every(u => u.startsWith("https://") && !u.includes("#")));
 assert.match(readFileSync(new URL("../public/docker-tools.html", import.meta.url), "utf8"), /docker-tools\.js\?v=/);

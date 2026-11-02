@@ -12,6 +12,8 @@ window.AngularScan = (() => {
   };
   // A fixed string you wrote: quotes or a backtick literal with no ${…} in it.
   const LITERAL = /^\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)\s*\)/;
+  // The same, as a whole value: a string literal ending the statement or the call.
+  const FIXED = /^\s*(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)\s*(?:[;)]|$)/;
 
   const mask = s => s.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, m => m[0] + "x".repeat(m.length - 2) + m[m.length - 1]);
 
@@ -45,6 +47,10 @@ window.AngularScan = (() => {
       for (const m of line.matchAll(/\.(innerHTML|outerHTML)\s*(?:\+?=)(?!=)|\binsertAdjacentHTML\s*\(|\bdocument\s*\.\s*write(?:ln)?\s*\(|\bcreateContextualFragment\s*\(/g)) {
         counts.dom++;
         const what = m[1] ? `.${m[1]} =` : m[0].replace(/\s+/g, "").replace(/\($/, "()");
+        // A fixed string written here (innerHTML = '', a loading message) carries nothing a user chose. For
+        // insertAdjacentHTML the HTML is the second argument.
+        const value = line.slice(m.index + m[0].length).replace(/^\s*(['"])[\w-]*\1\s*,/, m[0].startsWith("insertAdjacentHTML") ? "" : "$&");
+        if (FIXED.test(value)) continue;
         add("high", n, what, `Writes HTML through the DOM directly, outside Angular's templates, so nothing sanitizes it. angular.dev: the browser's DOM APIs don't protect you; use a template binding, or DomSanitizer.sanitize(SecurityContext.HTML, value) first.`, SRC.dom);
       }
       for (const m of line.matchAll(/\bsetProperty\s*\([^,]+,\s*['"](innerHTML|outerHTML)['"]/g)) {

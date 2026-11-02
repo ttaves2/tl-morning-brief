@@ -17,7 +17,10 @@ window.DockerfileCheck = (() => {
   };
   const OPS = new Set(["FROM", "RUN", "CMD", "LABEL", "MAINTAINER", "EXPOSE", "ENV", "ADD", "COPY", "ENTRYPOINT", "VOLUME", "USER", "WORKDIR", "ARG", "ONBUILD", "STOPSIGNAL", "HEALTHCHECK", "SHELL"]);
   const SENSITIVE = /(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credential)/i;
-  const CRED_FILES = /(?:^|[\\/])(?:\.env(?:\.[\w-]+)?|\.npmrc|\.pypirc|\.netrc|\.git-credentials|id_rsa|id_ed25519|[^\\/\s]+\.(?:pem|pfx|p12|key))$/i;
+  // Files that usually hold credentials. A template (.env.example) or a certificate (.pem, .crt) is not one;
+  // a .pem counts only when its name says it is a key.
+  const CRED_FILES = /(?:^|[\\/])(?:\.env(?:\.(?!(?:example|sample|template|dist|defaults?)$)[\w-]+)?|\.npmrc|\.pypirc|\.netrc|\.git-credentials|id_rsa|id_ed25519|[^\\/\s]*(?:key|private)[^\\/\s]*\.pem|[^\\/\s]+\.(?:pfx|p12|key))$/i;
+  const APT_UPDATE = /\bapt-get\s+(?:-\S+\s+)*update\b/, APT_INSTALL = /\bapt-get\s+(?:-\S+\s+)*install\b/;
 
   // → [{ op, args, line, raw }]: continuation lines joined (the escape character is \ or a # escape=` directive),
   // comments dropped, heredoc bodies (RUN <<EOF … EOF) kept with their instruction.
@@ -143,10 +146,10 @@ window.DockerfileCheck = (() => {
             add("info", i.line, w, "ADD downloads a URL without --checksum, so nothing checks what arrives. Docker: ADD supports checksum validation of remote files (--checksum=sha256:…).", SRC.add);
         } else if (i.op === "RUN") {
           const cmd = a.replace(/--mount=\S+|--network=\S+|--security=\S+/g, "");
-          for (const part of cmd.split(/&&|;|\n/)) if (/\bapt-get\s+update\b/.test(part) && !/\bapt-get\s+(?:-\S+\s+)*install\b/.test(cmd)) {
+          for (const part of cmd.split(/&&|;|\n/)) if (APT_UPDATE.test(part) && !APT_INSTALL.test(cmd)) {
             add("warn", i.line, w, "apt-get update in a RUN without apt-get install: Docker caches this layer, so a later install uses a stale package list. Combine them in one RUN.", SRC.apt); break;
           }
-          if (/\bapt-get\s+(?:-\S+\s+)*install\b/.test(cmd) && !/\bapt-get\s+update\b/.test(cmd))
+          if (APT_INSTALL.test(cmd) && !APT_UPDATE.test(cmd))
             add("info", i.line, w, "apt-get install without apt-get update in the same RUN can install from a cached, stale package list. Docker: always combine them.", SRC.apt);
           if (/\b(?:curl|wget)\b[^|\n]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b/.test(cmd))
             add("warn", i.line, w, "Downloads a script and pipes it to a shell. Only the last command's exit code counts, so a failed download can still pass, and nothing checks what ran. Use set -o pipefail, or ADD --checksum and then run the file.", SRC.pipes);

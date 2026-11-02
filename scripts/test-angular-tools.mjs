@@ -56,6 +56,10 @@ assert.deepEqual(r.counts, { bypass: 2, dom: 5, innerHtml: 1 });
 assert.ok(r.findings.every((f, k, a) => !k || "hwi".indexOf(a[k - 1].level[0]) <= "hwi".indexOf(f.level[0])), "most severe first");
 for (const f of r.findings) assert.ok(f.url.startsWith("https://angular.dev/best-practices/security#"), f.url);
 
+// Review fix (2026-11-02): a fixed string written through the DOM is not a Risk; anything built still is.
+const fixed = scan(L(["host.innerHTML = '';", "box.innerHTML = '<p>Loading…</p>';", "el.insertAdjacentHTML('beforeend', '<hr>');", "el.insertAdjacentHTML('beforeend', row);", "el.innerHTML = `<b>${name}</b>`;"]));
+assert.deepEqual(fixed.findings.map(f => f.line), [4, 5]);
+
 // Refusals and wiring.
 assert.throws(() => scan("  "), /Paste a component/);
 assert.throws(() => scan(" ".repeat(LIMIT + 1)), /under 300,000/);

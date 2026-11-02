@@ -7,13 +7,13 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-01): covered the GitHub Actions checker, appsettings converter, CISA KEV due dates and
-  MCP config checker (all written by the reviewing agent; probed adversarially to make up for it). Fixed: the MCP
-  checker called a correct reference a secret when an auth scheme other than Bearer/Basic or literal text surrounded
-  it, missed a home folder passed as an argument, and named a docker option's value as the image; the Actions checker
-  flagged github.event.inputs.x as outsider text (Risk) but ignored the identical inputs.x (both now a Check); its YAML
-  parser read an anchored flow item in a list (- &x {b: 1}) as a key, refusing a valid workflow. Coverage, live
-  headers/redirects/404, escaping and docs held. The KEV snapshot gap filed by this review is now fixed.
+- Latest code review (2026-11-02): covered Codex's KEV retention (patch snapshots and backups keep per-CVE KEV data),
+  the Dockerfile checker, the grouped Tools hub and the Angular scan. Codex's change held: saved KEV data is only a
+  fallback, a loaded catalog corrects a current CVE including retained duplicates, failed loads keep labelled saved data.
+  Fixed (all false positives in the reviewer's own tools): the Dockerfile checker missed `apt-get -qq update` and so
+  called the install stale, and called `.env.example` and a CA certificate `.pem` credentials; the Angular scan called a
+  fixed string written through the DOM (`innerHTML = ''`, a loading message) a Risk. Coverage, live headers and
+  redirects, escaping and docs held. Seen: no morning run on 1 November, so the news shows late (correctly).
 
 ## Notes for the morning run
 
