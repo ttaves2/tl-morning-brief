@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-31T06:44:42Z",
+  "updated": "2026-11-03T14:08:01Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -42,6 +42,14 @@
       "body": "--vulnerable lists packages with known vulnerabilities; --include-transitive adds the packages your top-level references depend on, which is where most flagged versions hide. From .NET SDK 9.0.300 it reads vulnerability data from <AuditSources> in your NuGet config, else from <PackageSources>. It cannot be combined with --outdated or --deprecated. On the .NET 9 SDK or earlier the command is dotnet list package.",
       "code": "dotnet package list --vulnerable --include-transitive\ndotnet package list --include-transitive --vulnerable --format json >> dependencyReport.json",
       "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-package-list",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-03",
+      "category": "azure",
+      "title": "Await Service Bus sends and bound the number in flight",
+      "body": "Do not fire and forget asynchronous sends: you lose send errors and can exhaust memory in the client’s pending-operation queue. Await the outcome of every send and throttle bursts so only a bounded number remain in flight. Microsoft Learn shows a SemaphoreSlim example for limiting concurrent sends.",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement",
       "source": "Microsoft Learn"
     }
   ]

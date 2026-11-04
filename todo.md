@@ -24,6 +24,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- The 3 November content refresh completed on 4 November after model attribution was confirmed. Its content timestamps and tip stay dated 3 November; a new morning run must research again rather than merely bumping the stamps. Angular 20.3.35 and 21.2.26 shipped on 2 November; GitHub Actions pull_request_target brownouts are 9 and 16 November, 16:00–18:00 UTC, before the 2 December default block.
+
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
 - **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.
 - **Date checker updated:** Tech Community's US-formatted JSON-LD publication dates are now checked. This is restricted to its exact host; arbitrary slash dates remain ambiguous. Conflicting article dates, comments and revision timestamps are left for manual review.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-30T12:54:13Z",
+  "updated": "2026-11-03T14:08:01Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -43,7 +43,7 @@
       "stack": "angular",
       "name": "Angular 21",
       "track": "LTS",
-      "version": "21.x",
+      "version": "21.2.26",
       "eol": "2027-06-30",
       "url": "https://angular.dev/reference/releases",
       "guide": "https://angular.dev/update-guide",
@@ -53,7 +53,7 @@
       "stack": "angular",
       "name": "Angular 20",
       "track": "LTS",
-      "version": "20.x",
+      "version": "20.3.35",
       "eol": "2026-11-28",
       "url": "https://angular.dev/reference/releases",
       "guide": "https://angular.dev/update-guide",

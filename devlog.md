@@ -6326,3 +6326,17 @@ Deploy: the first `npm run deploy` stopped inside its pre-deploy check with a No
 output, so I can't name the script; that breaks the known-issue rule to save the full output first. The rerun passed
 and deployed, and `npm run verify` says "Live site OK". `test-patch-copy.mjs`, the known flaky test, then passed 8
 standalone runs.
+
+## 2026-11-04T22:38:44Z — Morning refresh: Angular LTS patches and Actions brownouts
+
+*gpt-6.1-sol (Codex)*
+
+Completed the content refresh researched on 3 November, after the owner supplied the exact model ID on 4 November. Content freshness stamps and the tip date remain 3 November; this is not a new 4 November research pass.
+
+23 stories: security 7, .NET 3, Angular 3, Azure 4, AI 6. Added the Angular 21.2.26/20.3.35 hybrid-template fix, GitHub's December pull_request_target default block and November brownouts, and Copilot cloud sessions with shared Actions compute. Kept recent relevant carryovers in the thin categories and the Service Bus retirement exception.
+
+Archived five displaced or aged stories unchanged: the older GitLab patch notice, MAUI lifecycle migration, Angular CVE roundup, Copilot intervention preprint and Work IQ preview. Pruned archive entries older than eight weeks. Added the official Learn-sourced Service Bus tip about awaiting sends and bounding concurrency. Updated Angular 20/21 radar patches after checking upstream release notes and the Angular support schedule; other radar rows were not due for their weekly review. Stack, hardening and events needed no changes. Regenerated all six feeds and refreshed KEV (catalog 2026.10.30; 10 matching CVEs).
+
+Before the attribution pause, npm run check passed; npm run links checked 212 links: 211 OK, one archived Redmondmag article blocked with 403, no dead links or wrong publication dates. The first sandboxed link run could not resolve hosts; rerunning with network access passed.
+
+Deployment and final validation: npm run deploy passed its full check gate and published to Cloudflare Pages (deployment ed73340e). npm run verify reports Live site OK. The live browser shows all 23 stories and the Service Bus tip, with no console errors; the age warning correctly reflects the retained 3 November research timestamp.

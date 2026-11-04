@@ -5,8 +5,17 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-10-31T06:44:42Z</updated>
+  <updated>2026-11-03T14:08:01Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/</id>
+    <title>GitHub delays the public-repository pull_request_target block to 2 December; brownouts start 9 November</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/"/>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Public repositories will block this privileged trigger unless an Actions event policy explicitly allows it. Check Insights before the 9 and 16 November brownouts (16:00–18:00 UTC); private/internal repositories and GitHub Enterprise Server are unaffected.</summary>
+  </entry>
   <entry>
     <id>https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog</id>
     <title>CISA adds two more exploited Ivanti Connect Secure flaws, chained with the October zero-day</title>
@@ -62,15 +71,6 @@
     <summary type="text">The two PHP core flaws patched out of band on 21 October (CVE-2026-109618, CVE-2026-109619) are now confirmed exploited. Upgrade PHP today; PHP 8.1 gets no fix, so move off it.</summary>
   </entry>
   <entry>
-    <id>https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/</id>
-    <title>Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases</title>
-    <link rel="alternate" type="text/html" href="https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/"/>
-    <updated>2026-10-21T00:00:00Z</updated>
-    <author><name>GitLab</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.</summary>
-  </entry>
-  <entry>
     <id>https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/</id>
     <title>Syncfusion open-sources a Blazor toolkit under MIT and contributes ASP.NET Core fixes</title>
     <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/"/>
@@ -98,13 +98,13 @@
     <summary type="text">8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/migrate-dotnet-maui-apps-uikit-scene-lifecycle/</id>
-    <title>.NET MAUI iOS apps built with Xcode 27 must adopt the UIScene lifecycle</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/migrate-dotnet-maui-apps-uikit-scene-lifecycle/"/>
-    <updated>2026-10-19T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="dotnet" label=".NET"/>
-    <summary type="text">An app built with Xcode 27 that only uses the old application lifecycle shows its splash screen and disappears. Add a SceneDelegate deriving from MauiUISceneDelegate and a scene manifest in Info.plist, move to .NET MAUI 10.0.110 or later, and retest deep links and notification taps.</summary>
+    <id>https://github.com/angular/angular/releases/tag/v21.2.26</id>
+    <title>Angular 21.2.26 and 20.3.35 fix template compilation for downgraded components</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v21.2.26"/>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <author><name>Angular GitHub (21.2.26 and 20.3.35 release notes)</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.</summary>
   </entry>
   <entry>
     <id>https://github.com/angular/angular/releases/tag/v22.2.4</id>
@@ -123,15 +123,6 @@
     <author><name>InfoQ</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations.</summary>
-  </entry>
-  <entry>
-    <id>https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19</id>
-    <title>Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch</title>
-    <link rel="alternate" type="text/html" href="https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>HeroDevs (sells extended support)</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">Fixes landed in 20.3.x, 21.2.x and 22.1.x; the highest-rated issue is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). Angular 19 and older need an upgrade for community fixes; this assessment comes from the vendor selling extended support.</summary>
   </entry>
   <entry>
     <id>https://github.com/Azure/API-Management/releases/tag/release-service-2026-10</id>
@@ -188,6 +179,15 @@
     <summary type="text">A new Agent Host keeps sessions running after VS Code closes, including on remote machines. Computer use is experimental, needs approval per application and can be disabled by policy; admins can require, block or restrict plugins and marketplaces, while repository settings are only defaults.</summary>
   </entry>
   <entry>
+    <id>https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/</id>
+    <title>Copilot cloud sessions become resumable across clients and draw on shared Actions compute</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.</summary>
+  </entry>
+  <entry>
     <id>https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless</id>
     <title>MCP C# SDK 2.0 makes HTTP servers stateless by default</title>
     <link rel="alternate" type="text/html" href="https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless"/>
@@ -204,24 +204,6 @@
     <author><name>GitHub Security Advisories (modelcontextprotocol/servers)</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.</summary>
-  </entry>
-  <entry>
-    <id>https://arxiv.org/abs/2610.32313</id>
-    <title>Study of 7,581 Copilot agent pull requests: 58% had no human intervention</title>
-    <link rel="alternate" type="text/html" href="https://arxiv.org/abs/2610.32313"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>arXiv preprint (Sohail et al.)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
-  </entry>
-  <entry>
-    <id>https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/</id>
-    <title>Copilot Studio Work IQ preview adds business context through MCP</title>
-    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>Microsoft Power Platform Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Microsoft&apos;s public preview brings Dataverse semantic models and reusable business skills into Work IQ, including its MCP server in Copilot Studio. Evaluate it for grounding agents in business records and processes while keeping actions within user permissions.</summary>
   </entry>
   <entry>
     <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>

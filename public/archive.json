@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-31T06:44:42Z",
+  "updated": "2026-11-03T14:08:01Z",
   "stories": [
     {
       "category": "security",
@@ -132,6 +132,51 @@
       "published": "2026-10-15",
       "summary": "The new tool tracks SDK and runtime channels, installs updates without administrator rights and respects global.json pins. Windows system-level installation management is not supported yet, and updating a developer machine still requires republishing self-contained apps.",
       "retired": "2026-10-31"
+    },
+    {
+      "category": "security",
+      "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
+      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/",
+      "source": "GitLab",
+      "summary": "CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.",
+      "published": "2026-10-21",
+      "retired": "2026-11-03"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET MAUI iOS apps built with Xcode 27 must adopt the UIScene lifecycle",
+      "url": "https://devblogs.microsoft.com/dotnet/migrate-dotnet-maui-apps-uikit-scene-lifecycle/",
+      "source": ".NET Blog",
+      "summary": "An app built with Xcode 27 that only uses the old application lifecycle shows its splash screen and disappears. Add a SceneDelegate deriving from MauiUISceneDelegate and a scene manifest in Info.plist, move to .NET MAUI 10.0.110 or later, and retest deep links and notification taps.",
+      "published": "2026-10-19",
+      "retired": "2026-11-03"
+    },
+    {
+      "category": "angular",
+      "title": "Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch",
+      "url": "https://www.herodevs.com/blog-posts/angular-cves-cve-2026-101895-cve-2026-88056-no-fix-angular-19",
+      "source": "HeroDevs (sells extended support)",
+      "published": "2026-10-23",
+      "summary": "Fixes landed in 20.3.x, 21.2.x and 22.1.x; the highest-rated issue is a platform-server denial of service (CVE-2026-101895, CVSS 8.7). Angular 19 and older need an upgrade for community fixes; this assessment comes from the vendor selling extended support.",
+      "retired": "2026-11-03"
+    },
+    {
+      "category": "ai",
+      "title": "Study of 7,581 Copilot agent pull requests: 58% had no human intervention",
+      "url": "https://arxiv.org/abs/2610.32313",
+      "source": "arXiv preprint (Sohail et al.)",
+      "published": "2026-10-23",
+      "summary": "When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.",
+      "retired": "2026-11-03"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot Studio Work IQ preview adds business context through MCP",
+      "url": "https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/",
+      "source": "Microsoft Power Platform Blog",
+      "published": "2026-10-23",
+      "summary": "Microsoft's public preview brings Dataverse semantic models and reusable business skills into Work IQ, including its MCP server in Copilot Studio. Evaluate it for grounding agents in business records and processes while keeping actions within user permissions.",
+      "retired": "2026-11-03"
     }
   ]
 }

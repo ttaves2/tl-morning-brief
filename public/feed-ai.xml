@@ -5,7 +5,7 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-10-31T06:44:42Z</updated>
+  <updated>2026-11-03T14:08:01Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/</id>
@@ -26,6 +26,15 @@
     <summary type="text">A new Agent Host keeps sessions running after VS Code closes, including on remote machines. Computer use is experimental, needs approval per application and can be disabled by policy; admins can require, block or restrict plugins and marketplaces, while repository settings are only defaults.</summary>
   </entry>
   <entry>
+    <id>https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/</id>
+    <title>Copilot cloud sessions become resumable across clients and draw on shared Actions compute</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.</summary>
+  </entry>
+  <entry>
     <id>https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless</id>
     <title>MCP C# SDK 2.0 makes HTTP servers stateless by default</title>
     <link rel="alternate" type="text/html" href="https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless"/>
@@ -42,24 +51,6 @@
     <author><name>GitHub Security Advisories (modelcontextprotocol/servers)</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.</summary>
-  </entry>
-  <entry>
-    <id>https://arxiv.org/abs/2610.32313</id>
-    <title>Study of 7,581 Copilot agent pull requests: 58% had no human intervention</title>
-    <link rel="alternate" type="text/html" href="https://arxiv.org/abs/2610.32313"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>arXiv preprint (Sohail et al.)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">When developers did step in it was brief, a median of two loops, and the first intervention cut about 21 iterations. A preprint, not peer reviewed, and it measures how much people intervened, not the quality of what merged.</summary>
-  </entry>
-  <entry>
-    <id>https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/</id>
-    <title>Copilot Studio Work IQ preview adds business context through MCP</title>
-    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/power-platform/blog/2026/10/23/dataverse-and-workiq-ppcc-2026/"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>Microsoft Power Platform Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Microsoft&apos;s public preview brings Dataverse semantic models and reusable business skills into Work IQ, including its MCP server in Copilot Studio. Evaluate it for grounding agents in business records and processes while keeping actions within user permissions.</summary>
   </entry>
   <entry>
     <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>
