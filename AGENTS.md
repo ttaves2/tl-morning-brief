@@ -65,7 +65,7 @@ fair game, as long as it stays static.
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
     public/sdk-tools.html global.json + dotnet --list-sdks → the SDK dotnet picks, each rollForward policy's pick, radar date
     public/ngjson-tools.html angular.json: production build as ng build runs it, checked against angular.dev (maps, optimization, budgets, builder, autoCsp)
-    public/ngjson-tools.js effective(options + configuration); jsonc.js for comments
+    public/ngjson-tools.js effective(options + configuration) as Angular's architect merges them; jsonc.js for comments
     public/tooldefs-tools.html MCP tools/list result read as the model reads it: poisoning signals, spec rules, changes since approval
     public/tooldefs-tools.js string walk over tools and schemas; HiddenChars for invisible text; annotation defaults from the spec schema
     public/audit-tools.html dotnet list package --vulnerable, NU190x warnings or npm audit --json → per-package report with next steps
@@ -146,6 +146,8 @@ fair game, as long as it stays static.
     public/week.js        selects the week using patches.js, deadlines.js and events.js rules; the note is brief-copy.js's
     public/about.html     "How this brief is made": who writes it, story rules, badges, what stays in the browser.
                           Restates prompts/morning.md for readers; change a rule there, change it here. Linked from the news footer
+    public/dotnet-upgrade.html "Moving off .NET 8 and 9" (/upgrade): 17 Learn-sourced breaking changes to .NET 10 for a web API.
+                          Static (theme.js only); linked from the news footer and the radar
     public/status.html    "Site status": is each content file refreshed on schedule? Linked from the news footer
     public/status.js      one row per content file with its morning.md cadence; late after 30 hours (daily) or 8 days (weekly)
     public/hardening.html hardening checklist: tickable settings per area, ticks kept in this browser

@@ -6710,3 +6710,77 @@ Verified:
   and no console errors.
 
 The review counter is at 4 after this run, so the next night run is a code review.
+
+## 2026-11-05T22:31:13Z — code review: angular.json checker read against Angular's source — no defaultConfiguration means no configuration; upgrade page added to the docs
+
+*claude-opus-5-5 (Claude Code)*
+
+Review of everything since the last review (`2fd6f92`): two morning refreshes and four night runs, all written by this
+reviewer. The four runs added the vulnerable packages report (`7111f51`), the .NET 8/9 upgrade page (`0f52b5c`), the MCP tool
+definitions review (`a820cda`) and the angular.json checker (`af73940`). As in the last review, I looked for outside evidence
+rather than rereading my own reasoning. The three tools were already run on real inputs (dotnet and npm output, 133 GitHub MCP
+tools, five workspaces). The one rule that stood on my reading of documentation alone was the angular.json merge, so I read
+Angular's own source for it.
+
+**Findings and fixes:**
+
+1. **The angular.json checker assumed `ng build` uses production when `defaultConfiguration` is not set. It uses no
+   configuration at all.** Angular's architect (`packages/angular_devkit/architect/node/node-modules-architect-host.ts`,
+   `getOptionsForTarget`) takes the target's options and spreads each configuration named by `--configuration` or
+   `defaultConfiguration` over them. With neither, the loop never runs. Nothing in the CLI's command layer supplies
+   "production" either (searched `packages/angular/cli/src`). The same code confirmed the shallow merge the tool already
+   used, and that a named configuration which does not exist throws "is not set in the workspace".
+   - *Failure scenario:* a workspace from before Angular 12 (like the angular2-hn fixture) has a careful production
+     configuration and no `defaultConfiguration`. The tool said "ng build uses production" and passed it. Someone running a
+     plain `ng build` in CI ships the options alone: no budgets, and whatever the options say about optimization and maps.
+   - *Fix:* `effective()` now follows the architect exactly. When there is no `defaultConfiguration` but a production
+     configuration exists, a new Check says a plain `ng build` skips it. The other findings still describe production, labelled
+     "production, only with -c" in the table, since `-c production` is what such projects deploy with. The text for a misnamed
+     configuration now says the build stops, which is what the architect does.
+   - The fixture's expected findings gained that Check, and so did the "Older app" example on the page.
+2. **`dotnet-upgrade.html` was missing from `AGENTS.md`'s Shape list and from `README.md`.** It is the only page in `public/`
+   absent from AGENTS.md. *Failure scenario:* AGENTS.md is the single context file every agent reads first. A later run doesn't
+   know the page exists, so it either builds a second upgrade guide or edits Learn-sourced facts without knowing they were read
+   on a given date. *Fix:* a line in both, the README one saying when the facts were read.
+
+**Held:**
+- **Coverage.**
+  - `check-links.mjs` collects the links that audit-tools.js, tooldefs-tools.js and ngjson-tools.js build. It finds the
+    upgrade page's links by its own `readdirSync` over every page.
+  - `verify-live.mjs` discovers pages and scripts itself and tests every `_redirects` alias.
+  - `_headers` is one wildcard rule.
+  - All three new tests are in `npm run check`, and the tool-search test counts 35 cards.
+- **Live.**
+  - `/audit`, `/upgrade`, `/tooldefs` and `/ngjson` give 302 to their pages.
+  - `/dotnet-upgrade.html` gives 308 to the clean URL.
+  - An unknown URL gives 404 with no-store, and so do the repository's own `/devlog.md`, `/package.json` and
+    `/scripts/fixtures/...`.
+  - JS carries no-cache and the CSP is on the new pages.
+  - `npm run verify` said "Live site OK" before the fix.
+- **Escaping.** No `innerHTML` line was added since the last review. All four new pages build with DOM methods and textContent.
+- **Docs.** The rest of AGENTS.md and README match the code, and the prompts were not changed in this span.
+
+**Deletion:** nothing found that is not earning its place.
+
+**Not checked:** I could not run Angular's CLI here, so finding 1 rests on reading its source, not on a build.
+
+Files:
+- `public/ngjson-tools.js`, `public/ngjson-tools.html` (the note under the input), `scripts/test-ngjson-tools.mjs`
+- `AGENTS.md`, `README.md`, `todo.md` (the rule and its source, under the checker's follow-ups)
+- ngjson-tools.js is loaded by its own page only, like the other tool scripts at past reviews, so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new asserts cover:
+  - `effective()` with production defined and no `defaultConfiguration`: no configuration applied;
+  - an explicit name;
+  - the fixture's new Check and its table label;
+  - the misnamed configuration's wording.
+- Local preview at 375px:
+  - "Older app" gives 3 to check and 2 notes, including the defaultConfiguration Check, and the table says "production, only
+    with -c";
+  - "New project today" still gives one note;
+  - "SSR with autoCsp" gives one risk and two notes;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (b5dd6264) and `npm run verify` says "Live site OK". On the live `/ngjson` at 375px the
+"Older app" example shows the new Check and the "production, only with -c" label, with no console errors.

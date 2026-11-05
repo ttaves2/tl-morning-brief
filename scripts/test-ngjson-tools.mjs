@@ -19,16 +19,22 @@ assert.deepEqual(out.projects[0], { name: "app", type: "application", builder: "
 // effective(): options, then the configuration; a comma list applies left to right; no production means options alone.
 assert.deepEqual(effective({ options: { a: 1, b: 1 }, configurations: { x: { b: 2 }, y: { c: 3 } }, defaultConfiguration: "x, y" }).options, { a: 1, b: 2, c: 3 });
 assert.equal(effective({ options: {}, configurations: { development: {} } }).name, "");
+// As Angular's architect does it: no defaultConfiguration means no configuration, even with a production one defined.
+assert.deepEqual(effective({ options: { sourceMap: true }, configurations: { production: { sourceMap: false } } }), { name: "", options: { sourceMap: true }, known: true });
+assert.equal(effective({ options: {}, configurations: { production: { aot: false } } }, "production").options.aot, false);
 
-// A real workspace (MIT, kept in fixtures): the browser builder with sourceMap: true in production.
+// A real workspace (MIT, kept in fixtures): the browser builder with sourceMap: true in production, and no
+// defaultConfiguration, so a plain ng build would not use production at all.
 out = analyze(readFileSync(new URL("./fixtures/ngjson/angular2-hn.json", import.meta.url), "utf8"));
-assert.deepEqual(where(out), ["warn angular-hnpwa builder", "warn angular-hnpwa sourceMap"]);
+assert.deepEqual(where(out), ["warn angular-hnpwa builder", "warn angular-hnpwa defaultConfiguration", "warn angular-hnpwa sourceMap"]);
 assert.match(out.findings[0].text, /ng update @angular\/cli --name use-application-builder/);
-assert.match(out.findings[1].text, /linked from the bundles/);
+assert.match(out.findings[1].text, /runs the options alone, without production\. Checked below as ng build -c production/);
+assert.match(out.findings[2].text, /linked from the bundles/);
+assert.equal(out.projects[0].configuration, "production, only with -c");
 
 // Production problems.
 out = analyze(ws({ builder: "@angular/build:application", options: {}, configurations: { production: { optimization: false, sourceMap: true, aot: false, allowedCommonJsDependencies: ["lodash", "moment"] } } }));
-assert.deepEqual(where(out).filter(w => !w.includes("autoCsp")), ["warn app optimization", "warn app sourceMap", "warn app aot", "info app budgets", "info app allowedCommonJsDependencies"]);
+assert.deepEqual(where(out).filter(w => !w.includes("autoCsp")), ["warn app defaultConfiguration", "warn app optimization", "warn app sourceMap", "warn app aot", "info app budgets", "info app allowedCommonJsDependencies"]);
 out = analyze(ws({ builder: "@angular/build:application", configurations: { production: { optimization: { scripts: true, styles: { minify: true, inlineCritical: false } }, budgets: [{ type: "anyComponentStyle", maximumWarning: "4kB" }] } } }));
 assert.ok(where(out).includes("info app optimization.styles.inlineCritical"));
 assert.ok(out.findings.some(f => /No initial budget/.test(f.text)));
@@ -54,7 +60,7 @@ assert.ok(!ssr({ outputMode: "server", server: "src/main.server.ts" }).findings.
 assert.match(ssr({ security: { autoCsp: true } }).findings.find(f => f.where === "security.autoCsp").text, /frame-ancestors must come from an HTTP header/);
 
 // Misconfigured targets and other project types.
-assert.ok(where(analyze(ws({ ...NEW, defaultConfiguration: "prod" }))).includes("warn app defaultConfiguration"));
+assert.match(analyze(ws({ ...NEW, defaultConfiguration: "prod" })).findings.find(f => f.where === "defaultConfiguration").text, /ng build stops/);
 assert.ok(where(analyze(ws({ builder: "@angular/build:application", options: {} }))).includes("warn app configurations"));
 out = analyze(JSON.stringify({ projects: { lib: { projectType: "library", architect: { build: { builder: "@angular/build:ng-packagr" } } } } }));
 assert.deepEqual(out.findings, []);

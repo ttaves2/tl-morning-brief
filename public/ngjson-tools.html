@@ -30,7 +30,8 @@ table.projects td{overflow-wrap:anywhere}
   <main id="main" tabindex="-1">
     <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
     <p class="tool-note">Paste your <code>angular.json</code>. For each application, the build target's options are combined with the
-    configuration <code>ng build</code> uses (production unless <code>defaultConfiguration</code> says otherwise) and checked against
+    configuration <code>ng build</code> uses (the one <code>defaultConfiguration</code> names; without one, a plain
+    <code>ng build</code> uses none, so production is checked as <code>ng build -c production</code> builds it) and checked against
     angular.dev: source maps that would ship your code, optimization or AOT switched off, missing size budgets, the deprecated browser
     builder, and Angular's <code>autoCsp</code> option. Every finding links to the page that says so. Nothing is sent or saved.</p>
     <div class="editor"><label for="nginput">angular.json</label><textarea id="nginput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{ "projects": { "app": { "architect": { "build": { "builder": "@angular/build:application" } } } } }'></textarea></div>

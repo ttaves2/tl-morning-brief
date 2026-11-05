@@ -42,6 +42,9 @@ support ending within 30 days and dates within 14) and copies them as one markdo
 and shows the latest change and code review; it is linked from the news page's footer.
 `public/about.html` ("How this brief is made") tells readers who writes the brief, the rules a story must meet,
 what the badges mean and what stays in the browser; it restates `prompts/morning.md`, so change them together.
+`public/dotnet-upgrade.html` (`/upgrade`, "Moving off .NET 8 and 9") is a static page of 17 breaking changes on the way to
+.NET 10 for a containerised ASP.NET Core API on SQL Server, each with its fix and Learn page; linked from the news footer and
+the radar. Its facts were read on 5 November 2026: recheck them against Learn's breaking-change lists if you edit it.
 `public/hardening.html` is a hardening checklist for the stack (ASP.NET Core, Angular, Functions,
 Service Bus, API Management, AI, GitHub Actions and CI, containers), each item linked to its official source; ticks stay in the browser.
 `public/jwt-tools.html` decodes a JWT in the browser — header, claims with plain-English
@@ -135,7 +138,9 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 (flattened by `appsettings-tools.js`).
 
 `public/ngjson-tools.html` (`/ngjson`) checks an `angular.json`: each application's build target is merged as `ng build` runs
-it (options, then `defaultConfiguration` or production), then checked against angular.dev's workspace configuration, build,
+it (options, then each configuration `defaultConfiguration` names, spread over them as Angular's architect does). With no
+`defaultConfiguration`, a plain `ng build` applies no configuration at all: that is a Check, and production is then checked as
+`ng build -c production` builds it. Then checked against angular.dev's workspace configuration, build,
 build-system migration and security pages: optimization or AOT off, linked source maps (hidden ones are a Note,
 `sourcesContent: false` is fine), missing or initial-less budgets, `allowedCommonJsDependencies`, the deprecated `browser`
 builder and old SSR targets, `autoCsp` with SSR (unsupported), and the `@angular/build` server-manifest advisory for

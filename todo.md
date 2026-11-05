@@ -168,6 +168,9 @@ thought of itself. This list is a floor, not a ceiling.
   autoCsp: scripts only, not with SSR, frame-ancestors via header).
 - Tried on five real workspaces from GitHub (realworld example app, angular2-hn, angular-elements-dashboard, two SSR apps):
   the findings matched each file by hand. Only angular2-hn (MIT) is kept as a fixture; the realworld app has no clear licence.
+- Code review 2026-11-05 fixed the merge rule against Angular's own source (`node-modules-architect-host.ts`,
+  `getOptionsForTarget`): a shallow spread, and with no `defaultConfiguration` **no** configuration at all, not production.
+  A missing named configuration throws ("is not set in the workspace"). Recheck that file if the checker's merge is touched.
 - Not checked: the Angular version (package.json, which the project checker reads), serve/test targets, `i18n`, and whether
   a `server` entry with `outputMode: "static"` counts as SSR for autoCsp (angular.dev says "server-side rendering"; the tool
   stays quiet rather than suggest autoCsp there).

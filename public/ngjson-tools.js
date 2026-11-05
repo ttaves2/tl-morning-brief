@@ -1,5 +1,5 @@
 // angular.json checker: each application's build target as `ng build` runs it (options, then the default configuration on
-// top), checked against angular.dev: the workspace configuration reference (optimization, source maps and their warning),
+// top; with none set, as ng build -c production runs it, and a Check saying so), checked against angular.dev: the workspace configuration reference (optimization, source maps and their warning),
 // the build guide (size budgets, CommonJS dependencies), the build-system migration guide (the deprecated browser builder)
 // and the security guide (AOT, autoCsp and its limits). Comments are allowed, as the CLI allows them (shared jsonc.js).
 window.NgWorkspace = (() => {
@@ -23,10 +23,11 @@ window.NgWorkspace = (() => {
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
   const targetsOf = p => (isObj(p.architect) && p.architect) || (isObj(p.targets) && p.targets) || {};
 
-  // The build as `ng build` runs it: options, then the chosen configuration over them (each option replaced whole).
-  function effective(build) {
+  // The build as Angular's architect runs it (node-modules-architect-host.ts, getOptionsForTarget): options, then each named
+  // configuration spread over them, so an option is replaced whole. With no name and no defaultConfiguration, no
+  // configuration applies at all: a plain ng build runs the options alone.
+  function effective(build, name = typeof build.defaultConfiguration === "string" ? build.defaultConfiguration : "") {
     const configs = isObj(build.configurations) ? build.configurations : {};
-    const name = typeof build.defaultConfiguration === "string" ? build.defaultConfiguration : configs.production ? "production" : "";
     const merged = { ...(isObj(build.options) ? build.options : {}) };
     for (const part of name.split(",").map(s => s.trim()).filter(Boolean)) Object.assign(merged, isObj(configs[part]) ? configs[part] : {});
     return { name, options: merged, known: !name || name.split(",").every(n => isObj(configs[n.trim()])) };
@@ -48,9 +49,13 @@ window.NgWorkspace = (() => {
       if (tname !== "build" && isObj(t) && LEGACY_SSR.test(String(t.builder || "")))
         add("info", name, tname, `The ${t.builder} target belongs to the older SSR setup. The application builder covers SSR and prerendering itself, and the use-application-builder migration removes these targets.`, SRC.migration);
 
-    const eff = effective(build), o = eff.options;
-    row.configuration = eff.name || "(none)";
-    if (!eff.known) add("warn", name, "defaultConfiguration", `ng build uses "${eff.name}", which is not one of this target's configurations.`, SRC.config);
+    // No defaultConfiguration: a plain ng build skips production, so check what ng build -c production would ship, and say so.
+    const configs = isObj(build.configurations) ? build.configurations : {};
+    const named = typeof build.defaultConfiguration === "string";
+    const eff = effective(build, named ? build.defaultConfiguration : configs.production ? "production" : ""), o = eff.options;
+    row.configuration = !eff.name ? "(none)" : named ? eff.name : `${eff.name}, only with -c`;
+    if (!eff.known) add("warn", name, "defaultConfiguration", `defaultConfiguration names "${eff.name}", which this target does not define, so ng build stops with "Configuration '…' is not set in the workspace".`, SRC.config);
+    if (!named && eff.name) add("warn", name, "defaultConfiguration", `There is no defaultConfiguration, so a plain ng build applies no configuration: it runs the options alone, without ${eff.name}. Checked below as ng build -c ${eff.name} builds it; add "defaultConfiguration": "${eff.name}" so a plain build ships the same thing.`, SRC.config);
     if (!eff.name) add("warn", name, "configurations", "There is no production configuration, so ng build runs with the options alone. Check that they are meant for production.", SRC.config);
 
     // optimization: true unless switched off, whole or per part.
