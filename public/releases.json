@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-03T14:08:01Z",
+  "updated": "2026-11-05T14:56:12Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -63,16 +63,16 @@
       "stack": "node",
       "name": "Node 26",
       "track": "LTS",
-      "version": "26.12.1",
+      "version": "26.13.0",
       "eol": "2029-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
-      "note": "Becomes LTS 28 Oct 2026. Longest runway of the three."
+      "note": "LTS ('Lithium') since 28 Oct 2026. Longest runway of the three."
     },
     {
       "stack": "node",
       "name": "Node 24",
       "track": "Maintenance",
-      "version": "24.22.1",
+      "version": "24.22.2",
       "eol": "2028-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
       "note": "Dropped out of Active LTS on 20 Oct 2026. Fine for now."

@@ -43,6 +43,13 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   Microsoft's own post and Node.js release coverage. Keep the two stories cross-referenced.
 - **LiteLLM 1.107.0 (21 October) is already archived** via a roundup; do not re-add it as news. Its own incident post
   (docs.litellm.ai) says on 23 October that parts were inaccurate, so cite the canonical record it points to if it ever matters again.
+- **Primary feeds beat search for the last week** (2026-11-05): search engines indexed almost nothing from 29 Oct–5 Nov.
+  What worked: CISA's KEV JSON (`node scripts/kev.mjs`'s source) for new exploited CVEs; the devblogs `/feed/` for .NET and
+  Foundry; `github.blog/changelog/feed/` (add `?paged=2` for older); `code.visualstudio.com/feed.xml`; `gh api
+  repos/<owner>/<repo>/releases` and `.../security-advisories` for Angular, Node and the MCP SDKs; and the Azure updates RSS at
+  `www.microsoft.com/releasecommunications/api/v2/azure/rss` (needs a browser User-Agent; its descriptions are cut short and
+  the azure.microsoft.com update pages render only in script, so cite the AZ id via mc.merill.net). cisa.gov returns 403 to
+  automated reads; find a news article that names the CVE instead.
 - Search snippets for this period often carry wrong "age" metadata. Read the date on the page
   itself (WebFetch or the article) before trusting a result's recency.
 

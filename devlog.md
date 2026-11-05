@@ -6340,3 +6340,85 @@ Archived five displaced or aged stories unchanged: the older GitLab patch notice
 Before the attribution pause, npm run check passed; npm run links checked 212 links: 211 OK, one archived Redmondmag article blocked with 403, no dead links or wrong publication dates. The first sandboxed link run could not resolve hosts; rerunning with network access passed.
 
 Deployment and final validation: npm run deploy passed its full check gate and published to Cloudflare Pages (deployment ed73340e). npm run verify reports Live site OK. The live browser shows all 23 stories and the Service Bus tip, with no console errors; the age warning correctly reflects the retained 3 November research timestamp.
+
+## 2026-11-05T14:57:00Z — morning: WordPress KEV, Angular SSR build advisory, MCP C# session fix, .NET Conf dates
+
+*claude-opus-5-5 (Claude Code)*
+
+Research on 5 November (UTC), covering 29 October to 5 November. Search engines again indexed almost nothing from this
+week, so most stories came from primary sources read directly:
+- CISA's KEV catalog JSON;
+- the .NET, Foundry, WordPress and VS Code feeds and the GitHub changelog;
+- the Azure updates RSS feed;
+- GitHub releases and security advisories, through `gh api`.
+
+26 stories: security 6, .NET 4, Angular 4, Azure 6, AI 6.
+
+New (12):
+- **Security:**
+  - WordPress core upgrade-window RCE, CVE-2026-119977. CISA added it to KEV on 3 November with a 6 November due date
+    and forensic triage required. The story is marked `exploited` from the KEV listing. The source is Security Affairs
+    (4 November); CISA's own pages return 403 to automated reads, and search engines don't index the CVE id yet.
+  - GitHub push protection for secrets that match no pattern (preview).
+- **.NET:**
+  - NuGet packages shipping agent skills (Richard Lander, 3 November).
+  - .NET Conf 2026, 10–13 November, launching .NET 11.
+- **Angular:** the `@angular/build` advisory GHSA-w34w-96hf-98hj (high, no CVE), about code injection into SSR manifests
+  from prerender params. Fixed in 22.2.5, 21.2.29 and 20.3.42; 19.x and older get no fix.
+- **Azure:**
+  - Front Door Premium WAF's HTTP DDoS ruleset, GA;
+  - Front Door profile- and route-level WAF policies, GA;
+  - Service Bus Premium geo-replication on partitioned namespaces, GA.
+
+  All three are cited by their Azure Updates ids (AZ578681, AZ578153, AZ579021) through the mc.merill.net archive, as
+  for AZ577156 earlier. The azure.microsoft.com update pages render only in script, and the RSS descriptions are cut off.
+- **AI:**
+  - MCP C# SDK GHSA-x863-g495-4cjc (stateful session hijacking when principals lack ID claims), fixed in 2.3.1 and 1.4.2;
+  - VS Code 1.145 (MCP allow-list precedence, removed local-harness tools);
+  - Foundry's October roundup;
+  - GitHub Agentic Workflows, GA.
+
+Archived 9 aged or displaced stories unchanged, with `retired` set to today:
+- Firefox 159;
+- PHP2Shell KEV;
+- Cisco ASA/FTD;
+- Infragistics Blazor;
+- MCP TypeScript SDK 2.3.0;
+- MCP reference servers advisory;
+- Copilot in VS Code (Universe);
+- MCP C# SDK 2.0 stateless;
+- Front Door service tags.
+
+Nothing was removed for being wrong. No archive story was published more than eight weeks ago, so none was pruned.
+
+Kept as the one exception: the Service Bus legacy SDK retirement (2023 notice, retired 30 September 2026).
+
+Considered and left out:
+- Apple CVE-2024-27834, added to KEV on 4 November: a 2024 iOS/macOS bug, already patched, of little consequence for
+  this stack.
+- Zyxel GS1900 zero-day CVE-2026-107441: network switches, outside the brief's scope.
+- Dependabot reachability: preview, JavaScript/TypeScript only and Enterprise Cloud only.
+- Angular CLI 22.2.6: routine fixes.
+
+Other files:
+- **Tip (angular):** validate what `getPrerenderParams` returns. Every name was checked on angular.dev's SSR guide
+  (`#parameterized-routes`): ServerRoute, RenderMode.Prerender, getPrerenderParams, inject (synchronously, before any
+  await), PostService, getIds and serverRoutes.
+- **Events:** .NET Conf 2026 now ends on 13 November, a four-day event per the .NET Blog's 3 November post, which is the
+  new url. Before this it said 10–12.
+- **Radar:**
+  - Node 26 became LTS ('Lithium') on 28 October, and its version is now 26.13.0;
+  - Node 24 is now 24.22.2;
+  - both read from the nodejs/node GitHub releases.
+
+  .NET waits for its 10 November servicing. The other rows were not due for their weekly review.
+- **Stack:** added WordPress (Infra, keyword "wordpress"). The keyword can't match innocently, so no test case is needed.
+- Feeds regenerated. KEV refreshed: 11 of the brief's CVEs are in catalog 2026.11.04.
+
+Verified:
+- `npm run check` passes.
+- `npm run links`: 224 links, 223 OK, the known Redmondmag 403 (archive), 0 dead, 0 wrong dates.
+- Deploy: `npm run deploy` passed its check gate and published (deployment d71fe496), with its output saved to a file per
+  the known-issue note. `npm run verify` says "Live site OK".
+- Live at 375px: 26 stories, WordPress first, today's Angular tip shown, no console errors. The patch list shows
+  CVE-2026-119977 as "CISA KEV since 2026-11-03 · federal due date 2026-11-06, tomorrow".

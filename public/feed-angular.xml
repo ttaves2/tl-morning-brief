@@ -5,7 +5,7 @@
   <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
-  <updated>2026-11-03T14:08:01Z</updated>
+  <updated>2026-11-05T14:55:52Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://github.com/angular/angular/releases/tag/v21.2.26</id>
@@ -24,6 +24,15 @@
     <author><name>Angular GitHub</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">The 29 October patch rejects unsupported updateOn values in SignalFormControl, fixes i18n hydration and ICU handling, keeps prototype-named keys in transfer state, and fixes several router bugs with the Navigation API. A routine update for 22.x; 22.3 is at next.3.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj</id>
+    <title>@angular/build fixes code injection in SSR manifests built from prerender params</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>GitHub Security Advisories (angular/angular-cli)</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">With outputMode &quot;server&quot; and parameterized prerendered routes, a route value containing a quote (from a CMS or API) could inject code that runs in the Node SSR server; a harmless apostrophe gave HTTP 500s. Rated high, no CVE yet: update to @angular/build 22.2.5, 21.2.29 or 20.3.42; 19.x and older get no fix.</summary>
   </entry>
   <entry>
     <id>https://www.infoq.com/news/2026/10/ngrx-22-angular/</id>

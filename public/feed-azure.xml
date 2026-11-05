@@ -5,8 +5,17 @@
   <subtitle>Azure news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=azure"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-azure.xml"/>
-  <updated>2026-11-03T14:08:01Z</updated>
+  <updated>2026-11-05T14:55:52Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://mc.merill.net/message/AZ579021</id>
+    <title>Service Bus Premium geo-replication now works on partitioned namespaces (GA)</title>
+    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ579021"/>
+    <updated>2026-11-02T00:00:00Z</updated>
+    <author><name>Azure Updates (message archive)</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">You no longer choose between partitioning for throughput and replicating messages and metadata to a secondary region. It can be enabled on an existing partitioned Premium namespace or set up with partitioning on a new one.</summary>
+  </entry>
   <entry>
     <id>https://github.com/Azure/API-Management/releases/tag/release-service-2026-10</id>
     <title>API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive</title>
@@ -17,6 +26,24 @@
     <summary type="text">From management API version 2026-05-01, backend GET no longer returns credentials, so scripts must call listSecrets, and get-authorization-context is rejected in workspace policies. Also new: WebSocket routing and load balancing, SHA-256/512 backend certificate pinning, and correlation ID, reply-to and scheduled enqueue time in send-service-bus-message.</summary>
   </entry>
   <entry>
+    <id>https://mc.merill.net/message/AZ578681</id>
+    <title>Front Door Premium WAF&apos;s adaptive HTTP DDoS ruleset is generally available</title>
+    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ578681"/>
+    <updated>2026-10-29T00:00:00Z</updated>
+    <author><name>Azure Updates (message archive)</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">It learns profile and per-client traffic baselines and flags clients with abnormal request rates and bots Microsoft Threat Intelligence knows, now with exceptions for health probes and load tests. Rules start in Log mode so you can review matches; two geo rules are still in preview.</summary>
+  </entry>
+  <entry>
+    <id>https://mc.merill.net/message/AZ578153</id>
+    <title>Front Door Premium WAF policies can now cover a whole profile or a single route (GA)</title>
+    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ578153"/>
+    <updated>2026-10-27T00:00:00Z</updated>
+    <author><name>Azure Updates (message archive)</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">Attach a baseline policy to the profile and stricter ones to routes such as sign-in or checkout. Where scopes overlap the most specific wins (route, then domain, then profile); existing domain-level associations keep working unchanged.</summary>
+  </entry>
+  <entry>
     <id>https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288</id>
     <title>Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets</title>
     <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288"/>
@@ -24,15 +51,6 @@
     <author><name>Microsoft Tech Community</name></author>
     <category term="azure" label="Azure"/>
     <summary type="text">If a Front Door WAF policy is on an older managed rule set, Microsoft&apos;s custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix.</summary>
-  </entry>
-  <entry>
-    <id>https://mc.merill.net/message/AZ577156</id>
-    <title>Front Door Premium WAF can match custom rules on Azure service tags (GA)</title>
-    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ577156"/>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <author><name>Azure Updates (message archive)</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.</summary>
   </entry>
   <entry>
     <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>

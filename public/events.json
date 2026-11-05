@@ -1,14 +1,14 @@
 {
-  "updated": "2026-10-29T06:36:08Z",
+  "updated": "2026-11-05T14:55:52Z",
   "events": [
     {
       "name": ".NET Conf 2026",
       "start": "2026-11-10",
-      "end": "2026-11-12",
+      "end": "2026-11-13",
       "category": "dotnet",
       "where": "Online, free",
-      "about": "Three days of sessions launching .NET 11. It opens on the day .NET 8 and .NET 9 leave support, so it is also where the upgrade advice lands.",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-conf-2026/",
+      "about": "Four days launching .NET 11: Microsoft's sessions on 10–11 November, community days on 12–13. It opens on the day .NET 8 and .NET 9 leave support, so it is also where the upgrade advice lands.",
+      "url": "https://devblogs.microsoft.com/dotnet/get-ready-for-dotnet-conf-2026/",
       "source": ".NET Blog"
     },
     {

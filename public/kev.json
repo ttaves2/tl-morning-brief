@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-03T14:08:04Z",
-  "catalogVersion": "2026.10.30",
-  "catalogReleased": "2026-10-30T17:02:45.3665Z",
+  "updated": "2026-11-05T14:55:52Z",
+  "catalogVersion": "2026.11.04",
+  "catalogReleased": "2026-11-04T20:00:05.774Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -73,6 +73,13 @@
       "due": "2026-11-13",
       "ransomware": false,
       "product": "Ivanti Connect Secure"
+    },
+    {
+      "cve": "CVE-2026-119977",
+      "added": "2026-11-03",
+      "due": "2026-11-06",
+      "ransomware": false,
+      "product": "WordPress WordPress Core"
     }
   ]
 }

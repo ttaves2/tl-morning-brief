@@ -5,8 +5,35 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-03T14:08:01Z</updated>
+  <updated>2026-11-05T14:55:52Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/</id>
+    <title>Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/"/>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.</summary>
+  </entry>
+  <entry>
+    <id>https://code.visualstudio.com/updates/v1_145</id>
+    <title>VS Code 1.145: the managed MCP allow list now beats registry-only access</title>
+    <link rel="alternate" type="text/html" href="https://code.visualstudio.com/updates/v1_145"/>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <author><name>Visual Studio Code release notes</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc</id>
+    <title>MCP C# SDK 2.3.1 and 1.4.2 fix session hijacking between users with no ID claim</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc"/>
+    <updated>2026-11-03T00:00:00Z</updated>
+    <author><name>GitHub Security Advisories (modelcontextprotocol/csharp-sdk)</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other&apos;s session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.</summary>
+  </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/</id>
     <title>Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox</title>
@@ -15,15 +42,6 @@
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/</id>
-    <title>GitHub Copilot in VS Code: sessions outlive the window, and admins get plugin and computer-use policies</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/"/>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">A new Agent Host keeps sessions running after VS Code closes, including on remote machines. Computer use is experimental, needs approval per application and can be disabled by policy; admins can require, block or restrict plugins and marketplaces, while repository settings are only defaults.</summary>
   </entry>
   <entry>
     <id>https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/</id>
@@ -35,30 +53,12 @@
     <summary type="text">Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.</summary>
   </entry>
   <entry>
-    <id>https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless</id>
-    <title>MCP C# SDK 2.0 makes HTTP servers stateless by default</title>
-    <link rel="alternate" type="text/html" href="https://infoq.com/news/2026/10/MCP-CSharp-SDK-Stateless"/>
-    <updated>2026-10-26T00:00:00Z</updated>
-    <author><name>InfoQ</name></author>
+    <id>https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available</id>
+    <title>GitHub Agentic Workflows are generally available</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available"/>
+    <updated>2026-10-28T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">It implements the 2026-07-28 spec: no initialize handshake or Mcp-Session-Id, stricter OAuth (RFC 9207 issuer checks, PKCE S256), and Tasks moved to their own package. Servers that need sessions must set Stateless to false.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c</id>
-    <title>MCP reference servers patch an environment-variable leak and path and SSRF guard bypasses</title>
-    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-mvf5-2qqv-rg3c"/>
-    <updated>2026-10-25T00:00:00Z</updated>
-    <author><name>GitHub Security Advisories (modelcontextprotocol/servers)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.</summary>
-  </entry>
-  <entry>
-    <id>https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp</id>
-    <title>MCP TypeScript SDK 2.3.0 fixes cross-client response leaks</title>
-    <link rel="alternate" type="text/html" href="https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp"/>
-    <updated>2026-10-20T00:00:00Z</updated>
-    <author><name>OSV (GitHub Advisory Database)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps.</summary>
+    <summary type="text">Workflows written in Markdown compile to Actions YAML and run a coding agent read-only by default, sandboxed behind a firewall, with a threat-detection job checking proposed changes before they apply. The default Copilot CLI engine needs a Copilot licence; gh aw forecast estimates the spend.</summary>
   </entry>
 </feed>

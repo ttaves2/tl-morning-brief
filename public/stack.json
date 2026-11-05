@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-31T06:44:42Z",
+  "updated": "2026-11-05T14:56:33Z",
   "items": [
     {
       "id": "net10",
@@ -227,6 +227,14 @@
       "group": "Infra",
       "match": [
         "php"
+      ]
+    },
+    {
+      "id": "wordpress",
+      "label": "WordPress",
+      "group": "Infra",
+      "match": [
+        "wordpress"
       ]
     },
     {

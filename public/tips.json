@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-03T14:08:01Z",
+  "updated": "2026-11-05T14:55:52Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -51,6 +51,15 @@
       "body": "Do not fire and forget asynchronous sends: you lose send errors and can exhaust memory in the client’s pending-operation queue. Await the outcome of every send and throttle bursts so only a bounded number remain in flight. Microsoft Learn shows a SemaphoreSlim example for limiting concurrent sends.",
       "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-05",
+      "category": "angular",
+      "title": "Prerender params are build-time input: validate what getPrerenderParams returns",
+      "body": "For RenderMode.Prerender routes, getPrerenderParams runs at build time and its values become route and file paths. If they come from a CMS or API, keep only the shapes you expect: this week's @angular/build advisory turned a quote in such a value into code run by the SSR server. Call inject() before any await; angular.dev says it must be used synchronously there.",
+      "code": "import {inject} from '@angular/core';\nimport {RenderMode, ServerRoute} from '@angular/ssr';\n\nexport const serverRoutes: ServerRoute[] = [\n  {\n    path: 'post/:id',\n    renderMode: RenderMode.Prerender,\n    async getPrerenderParams() {\n      const dataService = inject(PostService); // before any await\n      const ids = await dataService.getIds();\n      return ids.filter(id => /^[a-z0-9-]+$/.test(String(id))).map(id => ({id}));\n    },\n  },\n];",
+      "url": "https://angular.dev/guide/ssr#parameterized-routes",
+      "source": "angular.dev"
     }
   ]
 }
