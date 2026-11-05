@@ -6871,3 +6871,94 @@ Verified:
 
 Deploy: `npm run deploy` succeeded (9285bd04) and `npm run verify` says "Live site OK". `/servicebus` gives 302 to the tool; on
 the live page at 375px the ARM example gives 4 Checks and 2 Notes, with no console errors.
+
+## 2026-11-05T22:51:05Z — night run: Coding agent permissions — what Claude Code or VS Code may run without asking
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Coding agent permissions (`/agent`)**, a new tool in "Review for security" (37 on the hub). Paste a Claude Code
+`settings.json` (user, project or local) or a VS Code `settings.json` with Copilot's `chat.tools.*` approvals. You get two things:
+- a table of every rule that lets the agent act without asking, with what it really covers;
+- findings linked to the vendor's own docs.
+
+How a command rule is judged: by its program, since Claude Code matches everything before the first `*` as written, and those
+words are all that limit the rule.
+- **Risk:** a program that runs other programs (`python *`, `npx:*`, `xargs *`, `docker *`, `bash *`, `awk *`) approves as much
+  as `Bash` itself.
+- **Check:**
+  - network programs (`curl *`);
+  - destructive ones (`rm *`, `pkill *`, `chmod *`);
+  - programs whose subcommand decides what they do (`git *`, with Claude Code's own `-c` example; `npm *`, `dotnet *`, `gh *`).
+
+What it reports:
+- **Claude Code:**
+  - `bypassPermissions` (Risk, with the docs' "containers or VMs", and that since v2.1.257 a project file cannot set it);
+  - `auto` and `acceptEdits` (Notes);
+  - a top-level `defaultMode`, which is not the setting;
+  - `skipDangerousModePermissionPrompt`;
+  - `Bash`/`Bash(*)`, and a `*` standing in for the program;
+  - `:*` in the middle;
+  - bare `WebFetch` and `WebFetch(domain:*)`;
+  - allow globs such as `mcp__*`, which approve nothing;
+  - ignored `command:` rules;
+  - additional directories that are a whole home directory or drive;
+  - `enableAllProjectMcpServers`;
+  - hook commands;
+  - `apiKeyHelper`;
+  - a secret in `env` (shared redact-tools.js; the value is never shown);
+  - comments, which Claude Code rejects;
+  - the note that deny rules match command text, not the program.
+- **VS Code:**
+  - `chat.tools.global.autoApprove`;
+  - the old `chat.tools.autoApprove`, renamed in 1.104 with no migration, so it does nothing;
+  - the Claude agent's skip-permissions setting;
+  - `ignoreDefaultAutoApproveRules`;
+  - terminal rules: names judged like Claude's, regexes probed with commands no one means to approve (a shell, Python, any npx
+    package, `rm -rf ~`, an upload, a force-push), and the docs' point that `false` asks rather than blocks;
+  - broad URL approvals, separately for requests and responses.
+
+Why: the reader cares about AI coding and security. The hardening checklist says what to set, but nothing on the site read the
+file people actually commit. The real files show the gap: of 79 committed `.claude/settings.json` files, 9 allow every Bash
+command, 11 set `bypassPermissions`, and many allow `python *` or `npx *` thinking they are narrower.
+
+Sources (read today):
+- Claude Code's permissions, settings and settings-reference pages;
+- the schemastore settings schema;
+- VS Code's "Manage approvals and permissions" page (vscode-docs ff8e923, updated today);
+- the VS Code 1.104 release notes.
+
+Tested on real files: 79 Claude Code and 40 VS Code settings files from GitHub code search, and every one parsed.
+- **The first pass caught a false alarm of mine:** `CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "off"` was called a secret because of its
+  name. Values under 12 characters and `${VAR}` references are now skipped.
+- **The regex probes first missed `/^npx .*/`.** npx and node probes were added, and any probe that runs code makes the rule a
+  Risk.
+- A real `"/.*/": true` VS Code rule is correctly a Risk.
+- Three MIT files are kept as fixtures, with contributors' user names in local paths replaced.
+
+Breadth: the last three runs were the angular.json checker, the code review and the Service Bus checker. This is AI and security.
+
+Files:
+- new: `public/agent-tools.html`, `public/agent-tools.js`, `scripts/test-agent-tools.mjs`,
+  `scripts/fixtures/agent/real-settings.json`
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/agent`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (37; "bypasspermissions"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared JS changed (jsonc.js and redact-tools.js are loaded, not edited), so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the three real files, finding by finding;
+  - a scoped file that gives nothing;
+  - each mode;
+  - Bash rules that must be Risk, Check or nothing;
+  - env secrets (assembled from pieces, never in the output; "off" not a secret);
+  - strict JSON;
+  - each VS Code setting, including regex probes and an invalid regex;
+  - refusals.
+- Local preview at 375px:
+  - "wide open" gives 3 Risks, 3 Checks and 1 Note;
+  - "nearly scoped" gives 1 Risk (`npx:*`), 2 Checks and 3 Notes;
+  - "VS Code" gives 2 Risks, 2 Checks and 2 Notes;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (26db4df6) and `npm run verify` says "Live site OK". `/agent` gives 302 to the tool; on the
+live page at 375px the VS Code example gives 2 Risks, 2 Checks and 2 Notes, with no console errors.

@@ -159,6 +159,27 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to coding agent permissions
+
+- Shipped 2026-11-05: `agent-tools.html` (`/agent`). Sources read that day: Claude Code's permissions page (modes and the
+  bypassPermissions warning; `Bash`/`Bash(*)`; everything before the first `*` limits the rule; `:*` only at the end; tool-name
+  globs in allow rules are skipped unless after `mcp__<server>__`; `command:` parameter rules ignored; runners such as npx and
+  docker exec match whatever follows; deny rules match command text, not the program; WebFetch bare vs `domain:*`), its settings
+  page (strict JSON; bypassPermissions/auto from project or local files ignored since v2.1.257) and settings reference index
+  (enableAllProjectMcpServers, apiKeyHelper, hooks, env, skipDangerousModePermissionPrompt); the schemastore schema (no top-level
+  defaultMode; `delegate` is a mode); VS Code's approvals page (vscode-docs ff8e923: global auto-approve, terminal rules, false
+  asks rather than blocks, best-effort not a boundary, URL request/response approvals, the Claude agent skip setting) and the 1.104
+  release notes (chat.tools.autoApprove renamed with no migration).
+- Real data: 79 committed `.claude/settings.json` and 40 `.vscode/settings.json` files from GitHub code search. Every file parsed.
+  The first pass flagged `CLAUDE_CODE_TOTAL_TOKENS_REMINDER: "off"` as a secret because of its name; values under 12 characters
+  and `${VAR}` references are now skipped. Three MIT files are fixtures, with contributors' user names in local paths scrubbed.
+- The program classes (runs anything, network, destructive, subcommands) are this site's judgement from what each program does,
+  not a vendor list; the docs only name runners (npx, docker exec, direnv, devbox, mise) and `git -c`. Keep them small.
+- Not done: Codex `config.toml` (TOML), managed settings, `sandbox.*` beyond the deny note, `ask` rules, PowerShell-specific
+  wrappers, Cursor and Windsurf settings.
+- Rejected: a Note on every file that does not deny reading `.env`. Claude Code reads the working directory without asking, but
+  most real files would get it, and the hardening checklist already carries that advice.
+
 ### Follow-ups to the Service Bus entity checker
 
 - Shipped 2026-11-05: `servicebus-tools.html` (`/servicebus`). Learn pages read that day: message-transfers-locks-settlement

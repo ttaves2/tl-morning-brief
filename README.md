@@ -137,6 +137,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/agent-tools.html` (`/agent`) reads a Claude Code `settings.json` (any scope) or a VS Code `settings.json` and lists every rule that
+lets the coding agent act without asking, with what it really covers. A Bash or terminal rule is judged by its program: one that runs other
+programs (`python *`, `npx *`, `xargs *`) is as wide as allowing every command, then network, destructive and subcommand programs. It also
+covers bypass/auto modes, WebFetch, MCP globs that approve nothing, `enableAllProjectMcpServers`, hooks, secrets in `env` (redact-tools.js,
+never shown), VS Code's global auto-approve, its renamed key, regex rules probed with commands no one means to approve, and URL approvals.
+Sources: Claude Code's permissions and settings pages and VS Code's approvals page. Tested on 119 real settings files from GitHub; three MIT
+ones are kept in `scripts/fixtures/agent/`.
+
 `public/servicebus-tools.html` (`/servicebus`) reads Service Bus queues, topics and subscriptions as `az servicebus ... show`/`list`
 prints them, as REST/ARM returns them, or as an ARM template declares them (keys in any case, comments allowed). Per entity: lock,
 max deliveries, time to live and whether expiry dead-letters or drops, dead letters waiting (with the `$deadletterqueue` path),
