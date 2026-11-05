@@ -134,6 +134,13 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/ngjson-tools.html` (`/ngjson`) checks an `angular.json`: each application's build target is merged as `ng build` runs
+it (options, then `defaultConfiguration` or production), then checked against angular.dev's workspace configuration, build,
+build-system migration and security pages: optimization or AOT off, linked source maps (hidden ones are a Note,
+`sourcesContent: false` is fine), missing or initial-less budgets, `allowedCommonJsDependencies`, the deprecated `browser`
+builder and old SSR targets, `autoCsp` with SSR (unsupported), and the `@angular/build` server-manifest advisory for
+`outputMode: "server"`. Tested on a real MIT workspace kept in `scripts/fixtures/ngjson/`.
+
 `public/tooldefs-tools.html` (`/tooldefs`) reads an MCP server's `tools/list` result (the response, its `result` or the
 `tools` array) the way the model will: every name, title, description and schema string is checked for instructions aimed at
 the model (ignore other instructions, keep something from the user: Risk; `<IMPORTANT>` blocks, conversation references,

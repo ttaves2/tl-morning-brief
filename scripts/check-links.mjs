@@ -2,7 +2,7 @@
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html, plus the
-//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js and tooldefs-tools.js build
+//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js and ngjson-tools.js build
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -222,6 +222,9 @@ async function main() {
   new Function(readFileSync(new URL("../public/tooldefs-tools.js", import.meta.url), "utf8"))();
   for (const url of window.ToolDefs.links())
     if (!links.has(url)) links.set(url, { where: "page: tooldefs-tools.html (built in tooldefs-tools.js)" });
+  new Function(readFileSync(new URL("../public/ngjson-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.NgWorkspace.links())
+    if (!links.has(url)) links.set(url, { where: "page: ngjson-tools.html (built in ngjson-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

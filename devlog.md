@@ -6634,3 +6634,79 @@ Verified:
   - "Poisoned tools" gives 3 Risks and 3 Checks, with the hidden text shown;
   - "Changed since approval" flags the changed description and the new tool;
   - no horizontal scroll and no console errors.
+
+## 2026-11-05T15:28:11Z — night run: angular.json checker — the production build as ng build runs it
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: angular.json checker (`/ngjson`)**, a new tool (35 on the hub). Paste an `angular.json`. For each application, the build
+target is merged the way `ng build` runs it: options first, then `defaultConfiguration` (or production) on top, with comma
+lists applied in order. The result is checked against angular.dev.
+
+What it reports:
+- **Check:**
+  - optimization off, whole or for scripts or styles;
+  - source maps written and linked from the bundles, with the original source inside;
+  - `aot: false`;
+  - the deprecated webpack `browser` builder, with the migration command and its output-path change;
+  - a `defaultConfiguration` that doesn't exist, or no production configuration at all.
+- **Risk:** `autoCsp` with server-side rendering, which angular.dev says is not supported.
+- **Note:**
+  - hidden source maps (still written, so they must not be deployed);
+  - maps without `sourcesContent`;
+  - no budgets, or no initial budget;
+  - allowed CommonJS dependencies;
+  - critical CSS inlining off;
+  - the transitional `browser-esbuild` builder;
+  - old SSR targets (`@nguniversal/*`, `:server`);
+  - `autoCsp` for a static build, with its limits;
+  - for `outputMode: "server"`, the October `@angular/build` server-manifest advisory and its fixed versions (in today's news).
+
+There is also a table with each project's builder and what `ng build` uses.
+
+Why: Angular is the least served of the five categories; the site had one Angular tool (the security scan of code). angular.json
+is where production slips happen quietly:
+- maps that publish the source;
+- a dev setting copied into production;
+- an app still on the deprecated builder two years after v17.
+
+Angular 20 also leaves support on 28 November, so many workspaces are being touched this month.
+
+Sources (read today): angular.dev's workspace configuration, building, build-system migration and security pages. Every
+finding links to its section.
+
+Tried on five real workspaces from GitHub:
+- the realworld example app: an autoCsp suggestion only;
+- angular2-hn: browser builder and linked production source maps, both confirmed in its production configuration;
+- angular-elements-dashboard: browser builder, no budgets;
+- two SSR apps: the server-output note; critical CSS inlining off, confirmed.
+
+angular2-hn (MIT) is kept as a fixture with a source comment, which the parser accepts as the CLI does. The test caught a bug of
+mine first: `isObj` returned `undefined` instead of `false`, which leaked into the summary row.
+
+Breadth: the last three night runs were the .NET upgrade page, the vulnerable packages report and the MCP tool definitions
+review. This is Angular.
+
+Files:
+- new: `public/ngjson-tools.html`, `public/ngjson-tools.js`, `scripts/test-ngjson-tools.mjs`,
+  `scripts/fixtures/ngjson/angular2-hn.json`
+- changed: `public/tools.html` (card), `public/_redirects` (`/ngjson`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (35; "angular.json"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared JS changed, so `?v=` stays.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - today's `ng new` shape: only the autoCsp note;
+  - the real fixture;
+  - each production problem;
+  - source map variants (hidden, no sources, styles only);
+  - builders and old SSR targets;
+  - SSR with and without autoCsp;
+  - a missing or misnamed configuration;
+  - libraries;
+  - comments and the `targets` key;
+  - refusals.
+- Local preview at 375px: the three examples give 1 note, 2 checks and 2 notes, and 1 risk and 2 notes; no horizontal scroll
+  and no console errors.
+
+The review counter is at 4 after this run, so the next night run is a code review.

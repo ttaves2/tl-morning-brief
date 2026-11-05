@@ -159,6 +159,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the angular.json checker
+
+- Shipped 2026-11-05: `ngjson-tools.html` (`/ngjson`). Sources read that day: angular.dev's workspace configuration
+  (optimization, sourceMap with its "deployment must not serve them" warning, sourcesContent), build (budget types; initial
+  defaults 500kb/1mb; allowedCommonJsDependencies), build-system migration (browser builder deprecated; ng update @angular/cli
+  --name use-application-builder; output moves to dist/<project>/browser) and security (AOT in all production deployments;
+  autoCsp: scripts only, not with SSR, frame-ancestors via header).
+- Tried on five real workspaces from GitHub (realworld example app, angular2-hn, angular-elements-dashboard, two SSR apps):
+  the findings matched each file by hand. Only angular2-hn (MIT) is kept as a fixture; the realworld app has no clear licence.
+- Not checked: the Angular version (package.json, which the project checker reads), serve/test targets, `i18n`, and whether
+  a `server` entry with `outputMode: "static"` counts as SSR for autoCsp (angular.dev says "server-side rendering"; the tool
+  stays quiet rather than suggest autoCsp there).
+- Rejected: flagging `outputHashing` other than "all", or `namedChunks: true`, in production. angular.dev does not call either
+  wrong, and both have legitimate uses (a CDN with its own cache keys, readable chunk names in error reports).
+
 ### Follow-ups to the MCP tool definitions review
 
 - Shipped 2026-11-05: `tooldefs-tools.html` (`/tooldefs`). Rules from the MCP 2026-07-28 tools page (name rules, inputSchema,

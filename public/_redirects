@@ -43,3 +43,4 @@
 /audit    /audit-tools    302
 /upgrade  /dotnet-upgrade 302
 /tooldefs /tooldefs-tools 302
+/ngjson   /ngjson-tools   302
