@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moving off .NET 8 and 9 — Morning Brief</title>
+<meta name="description" content="The .NET 9 and .NET 10 breaking changes most likely to hit a web API on the way from .NET 8: containers, hosting, cookie auth, exception handling, HttpClient, configuration, EF Core and NuGet. Each with what to do, from Microsoft Learn.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261102b">
+<script src="theme.js?v=20261102b"></script>
+<style>
+.about{max-width:46rem}
+.about h2{font-size:1.05rem;margin:28px 0 8px}
+.about p,.about li{line-height:1.55}
+.about ul{padding-left:1.2em}
+.about li{margin:6px 0}
+.about a{color:var(--accent)}
+.change{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.change h3{font-size:.98rem;margin:0 0 6px;line-height:1.4}
+.change p{margin:6px 0;font-size:.93rem}
+.change .ver{display:inline-block;font-size:.72rem;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:6px;color:var(--muted);vertical-align:1px}
+.change code,.about code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Moving off .NET 8 and 9</h1><div class="sub">The breaking changes most likely to bite a web API on the way to .NET 10.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1" class="about">
+
+    <p>.NET 8 and .NET 9 both leave support on <strong>10 November 2026</strong>, and the Functions in-process model goes
+    with .NET 8 (see the <a href="releases.html">release radar</a>). .NET 10 is the LTS release to move to. For most apps
+    the move is a target framework change and a test run. These are the changes that most often turn it into an afternoon:
+    each one is from Microsoft Learn's breaking-change lists for .NET 9 and .NET 10, ASP.NET Core and EF Core, chosen for an
+    ASP.NET Core API that runs in a container and talks to SQL Server. Each heading says which release changed it.</p>
+
+    <h2>Before you start</h2>
+    <ul>
+      <li>Change <code>&lt;TargetFramework&gt;</code> to <code>net10.0</code> and update the Microsoft packages to 10.0.
+        The <a href="project-tools.html">project checker</a> lists what your project file still targets.</li>
+      <li>A <code>net10.0</code> project needs the .NET 10 SDK. If a <code>global.json</code> pins an 8.0 or 9.0 SDK
+        without a <code>rollForward</code> that allows a new major, the build keeps the old one. The
+        <a href="sdk-tools.html">global.json SDK resolver</a> shows which SDK it chooses.</li>
+      <li>Move the image tags in your Dockerfile to <code>10.0</code>; the <a href="docker-tools.html">Dockerfile checker</a>
+        reads them against the radar.</li>
+      <li>Run <code>dotnet list package --vulnerable --include-transitive</code> after the bump and paste it into the
+        <a href="audit-tools.html">vulnerable packages report</a>: .NET 10 audits more than .NET 8 did (below).</li>
+    </ul>
+
+    <h2 id="hosting">Containers and hosting</h2>
+
+    <div class="change" id="ubuntu-images">
+      <h3><span class="ver">.NET 10</span>Default image tags are Ubuntu, and there are no Debian images</h3>
+      <p>Tags with no OS, such as <code>mcr.microsoft.com/dotnet/aspnet:10.0</code>, now mean Ubuntu 24.04 "Noble", and
+      Debian images are not shipped for .NET 10. Microsoft expects most apps not to notice; if your Dockerfile installs
+      OS packages, test it on the Ubuntu image. A Debian image would have to be built yourself.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/containers/10.0/default-images-use-ubuntu" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="no-zlib">
+      <h3><span class="ver">.NET 9</span>Images no longer install zlib</h3>
+      <p>The runtime now carries its own zlib-ng, so the images stopped installing (and updating) the zlib package. If
+      something else in your image needs zlib, install it in the Dockerfile.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/containers/9.0/no-zlib" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="sigterm">
+      <h3><span class="ver">.NET 10</span>The runtime no longer handles SIGTERM for you</h3>
+      <p>On Linux, a plain console app now exits immediately on SIGTERM (a container stop), without raising
+      <code>AppDomain.ProcessExit</code>. ASP.NET Core and Generic Host apps need nothing: the host registers its own
+      handlers. A worker that does not use the host and cleans up in <code>ProcessExit</code> should register
+      <code>PosixSignalRegistration.Create(PosixSignal.SIGTERM, …)</code> in <code>Main</code>.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/10.0/sigterm-signal-handler" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="backgroundservice">
+      <h3><span class="ver">.NET 10</span>All of BackgroundService.ExecuteAsync runs in the background</h3>
+      <p>The code before the first <code>await</code> used to run during startup and hold up other services; now none of
+      <code>ExecuteAsync</code> does. If you relied on that, for example to warm a cache before the app takes traffic, move
+      the work to the constructor, an override of <code>StartAsync</code> before <code>base.StartAsync</code>, or
+      <code>IHostedLifecycleService</code>.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/10.0/backgroundservice-executeasync-task" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <h2 id="aspnetcore">ASP.NET Core</h2>
+
+    <div class="change" id="cookie-redirects">
+      <h3><span class="ver">.NET 10</span>Cookie auth returns 401 and 403 to API endpoints instead of redirecting</h3>
+      <p><code>[ApiController]</code> endpoints, minimal APIs that read or write JSON, <code>TypedResults</code> endpoints and
+      SignalR now get 401 and 403 where they used to be redirected to the login or access-denied page (the
+      <code>Location</code> header is still set). A front end that followed the redirect now sees a 401. Opt an endpoint
+      back in with <code>.AllowCookieRedirect()</code> or <code>[AllowCookieRedirect]</code>, or the whole app with the
+      <code>Microsoft.AspNetCore.Authentication.Cookies.IgnoreRedirectMetadata</code> switch.
+      <a href="https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/10/cookie-authentication-api-endpoints" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="exception-diagnostics">
+      <h3><span class="ver">.NET 10</span>Exceptions your IExceptionHandler handles are no longer logged or counted</h3>
+      <p>When <code>TryHandleAsync</code> returns <code>true</code>, the middleware no longer logs
+      <code>UnhandledException</code> or adds <code>error.type</code> to the <code>http.server.request.duration</code>
+      metric. Error dashboards and alerts built on either will go quiet. To keep them, set
+      <code>ExceptionHandlerOptions.SuppressDiagnosticsCallback</code> to return <code>false</code>.
+      <a href="https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/10/exception-handler-diagnostics-suppressed" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="knownnetworks">
+      <h3><span class="ver">.NET 10</span>ForwardedHeadersOptions.KnownNetworks is obsolete</h3>
+      <p>Using <code>KnownNetworks</code> or <code>Microsoft.AspNetCore.HttpOverrides.IPNetwork</code> gives warning
+      <code>ASPDEPR005</code>, which fails a build that treats warnings as errors. Use <code>KnownIPNetworks</code> with
+      <code>System.Net.IPNetwork</code>. Apps behind Front Door or a load balancer often set this.
+      <a href="https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/10/ipnetwork-knownnetworks-obsolete" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <h2 id="http">HttpClient, serialization and configuration</h2>
+
+    <div class="change" id="sockets-handler">
+      <h3><span class="ver">.NET 9</span>HttpClientFactory's default handler is SocketsHttpHandler</h3>
+      <p>Code that casts the primary handler, as in <code>((HttpClientHandler)h).UseCookies = false</code> inside
+      <code>ConfigurePrimaryHttpMessageHandler</code>, now throws <code>InvalidCastException</code>. Create the handler
+      yourself (<code>ConfigurePrimaryHttpMessageHandler(() =&gt; new HttpClientHandler { … })</code>), or check for both
+      types.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/default-handler" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="binaryformatter">
+      <h3><span class="ver">.NET 9</span>BinaryFormatter always throws</h3>
+      <p>The built-in implementation is gone, including the settings that used to re-enable it. Move to another
+      serializer; Learn's BinaryFormatter migration guide covers the options, and an unsupported NuGet package exists for
+      code that cannot move yet.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/serialization/9.0/binaryformatter-removal" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="config-null">
+      <h3><span class="ver">.NET 10</span>A null in appsettings.json now binds as null</h3>
+      <p>The JSON provider used to turn <code>null</code> into an empty string, and the binder skipped it. Now a
+      <code>null</code> overwrites the default your options class sets, and binds a non-nullable <code>int</code> or enum to
+      its default value (0) instead of throwing. To keep the old behaviour, write <code>""</code> instead of
+      <code>null</code>; to tell "not set" apart, make the property nullable or validate the options.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/extensions/10.0/configuration-null-values-preserved" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <h2 id="efcore">EF Core</h2>
+
+    <div class="change" id="pending-model-changes">
+      <h3><span class="ver">EF Core 9</span>Migrate throws when the model has changes no migration covers</h3>
+      <p><code>dotnet ef database update</code>, <code>Migrate</code> and <code>MigrateAsync</code> now fail with "The model
+      for context … has pending changes". The usual causes: you forgot a migration; <code>HasData</code> uses
+      <code>DateTime.Now</code>, <code>DateTime.UtcNow</code> or <code>Guid.NewGuid()</code>, so the model differs every
+      build; or the model snapshot is missing. Add a migration and replace the dynamic seed values with fixed ones; ignore
+      <code>RelationalEventId.PendingModelChangesWarning</code> only when it is a false positive.
+      <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-9.0/breaking-changes" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="migration-transaction">
+      <h3><span class="ver">EF Core 9</span>Migrating inside your own transaction throws</h3>
+      <p>The common pattern of <code>BeginTransactionAsync</code> around <code>MigrateAsync</code> inside an execution
+      strategy now fails with <code>MigrationsUserTransactionWarning</code>: EF manages the transaction itself and takes a
+      lock so two instances cannot migrate at once. Call <code>MigrateAsync</code> on its own.
+      <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-9.0/breaking-changes" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="application-name">
+      <h3><span class="ver">EF Core 10</span>EF adds an Application Name to your SQL Server connection string</h3>
+      <p>If your connection string has none, EF inserts one. EF and Dapper or ADO.NET code on the same database then use
+      different connection pools, and inside a <code>TransactionScope</code> that can escalate to a distributed transaction.
+      Set <code>Application Name</code> in the connection string yourself and EF leaves it alone.
+      <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="parameterized-collections">
+      <h3><span class="ver">EF Core 10</span>Contains over a list sends one parameter per item</h3>
+      <p><code>ids.Contains(b.Id)</code> now becomes <code>IN (@ids1, @ids2, …)</code> instead of one JSON parameter read
+      with <code>OPENJSON</code>. Usually faster; if a query with large lists regresses, set
+      <code>UseParameterizedCollectionMode(ParameterTranslationMode.Parameter)</code> for the old translation, or use
+      <code>EF.Parameter(ids)</code> in that one query. Generated parameter names also changed (<code>@city</code>, not
+      <code>@__city_0</code>), so SQL snapshot tests need updating.
+      <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="ef-tools-framework">
+      <h3><span class="ver">EF Core 10</span>dotnet ef needs --framework for multi-targeted projects</h3>
+      <p>A project with <code>&lt;TargetFrameworks&gt;</code> (plural) now fails until you pass one, for example
+      <code>dotnet ef migrations add Init --framework net10.0</code>. Check build scripts that run migrations.
+      <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <h2 id="nuget">Build and packages</h2>
+
+    <div class="change" id="audit-transitive">
+      <h3><span class="ver">.NET 10</span>Restore audits transitive packages too</h3>
+      <p><code>NuGetAuditMode</code> defaults to <code>all</code> for projects targeting <code>net10.0</code>, so restore
+      now warns (NU1901–NU1904) about vulnerable packages your dependencies bring in, not only your own. A build with
+      <code>TreatWarningsAsErrors</code> can fail on the first restore after the upgrade. Learn's audit page shows how to
+      fail only a dedicated audit pipeline; the <a href="audit-tools.html">vulnerable packages report</a> sorts the list.
+      <a href="https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages#configuring-nuget-audit" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <div class="change" id="nu1510">
+      <h3><span class="ver">.NET 10</span>NU1510 flags package references the framework already provides</h3>
+      <p>A direct reference such as <code>System.Text.Json</code> on <code>net10.0</code> overlaps a framework library and
+      has no effect on the build output, so NuGet now warns. Remove it, or keep it only for older targets with a
+      <code>Condition</code>. Such a reference can also raise audit warnings for a version the app does not use.
+      <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/10.0/nu1510-pruned-references" target="_blank" rel="noopener noreferrer">Learn</a></p>
+    </div>
+
+    <h2>Everything else</h2>
+    <p>This is a selection, not the list. Read the full pages for your app's areas: breaking changes in
+    <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/9.0" target="_blank" rel="noopener noreferrer">.NET 9</a> and
+    <a href="https://learn.microsoft.com/en-us/dotnet/core/compatibility/10" target="_blank" rel="noopener noreferrer">.NET 10</a>,
+    <a href="https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/9/overview" target="_blank" rel="noopener noreferrer">ASP.NET Core 9</a> and
+    <a href="https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/10/overview" target="_blank" rel="noopener noreferrer">10</a>, and
+    <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-9.0/breaking-changes" target="_blank" rel="noopener noreferrer">EF Core 9</a> and
+    <a href="https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes" target="_blank" rel="noopener noreferrer">10</a>.
+    Microsoft's <a href="https://learn.microsoft.com/en-us/dotnet/core/install/upgrade" target="_blank" rel="noopener noreferrer">upgrade page</a>
+    covers the mechanics. Read on 5 November 2026.</p>
+  </main>
+  <footer>Morning Brief · <a href="index.html">back to the news</a></footer>
+</div>
+</body>
+</html>

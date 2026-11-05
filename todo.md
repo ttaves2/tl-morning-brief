@@ -159,6 +159,16 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to "Moving off .NET 8 and 9"
+
+- Shipped 2026-11-05: `dotnet-upgrade.html` (`/upgrade`), 17 breaking changes from Learn's .NET 9/10, ASP.NET Core 10 and
+  EF Core 9/10 lists, each read that day, chosen for a containerised ASP.NET Core API on SQL Server. Static HTML, no content
+  file: these pages do not change once the release ships. Linked from the home footer and the radar's closing note.
+- Not in site search: `SiteSearch.index` covers content files and tool cards, not static pages (about.html is not in it
+  either). Add static pages to search only if more of them appear.
+- Not done: ASP.NET Core 9's own list (nothing in it stood out for an API on the index read), Blazor and MAUI changes, and
+  .NET 11 (STS, launching 10 November). Revisit the footer link once .NET 8 and 9 have been out of support for a few months.
+
 ### Follow-ups to the vulnerable packages report
 
 - Shipped 2026-11-05: `audit-tools.html` (`/audit`). Reads `dotnet list package --vulnerable` (JSON and table), NU1901–NU1904
@@ -171,8 +181,9 @@ thought of itself. This list is a floor, not a ceiling.
 - Not done: `npm audit` text output (no stable shape), pnpm/yarn audit, `dotnet package update --vulnerable` dry runs, and
   Dependabot alert exports. Add one when someone pastes it.
 - Seen while making the fixtures: on net10.0, a direct `System.Text.Json` 8.0.0 reference gets NU1510 ("will not be
-  pruned… likely unnecessary") alongside its audit warnings. Not reported by the tool: whether a framework-provided package's
-  advisory applies at runtime needs Learn's package-pruning rules, unread.
+  pruned… likely unnecessary") alongside its audit warnings. Learn's NU1510 page (read the same day for the upgrade page)
+  says such a package "had no effect on the build output". The report could add a Note when a log shows both NU1510 and an
+  audit warning for the same package; not done yet.
 
 ### Follow-ups to the Functions host.json checker
 

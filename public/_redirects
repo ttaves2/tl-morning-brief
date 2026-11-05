@@ -41,3 +41,4 @@
 /sdk      /sdk-tools      302
 /hostjson /hostjson-tools 302
 /audit    /audit-tools    302
+/upgrade  /dotnet-upgrade 302

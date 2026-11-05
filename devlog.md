@@ -6491,3 +6491,62 @@ Verified:
   - refusals, including npm 6's format.
 - Local preview at 375px: the three examples give 4, 2 and 3 packages; the brief loaded 54 stories; no horizontal scroll and
   no console errors.
+
+## 2026-11-05T15:15:11Z — night run: Moving off .NET 8 and 9 — the breaking changes most likely to bite a web API
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: "Moving off .NET 8 and 9" (`dotnet-upgrade.html`, `/upgrade`)**, a reference page. It lists 17 breaking changes
+from .NET 9 and .NET 10, chosen for an ASP.NET Core API that runs in a container and talks to SQL Server. Each has the release
+that changed it, what breaks, what to do, and its Learn page. It opens with a "before you start" list that sends readers to the
+project checker, SDK resolver, Dockerfile checker and the new vulnerable packages report.
+
+The 17 entries:
+- **Containers and hosting:**
+  - Ubuntu default tags and no Debian images (10);
+  - no zlib in images (9);
+  - no default SIGTERM handler for plain console apps (10);
+  - all of `BackgroundService.ExecuteAsync` in the background (10).
+- **ASP.NET Core:**
+  - cookie auth returns 401/403 to API endpoints instead of redirecting (10);
+  - `IExceptionHandler`-handled exceptions no longer logged or tagged in metrics (10);
+  - `KnownNetworks` obsolete, ASPDEPR005 (10).
+- **HTTP, serialization, configuration:**
+  - HttpClientFactory's `SocketsHttpHandler` makes casts throw (9);
+  - BinaryFormatter throws (9);
+  - JSON `null` binds as null or default(T) (10).
+- **EF Core:**
+  - pending model changes throw on Migrate (9);
+  - an explicit transaction around Migrate throws (9);
+  - Application Name injected into the connection string (10);
+  - Contains becomes multiple parameters, with new parameter names (10);
+  - `dotnet ef` needs `--framework` for multi-targeted projects (10).
+- **Build and packages:**
+  - restore audits transitive packages on net10.0 (10);
+  - NU1510 for framework-provided package references (10).
+
+Why: .NET 8 and 9 leave support in five days, on 10 November, with the Functions in-process model. The radar's guide link
+goes to Learn's generic upgrade page, and the real breaking-change lists run to about 150 entries across five pages, most of
+them WinForms, WPF or crypto. This is the shortlist a web API team would otherwise assemble on the day.
+
+Breadth: the last three night runs were the AI checklist items, a review and the vulnerable packages tool. This is a content
+page, not a tool. Several entries point at the tools (audit, SDK, Docker), so the page also connects them.
+
+Sources (read today): Learn's breaking-change indexes for .NET 9 and 10, ASP.NET Core 10 and EF Core 9 and 10, plus the
+detail pages for each entry. Every setting and API name on the page is from those pages. I softened two lines that went
+beyond them. The global.json line now says "without a `rollForward` that allows a new major". The Ubuntu line now quotes
+Microsoft's expectation that most apps won't notice, instead of guessing at Debian-specific breakage. One line is my own
+inference: the NU1510 note that a pruned reference can raise audit warnings for a version the app does not use. It comes from
+Learn ("no effect on the build output") plus run 1's real restore, where System.Text.Json 8.0.0 got both warnings.
+
+The NU1510 page also answered run 1's open question, now recorded in todo.md.
+
+Files: new `public/dotnet-upgrade.html`; changed `public/index.html` (footer link), `public/releases.html` (closing note),
+`public/_redirects` (`/upgrade`), `todo.md`. No shared JS or CSS changed, so `?v=` stays.
+
+Verified:
+- `npm run check` passes. check.mjs validates the alias and verify-live picks up the new page by itself.
+- Local preview at 375px:
+  - all 17 entries render with no horizontal scroll;
+  - the home footer and the radar note link to the page;
+  - no console errors.
