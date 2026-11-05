@@ -1,10 +1,10 @@
-// Search everything: one query across the tools, news, archive, patch list, radar, hardening
-// checklist, tips, events and changelog. Each page already searches itself; this is for "where was
+// Search everything: one query across the tools, reference pages, news, archive, patch list, radar,
+// hardening checklist, tips, events and changelog. Each page already searches itself; this is for "where was
 // that?" when you do not know which page. Literal and case-insensitive: every word must appear
 // somewhere in an entry, and nothing typed is treated as a pattern or markup.
 window.SiteSearch = (() => {
   const KINDS = [
-    ["tool", "Tools"], ["news", "News"], ["cve", "Patch list"], ["radar", "Release radar"],
+    ["tool", "Tools"], ["page", "Pages"], ["news", "News"], ["cve", "Patch list"], ["radar", "Release radar"],
     ["hardening", "Hardening checklist"], ["tip", "Tips"], ["event", "Coming up"], ["archive", "Archive"], ["change", "Changelog"]
   ];
   const list = v => Array.isArray(v) ? v : [];
@@ -13,12 +13,14 @@ window.SiteSearch = (() => {
 
   // → [{ kind, title, text, meta, url }]. Every source is optional; one that did not load is just absent.
   // `url` is an https link or a page on this site, never anything else.
-  function index({ news, archive, tips, hardening, events, releases, changelog, tools, kev, now = Date.now() } = {}) {
+  function index({ news, archive, tips, hardening, events, releases, changelog, tools, pages, kev, now = Date.now() } = {}) {
     const docs = [];
     const add = (kind, title, text, meta, url) => {
       if (typeof title === "string" && title && (https(url) || page(String(url).split(/[?#]/)[0]))) docs.push({ kind, title, text, meta, url });
     };
     for (const t of list(tools)) add("tool", t.title, `${t.summary || ""} ${t.keywords || ""}`, "", t.url);
+    // Sections of the reference pages (the upgrade guide's changes, the About page), read from the pages by search.html.
+    for (const p of list(pages)) add("page", p.title, p.text || "", p.meta || "", p.url);
     const live = new Set(list(news).map(s => s && s.url));
     for (const s of list(news)) add("news", s.title, `${s.summary} ${s.source}`, `${s.source} · ${s.published}`, s.url);
     // A story on both pages is listed once, as news.

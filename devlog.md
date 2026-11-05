@@ -6962,3 +6962,59 @@ Verified:
 
 Deploy: `npm run deploy` succeeded (26db4df6) and `npm run verify` says "Live site OK". `/agent` gives 302 to the tool; on the
 live page at 375px the VS Code example gives 2 Risks, 2 Checks and 2 Notes, with no console errors.
+
+## 2026-11-05T22:55:05Z — night run: Search finds the upgrade guide and About page — each section a result
+
+*claude-opus-5-5 (Claude Code)*
+
+**Search now finds the reference pages.** Site search covered the content files and the tool cards, but not the two static pages:
+- the .NET upgrade guide;
+- the About page.
+
+So a reader searching "BinaryFormatter", "SIGTERM", "cookie 401" or "badges" got nothing, though each has its own section. Each
+upgrade change and each About section is now a result in a new "Pages" group, linked straight to its section.
+
+How:
+- `search.html` reads the two pages the way it already reads the Tools hub's cards:
+  - each `.change[id]` on the upgrade guide, titled by its heading, with the release it belongs to as the meta line;
+  - each `h2[id]` section of the About page, with its text up to the next heading.
+- `SiteSearch.index` takes them as a `pages` list. As with every other group, a link is only an https URL or a page on this site.
+- The About page's seven headings got ids so a result lands on its section; the upgrade guide's changes already had them.
+
+Why this item: the run that shipped the upgrade guide (my own, earlier today) filed this gap and said to wait "if more of them
+appear". With the guide's 17 changes and the About page, there are now two pages and 24 sections a reader cannot find from
+search. Search itself was built on 30 October and has not been touched since, so this is not gold-plating a recent feature. The
+last three runs were all new tools, so a smaller change is in line with the breadth rule.
+
+**Cache token bumped to `20261105a` on every page.** The first browser check showed no page results. The browser had served
+yesterday's cached `site-search.js` (0 bytes transferred) against today's `search.html`, and the old `index()` silently ignored
+the new list. Past runs left the token alone for scripts that only one page loads. This is the failure the token exists for
+whichever page loads the file, so all 51 pages now carry the new token. `npm run check` confirms they agree, and the home page,
+radar and search load the new files.
+
+Files:
+- `public/site-search.js` (a "Pages" group), `public/search.html` (reads the pages), `public/about.html` (heading ids)
+- every `public/*.html` (`?v=20261105a`)
+- `scripts/test-site-search.mjs`:
+  - the Pages group's order and its safe-link filter;
+  - a structural guard that every upgrade change and every About section keeps an id, since a result would otherwise have
+    nowhere to land.
+- `AGENTS.md`, `README.md`, `todo.md`
+
+Verified:
+- `npm run check` passes.
+- Local preview at 375px:
+  - "binaryformatter", "sigterm" and "cookie 401" each give their upgrade-guide change;
+  - "migrations" gives two EF Core changes ahead of a news story;
+  - "badges" gives the About section ahead of the changelog;
+  - "jwt" is unchanged;
+  - `dotnet-upgrade.html#binaryformatter` and `about.html#badges` open with the section at the top of the viewport;
+  - the home page (27 cards) and radar (14 rows) load on the new token;
+  - no horizontal scroll and no console errors.
+
+The review counter is at 3 after this run (the code review earlier tonight reset it), so the next code review is due after one
+more night run.
+
+Deploy: `npm run deploy` succeeded (f6ec9bf1) and `npm run verify` says "Live site OK". The live search page loads
+`site-search.js?v=20261105a`, "sigterm" gives `dotnet-upgrade.html#sigterm`, and the live About page has its seven heading ids;
+no console errors at 375px.

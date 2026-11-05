@@ -48,6 +48,23 @@ assert.deepEqual(find("   "), []);
 // Missing sources are fine.
 assert.deepEqual(SiteSearch.search(SiteSearch.index({}), "x"), []);
 
+// Reference pages: their own group, after tools; a section links to its anchor; anything but a page on this site is dropped.
+const withPages = SiteSearch.index({ tools: [{ title: "SDK resolver", url: "sdk-tools.html", summary: "global.json BinaryFormatter-free" }],
+  pages: [{ title: "BinaryFormatter always throws", text: "Serialization .NET 9", meta: "Moving off .NET 8 and 9 · .NET 9", url: "dotnet-upgrade.html#binaryformatter" },
+          { title: "Bad", text: "BinaryFormatter", url: "javascript:alert(1)" }, { title: "", text: "BinaryFormatter", url: "about.html" }] });
+assert.deepEqual(SiteSearch.search(withPages, "binaryformatter").map(([label, rows]) => [label, rows.map(r => r.url)]),
+  [["Tools", ["sdk-tools.html"]], ["Pages", ["dotnet-upgrade.html#binaryformatter"]]]);
+
+// search.html reads those pages by structure: every upgrade change and every About section needs an id and a heading,
+// or its result would have nowhere to land. This keeps the pages and the loader in step.
+const html = f => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+const changes = [...html("dotnet-upgrade.html").matchAll(/<div class="change"( id="([a-z0-9-]+)")?>\s*<h3>/g)];
+assert.equal(changes.length, 17, "the upgrade guide's 17 changes");
+assert.ok(changes.every(m => m[2]), "every change has an id");
+const h2 = [...html("about.html").matchAll(/<h2( id="[a-z0-9-]+")?>/g)];
+assert.ok(h2.length >= 7 && h2.every(m => m[1]), "every About section has an id");
+assert.ok(html("search.html").includes('page("dotnet-upgrade.html"') && html("search.html").includes('page("about.html"'));
+
 // Against the real files: every content file the page reads is indexed, and a known entry is found.
 const real = SiteSearch.index({ news: load("news.json").stories, archive: load("archive.json").stories, tips: load("tips.json").tips,
   hardening: load("hardening.json").items, events: load("events.json").events, releases: load("releases.json").runtimes, changelog: load("changelog.json").entries });

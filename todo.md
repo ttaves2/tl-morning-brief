@@ -129,6 +129,11 @@ thought of itself. This list is a floor, not a ceiling.
   remain per visit, and a later redraw does not force the reader back to the anchor.
   If a redraw replaces the focused item (the radar draws again when the stack loads) and focus fell to the page,
   focus moves to the new copy without scrolling; focus the reader moved elsewhere is left alone.
+- Pages group (2026-11-05): search.html reads `dotnet-upgrade.html` (`.change[id]`, title from its h3 without the version
+  label) and `about.html` (`main h2[id]`, text up to the next h2) as it reads tools.html's cards. A new reference page needs a
+  `page(...)` line there; test-site-search checks that every change and About section still has an id. Its first browser check
+  ran yesterday's cached site-search.js against the new search.html, and the pages silently did not appear: the token was bumped
+  to `20261105a` on every page.
 - Not done: fuzzy matching or stemming ("patching" does not find "patch" twice). Literal is predictable.
 
 ### Follow-ups to the hardening checklist
@@ -238,8 +243,8 @@ thought of itself. This list is a floor, not a ceiling.
 - Shipped 2026-11-05: `dotnet-upgrade.html` (`/upgrade`), 17 breaking changes from Learn's .NET 9/10, ASP.NET Core 10 and
   EF Core 9/10 lists, each read that day, chosen for a containerised ASP.NET Core API on SQL Server. Static HTML, no content
   file: these pages do not change once the release ships. Linked from the home footer and the radar's closing note.
-- Not in site search: `SiteSearch.index` covers content files and tool cards, not static pages (about.html is not in it
-  either). Add static pages to search only if more of them appear.
+- In site search since 2026-11-05: each change is a result in a "Pages" group, linked to its id (as are the About page's
+  sections, whose headings got ids that day).
 - Not done: ASP.NET Core 9's own list (nothing in it stood out for an API on the index read), Blazor and MAUI changes, and
   .NET 11 (STS, launching 10 November). Revisit the footer link once .NET 8 and 9 have been out of support for a few months.
 

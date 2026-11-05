@@ -11,13 +11,13 @@
 <link rel="search" type="application/opensearchdescription+xml" title="Morning Brief" href="opensearch.xml">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261102b">
-<script src="theme.js?v=20261102b"></script>
-<script src="patches.js?v=20261102b"></script>
-<script src="patch-tuesday.js?v=20261102b"></script>
-<script src="events.js?v=20261102b"></script>
-<script src="item-links.js?v=20261102b"></script>
-<script src="site-search.js?v=20261102b"></script>
+<link rel="stylesheet" href="style.css?v=20261105a">
+<script src="theme.js?v=20261105a"></script>
+<script src="patches.js?v=20261105a"></script>
+<script src="patch-tuesday.js?v=20261105a"></script>
+<script src="events.js?v=20261105a"></script>
+<script src="item-links.js?v=20261105a"></script>
+<script src="site-search.js?v=20261105a"></script>
 <style>
 .results h2{margin:22px 0 8px;font-size:1rem}
 .results h2 span{color:var(--muted);font-weight:400}
@@ -52,7 +52,7 @@
     <div class="bar" role="search">
       <input type="search" id="q" placeholder="CVE, product, tool, setting…" aria-label="Search everything" autocomplete="off" spellcheck="false" maxlength="200">
     </div>
-    <p class="sub" id="count" role="status">Searches tools, news, the archive, CVEs, support dates, the hardening checklist, tips, events and the changelog.</p>
+    <p class="sub" id="count" role="status">Searches tools, the upgrade guide and About page, news, the archive, CVEs, support dates, the hardening checklist, tips, events and the changelog.</p>
     <div class="results" id="results"></div>
   </main>
 
@@ -70,6 +70,22 @@ const tools = fetch(`tools.html?${Date.now()}`).then(r => r.ok ? r.text() : "").
     return { title: (link?.textContent || "").replace(/\s*→\s*$/, ""), url: link?.getAttribute("href") || "",
              summary: a.querySelector(".sum")?.textContent || "", keywords: a.dataset.keywords || "" };
   }));
+// Reference pages, read the same way: each change on the upgrade guide, each section of the About page. A section is
+// linked by its id, so a result opens at it; one without an id is left out rather than linked to the top of the page.
+const text = n => (n?.textContent || "").replace(/\s+/g, " ").trim();
+const page = (url, pick) => fetch(`${url}?${Date.now()}`).then(r => r.ok ? r.text() : "").catch(() => "").then(html => html ? pick(new DOMParser().parseFromString(html, "text/html"), url) : null);
+const pages = Promise.all([
+  page("dotnet-upgrade.html", (d, url) => [...d.querySelectorAll(".change[id]")].map(c => {
+    const h = c.querySelector("h3")?.cloneNode(true), ver = text(h?.querySelector(".ver"));
+    h?.querySelector(".ver")?.remove();
+    return { title: text(h), text: text(c), meta: `Moving off .NET 8 and 9${ver ? ` · ${ver}` : ""}`, url: `${url}#${c.id}` };
+  })),
+  page("about.html", (d, url) => [...d.querySelectorAll("main h2[id]")].map(h => {
+    let body = "";
+    for (let n = h.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) body += ` ${text(n)}`;
+    return { title: text(h), text: body, meta: "How this brief is made", url: `${url}#${h.id}` };
+  }))
+]);
 let docs = null, missing = [];
 
 // DOM methods and textContent only: neither the query nor any file's text becomes markup.
@@ -109,11 +125,12 @@ function draw(expand) {
 q.value = (new URLSearchParams(location.search).get("q") || "").slice(0, 200);
 const files = ["news", "archive", "tips", "hardening", "events", "releases", "changelog"];
 // kev.json only adds the Exploited label to CVEs CISA lists; without it search works as before.
-Promise.all([...files.map(f => json(`${f}.json`)), tools, json("kev.json")]).then(([news, archive, tips, hardening, events, releases, changelog, toolList, kev]) => {
+Promise.all([...files.map(f => json(`${f}.json`)), tools, json("kev.json"), pages]).then(([news, archive, tips, hardening, events, releases, changelog, toolList, kev, pageLists]) => {
   missing = files.filter((f, i) => ![news, archive, tips, hardening, events, releases, changelog][i]);
   if (!toolList.length) missing.push("tools");
+  if (pageLists.some(p => !p)) missing.push("pages");
   docs = SiteSearch.index({ news: news?.stories, archive: archive?.stories, tips: tips?.tips, hardening: hardening?.items,
-    events: events?.events, releases: releases?.runtimes, changelog: changelog?.entries, tools: toolList, kev });
+    events: events?.events, releases: releases?.runtimes, changelog: changelog?.entries, tools: toolList, pages: pageLists.flat().filter(Boolean), kev });
   draw();
 });
 // Live as you type; the address keeps the query, so Back and a bookmark return to the same results.

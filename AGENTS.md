@@ -141,7 +141,8 @@ fair game, as long as it stays static.
     public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
     public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
     public/events.json    dated events; the morning run adds them as they are announced
-    public/search.html    search everything: tools (read from tools.html's cards), news, archive, CVEs, radar,
+    public/search.html    search everything: tools (read from tools.html's cards), reference page sections (dotnet-upgrade .change[id],
+                          about h2[id], read from the pages), news, archive, CVEs, radar,
                           hardening, tips, events, changelog; ?q= links; linked from the news footer and no-match hint
     public/site-search.js builds the index from each file (events as the Coming up page lists them) and matches literal words; results link only to https or own pages
     public/item-links.js shared stable anchors for search results and radar/checklist/tip/event items; reveals targets after loading
