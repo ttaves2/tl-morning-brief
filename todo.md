@@ -159,6 +159,25 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the Service Bus entity checker
+
+- Shipped 2026-11-05: `servicebus-tools.html` (`/servicebus`). Learn pages read that day: message-transfers-locks-settlement
+  (default lock 1 minute, maximum 5), service-bus-dead-letter-queues (max delivery 10 by default; no DLQ cleanup; TTL not
+  observed in the DLQ; paths; TDLQ), message-expiration (default TTL TimeSpan.MaxValue, Basic 14 days; expired messages dropped
+  unless dead-lettering on expiration; topic TTL wins if smaller; auto-delete minimum 5 minutes, not stopped by CanNotDelete),
+  duplicate-detection (window 20 s to 7 days, default 10 minutes; throughput; MessageId+PartitionKey when partitioned),
+  service-bus-auto-forwarding (no receivers on the source; destination full/disabled/deleted → source DLQ; four hops; sessions
+  can't be a source; don't auto-delete a destination), message-sessions (one expired message expires the session) and
+  entity-suspend (status meanings per entity kind).
+- Real data: 117 queue/topic/subscription responses from the Azure CLI's test recordings (`Azure/azure-cli`,
+  `command_modules/servicebus/tests/latest/recordings`, commit 1dd7524). The first pass called a forwarding chain that simply
+  ends a loop; fixed, and the fixture keeps the last response per entity so it stays fixed.
+- Not done: .NET TimeSpan durations (`00:01:00`, as Service Bus Explorer and the .NET admin client print them), Bicep, the
+  namespace (tier, local auth, network rules, minimum TLS), subscription rules and filters, `enableExpress`. The Basic tier's
+  limits (no sessions, duplicate detection or forwarding; 14-day TTL) need the namespace's tier, which an entity does not carry.
+- Rejected: a Note on every entity whose messages never expire. It is the default on Standard and Premium, so it would be on
+  nearly every paste; the table shows "never" instead.
+
 ### Follow-ups to the angular.json checker
 
 - Shipped 2026-11-05: `ngjson-tools.html` (`/ngjson`). Sources read that day: angular.dev's workspace configuration

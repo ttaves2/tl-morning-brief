@@ -137,6 +137,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/servicebus-tools.html` (`/servicebus`) reads Service Bus queues, topics and subscriptions as `az servicebus ... show`/`list`
+prints them, as REST/ARM returns them, or as an ARM template declares them (keys in any case, comments allowed). Per entity: lock,
+max deliveries, time to live and whether expiry dead-letters or drops, dead letters waiting (with the `$deadletterqueue` path),
+forwarding and status. Findings come from Learn's locks, dead-letter, expiration, duplicate detection, autoforwarding, sessions and
+suspend pages, and cover pasted entities together (a disabled or self-deleting forwarding target, more than four hops, loops, a topic
+TTL shorter than its subscription's). Durations are ISO 8601 only. Tested on real Azure responses recorded by the Azure CLI's own
+tests (MIT), kept in `scripts/fixtures/servicebus/`.
+
 `public/ngjson-tools.html` (`/ngjson`) checks an `angular.json`: each application's build target is merged as `ng build` runs
 it (options, then each configuration `defaultConfiguration` names, spread over them as Angular's architect does). With no
 `defaultConfiguration`, a plain `ng build` applies no configuration at all: that is a Check, and production is then checked as

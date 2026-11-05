@@ -6784,3 +6784,90 @@ Verified:
 
 Deploy: `npm run deploy` succeeded (b5dd6264) and `npm run verify` says "Live site OK". On the live `/ngjson` at 375px the
 "Older app" example shows the new Check and the "production, only with -c" label, with no console errors.
+
+## 2026-11-05T22:39:51Z — night run: Service Bus entity checker — what a queue does with a message that fails or expires
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Service Bus entity checker (`/servicebus`)**, a new tool in "Azure and .NET" (36 on the hub). You can paste any of
+these:
+- `az servicebus queue show` / `list` output (or topic, or topic subscription);
+- a REST or ARM response;
+- an ARM template.
+
+Keys are matched in any case and comments are allowed. For each queue, topic and subscription, a summary row shows:
+- the lock;
+- max deliveries;
+- the time to live, and whether expiry dead-letters or drops the message;
+- dead letters waiting;
+- forwarding;
+- status.
+
+What it reports (all **Check** or **Note**, each linked to its Learn section):
+- **Expiry:**
+  - a finite TTL with dead-lettering on expiration off, so Learn says expired messages are dropped;
+  - a TTL of seconds;
+  - sessions with a finite TTL, where one expired message expires the session;
+  - a subscription whose topic has a shorter TTL, which then applies.
+- **Delivery:**
+  - max delivery count 1, so a transient failure is never retried;
+  - a lock over Learn's 5-minute maximum.
+- **Dead letters:** messages waiting in the DLQ or transfer DLQ, with the exact path to receive them from, since nothing cleans
+  a DLQ and TTL does not apply there.
+- **Forwarding:**
+  - sessions on a forwarding source, which Learn says fails;
+  - a pasted destination that is disabled or set to auto-delete;
+  - chains over four hops, and loops;
+  - a forwarding source, which takes no receivers;
+  - dead letters forwarded elsewhere.
+- **Lifecycle:**
+  - auto-delete on idle, with Learn's warning that a CanNotDelete lock does not stop it, and its 5-minute minimum;
+  - a duplicate-detection window outside 20 s to 7 days, or over a day (throughput);
+  - partitioning with duplicate detection, where uniqueness becomes MessageId plus PartitionKey;
+  - a non-Active status, saying what it means for that kind of entity.
+
+Why: Azure had no new tool since the host.json checker, and Service Bus is one of the four Azure services the brief covers. The
+site had only the SAS explainer for it. Dead-lettering is where Service Bus surprises people: messages that silently vanish on
+expiry, a max delivery count of 1, a DLQ with thousands of messages nobody reads. An `az ... show` paste answers "what happens
+to a message that fails here" in one place.
+
+Sources (read today): Learn's message-transfers-locks-settlement, service-bus-dead-letter-queues, message-expiration,
+duplicate-detection, service-bus-auto-forwarding, message-sessions and entity-suspend pages.
+
+**Tested on real Azure responses.** The Azure CLI's own test recordings (`Azure/azure-cli`, MIT, commit 1dd7524) hold the JSON
+that Azure returned during its Service Bus tests. Four files gave 117 unique queue, topic and subscription bodies, and every
+finding was checked by hand against its body.
+- **The first pass caught a bug of mine:** a forwarding chain that simply ends was reported as a loop. The walk left the last
+  entity in its "seen" set, and the loop test read that as a revisit. Loops are now detected by name, only on a real revisit.
+- The last response per entity (11 entities) is kept as a fixture, with its source in the file. The flattened az shape of the
+  same entities gives the same findings.
+
+Breadth: the last three runs were the code review (Angular), the angular.json checker and the MCP tool definitions review. This
+one is Azure.
+
+Files:
+- new: `public/servicebus-tools.html`, `public/servicebus-tools.js`, `scripts/test-servicebus-tools.mjs`,
+  `scripts/fixtures/servicebus/azure-cli-recordings.json`
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/servicebus`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (36; "dead-letter"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared JS changed (jsonc.js is loaded, not edited), so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - durations (ISO 8601; "never"; years, months and .NET's form refused);
+  - the real fixture, in both the ARM and the flattened az shape;
+  - a default queue, which gives no findings;
+  - each rule;
+  - forwarding across pasted entities: four hops allowed, five flagged, a loop;
+  - ARM expressions left alone;
+  - refusals.
+- Local preview at 375px:
+  - "Queue from az" gives 1 Check (37 dead letters, with the path);
+  - "Subscription that drops messages" gives 3 Checks;
+  - "ARM template with forwarding" gives 4 Checks and 2 Notes;
+  - a namespace alone is refused with the reason;
+  - site search for "dead-letter" finds the tool;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (9285bd04) and `npm run verify` says "Live site OK". `/servicebus` gives 302 to the tool; on
+the live page at 375px the ARM example gives 4 Checks and 2 Notes, with no console errors.

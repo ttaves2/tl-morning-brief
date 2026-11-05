@@ -1,0 +1,359 @@
+{
+ "_source": "Real Azure responses recorded by the Azure CLI test suite: Azure/azure-cli (MIT License, Copyright (c) Microsoft Corporation), src/azure-cli/azure/cli/command_modules/servicebus/tests/latest/recordings/test_sb_queue.yaml and test_sb_subscription.yaml at commit 1dd7524. The last response for each entity is kept.",
+ "value": [
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_queue000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/queues/sb-queuecli3000008",
+   "name": "sb-queuecli3000008",
+   "type": "Microsoft.ServiceBus/namespaces/queues",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "lockDuration": "PT1M",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "deadLetteringOnMessageExpiration": false,
+    "enableBatchedOperations": true,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "maxDeliveryCount": 10,
+    "sizeInBytes": 0,
+    "messageCount": 0,
+    "status": "Active",
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "createdAt": "2026-08-09T08:49:13.3801223Z",
+    "updatedAt": "2026-08-09T08:49:13.3801223Z",
+    "accessedAt": "0001-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_queue000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/queues/sb-queuecli4000009",
+   "name": "sb-queuecli4000009",
+   "type": "Microsoft.ServiceBus/namespaces/queues",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "lockDuration": "PT1M",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "deadLetteringOnMessageExpiration": false,
+    "enableBatchedOperations": true,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "maxDeliveryCount": 10,
+    "sizeInBytes": 0,
+    "messageCount": 0,
+    "status": "Active",
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "createdAt": "2026-08-09T08:49:16.4405426Z",
+    "updatedAt": "2026-08-09T08:49:16.4405426Z",
+    "accessedAt": "0001-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_queue000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/queues/sb-queuecli2000005",
+   "name": "sb-queuecli2000005",
+   "type": "Microsoft.ServiceBus/namespaces/queues",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "lockDuration": "PT2M",
+    "maxSizeInMegabytes": 2048,
+    "requiresDuplicateDetection": true,
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "P1DT3M4S",
+    "deadLetteringOnMessageExpiration": true,
+    "enableBatchedOperations": false,
+    "duplicateDetectionHistoryTimeWindow": "PT8M",
+    "maxDeliveryCount": 15,
+    "sizeInBytes": 0,
+    "messageCount": 0,
+    "status": "SendDisabled",
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "createdAt": "2026-08-09T08:49:19.7033464Z",
+    "updatedAt": "2026-08-09T08:49:50.2245301Z",
+    "accessedAt": "0001-01-01T00:00:00Z",
+    "forwardTo": "sb-queuecli4000009",
+    "forwardDeadLetteredMessagesTo": "sb-queuecli4000009"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_queue000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/queues/sb-queuecli2000006",
+   "name": "sb-queuecli2000006",
+   "type": "Microsoft.ServiceBus/namespaces/queues",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "lockDuration": "PT1M",
+    "maxSizeInMegabytes": 16384,
+    "requiresDuplicateDetection": false,
+    "requiresSession": true,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "deadLetteringOnMessageExpiration": false,
+    "enableBatchedOperations": true,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "maxDeliveryCount": 10,
+    "sizeInBytes": 0,
+    "messageCount": 0,
+    "status": "ReceiveDisabled",
+    "autoDeleteOnIdle": "P1DT3M4S",
+    "enablePartitioning": true,
+    "enableExpress": true,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "createdAt": "2026-08-09T08:49:55.81Z",
+    "updatedAt": "2026-08-09T08:50:09.4007401Z",
+    "accessedAt": "0001-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_queue000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/queues/sb-queuecli000004",
+   "name": "sb-queuecli000004",
+   "type": "Microsoft.ServiceBus/namespaces/queues",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "lockDuration": "PT1M",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "deadLetteringOnMessageExpiration": false,
+    "enableBatchedOperations": true,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "maxDeliveryCount": 10,
+    "sizeInBytes": 0,
+    "messageCount": 0,
+    "status": "Active",
+    "autoDeleteOnIdle": "PT11M",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "createdAt": "2026-08-09T08:50:12.197Z",
+    "updatedAt": "2026-08-09T08:50:16.487Z",
+    "accessedAt": "0001-01-01T00:00:00Z"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000005",
+   "name": "sb-topiccli000005",
+   "type": "Microsoft.ServiceBus/namespaces/topics",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "enableBatchedOperations": true,
+    "sizeInBytes": 0,
+    "status": "Active",
+    "supportOrdering": true,
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "createdAt": "2026-08-09T09:04:30.653Z",
+    "updatedAt": "2026-08-09T09:04:30.7Z",
+    "accessedAt": "0001-01-01T00:00:00Z",
+    "subscriptionCount": 0,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000004",
+   "name": "sb-topiccli000004",
+   "type": "Microsoft.ServiceBus/namespaces/topics",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "enableBatchedOperations": true,
+    "sizeInBytes": 0,
+    "status": "Active",
+    "supportOrdering": true,
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "createdAt": "2026-08-09T09:04:34.953Z",
+    "updatedAt": "2026-08-09T09:04:35.05Z",
+    "accessedAt": "0001-01-01T00:00:00Z",
+    "subscriptionCount": 0,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000006",
+   "name": "sb-topiccli000006",
+   "type": "Microsoft.ServiceBus/namespaces/topics",
+   "location": "westus",
+   "properties": {
+    "maxMessageSizeInKilobytes": 256,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "maxSizeInMegabytes": 1024,
+    "requiresDuplicateDetection": false,
+    "duplicateDetectionHistoryTimeWindow": "PT10M",
+    "enableBatchedOperations": true,
+    "sizeInBytes": 0,
+    "status": "Active",
+    "supportOrdering": true,
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "enablePartitioning": false,
+    "enableExpress": false,
+    "createdAt": "2026-08-09T09:04:38.983Z",
+    "updatedAt": "2026-08-09T09:04:39.017Z",
+    "accessedAt": "0001-01-01T00:00:00Z",
+    "subscriptionCount": 0,
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    }
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000004/subscriptions/sb-subscli000011",
+   "name": "sb-subscli000011",
+   "type": "Microsoft.ServiceBus/namespaces/topics/subscriptions",
+   "location": "westus",
+   "properties": {
+    "isClientAffine": false,
+    "lockDuration": "PT1M",
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "P428DT3H11M2S",
+    "deadLetteringOnMessageExpiration": false,
+    "deadLetteringOnFilterEvaluationExceptions": true,
+    "messageCount": 0,
+    "maxDeliveryCount": 8,
+    "status": "ReceiveDisabled",
+    "enableBatchedOperations": false,
+    "createdAt": "2026-08-09T09:04:44.5754918Z",
+    "updatedAt": "2026-08-09T09:05:04.2699544Z",
+    "accessedAt": "2026-08-09T09:04:44.577Z",
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+    "forwardTo": "sb-topiccli000006",
+    "forwardDeadLetteredMessagesTo": "sb-topiccli000006"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000004/subscriptions/sb-subscli000012",
+   "name": "sb-subscli000012",
+   "type": "Microsoft.ServiceBus/namespaces/topics/subscriptions",
+   "location": "westus",
+   "properties": {
+    "isClientAffine": false,
+    "lockDuration": "PT1M",
+    "requiresSession": true,
+    "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+    "deadLetteringOnMessageExpiration": false,
+    "deadLetteringOnFilterEvaluationExceptions": true,
+    "messageCount": 0,
+    "maxDeliveryCount": 10,
+    "status": "Active",
+    "enableBatchedOperations": true,
+    "createdAt": "2026-08-09T09:05:06.5044406Z",
+    "updatedAt": "2026-08-09T09:05:12.8799868Z",
+    "accessedAt": "2026-08-09T09:05:06.5044406Z",
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "autoDeleteOnIdle": "P428DT3H11M2S"
+   }
+  },
+  {
+   "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/cli_test_sb_subscription000001/providers/Microsoft.ServiceBus/namespaces/sb-nscli000002/topics/sb-topiccli000004/subscriptions/sb-subscli000009",
+   "name": "sb-subscli000009",
+   "type": "Microsoft.ServiceBus/namespaces/topics/subscriptions",
+   "location": "westus",
+   "properties": {
+    "isClientAffine": false,
+    "lockDuration": "PT4M",
+    "requiresSession": false,
+    "defaultMessageTimeToLive": "PT7M",
+    "deadLetteringOnMessageExpiration": false,
+    "deadLetteringOnFilterEvaluationExceptions": false,
+    "messageCount": 0,
+    "maxDeliveryCount": 3,
+    "status": "Active",
+    "enableBatchedOperations": true,
+    "createdAt": "2026-08-09T09:05:20.109557Z",
+    "updatedAt": "2026-08-09T09:05:20.109557Z",
+    "accessedAt": "0001-01-01T00:00:00",
+    "countDetails": {
+     "activeMessageCount": 0,
+     "deadLetterMessageCount": 0,
+     "scheduledMessageCount": 0,
+     "transferMessageCount": 0,
+     "transferDeadLetterMessageCount": 0
+    },
+    "autoDeleteOnIdle": "P9D"
+   }
+  }
+ ]
+}
