@@ -134,6 +134,15 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/tooldefs-tools.html` (`/tooldefs`) reads an MCP server's `tools/list` result (the response, its `result` or the
+`tools` array) the way the model will: every name, title, description and schema string is checked for instructions aimed at
+the model (ignore other instructions, keep something from the user: Risk; `<IMPORTANT>` blocks, conversation references,
+send-to-URL, credentials files, encoded runs: Check), invisible and tag characters (via `hidden-tools.js`, with the hidden
+text decoded), and the MCP 2026-07-28 rules: tool names, `inputSchema`, `x-mcp-header` validity and sensitive parameters, and
+annotations (defaults; a read-only or non-destructive claim on a tool named delete/remove/…). An earlier approved list is
+compared tool by tool. Tested against 51 real tool definitions from github/github-mcp-server (no false alarms), kept in
+`scripts/fixtures/tooldefs/`.
+
 `public/audit-tools.html` (`/audit`) turns `dotnet list package --vulnerable` output (JSON or the console table), NU1901–NU1904
 warnings from a restore or build log, or `npm audit --json` (report version 2) into one entry per vulnerable package: worst
 severity first, direct or transitive, where it is used, each GHSA advisory, and the next step from Learn's "Auditing package

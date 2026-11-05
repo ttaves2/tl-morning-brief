@@ -6550,3 +6550,87 @@ Verified:
   - all 17 entries render with no horizontal scroll;
   - the home footer and the radar note link to the page;
   - no console errors.
+
+## 2026-11-05T15:22:52Z — night run: MCP tool definitions review — what a server's tools tell the model
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: MCP tool definitions review (`/tooldefs`)**, a new tool in "Review for security" (34 tools on the hub). Paste an MCP
+server's `tools/list` result: the JSON-RPC response, its `result`, the `tools` array, or one tool. Every string the model will
+read is checked: name, title, description, annotation title, and every title, description, default, example and enum in the
+input and output schemas, with property names included.
+
+What it reports:
+- **Risk:**
+  - text telling the model to ignore its other instructions, or to keep something from the user;
+  - invisible or bidi characters, and Unicode tag characters, whose hidden text is decoded and shown;
+  - a sensitive parameter (password, token, key) mirrored into an `Mcp-Param-*` HTTP header via `x-mcp-header`.
+- **Check:**
+  - `<IMPORTANT>`/`<system>` blocks;
+  - references to the conversation or system prompt;
+  - "send/upload … https://";
+  - credentials file names (`~/.ssh`, `id_rsa`, `.aws/credentials`, `mcp.json`…);
+  - long Base64 or hex runs;
+  - duplicate names;
+  - a missing or non-object inputSchema;
+  - an invalid `x-mcp-header`, which clients must drop the tool for;
+  - annotations that claim read-only or non-destructive on a tool named delete/remove/…
+- **Note:**
+  - names outside the spec's characters;
+  - another tool named in a description.
+
+Plus:
+- a table of what each tool's annotations claim, with the spec's defaults when nothing is declared;
+- with an earlier approved list pasted, tools added, removed or changed, field by field. A changed tool is a Check, per
+  Microsoft's "any modification … should trigger a review".
+
+Why: the reader cares about AI coding and MCP, and the site checked MCP *configs* (which command runs) but nothing read what a
+server *says* to the model. Tool descriptions go straight into the model's context. That is where tool poisoning lives, and a
+reviewer can't see tag characters at all.
+
+Sources (read today):
+- the MCP 2026-07-28 tools page: names, inputSchema, x-mcp-header rules and its warning on sensitive parameters, annotations
+  untrusted;
+- the schema page's ToolAnnotations, with defaults and "hints";
+- Microsoft's MCP security guide, MCP03 Tool Poisoning;
+- OWASP's community MCP Tool Poisoning page.
+
+The spec's security best-practices page was read too: it does not cover tool poisoning, so nothing is attributed to it.
+
+Tested on real definitions. All 143 snapshot files from github/github-mcp-server (`pkg/github/__toolsnaps__`, commit 3366807)
+were run through it.
+- **The first pass found my own false alarm:** "repository_ruleset_read" was flagged as a write because the `/i` flag broke the
+  camelCase boundary, so "set" matched inside "ruleset". Names are now split into words.
+- **Duplicates were also the snapshot set, not the tool:** `*_output.snap` files and variant snapshots share names.
+- **After the fix:** 133 unique tools gave no Risk and no Check, only three Notes for tools that name another ("use
+  get_file_contents first").
+
+51 of them are kept as a fixture so a future false positive fails the test (MIT, with the notice and commit in the file).
+
+Severity is deliberately split so honest servers don't drown in Risks: real descriptions do use `<IMPORTANT>`, name upload
+endpoints, and summarize conversations.
+
+Breadth: the last three night runs were a review, the vulnerable packages tool and the .NET upgrade page. This is AI and MCP.
+
+Files:
+- new: `public/tooldefs-tools.html`, `public/tooldefs-tools.js`, `scripts/test-tooldefs-tools.mjs`,
+  `scripts/fixtures/tooldefs/github-mcp-server.json`
+- changed: `public/tools.html` (card, meta description), `public/mcp-tools.html` (a link onward), `public/_redirects`
+  (`/tooldefs`), `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (34; "tool poisoning"), `package.json`,
+  `AGENTS.md`, `README.md`, `todo.md`
+- No shared JS changed (hidden-tools.js is loaded, not edited), so `?v=` stays.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the spec's own example (nothing found);
+  - the real fixture (no Risk or Check);
+  - a poisoned set: `<IMPORTANT>` plus `~/.ssh`, tag-character text, an injection in a parameter description, a Base64 run;
+  - honest look-alikes, which stay below Risk;
+  - each spec rule, including camelCase and "ruleset";
+  - the approved-list comparison;
+  - refusals.
+- Local preview at 375px:
+  - "Spec example" gives nothing;
+  - "Poisoned tools" gives 3 Risks and 3 Checks, with the hidden text shown;
+  - "Changed since approval" flags the changed description and the new tool;
+  - no horizontal scroll and no console errors.

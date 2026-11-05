@@ -42,3 +42,4 @@
 /hostjson /hostjson-tools 302
 /audit    /audit-tools    302
 /upgrade  /dotnet-upgrade 302
+/tooldefs /tooldefs-tools 302

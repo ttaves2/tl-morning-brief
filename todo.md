@@ -159,6 +159,22 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the MCP tool definitions review
+
+- Shipped 2026-11-05: `tooldefs-tools.html` (`/tooldefs`). Rules from the MCP 2026-07-28 tools page (name rules, inputSchema,
+  x-mcp-header constraints and "SHOULD NOT mark sensitive parameters"), the schema page's ToolAnnotations (defaults:
+  readOnlyHint false, destructiveHint true, idempotentHint false, openWorldHint true; "hints", untrusted), Microsoft's MCP
+  security guide MCP03 (tool poisoning: hidden or obfuscated instructions in descriptions and schemas; any change should go back
+  for review) and OWASP's community page. The MCP security best-practices page does not cover tool poisoning (checked).
+- Tested against 133 real tools from github/github-mcp-server's `__toolsnaps__` (commit 3366807): the first run called
+  "repository_ruleset_read" a write ("set" inside "ruleset", a /i flag defeating the camelCase boundary), fixed by splitting
+  names into words. 51 of those tools are a regression fixture (MIT, notice in the file).
+- Severity is deliberately split: only "ignore other instructions", "keep this from the user", invisible/tag characters and a
+  sensitive x-mcp-header are Risks. `<IMPORTANT>` blocks, URLs with "send/upload", conversation references and credentials
+  file names all appear in honest descriptions, so they are Checks.
+- Not done: tool *results* (the OWASP page's main case; they arrive at call time, not in tools/list), prompts and resources
+  lists, and cross-server shadowing (needs every server's list at once). Add prompts/list when someone has one to check.
+
 ### Follow-ups to "Moving off .NET 8 and 9"
 
 - Shipped 2026-11-05: `dotnet-upgrade.html` (`/upgrade`), 17 breaking changes from Learn's .NET 9/10, ASP.NET Core 10 and
