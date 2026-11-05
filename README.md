@@ -134,6 +134,13 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/audit-tools.html` (`/audit`) turns `dotnet list package --vulnerable` output (JSON or the console table), NU1901–NU1904
+warnings from a restore or build log, or `npm audit --json` (report version 2) into one entry per vulnerable package: worst
+severity first, direct or transitive, where it is used, each GHSA advisory, and the next step from Learn's "Auditing package
+dependencies" (`dotnet package update --vulnerable`, `dotnet nuget why`, transitive pinning, `NuGetAuditSuppress` as a last
+resort) or npm's `npm audit` page (`fix`, `--force` for SemVer-major). Advisories named in `news.json` or `archive.json` are
+marked. The tests run on real output kept in `scripts/fixtures/audit/`.
+
 `public/angular-tools.html` (`/angular`) scans pasted Angular code or templates, line by line with comments skipped, for
 what angular.dev's security guide says steps around Angular's XSS protection: `bypassSecurityTrust…` (a Note for a fixed
 literal, a Risk otherwise; resource URLs are never sanitizable), HTML written through the DOM or `Renderer2.setProperty`,

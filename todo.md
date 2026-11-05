@@ -159,6 +159,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the vulnerable packages report
+
+- Shipped 2026-11-05: `audit-tools.html` (`/audit`). Reads `dotnet list package --vulnerable` (JSON and table), NU1901–NU1904
+  warnings anywhere in a log (Azure Pipelines/GitHub `##[warning]` prefixes and MSBuild's trailing `[project]` included), and
+  `npm audit --json` v2. Fixtures in `scripts/fixtures/audit/` are real output from a throwaway project (dotnet 10.0.202;
+  npm lock-file only, `--ignore-scripts`). Steps are from Learn's "Auditing package dependencies" (updated July 2026) and
+  npm's `npm audit` page, read that day.
+- NuGet output names advisories only by GHSA URL: no CVE id and no fixed version, so the report cannot say "CISA lists this"
+  or "fixed in X" for NuGet. The page says so. Mapping GHSA to CVE needs GitHub's API, which the CSP rightly blocks.
+- Not done: `npm audit` text output (no stable shape), pnpm/yarn audit, `dotnet package update --vulnerable` dry runs, and
+  Dependabot alert exports. Add one when someone pastes it.
+- Seen while making the fixtures: on net10.0, a direct `System.Text.Json` 8.0.0 reference gets NU1510 ("will not be
+  pruned… likely unnecessary") alongside its audit warnings. Not reported by the tool: whether a framework-provided package's
+  advisory applies at runtime needs Learn's package-pruning rules, unread.
+
 ### Follow-ups to the Functions host.json checker
 
 - Shipped 2026-11-02: `hostjson-tools.html` (`/hostjson`). Sources read that day: Learn's host.json reference (updated June

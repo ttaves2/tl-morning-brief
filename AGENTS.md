@@ -64,6 +64,8 @@ fair game, as long as it stays static.
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
     public/sdk-tools.html global.json + dotnet --list-sdks → the SDK dotnet picks, each rollForward policy's pick, radar date
+    public/audit-tools.html dotnet list package --vulnerable, NU190x warnings or npm audit --json → per-package report with next steps
+    public/audit-tools.js parsers for the four formats (real samples in scripts/fixtures/audit/); advisories matched to the brief by GHSA id
     public/hostjson-tools.html Azure Functions host.json by hosting plan: timeout, bundle support state, 1.x leftovers, override names
     public/hostjson-tools.js Learn's host.json, bundle and timeout-per-plan rules; NuGet bundle ranges; AppSettings.flatten for overrides
     public/sdk-tools.js   Learn's roll-forward table (feature bands, SemVer prereleases); jsonc.js, ProjectTools.support
@@ -163,7 +165,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js and hostjson-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js and audit-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

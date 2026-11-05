@@ -6422,3 +6422,72 @@ Verified:
   the known-issue note. `npm run verify` says "Live site OK".
 - Live at 375px: 26 stories, WordPress first, today's Angular tip shown, no console errors. The patch list shows
   CVE-2026-119977 as "CISA KEV since 2026-11-03 · federal due date 2026-11-06, tomorrow".
+
+## 2026-11-05T15:10:13Z — night run: Vulnerable packages report — dotnet and npm audit output, one package at a time
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: Vulnerable packages report (`/audit`)**, a new tool in the "Review for security" group (33 tools on the hub).
+Paste any of these:
+- `dotnet list package --vulnerable --include-transitive`, as the console table or `--format json`;
+- a restore or build log with NU1901–NU1904 warnings, including `##[warning]` CI prefixes;
+- `npm audit --json` (report version 2).
+
+You get each vulnerable package once, worst severity first, with:
+- whether it is direct or transitive (unknown for restore warnings, and the page says so);
+- where it is used (project and framework, or `node_modules` path);
+- each GHSA advisory (title, affected range for npm);
+- for npm, which packages bring it in;
+- the next step.
+
+Advisories a brief story names (by GHSA id in news.json or archive.json) are marked "In the brief". Today that catches the
+`@angular/build` advisory.
+
+The next steps are Learn's ("Auditing package dependencies for security vulnerabilities", updated July 2026):
+- for direct packages, update the version or run `dotnet package update --vulnerable` (.NET 10 SDK);
+- for transitive packages, run `dotnet nuget why`, then update the top-level package first, then the closest one, then
+  add a direct reference or use CPM transitive pinning;
+- `NuGetAuditSuppress` is a last resort.
+
+npm's own `npm audit` page gives its steps:
+- `fix` installs compatible updates;
+- `--force` crosses SemVer-major, and the tool names the package and version it would install;
+- with no fix, it says to review manually.
+
+Notes:
+- when the JSON lacks `--include-transitive`;
+- that restore audits only direct packages below net10.0 (`NuGetAuditMode`);
+- the suppression caveat.
+
+Why: the brief tells readers which advisories matter, and this is the step after: "which of mine, and what do I do". Both
+tools' own output is awkward to read: the NuGet table repeats rows per framework and hides transitive paths, and
+`npm audit --json` is 40 KB of nested `via` entries. It is security, .NET and Angular at once.
+
+Built from real output rather than documentation. I made a throwaway project with dotnet 10.0.202 (Newtonsoft.Json 12.0.1,
+System.Text.Json 8.0.0, Microsoft.Data.SqlClient 5.1.0), restored against nuget.org, and ran `npm audit` on a lock-file-only
+install with `--ignore-scripts`, so no package code ran. All four formats are kept as test fixtures with local paths
+replaced. `dotnet nuget why` was run too: it shows Azure.Identity coming in through Microsoft.Data.SqlClient.
+
+Limit, stated on the page: NuGet names advisories only by their GitHub URL, so the report cannot show CVE ids, fixed
+versions or CISA's exploited list for NuGet packages.
+
+Breadth: the last three night runs were the host.json checker, the AI checklist items and a review. Package auditing is new
+ground.
+
+Files:
+- new: `public/audit-tools.html`, `public/audit-tools.js`, `scripts/test-audit-tools.mjs`, `scripts/fixtures/audit/` (4 files)
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/audit`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (33; "nu1903"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared JS or CSS changed, so `?v=` stays `20261102b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - each format against its real fixture: the same six NuGet rows from JSON, table and warnings;
+  - shared advisories counted once;
+  - a continuation line attached to the right package;
+  - duplicate log lines collapsed;
+  - npm fixes (compatible, SemVer-major, none);
+  - brief matching;
+  - refusals, including npm 6's format.
+- Local preview at 375px: the three examples give 4, 2 and 3 packages; the brief loaded 54 stories; no horizontal scroll and
+  no console errors.
