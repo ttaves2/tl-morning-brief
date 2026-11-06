@@ -7,20 +7,7 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-02, second): covered the containers checklist, weekly due dates, the SDK resolver, the
-  host.json checker and the AI agent checklist items. Both tools were checked against real .NET this time, and both were
-  wrong somewhere. The SDK resolver said an invalid version or policy stops dotnet; the real host (10.0.202) silently
-  ignores the sdk section and uses the latest SDK. 16 host-run files are now tests. The host.json checker followed
-  Learn's format strictly: TimeSpan.Parse (tried in PowerShell) reads "00:05" as five minutes (it was called a Risk), "10" as
-  ten days and "24:00:00" as 24 days. All three now say what .NET does. `test-verify.mjs` (outside `npm run check`) had
-  outgrown its 30 s per run at 44 pages; now 90 s. Coverage, live headers and redirects, escaping and docs held.
-- Previous code review (2026-11-02): covered Codex's KEV retention (patch snapshots and backups keep per-CVE KEV data),
-  the Dockerfile checker, the grouped Tools hub and the Angular scan. Codex's change held: saved KEV data is only a
-  fallback, a loaded catalog corrects a current CVE including retained duplicates, failed loads keep labelled saved data.
-  Fixed (all false positives in the reviewer's own tools): the Dockerfile checker missed `apt-get -qq update` and so
-  called the install stale, and called `.env.example` and a CA certificate `.pem` credentials; the Angular scan called a
-  fixed string written through the DOM (`innerHTML = ''`, a loading message) a Risk. Coverage, live headers and
-  redirects, escaping and docs held. Seen: no morning run on 1 November, so the news shows late (correctly).
+- Latest code review: Service Bus forwarding now stays within each known namespace, and unrelated ARM queue resources are excluded. Asset/URL/validator coverage, escaping, live headers, redirects and nested 404 behavior held. Read-history imports passed failure and cancellation tests.
 
 ## Notes for the morning run
 
@@ -733,6 +720,10 @@ morning refresh instructions + nav link) is the one to copy for the rest.
 
 ## Known issues
 
+- The patch-copy equality flake was reproduced in the latest review: separate copy clicks produced timestamps 1 ms apart.
+  The fallback assertion now compares with the text from the rejecting call, with a separate timestamp-independent content
+  check. The older incomplete-load failure below may be a different race; retain full output if it recurs.
+
 - **Do not write files containing backslashes through a shell heredoc.** They are eaten:
   a regex character class `[...\]\]` arrives with one backslash too few and the file
   is a syntax error. Python raw strings through the same path are mangled the same way.
@@ -749,11 +740,6 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   anything the owner runs that has not been in a story yet; add entries as they come up
   rather than trying to enumerate a whole stack up front.
 
-- **Angular may have moved to one major release a year.** Several secondary sources
-  (angular.love, dev.to) say so, with Angular 23 around June 2027, but it is not confirmed
-  on angular.dev. Do not change `releases.json` on that basis alone. If a morning run
-  finds an official source, the radar's Angular 22 end date (2028-06-30) already matches;
-  check whether Angular 21's does.
 - No APIM row on the release radar. The only APIM retirement found (trusted service
   connectivity, 15 Mar 2026) is over 180 days past and would trip the staleness check in
   `check.mjs`, which exists to catch unrefreshed data. It is covered in the news instead.

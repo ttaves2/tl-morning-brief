@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-06T03:46:37Z",
+  "updated": "2026-11-06T04:11:11Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1172,6 +1172,13 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"
+    },
+    {
+      "at": "2026-11-06T04:11:11Z",
+      "title": "Code review",
+      "summary": "Service Bus forwarding checks now respect namespace boundaries and ignore unrelated ARM queues, preventing false loop and destination warnings.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex"
     }
   ]
 }

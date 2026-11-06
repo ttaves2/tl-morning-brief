@@ -44,6 +44,9 @@ window.ServiceBusEntities = (() => {
 
   // What the pasted object is: from its type, else its id, else the settings it carries.
   function kindOf(type, id, p) {
+    // Full ARM types/IDs identify the provider. Storage queues are not Service Bus queues.
+    if (type.includes("/") && !/^Microsoft\.ServiceBus\/namespaces\/(?:queues|topics|topics\/subscriptions)$/i.test(type)) return "";
+    if (!type && id && !/\/providers\/Microsoft\.ServiceBus\/namespaces\//i.test(id)) return "";
     const t = /(?:^|\/)(queues|topics|subscriptions)$/i.exec(type || "");
     if (t) return t[1].toLowerCase().slice(0, -1);
     const i = /\/(queues|topics|subscriptions)\/[^/]+$/i.exec(id || "");
@@ -54,14 +57,20 @@ window.ServiceBusEntities = (() => {
     return "";
   }
 
-  function collect(node, out) {
-    if (Array.isArray(node)) { node.forEach(n => collect(n, out)); return; }
+  function collect(node, out, parent = {}) {
+    if (Array.isArray(node)) { node.forEach(n => collect(n, out, parent)); return; }
     if (!isObj(node)) return;
     const top = lower(node);
     const p = { ...top, ...(isObj(top.properties) ? lower(top.properties) : {}) };
-    const kind = kindOf(String(top.type || ""), String(top.id || ""), p);
-    if (kind) out.push({ kind, p, id: String(top.id || ""), name: String(top.name ?? "(unnamed)") });
-    for (const key of ["value", "resources"]) if (Array.isArray(top[key])) collect(top[key], out);
+    const rawType = String(top.type || ""), id = String(top.id || ""), name = String(top.name ?? "(unnamed)");
+    const type = rawType && !rawType.includes(".") && parent.type ? `${parent.type}/${rawType}` : rawType;
+    const fullName = rawType && !rawType.includes(".") && parent.name ? `${parent.name}/${name}` : name;
+    const nsId = /^(.*\/providers\/Microsoft\.ServiceBus\/namespaces\/[^/]+)(?:\/|$)/i.exec(id)?.[1];
+    const scope = nsId ? `id:${nsId.toLowerCase()}` : parent.scope ||
+      (/^Microsoft\.ServiceBus\/namespaces(?:\/|$)/i.test(type) && !isExpr(fullName) ? `name:${fullName.split("/")[0].toLowerCase()}` : "");
+    const kind = kindOf(type, id, p);
+    if (kind) out.push({ kind, p, id, name: kind === "subscription" ? fullName : name, scope });
+    for (const key of ["value", "resources"]) if (Array.isArray(top[key])) collect(top[key], out, key === "resources" ? {type, name: fullName, scope} : parent);
   }
 
   // The path a receiver uses for the dead-letter queue: <queue> or <topic>/Subscriptions/<subscription>.
@@ -72,6 +81,11 @@ window.ServiceBusEntities = (() => {
     return e.kind === "subscription" && parts.length >= 2 ? `${parts[parts.length - 2]}/Subscriptions/${parts[parts.length - 1]}` : parts[parts.length - 1];
   }
   const short = name => String(name).split("/").pop().toLowerCase();
+  function destination(from, to, all) {
+    const matches = all.filter(x => x.kind !== "subscription" && x.scope === from.scope && short(x.name) === to.toLowerCase());
+    // Ambiguous or unidentifiable namespaces cannot justify a cross-entity finding.
+    return matches.length === 1 ? matches[0] : null;
+  }
 
   function check(e, all, add) {
     const p = e.p, label = isExpr(e.name) ? e.name : e.kind === "subscription" ? path(e) : e.name.split("/").pop();
@@ -113,7 +127,7 @@ window.ServiceBusEntities = (() => {
         row.forward = to;
         if (p.requiressession === true) say("warn", "forwardTo", "Sessions and autoforwarding together: Learn says a session-enabled queue or subscription cannot be the source of autoforwarding, and setting ForwardTo on it fails.", SRC.forward);
         else say("info", "forwardTo", `Forwards to ${to}. No receiver can connect here; if ${to} is full, disabled or deleted, messages stay in this entity's dead-letter queue.`, SRC.forward);
-        const dest = all.find(x => x !== e && x.kind !== "subscription" && short(x.name) === to.toLowerCase());
+        const dest = destination(e, to, all);
         if (dest) {
           const st = String(dest.p.status || "");
           if (/^(disabled|senddisabled)$/i.test(st)) say("warn", "forwardTo", `${to} is ${st}, so everything forwarded to it is dead-lettered here instead.`, SRC.forward);
@@ -130,7 +144,7 @@ window.ServiceBusEntities = (() => {
           const next = typeof cur.p.forwardto === "string" ? cur.p.forwardto.toLowerCase() : "";
           if (!next) break;
           hops++;
-          cur = all.find(x => x.kind !== "subscription" && short(x.name) === next);
+          cur = destination(cur, next, all);
         }
         if (loop) say("warn", "forwardTo", "These entities forward in a loop; each pass adds a hop, so messages end up dead-lettered.", SRC.forward);
         else if (hops > 4) say("warn", "forwardTo", `The forwarding chain from here is ${hops} hops; messages that pass more than four are dead-lettered (MaxTransferHopCountExceeded).`, SRC.forward);

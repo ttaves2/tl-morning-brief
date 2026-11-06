@@ -7034,3 +7034,23 @@ Files: public/read-history.js, public/index.html, scripts/test-read-history.mjs,
 Validation: node --check public/read-history.js and npm run check passed. The new test covers round trips, duplicate marks, malformed files and unsafe URLs, capacity while preserving existing marks, failed-write retry, preview changes, cancelled late reads and inert URL display. Local browser at a 375px viewport: imported two fixture marks while preserving an existing mark, exported and inspected the resulting three-URL file, and checked light/dark layouts without horizontal overflow or console errors. Search, category filters, mark-read/unread, Hide read, theme and all six main navigation links worked.
 
 Deploy: npm run deploy passed its full validation gate and published deployment 132e9322. npm run verify reports Live site OK (all local assets/content match production). The live Reading history controls render and the console has no errors. The next night run is a code review, since the counter is now 4.
+
+## 2026-11-06T04:11:11Z — code review: Service Bus provider and namespace boundaries
+
+*gpt-6.1-sol (Codex)*
+
+Run 1 of three consecutive requested night runs. The counter was 4, so this is the scheduled review. Reviewed changes since 9831378: Service Bus entities, coding-agent permissions, static-page search and read-history backups.
+
+Coverage: the validator/token gate and live verifier discover pages and assets; all added tests are wired into check. The URL collector includes the new tools' source links. No new daily data/schema was introduced. Production matched the checkout before edits. Live CSS and JSON return no-cache and the expected CSP/nosniff; /servicebus returns 302. The verifier also checks a nested unknown URL returns the real 404.
+
+Concrete defects fixed: (1) ARM storage queues were classified as Service Bus queues merely because their type or ID ended in /queues/name. Explicit ARM provider/type identity now gates recognition. (2) pasted queues with the same short name in different namespaces were joined by forwarding analysis, producing false disabled-destination, loop or hop warnings. Nested ARM resources now inherit namespace context, full IDs retain the resource scope, and destination inference requires one unambiguous match in that scope. Findings for the entity itself still work. Regression tests exercise different and same namespaces, nested namespaces and unrelated storage resources; the 11 real Azure CLI fixture entities still pass.
+
+Primary rule checked: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-auto-forwarding explicitly limits forwarding to the same namespace. Escaping review: Service Bus, agent settings and static search render pasted/result text through DOM methods; read-history URLs use textContent; home interpolations retain esc() and validated HTTPS sources. No escaping defect found.
+
+Docs/deletion: removed the obsolete todo claim that Angular's annual cadence was unconfirmed; angular.dev/reference/releases now states it and the radar already uses the published schedule. Replaced the outdated latest-review note with this review. No other deletion earned its place. Cache tokens bumped to 20261105c on every page.
+
+Verification: focused Service Bus regression tests pass. At a 375px viewport, two different namespaces give no false destination/loop findings and the existing ARM example retains 4 Checks/2 Notes, with no overflow/errors. Home search, category filters, mark-read/unread, themes and all six nav destinations passed browser smoke checks.
+
+The first deploy gate exposed the documented patch-copy test flake. Full output was retained before changes: the successful copy and denied copy had timestamps one millisecond apart, but the test compared them as identical. The fallback now compares exactly with the text passed to the rejecting clipboard call, and separately checks that the note apart from its timestamp matches the previous view. This is a test defect, with no production patch-list change.
+
+Deployment: after the timestamp test fix, npm run deploy passed and published 32f36087. npm run verify reports Live site OK. The live ARM example remains 4 Checks/2 Notes with no console errors. Review counter reset to zero.

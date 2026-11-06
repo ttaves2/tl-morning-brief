@@ -52,11 +52,15 @@ assert.doesNotMatch(copied, /CVE-2026-5678/);
 elements.patchload.textContent = "Some stories could not load; list may be incomplete.";
 await elements.copypatches.onclick();
 assert.match(copied, /Notice: Some stories could not load; list may be incomplete/);
-page.navigator.clipboard.writeText = async () => { throw Error("denied"); };
+let deniedCopy = "";
+page.navigator.clipboard.writeText = async text => { deniedCopy = text; throw Error("denied"); };
 await elements.copypatches.onclick();
 assert.equal(elements.copyfallback.hidden, false);
 assert.equal(elements.copynote.selected, true);
-assert.equal(elements.copynote.value, copied);
+// Each click creates a new note with its own timestamp. Compare with the text rejected
+// on THIS click, not a successful copy from a millisecond earlier.
+assert.equal(elements.copynote.value, deniedCopy);
+assert.equal(deniedCopy.replace(/^Copied .*$/m, "Copied <time>"), copied.replace(/^Copied .*$/m, "Copied <time>"));
 elements.patchquery.value = "nothing matches";
 elements.patchquery.oninput();
 assert.equal(elements.copypatches.disabled, true);

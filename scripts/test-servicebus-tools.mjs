@@ -86,6 +86,17 @@ assert.deepEqual(forwards([fq("a", { forwardTo: "b", requiresSession: true }), f
 assert.deepEqual(forwards([fq("a", { forwardTo: "b" }), fq("b", { status: "SendDisabled" })]), ["warn a forwardTo", "warn b status", "info a forwardTo"]);
 assert.deepEqual(forwards([fq("a", { forwardTo: "b" }), fq("b", { autoDeleteOnIdle: "P2D" })]), ["warn a forwardTo", "warn b autoDeleteOnIdle", "info a forwardTo"]);
 const chain = n => Array.from({ length: n + 1 }, (_, i) => fq(`q${i}`, i < n ? { forwardTo: `q${i + 1}` } : {}));
+// A mixed ARM deployment must not join equally named queues across namespaces/providers.
+const scoped = (ns, name, props={}) => ({type:Q, id:`${ID.replace('/ns','/'+ns)}/queues/${name}`,name,properties:props});
+let scopedOut=analyze(JSON.stringify([scoped('one','a',{forwardTo:'b'}),scoped('two','b',{forwardTo:'a',status:'Disabled'})]));
+assert.ok(!scopedOut.findings.some(f=>/loop|is Disabled, so/.test(f.text)), 'no cross-namespace inference');
+scopedOut=analyze(JSON.stringify({resources:[{type:'Microsoft.ServiceBus/namespaces',name:'one',resources:[fq('a',{forwardTo:'b'})]},
+  {type:'Microsoft.ServiceBus/namespaces',name:'two',resources:[fq('b',{status:'Disabled'})]}]}));
+assert.ok(!scopedOut.findings.some(f=>/is Disabled, so/.test(f.text)), 'nested namespace context stays separate');
+scopedOut=analyze(JSON.stringify([scoped('one','a',{forwardTo:'b'}),scoped('one','b',{status:'Disabled'})]));
+assert.ok(scopedOut.findings.some(f=>/is Disabled, so/.test(f.text)), 'same namespace still resolves');
+assert.throws(()=>analyze(JSON.stringify({type:'Microsoft.Storage/storageAccounts/queueServices/queues',name:'storage/default/q',properties:{}})),/No Service Bus/);
+assert.throws(()=>analyze(JSON.stringify({id:'/providers/Microsoft.Storage/storageAccounts/x/queueServices/default/queues/q'})),/No Service Bus/);
 assert.ok(!forwards(chain(4)).some(w => w.startsWith("warn")), "four hops is allowed");
 assert.deepEqual(forwards(chain(5)).filter(w => w.startsWith("warn")), ["warn q0 forwardTo"]);
 assert.deepEqual(forwards([fq("a", { forwardTo: "b" }), fq("b", { forwardTo: "a" })]).filter(w => w.startsWith("warn")), ["warn a forwardTo", "warn b forwardTo"]);
