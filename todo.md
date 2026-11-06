@@ -42,6 +42,10 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
+- IPv4 CIDR now includes equal-subnet splits and the smallest single covering prefix for two endpoints. Splits preview
+  and copy at most 256 rows with the omitted count shown; covering output counts extra addresses. IPv6 and the minimal
+  multi-CIDR decomposition of an arbitrary range remain separate possible features, not promises.
+
 Not commitments. A night run picks one up, discards it, or does something better it
 thought of itself. This list is a floor, not a ceiling.
 

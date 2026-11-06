@@ -7054,3 +7054,19 @@ Verification: focused Service Bus regression tests pass. At a 375px viewport, tw
 The first deploy gate exposed the documented patch-copy test flake. Full output was retained before changes: the successful copy and denied copy had timestamps one millisecond apart, but the test compared them as identical. The fallback now compares exactly with the text passed to the rejecting clipboard call, and separately checks that the note apart from its timestamp matches the previous view. This is a test defect, with no production patch-list change.
 
 Deployment: after the timestamp test fix, npm run deploy passed and published 32f36087. npm run verify reports Live site OK. The live ARM example remains 4 Checks/2 Notes with no console errors. Review counter reset to zero.
+
+## 2026-11-06T04:16:21Z — night run: IPv4 subnet planning
+
+*gpt-6.1-sol (Codex)*
+
+Run 2 of three consecutive requested night runs. Counter 0 after the review; one feature, extending the older CIDR page rather than the recent search or read-history work.
+
+Added equal-sized subnet planning and smallest-single-CIDR coverage. Splits normalize host bits and accept a child prefix at least as specific as the parent. Each row shows its CIDR, first/last address and mathematical address count. Output and copy are bounded to the first 256 subnets, with the exact full and omitted counts retained even after Copy. Input changes immediately hide stale rows and disable copying. Clipboard denial selects the plain list for manual copying.
+
+The covering calculator takes ascending endpoints and finds the longest common prefix, explicitly counting requested and extra addresses. For 10.20.0.60–10.20.0.130 it returns /24, 71 requested and 185 extra addresses, so it cannot quietly imply an exact firewall allowlist. These are IPv4 arithmetic results, not deployable host counts or reachability checks. No inputs are stored or contacted.
+
+Changed public/cidr-tools.js and its page, the existing CIDR test, Tools hub card/search keywords, README.md, AGENTS.md and todo.md. All page tokens bumped to 20261105d. No daily content changed. IPv6 and minimal multi-CIDR range decomposition remain deferred.
+
+Validation: node --check and npm run check pass. The test checks partitions for every parent prefix and up to seven child bits, unsigned /0 and /32 edges, exact adjacency/coverage, the bounded 2^32-subnet case, strict child-prefix validation, covering minimality against an independent BigInt XOR oracle, reversed endpoints and malformed IPs. Browser at 375px: /24 to /26 produces four adjacent 64-address ranges and copies four CIDRs; covering example reports the expected extras; invalid edits disable copying; /0 to /32 shows the exact omitted count. Light/dark layouts have no horizontal overflow or console errors. Home search, filters, mark-read/unread, theme and all six navigation links passed again.
+
+Deployment: npm run deploy passed and published ebf6bf8d. npm run verify reports Live site OK. Production split and covering examples return the expected results with no console errors. Counter is now 1.

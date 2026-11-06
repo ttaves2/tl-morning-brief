@@ -21,5 +21,22 @@ globalThis.CidrTools = (() => {
       mask:dotted(2**32-total), wildcard:dotted(total-1), total, normalized:value!==first,
       probe:checked===null?'':dotted(checked), contains:checked===null?null:checked>=first&&checked<=last};
   }
-  return {calculate};
+  function split(input, target) {
+    const base=calculate(input), text=String(target).trim();
+    if (!/^(0|[1-9]|[12]\d|3[0-2])$/.test(text) || Number(text)<base.prefix)
+      throw Error(`Choose a child prefix from ${base.prefix} to 32. A smaller prefix would expand the network.`);
+    const prefix=Number(text), count=2**(prefix-base.prefix), size=2**(32-prefix), first=address(base.first);
+    const rows=Array.from({length:Math.min(count,256)},(_,i)=>({cidr:dotted(first+i*size)+'/'+prefix,
+      first:dotted(first+i*size),last:dotted(first+(i+1)*size-1),total:size}));
+    return {network:base.cidr,count,rows,remaining:count-rows.length};
+  }
+  function covering(firstInput,lastInput) {
+    const first=address(firstInput), last=address(lastInput);
+    if(first>last)throw Error('The first address must be less than or equal to the last address.');
+    let prefix=32;
+    while(prefix && Math.floor(first/2**(32-prefix))!==Math.floor(last/2**(32-prefix)))prefix--;
+    const range=calculate(dotted(first)+'/'+prefix), requested=last-first+1;
+    return {...range,requested,extra:range.total-requested};
+  }
+  return {calculate,split,covering};
 })();

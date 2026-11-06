@@ -66,7 +66,8 @@ certificate or chain (expiry, SANs, key, signature, thumbprints) and refuses pri
 checks a pasted project file (.csproj, packages.config, global.json, package.json, Bicep, ARM or
 Terraform) against the release radar's end-of-support dates, read from `releases.json`. Each has a short address (`/jwt`, `/sas`, …) in `public/_redirects`. These tools are linked from `public/tools.html`,
 the Tools navigation entry. `public/cidr-tools.html` calculates IPv4 CIDR ranges and checks
-address membership. Tool pages use one All tools link back to the hub so their navigation
+address membership, splits networks into equal subnets (a bounded 256-row preview), and finds the smallest single
+covering CIDR while counting addresses outside the requested endpoints. Tool pages use one All tools link back to the hub so their navigation
 stays compact on a phone. `public/base64-tools.html` encodes and decodes UTF-8 text as
 Base64 or Base64url, with explicit padding and whitespace rules and no stored inputs.
 `public/diff-tools.html` compares two snippets line by line, showing additions, removals,

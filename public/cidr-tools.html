@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IPv4 CIDR calculator — Morning Brief</title>
-<meta name="description" content="Calculate IPv4 subnet boundaries, masks and address counts, and check range membership locally.">
+<meta name="description" content="Calculate IPv4 boundaries, split a CIDR into subnets, find a covering CIDR, and check address membership locally.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261105c">
-<script src="theme.js?v=20261105c"></script>
-<script src="cidr-tools.js?v=20261105c"></script>
+<link rel="stylesheet" href="style.css?v=20261105d">
+<script src="theme.js?v=20261105d"></script>
+<script src="cidr-tools.js?v=20261105d"></script>
 <style>
 .cidr-inputs,.cidr-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
 .cidr-field label{display:block;font-weight:600;margin-bottom:8px}
-.cidr-field input{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font: .9rem ui-monospace,SFMono-Regular,Consolas,monospace}
-.cidr-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cidr-field input,#splittext{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font: .9rem ui-monospace,SFMono-Regular,Consolas,monospace}
+.cidr-field input:focus-visible,#splittext:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cidr-results div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .cidr-results dt{color:var(--muted);font-size:.8rem;margin-bottom:6px}
 .cidr-results dd{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
@@ -50,6 +50,31 @@
       <p class="tool-note" id="cidrnote"></p>
     </div>
     <p class="tool-note cidr-help">These are mathematical range boundaries, including reserved addresses, not a count of deployable hosts. Membership does not prove routing or firewall access. Prefix notation: <a href="https://www.rfc-editor.org/rfc/rfc4632" target="_blank" rel="noopener noreferrer">RFC 4632</a>; /31 point-to-point links: <a href="https://datatracker.ietf.org/doc/html/rfc3021" target="_blank" rel="noopener noreferrer">RFC 3021</a>.</p>
+    <section aria-labelledby="splitheading">
+      <h2 id="splitheading">Split into equal subnets</h2>
+      <p class="tool-note">Choose a longer prefix to partition a network without overlaps or gaps. At most the first 256 subnets are listed; the count always covers the whole network.</p>
+      <form id="splitform">
+        <div class="cidr-inputs">
+          <div class="cidr-field"><label for="splitnetwork">Network to split</label><input id="splitnetwork" placeholder="10.20.0.0/24" autocomplete="off" spellcheck="false"></div>
+          <div class="cidr-field"><label for="splitprefix">Child prefix · 0–32</label><input id="splitprefix" placeholder="26" inputmode="numeric" autocomplete="off"></div>
+        </div>
+        <div class="bar"><button class="pill" type="submit">Split network</button><button class="pill" type="button" id="splitexample">Try /24 to /26</button><button class="pill" type="button" id="splitcopy" disabled>Copy shown subnets</button></div>
+      </form>
+      <p class="tool-status" id="splitstatus" role="status">Enter a network and child prefix.</p>
+      <div id="splitoutput" hidden><ol id="splitrows"></ol><label for="splittext">Shown CIDRs · one per line</label><textarea id="splittext" class="tool-note" style="width:100%;min-height:8em" readonly></textarea></div>
+    </section>
+    <section aria-labelledby="coverheading">
+      <h2 id="coverheading">Smallest single covering CIDR</h2>
+      <p class="tool-note">Find one CIDR that includes both endpoints and everything between. It can also include addresses outside your requested range; those extras are counted explicitly.</p>
+      <form id="coverform">
+        <div class="cidr-inputs">
+          <div class="cidr-field"><label for="coverfirst">First IPv4 address</label><input id="coverfirst" placeholder="10.20.0.60" autocomplete="off" spellcheck="false"></div>
+          <div class="cidr-field"><label for="coverlast">Last IPv4 address</label><input id="coverlast" placeholder="10.20.0.130" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="bar"><button class="pill" type="submit">Find covering CIDR</button><button class="pill" type="button" id="coverexample">Try covering a range</button></div>
+      </form>
+      <p class="tool-status" id="coverstatus" role="status">Enter two IPv4 addresses in ascending order.</p>
+    </section>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
@@ -85,6 +110,32 @@ cidrCopy.onclick=async()=>{
   try{await navigator.clipboard.writeText(value);if(currentCidr===value)cidrMessage('Network CIDR copied.');}
   catch{if(currentCidr===value)cidrMessage(`Copy unavailable. Network CIDR: ${value}`);}
 };
+const byId=id=>document.getElementById(id);
+let splitSummary='';
+function splitReset(){byId('splitoutput').hidden=true;byId('splitrows').replaceChildren();byId('splittext').value='';byId('splitcopy').disabled=true;byId('splitstatus').textContent='Choose Split network to update the list.';}
+function splitRun(){
+  splitReset();
+  try{
+    const r=CidrTools.split(byId('splitnetwork').value,byId('splitprefix').value);
+    for(const row of r.rows){const li=document.createElement('li');li.textContent=`${row.cidr} — ${row.first} to ${row.last} (${row.total.toLocaleString()} addresses)`;byId('splitrows').append(li);}
+    byId('splittext').value=r.rows.map(row=>row.cidr).join('\n');
+    splitSummary=`${r.network} divides into ${r.count.toLocaleString()} equal subnet${r.count===1?'':'s'}. Showing ${r.rows.length}`+(r.remaining?`; ${r.remaining.toLocaleString()} more are not listed or copied.`:'.');
+    byId('splitstatus').textContent=splitSummary;
+    byId('splitoutput').hidden=false;byId('splitcopy').disabled=false;
+  }catch(e){byId('splitstatus').textContent=e.message;}
+}
+byId('splitform').onsubmit=e=>{e.preventDefault();splitRun();};
+['splitnetwork','splitprefix'].forEach(id=>byId(id).addEventListener('input',splitReset));
+byId('splitexample').onclick=()=>{byId('splitnetwork').value='10.20.0.0/24';byId('splitprefix').value='26';splitRun();};
+byId('splitcopy').onclick=async()=>{
+  const text=byId('splittext').value;if(!text)return;
+  try{await navigator.clipboard.writeText(text);}catch{if(text===byId('splittext').value){byId('splittext').focus();byId('splittext').select();byId('splitstatus').textContent='Copy unavailable. The shown CIDRs are selected for manual copying.';}return;}
+  if(text===byId('splittext').value)byId('splitstatus').textContent=`${splitSummary} Copied ${text.split('\n').length} shown subnets.`;
+};
+function coverRun(){try{const r=CidrTools.covering(byId('coverfirst').value,byId('coverlast').value);byId('coverstatus').textContent=`${r.cidr} covers ${r.first} to ${r.last}: ${r.total.toLocaleString()} addresses, including ${r.extra.toLocaleString()} outside the requested ${r.requested.toLocaleString()}.`;}catch(e){byId('coverstatus').textContent=e.message;}}
+byId('coverform').onsubmit=e=>{e.preventDefault();coverRun();};
+['coverfirst','coverlast'].forEach(id=>byId(id).addEventListener('input',()=>{byId('coverstatus').textContent='Choose Find covering CIDR to update the result.';}));
+byId('coverexample').onclick=()=>{byId('coverfirst').value='10.20.0.60';byId('coverlast').value='10.20.0.130';coverRun();};
 </script>
 </body>
 </html>
