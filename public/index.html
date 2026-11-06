@@ -11,23 +11,24 @@
 <link rel="search" type="application/opensearchdescription+xml" title="Morning Brief" href="opensearch.xml">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261105a">
+<link rel="stylesheet" href="style.css?v=20261105b">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief" href="feed.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Security" href="feed-security.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: .NET" href="feed-dotnet.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Angular" href="feed-angular.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Azure" href="feed-azure.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: AI" href="feed-ai.xml">
-<script src="stack.js?v=20261105a"></script>
-<script src="saved.js?v=20261105a"></script>
-<script src="deadlines.js?v=20261105a"></script>
-<script src="patch-tuesday.js?v=20261105a"></script>
-<script src="events.js?v=20261105a"></script>
-<script src="theme.js?v=20261105a"></script>
-<script src="story-groups.js?v=20261105a"></script>
-<script src="freshness.js?v=20261105a"></script>
-<script src="brief-copy.js?v=20261105a"></script>
-<script src="tips.js?v=20261105a"></script>
+<script src="stack.js?v=20261105b"></script>
+<script src="saved.js?v=20261105b"></script>
+<script src="read-history.js?v=20261105b"></script>
+<script src="deadlines.js?v=20261105b"></script>
+<script src="patch-tuesday.js?v=20261105b"></script>
+<script src="events.js?v=20261105b"></script>
+<script src="theme.js?v=20261105b"></script>
+<script src="story-groups.js?v=20261105b"></script>
+<script src="freshness.js?v=20261105b"></script>
+<script src="brief-copy.js?v=20261105b"></script>
+<script src="tips.js?v=20261105b"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -85,6 +86,27 @@
   <p class="empty" id="empty" hidden>Nothing matches.</p>
   <p class="sub" id="archivehint" hidden><a id="archivelink" href="archive.html">Search the archive</a> · <a id="sitelink" href="search.html">Search everything</a></p>
   <p class="view-tools"><button class="pill" id="shareview" type="button" title="Copy or share the stories on screen as a markdown note">Copy view</button> <span id="sharestatus"></span></p>
+
+  <details class="keyboard-help">
+    <summary>Reading history · move read marks to another browser</summary>
+    <p>Export up to 500 read marks, then import the file on your other device. Imports keep existing marks and add the newest marks that fit. The file contains story URLs, including older stories; keep it private if your reading history is sensitive. Files stay in this tab and are never uploaded.</p>
+    <div class="bar">
+      <button class="pill" id="readexport" type="button">Export read history</button>
+      <button class="pill" id="readimport" type="button">Import read history</button>
+      <input id="readfile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <section class="backup-panel" id="readpreview" aria-labelledby="readheading" hidden>
+      <h2 id="readheading">Review read history</h2>
+      <p id="readsummary"></p>
+      <pre id="readurls" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+      <p class="sub" id="readmore"></p>
+      <div class="bar">
+        <button class="pill" id="readapply" type="button" disabled>Import read marks</button>
+        <button class="pill" id="readcancel" type="button">Cancel</button>
+      </div>
+    </section>
+    <p class="sub" id="readstatus" role="status"></p>
+  </details>
 
   <section class="tip-today" id="tipbox" aria-labelledby="tiphead" hidden>
     <h2 id="tiphead">One thing today</h2>
@@ -524,6 +546,11 @@ fetch("tips.json?" + Date.now()).then(r => r.json()).then(d => {
   tipcard.replaceChildren(Tips.card(tip));
   tipbox.hidden = false;
 }).catch(() => {});   // No tip is not a reason to fail the news page.
+</script>
+<script>
+ReadHistory.mount({document, current: read,
+  storage: {setItem: (key, value) => localStorage.setItem(key, value)},
+  onChange: () => render()});
 </script>
 </body>
 </html>

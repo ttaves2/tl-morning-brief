@@ -60,6 +60,11 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Home page polish
 
+- Reading history backups now live in a disclosure below the stories. Export/import carries only read URLs, previews
+  counts and the last ten URLs, preserves current marks, and adds the newest imported marks that fit the 500-mark cap.
+  Invalid files, cancellation and storage failures leave marks unchanged. This is a manual transfer; a backup does not
+  carry unread changes, story snapshots, filters or stack selections. Automatic sync still needs a backend.
+
 - Read marks now change only after storage succeeds. Failed writes retain the previous
   status and report the failure; right-clicking a story no longer marks it read.
 - ~~Collapse read stories into a count~~: rejected on 2026-10-25 (code review). The existing

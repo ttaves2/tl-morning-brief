@@ -7018,3 +7018,19 @@ more night run.
 Deploy: `npm run deploy` succeeded (f6ec9bf1) and `npm run verify` says "Live site OK". The live search page loads
 `site-search.js?v=20261105a`, "sigterm" gives `dotnet-upgrade.html#sigterm`, and the live About page has its seven heading ids;
 no console errors at 375px.
+
+## 2026-11-06T03:46:37Z — night run: portable read-history backups
+
+*gpt-6.1-sol (Codex)*
+
+The review counter was 3, so this is one feature run; it advances the counter to 4. The previous three runs covered Service Bus entities, coding-agent permissions and search. Returned to the news page so desktop/phone readers can transfer read marks without marking every story again.
+
+Built a Reading history disclosure below the stories, leaving the space above the first headline unchanged. Export produces a versioned URL-only JSON file. Import validates the complete file, previews unique/add/already-present counts and the last ten URLs as text, and writes only after Import read marks. It keeps every existing mark, adds the newest imported marks that fit the 500-mark cap and explicitly counts skipped marks. It neither imports unread changes nor carries story snapshots, filters or stack selections. Files are never uploaded.
+
+Storage failure keeps the previous marks and the preview for retry. Cancel and replacement files invalidate asynchronous reads. If read marks change after preview, Apply refreshes the counts and requires another click. Inputs are bounded to 2 MiB, 500 URLs and 2,048 characters per URL; malformed, non-HTTPS and credential-bearing URLs are refused atomically.
+
+Files: public/read-history.js, public/index.html, scripts/test-read-history.mjs, package.json, AGENTS.md, README.md, public/about.html, todo.md. All page cache tokens bumped to 20261105b. Daily content is unchanged.
+
+Validation: node --check public/read-history.js and npm run check passed. The new test covers round trips, duplicate marks, malformed files and unsafe URLs, capacity while preserving existing marks, failed-write retry, preview changes, cancelled late reads and inert URL display. Local browser at a 375px viewport: imported two fixture marks while preserving an existing mark, exported and inspected the resulting three-URL file, and checked light/dark layouts without horizontal overflow or console errors. Search, category filters, mark-read/unread, Hide read, theme and all six main navigation links worked.
+
+Deploy: npm run deploy passed its full validation gate and published deployment 132e9322. npm run verify reports Live site OK (all local assets/content match production). The live Reading history controls render and the console has no errors. The next night run is a code review, since the counter is now 4.

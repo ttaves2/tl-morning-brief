@@ -106,6 +106,7 @@ fair game, as long as it stays static.
     public/style.css      shared styles for all pages
     public/stack.js       shared "my stack" matcher, portable selection backups (localStorage, no network)
     public/saved.js       saved-story snapshots and backup/import
+    public/read-history.js read-mark backups: URL-only preview and bounded merge; keeps existing marks
     public/deadlines.js   shared support-deadline arithmetic
     public/release-filters.js radar date/stack intersections, using the badge matcher
     public/release-groups.js radar technology or chronological deadline sections

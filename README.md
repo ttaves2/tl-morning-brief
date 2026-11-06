@@ -1,5 +1,9 @@
 # Morning Brief
 
+The news page's Reading history disclosure exports and imports up to 500 read marks for another browser.
+Imports preview the URL list and counts, preserve existing marks, and add the latest imported marks that fit.
+These URL-only files stay local; they do not contain saved-story snapshots or change filters and stack selections.
+
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it. Filters stay in the page link, so that view can be
