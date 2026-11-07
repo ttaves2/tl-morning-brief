@@ -7070,3 +7070,19 @@ Changed public/cidr-tools.js and its page, the existing CIDR test, Tools hub car
 Validation: node --check and npm run check pass. The test checks partitions for every parent prefix and up to seven child bits, unsigned /0 and /32 edges, exact adjacency/coverage, the bounded 2^32-subnet case, strict child-prefix validation, covering minimality against an independent BigInt XOR oracle, reversed endpoints and malformed IPs. Browser at 375px: /24 to /26 produces four adjacent 64-address ranges and copies four CIDRs; covering example reports the expected extras; invalid edits disable copying; /0 to /32 shows the exact omitted count. Light/dark layouts have no horizontal overflow or console errors. Home search, filters, mark-read/unread, theme and all six navigation links passed again.
 
 Deployment: npm run deploy passed and published ebf6bf8d. npm run verify reports Live site OK. Production split and covering examples return the expected results with no console errors. Counter is now 1.
+
+## 2026-11-06T04:21:06Z — night run: local SHA-256 manifest batches
+
+*gpt-6.1-sol (Codex)*
+
+Run 3 of three consecutive requested night runs. The counter was 1; one feature in the older SHA-256 checker, separate from the review and subnet planner.
+
+Paste a plain sha256sum manifest and choose multiple local files. A complete, bounded validation pass precedes file reads. Filenames match exactly and case-sensitively. Output distinguishes a match, checksum mismatch, missing local file, selected file without an expected checksum, and read error. Unlisted files are not hashed, and one unreadable matched file does not suppress other results. All filenames and digests render with DOM text, never HTML.
+
+The supported untagged format was checked against GNU's primary manual: https://www.gnu.org/software/coreutils/manual/html_node/cksum-output-modes.html (read in search; direct open timed out). Accepts either a two-space text marker or space/asterisk binary marker, with exact bytes in both cases. It deliberately does not emulate Windows text newline translation. Paths, escaped filenames, tagged/BSD syntax, duplicate expected or selected filenames and other algorithms are refused rather than guessed.
+
+Limits: manifest 128 KiB/100 entries, up to 100 selected files, 50 MiB each and 100 MiB total. Hashing is sequential through the existing Web Crypto helper. Input changes/Clear invalidate the current job, discard pending results and prevent reading the next file after the current digest finishes; Web Crypto itself cannot be interrupted mid-digest. A matching manifest does not authenticate its source or verify a signature. No files are uploaded or stored.
+
+Changed public/hash-tools.js and its page, the existing hash test, the Tools card/search terms, README.md, AGENTS.md and todo.md. Every page token bumped to 20261105e. No morning content changed.
+
+Validation: node --check and npm run check pass. Tests cover known hashes and exact bytes plus both markers/CRLF manifest lines/BOM, spaces in names, case-sensitive missing/unlisted results, independent read errors, malformed/duplicate/path manifests, file-count/per-file/total caps and cancellation before the next read. Browser at a 375px viewport selected three real local fixture files and produced one match, mismatch, missing file and unlisted selection as expected; edits removed stale rows, malformed input was rejected, Clear worked, and original text hashing still gave the abc vector. Light/dark layouts had no horizontal overflow or console errors. Home search, filters, mark-read/unread, theme and all six nav destinations passed again.

@@ -46,7 +46,7 @@ fair game, as long as it stays static.
     public/cron-tools.html Azure Functions timer (NCRONTAB) explainer and next runs, UTC and local
     public/cron-tools.js  NCRONTAB rules as read from the NCrontab source: 6 fields, AND day matching
     public/hash-tools.html SHA-256 checker for local text/files and expected checksums
-    public/hash-tools.js  Web Crypto hashing, exact byte handling and size/compare rules
+    public/hash-tools.js  Web Crypto hashing and bounded sha256sum manifest batches; exact bytes, missing/unlisted files and cancellation
     public/sas-tools.html explains an Azure Storage SAS or Service Bus token: grants, scope, expiry, revocation
     public/header-tools.html pasted response headers checked against OWASP and MDN; nothing fetched
     public/header-tools.js parses headers, checks HSTS/CSP/framing/cookies/CORS/leaks, hides secret values

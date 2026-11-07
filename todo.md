@@ -42,6 +42,11 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
+- SHA-256 now verifies batches against plain sha256sum manifests (100 entries/files, 50 MiB per file, 100 MiB total).
+  Results separate matches, mismatches, missing/unlisted files and read errors. Names match exactly; path, escaped-name
+  and BSD/tagged formats are refused. No archive extraction or directory traversal is attempted. Additional manifest
+  formats can be added if actual release downloads need them; signatures remain a different trust check.
+
 - IPv4 CIDR now includes equal-subnet splits and the smallest single covering prefix for two endpoints. Splits preview
   and copy at most 256 rows with the omitted count shown; covering output counts extra addresses. IPv6 and the minimal
   multi-CIDR decomposition of an arbitrary range remain separate possible features, not promises.

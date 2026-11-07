@@ -57,7 +57,10 @@ meanings, expiry in local time — and never verifies a signature, because it ha
 and local time. `public/url-tools.html` inspects HTTP(S) URL components and ordered query
 parameters, showing encoded and decoded values without opening the URL.
 `public/hash-tools.html` computes SHA-256 for text or files up to 50 MiB and compares a
-pasted checksum without uploading anything. `public/sas-tools.html` explains what an Azure
+pasted checksum without uploading anything. Its batch section checks up to 100 local files against plain sha256sum
+manifest lines, showing matches, mismatches, missing files and unlisted selections. It hashes exact bytes sequentially,
+with a 100 MiB total cap; directory paths, escaped names and tagged manifests are refused.
+`public/sas-tools.html` explains what an Azure
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it.
 `public/header-tools.html` checks pasted response headers against OWASP (HSTS, CSP, framing,
 cookies, CORS, stack-revealing headers) without fetching anything. `public/type-tools.html` turns a pasted JSON sample into System.Text.Json classes and TypeScript interfaces. `public/cert-tools.html` decodes a pasted

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-06T04:16:21Z",
+  "updated": "2026-11-06T04:21:06Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1187,6 +1187,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "cidr-tools.html"
+    },
+    {
+      "at": "2026-11-06T04:21:06Z",
+      "title": "Verify checksum manifests locally",
+      "summary": "Compare local files with a SHA-256 manifest in one batch, with separate results for mismatches, missing files, unlisted files and read errors.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "hash-tools.html"
     }
   ]
 }

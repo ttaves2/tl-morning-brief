@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SHA-256 checker — Morning Brief</title>
-<meta name="description" content="Compute and compare SHA-256 checksums for text or files locally in your browser, with no upload.">
+<meta name="description" content="Compute SHA-256 checksums locally or verify multiple files against a pasted checksum manifest, with no upload.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261105d">
-<script src="theme.js?v=20261105d"></script>
-<script src="hash-tools.js?v=20261105d"></script>
+<link rel="stylesheet" href="style.css?v=20261105e">
+<script src="theme.js?v=20261105e"></script>
+<script src="hash-tools.js?v=20261105e"></script>
 <style>
 .hash-field{margin:16px 0;min-width:0}
 .hash-field label{display:block;font-weight:600;margin-bottom:8px}
@@ -24,6 +24,8 @@
 #hashcompare[data-state=match]{color:var(--ok)}
 #hashcompare[data-state=different],#hashcompare[data-state=invalid]{color:var(--sec)}
 [hidden]{display:none!important}
+.batch-results{list-style:none;padding:0}.batch-results li{margin:12px 0;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.batch-results h3{margin:0 0 8px}.batch-results p{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -46,6 +48,16 @@
     <div class="hash-field"><label for="hashexpected">Expected SHA-256 · optional</label><input type="text" id="hashexpected" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="64 hexadecimal characters"></div>
     <p class="tool-status" id="hashcompare" role="status">Compute a checksum before comparing.</p>
     <p class="tool-note">A matching checksum is not a safety verdict. Compare with a checksum from a source you trust. This tool does not scan files or verify signatures.</p>
+    <section aria-labelledby="batchheading">
+      <h2 id="batchheading">Verify a checksum manifest</h2>
+      <p class="tool-note">Paste a plain <code>sha256sum</code> list and select the local files it names. Filenames must match exactly, including case; directory paths, escaped names and tagged formats are refused. A missing or unlisted file is never counted as a match.</p>
+      <div class="editor hash-editor"><label for="batchmanifest">SHA-256 manifest · up to 100 entries</label><textarea id="batchmanifest" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="64-character checksum, two spaces, filename"></textarea></div>
+      <div class="hash-field"><label for="batchfiles">Local files for the manifest</label><input id="batchfiles" type="file" multiple></div>
+      <div class="bar"><button class="pill" type="button" id="batchstart">Verify selected files</button><button class="pill" type="button" id="batchclear">Clear batch</button></div>
+      <p class="tool-status" id="batchstatus" role="status">Choose up to 100 files, at most 50 MiB each and 100 MiB total. Files are hashed one at a time.</p>
+      <ul class="batch-results" id="batchresults"></ul>
+      <p class="tool-note">Accepted syntax: 64 hexadecimal digits, two spaces, then the filename; or <code>checksum *filename</code> (the <a href="https://www.gnu.org/software/coreutils/manual/html_node/cksum-output-modes.html" target="_blank" rel="noopener noreferrer">GNU untagged format</a>). This browser always hashes exact file bytes; it does not emulate Windows text-mode newline conversion. A manifest match proves consistency with the pasted list, not its authenticity.</p>
+    </section>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
@@ -101,6 +113,27 @@ hashCopy.onclick = async () => {
   if (!value) return;
   try { await navigator.clipboard.writeText(value); if (hashResult.value === value) reportHash('Checksum copied.'); }
   catch { if (hashResult.value === value) { hashResult.focus(); hashResult.select(); reportHash('Copy unavailable. Checksum selected — use your device’s copy command.'); } }
+};
+const batchManifest=document.getElementById('batchmanifest'), batchFiles=document.getElementById('batchfiles');
+const batchStart=document.getElementById('batchstart'), batchStatus=document.getElementById('batchstatus');
+const batchResults=document.getElementById('batchresults'), batchJobs=HashTools.jobs();
+function invalidateBatch(){batchJobs.next();batchStart.disabled=false;batchResults.replaceChildren();batchResults.removeAttribute('aria-busy');batchStatus.textContent='Inputs changed. Choose Verify selected files to update the results.';}
+batchManifest.addEventListener('input',invalidateBatch);batchFiles.addEventListener('change',invalidateBatch);
+document.getElementById('batchclear').onclick=()=>{batchManifest.value='';batchFiles.value='';invalidateBatch();batchStatus.textContent='Batch cleared. Nothing was saved.';batchManifest.focus();};
+batchStart.onclick=async()=>{
+  invalidateBatch();const ticket=batchJobs.next();batchStart.disabled=true;batchResults.setAttribute('aria-busy','true');batchStatus.textContent='Verifying exact file bytes locally…';
+  try{
+    const result=await HashTools.verifyManifest(batchManifest.value,batchFiles.files,()=>batchJobs.current(ticket));
+    if(!result||!batchJobs.current(ticket))return;
+    const labels={match:'MATCH',different:'MISMATCH',missing:'MISSING FILE',unlisted:'NO CHECKSUM',error:'READ ERROR'};
+    for(const row of result.rows){
+      const li=document.createElement('li'),heading=document.createElement('h3');heading.textContent=`${labels[row.state]} · ${row.name}`;li.append(heading);
+      const messages=row.state==='missing'?['No selected file has this exact name.']:row.state==='unlisted'?['Not hashed: the manifest has no checksum for this file.']:row.state==='error'?[row.error]:[`Expected: ${row.expected}`,`Actual: ${row.actual}`,`${row.bytes.toLocaleString()} bytes`];
+      for(const message of messages){const p=document.createElement('p');p.textContent=message;li.append(p);}batchResults.append(li);
+    }
+    const c=result.counts;batchStatus.textContent=`${c.match} ${c.match===1?'match':'matches'} · ${c.different} ${c.different===1?'mismatch':'mismatches'} · ${c.missing} missing ${c.missing===1?'file':'files'} · ${c.unlisted} without a checksum · ${c.error} read ${c.error===1?'error':'errors'}.`;
+  }catch(e){if(batchJobs.current(ticket))batchStatus.textContent=e.message||'Could not verify this batch.';}
+  finally{if(batchJobs.current(ticket)){batchStart.disabled=false;batchResults.removeAttribute('aria-busy');}}
 };
 </script>
 </body>

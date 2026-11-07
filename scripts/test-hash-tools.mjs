@@ -39,4 +39,30 @@ jobs.next();
 assert.equal(jobs.current(old), false, 'Input edit/clear prevents a late result from restoring stale output');
 const latest = jobs.next();
 assert.equal(jobs.current(latest), true);
+const localFile=(name,content)=>{const bytes=new TextEncoder().encode(content);return {name,size:bytes.length,arrayBuffer:async()=>bytes.buffer};};
+const list=`${abc}  abc.txt\n${'0'.repeat(64)} *wrong.txt\n${abc}  missing.txt`;
+const parsed=H.manifest(`\uFEFF${abc.toUpperCase()} *file with spaces.txt\r\n\n`);
+assert.equal(parsed.get('file with spaces.txt'),abc);
+let batch=await H.verifyManifest(list,[localFile('abc.txt','abc'),localFile('wrong.txt','abc'),
+  {name:'extra.txt',size:1,arrayBuffer:()=>{throw Error('An unlisted file must not be read');}}]);
+assert.deepEqual({...batch.counts},{match:1,different:1,missing:1,unlisted:1,error:0});
+assert.equal(batch.rows.find(r=>r.name==='abc.txt').actual,abc);
+batch=await H.verifyManifest(`${abc}  ABC.txt`,[localFile('abc.txt','abc')]);
+assert.equal(batch.counts.missing,1);assert.equal(batch.counts.unlisted,1,'case is not silently normalized');
+batch=await H.verifyManifest(`${abc}  bad.txt\n${abc}  good.txt`,[
+  {name:'bad.txt',size:1,arrayBuffer:async()=>{throw Error('Read denied');}},localFile('good.txt','abc')]);
+assert.equal(batch.counts.error,1);assert.equal(batch.counts.match,1,'one unreadable file does not hide the other results');
+for(const invalid of ['', `${abc} a.txt`, `${abc}  dir/a.txt`, `${abc}  ./a.txt`, `${abc}  ../a.txt`,
+  `\\${abc}  a.txt`, `SHA256 (a.txt) = ${abc}`,`${abc}  a.txt\n${abc} *a.txt`,`${abc}  bad\u0000.txt`,
+  Array.from({length:101},(_,i)=>`${abc}  ${i}.txt`).join('\n'),'x'.repeat(H.MANIFEST_LIMIT+1)])assert.throws(()=>H.manifest(invalid));
+await assert.rejects(H.verifyManifest(list,[]),/Choose local files/);
+await assert.rejects(H.verifyManifest(list,[localFile('a','x'),localFile('a','y')]),/duplicate filenames/);
+await assert.rejects(H.verifyManifest(list,Array.from({length:101},(_,i)=>localFile(String(i),''))),/100 files/);
+await assert.rejects(H.verifyManifest(list,[{name:'huge',size:H.LIMIT+1,arrayBuffer(){throw Error('Must not read');}}]),/50 MiB/);
+await assert.rejects(H.verifyManifest(list,Array.from({length:3},(_,i)=>({name:String(i),size:H.LIMIT,arrayBuffer(){throw Error('Must not read');}}))),/100 MiB/);
+let release, active=true;
+const late=H.verifyManifest(`${abc}  late.txt\n${abc}  next.txt`,[
+  {name:'late.txt',size:3,arrayBuffer:()=>new Promise(r=>{release=r;})},
+  {name:'next.txt',size:3,arrayBuffer(){throw Error('Cancellation must prevent the next read');}}],()=>active);
+active=false;release(new TextEncoder().encode('abc').buffer);assert.equal(await late,null);
 console.log('SHA-256 tools OK — known vectors, exact file bytes, Unicode, size limits, comparison and stale jobs.');
