@@ -7171,3 +7171,78 @@ Verified:
   - no horizontal scroll and no console errors.
 
 Deploy: `npm run deploy` succeeded (d9548040) and `npm run verify` says "Live site OK". `/runtimes` gives 302 to the tool; on the live page at 375px the build-agent example gives 1 Risk, 3 Checks and 2 Notes, with no console errors.
+
+## 2026-11-07T06:06:31Z — night run: ng version checker — what Angular itself would reject
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: ng version checker (`/ngversion`)**, a new tool in "Review for security" (39 on the hub). Paste what `ng version` prints,
+in either layout (the box table of CLI 20 and later, or the older "Angular: x" with "..." lines). You get the checks Angular itself
+makes, plus the support date and latest release from the radar.
+- **Node.js:**
+  - **Risk:** a version the CLI refuses. It prints "The Angular CLI requires a minimum Node.js version of …" and exits.
+  - **Check:** a version it runs with its own "has not been officially tested" warning, such as an odd major.
+  - The rule is ported from angular-cli's `bin/version.js` and tested case by case.
+- **TypeScript:** outside `@angular/compiler-cli`'s range is a Check, quoting the compiler's own error ("The Angular Compiler
+  requires TypeScript >=6.0.0 and <6.1.0 but … was found instead").
+- **RxJS:** outside `@angular/core`'s peer range is a Check.
+- **Framework packages:** a Check for any that differ from `@angular/core`. Each one peer-depends on exactly the same core version.
+- **Tooling:** a Check for `@angular/cli`, `@angular/build` or `@angular/ssr` from another major.
+- **Support and patches:**
+  - support ending or ended (Angular 20 on 28 November), as a Check or a Risk;
+  - a version behind the radar's latest release for its major, as a Check.
+- **Notes:** packages shown as `<error>` (not installed); output with only the header (run outside a project); a minor newer than the
+  tool's table.
+
+Why: Angular 20 leaves support in three weeks. The site had the angular.json checker and the security scan, but nothing for the
+first thing an Angular bug report asks for. Mismatched `@angular/*` versions and an unsupported Node.js are common causes of
+"works on my machine".
+
+How the rules were sourced, from Angular's own code and packages (read today):
+- the CLI's Node.js check (angular-cli f52fb53);
+- the compiler's TypeScript check (`typescript_support.ts`);
+- npm metadata per minor: `engines.node`, the TypeScript and RxJS peers, and the exact core peers.
+
+**angular.dev's compatibility table was not enough.** It was last changed on 15 July. It has no 22.1 or 22.2 rows, and for 21.2 and
+Node it is narrower than the packages: 21.2 allows TypeScript 6.0, and Node `>=24`. The packages are what Angular enforces, so they are
+the table (18.0 to 22.2), and todo.md says how to add a row for each new minor.
+
+Real data:
+- **60 `ng version` outputs from angular/angular-cli and angular/angular issues since May.** All parse, in both layouts.
+  - Five were header-only, and the tool says that.
+  - One used Node 25, which the CLI's rule calls runnable but untested, and so does the tool.
+- **A real CLI 22.2.4 run in a throwaway project with `@angular/common` one patch behind.** npm refused that install with ERESOLVE
+  ("peer @angular/core@"22.2.3" from @angular/common@22.2.3"), which independently confirms the exact-peer rule. With
+  `--legacy-peer-deps` it installed, and its `ng version` output is the fixture. The page's "Mixed package versions" example
+  reproduces that output's table exactly.
+
+Breadth: the last three runs were the IPv4 subnet planner, the SHA-256 manifests and installed .NET runtimes. This is Angular.
+
+Files:
+- new: `public/ngversion-tools.html`, `public/ngversion-tools.js`, `scripts/test-ngversion-tools.mjs`,
+  `scripts/fixtures/ngversion/mismatched-common.txt`
+- changed: `public/tools.html` (card, meta description), `public/releases.html` (closing note), `public/_redirects` (`/ngversion`),
+  `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (39; "eresolve"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared file changed (version-tools.js, project-tools.js and deadlines.js are loaded, not edited), so `?v=` stays `20261105e`.
+
+Verified:
+- `npm run check` passes. The new test covers, with a fixed radar and date:
+  - 13 Node versions against the CLI's rule;
+  - the real fixture;
+  - a clean project (nothing);
+  - refused Node with out-of-range TypeScript;
+  - Node 25;
+  - 21.2 with TypeScript 6.0 allowed, while 21.1 is not;
+  - RxJS;
+  - tooling from another major and `<error>`;
+  - the older layout;
+  - Angular 20 before and after 28 November;
+  - header-only output, an unknown minor, and prose around the output;
+  - refusals.
+- Local preview at 375px:
+  - "Mixed package versions" gives 1 Check;
+  - "Old Node, new TypeScript" gives 1 Risk and 2 Checks;
+  - "Angular 20, older layout" gives 2 Checks;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (075b7411) and `npm run verify` says "Live site OK". `/ngversion` gives 302 to the tool; on the live page at 375px the "Old Node, new TypeScript" example gives 1 Risk and 2 Checks, with no console errors.

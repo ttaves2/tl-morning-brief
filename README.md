@@ -145,6 +145,13 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/ngversion-tools.html` (`/ngversion`) reads `ng version` output in either layout (the CLI 20+ box table, or the older
+"Angular: x" with "..." lines). It checks what Angular itself checks: Node.js by the CLI's own rule (ported from angular-cli's
+`bin/version.js`: supported, runs with a warning, or refused), TypeScript by the compiler's range (`typescript_support.ts`), RxJS by
+the peer range, framework packages that must equal `@angular/core` exactly, and tooling from another major. Per-minor ranges for 18.0 to
+22.2 come from the npm packages, because angular.dev's table had no 22.1/22.2 rows. Support dates and the latest release come from the
+radar. Tested on 60 real outputs from Angular issues and on a real CLI 22.2.4 run in a throwaway project (the fixture).
+
 `public/runtime-tools.html` (`/runtimes`) reads `dotnet --list-runtimes`, `--list-sdks` or `--info` (paths optional, as people trim
 them). Per runtime and version line it shows the patch apps use (the highest installed, per Learn's version selection), the radar's
 latest patch and the support date (`ProjectTools.support`). Findings: a major out of support or ending soon; a version line behind the

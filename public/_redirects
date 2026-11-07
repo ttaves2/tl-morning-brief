@@ -47,3 +47,4 @@
 /servicebus /servicebus-tools 302
 /agent    /agent-tools    302
 /runtimes /runtime-tools  302
+/ngversion /ngversion-tools 302

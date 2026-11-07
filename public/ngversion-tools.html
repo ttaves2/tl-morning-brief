@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ng version checker — Morning Brief</title>
+<meta name="description" content="Paste the output of ng version: mismatched @angular packages, a Node.js the Angular CLI refuses or has not tested, TypeScript or RxJS outside what Angular accepts, and how far behind the latest release you are. Locally, in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261105e">
+<script src="theme.js?v=20261105e"></script>
+<script src="deadlines.js?v=20261105e"></script>
+<script src="project-tools.js?v=20261105e"></script>
+<script src="version-tools.js?v=20261105e"></script>
+<script src="ngversion-tools.js?v=20261105e"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>ng version checker</h1><div class="sub">Whether your Angular packages, Node.js and TypeScript agree with each other.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Run <code>ng version</code> in your project folder and paste what it prints (either layout, old or new). You get
+    the checks Angular makes itself: the Node.js versions the CLI accepts, the TypeScript range the compiler accepts, the RxJS
+    range, and framework packages that must all be the same version. Plus the support date and the latest release from the
+    <a href="releases.html">release radar</a>. Nothing is sent or saved.</p>
+    <div class="editor"><label for="nginput">ng version output</label><textarea id="nginput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Angular CLI       : 22.2.4"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="mixed">Mixed package versions</button>
+      <button class="pill" type="button" data-example="node">Old Node, new TypeScript</button>
+      <button class="pill" type="button" data-example="lts">Angular 20, older layout</button>
+      <button class="pill" type="button" id="ngclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ngresult" role="status">Paste ng version output, or try an example.</p>
+    <ul class="findings" id="ngfindings"></ul>
+    <div id="ngtable"></div>
+    <p class="tool-note">Rules from Angular's own code and packages, read 7 November 2026: the CLI's
+    <a href="https://github.com/angular/angular-cli/blob/main/packages/angular/cli/bin/version.js" target="_blank" rel="noopener noreferrer">Node.js check</a>, the compiler's
+    <a href="https://github.com/angular/angular/blob/main/packages/compiler-cli/src/typescript_support.ts" target="_blank" rel="noopener noreferrer">TypeScript check</a>,
+    and each release's <code>engines</code> and peer ranges on npm, which agree with angular.dev's
+    <a href="https://angular.dev/reference/versions" target="_blank" rel="noopener noreferrer">compatibility table</a> where it has a row (its 22.0 row covers 22.1 and 22.2
+    too, the packages say). Covers Angular 18.0 to 22.2. For the build settings themselves, see the
+    <a href="ngjson-tools.html">angular.json checker</a>; for what a component does, the <a href="angular-tools.html">Angular security scan</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("nginput"), result = document.getElementById("ngresult");
+const findings = document.getElementById("ngfindings"), table = document.getElementById("ngtable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// The layout ng version prints since Angular CLI 20: aligned header, then a box table.
+function box(head, rows) {
+  const w = [Math.max(7, ...rows.map(r => r[0].length)), 17, 17];
+  const line = (l, m, r) => l + w.map(n => "─".repeat(n + 2)).join(m) + r;
+  const row = cells => "│" + cells.map((c, i) => ` ${c.padEnd(w[i])} `).join("│") + "│";
+  return [...Object.entries(head).map(([k, v]) => `${k.padEnd(18)}: ${v}`), "", line("┌", "┬", "┐"), row(["Package", "Installed Version", "Requested Version"]),
+    line("├", "┼", "┤"), ...rows.map(([n, v]) => row([n, v, `^${v}`])), line("└", "┴", "┘")].join("\n");
+}
+const ng = (cli, core, node, extra) => box({ "Angular CLI": cli, "Angular": core, "Node.js": node, "Package Manager": "npm 11.17.0", "Operating System": "win32 x64" },
+  [["@angular/build", cli], ["@angular/cli", cli], ...["common", "compiler", "compiler-cli", "core", "forms", "platform-browser", "router"].map(n => [`@angular/${n}`, core]), ...extra]);
+const EXAMPLES = {
+  // The real output of ng version in a throwaway project where @angular/common is one patch behind (npm refused it without --legacy-peer-deps).
+  mixed: () => box({ "Angular CLI": "22.2.4", "Angular": "22.2.4", "Node.js": "26.5.0", "Package Manager": "npm 11.17.0", "Operating System": "win32 x64" },
+    [["@angular/build", "22.2.4"], ["@angular/cli", "22.2.4"], ["@angular/common", "22.2.3"], ["@angular/compiler", "22.2.4"], ["@angular/compiler-cli", "22.2.4"],
+     ["@angular/core", "22.2.4"], ["@angular/platform-browser", "22.2.4"], ["rxjs", "7.8.2"], ["typescript", "6.0.3"]]),
+  node: () => ng("22.1.8", "22.1.8", "22.12.0", [["rxjs", "7.8.2"], ["typescript", "6.1.2"], ["zone.js", "0.16.0"]]),
+  lts: () => ["Angular CLI: 20.3.20", "Node: 20.19.1", "Package Manager: npm 10.8.2", "OS: linux x64", "", "Angular: 20.3.16",
+    "... animations, common, compiler, compiler-cli, core, forms", "... platform-browser, platform-browser-dynamic, router", "",
+    "Package                         Version", "---------------------------------------------------------", "@angular-devkit/architect       0.2003.20",
+    "@angular/build                  20.3.20", "@angular/cli                    20.3.20", "rxjs                            7.8.2", "typescript                      5.9.3", "zone.js                         0.15.1"].join("\n")
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+let radar = null;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste ng version output, or try an example."); return; }
+  let out;
+  try { out = NgVersion.analyze(input.value, radar || []); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.subject), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.packages.length) {
+    const t = el("table", null, "projects"), head = el("tr");
+    head.append(el("th", "Package"), el("th", "Installed"));
+    t.append(head);
+    for (const p of out.packages) { const tr = el("tr"), name = el("td"); name.append(el("code", p.name)); tr.append(name, el("td", p.version)); t.append(tr); }
+    table.append(t);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.core ? `Angular ${out.core}` : "No framework packages"}${out.cli ? ` · CLI ${out.cli}` : ""}${out.node ? ` · Node.js ${out.node}` : ""} · ${n("high")} risk${n("high") === 1 ? "" : "s"} · ${n("warn")} to check · ${n("info")} note${n("info") === 1 ? "" : "s"}${radar ? "" : " · radar dates unavailable"}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example](); run(); });
+document.getElementById("ngclear").onclick = () => { input.value = ""; run(); input.focus(); };
+Deadlines.load().then(d => { radar = Array.isArray(d && d.runtimes) ? d.runtimes : null; }).catch(() => {}).finally(run);
+</script>
+</body>
+</html>

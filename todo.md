@@ -165,6 +165,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the ng version checker
+
+- Shipped 2026-11-07: `ngversion-tools.html` (`/ngversion`). Rules read that day from Angular's own code: angular-cli
+  `packages/angular/cli/bin/version.js` and `ng.js` (f52fb53; the Node.js rule is ported line for line and tested case by case),
+  angular `packages/compiler-cli/src/typescript_support.ts` (the TypeScript error message), and npm metadata (exact `@angular/core`
+  peers on every framework package; `@angular/build` N requires `@angular/compiler-cli` ^N).
+- **The per-minor table (Node, TypeScript) is in `ngversion-tools.js` and needs a row for each new Angular minor.** Get it with:
+  `npm view @angular/core@<x.y> engines peerDependencies` and `npm view @angular/compiler-cli@<x.y> peerDependencies`. Until a row
+  exists, the tool says the minor is not in its table rather than guessing. angular.dev's compatibility table (last changed 15 July
+  2026) had no 22.1/22.2 rows and is narrower than the packages for 21.2 (TypeScript <6.1, not <6.0) and Node (>=24, not ^24); the
+  packages are what Angular enforces, so they win.
+- Real data: 60 `ng version` outputs from angular/angular-cli and angular/angular issues since May 2026 (both layouts, CLI 20 to 22).
+  All parse; five were header-only (ng run outside a project), which the tool says. One had Node 25, which the CLI's rule calls
+  untested-but-runnable. Not kept as fixtures (issue text). The fixture is a real CLI 22.2.4 run in a throwaway project with
+  `@angular/common` one patch behind; npm refused that install with ERESOLVE until `--legacy-peer-deps`.
+- Not done: Angular Material/CDK versions (their own major must match), zone.js ranges, yarn/pnpm-specific output.
+
 ### Follow-ups to installed .NET runtimes
 
 - Shipped 2026-11-06: `runtime-tools.html` (`/runtimes`). Sources read that day: the .NET support policy ("need the latest
