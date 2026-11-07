@@ -53,7 +53,8 @@
     <code>azure/login</code> with a stored secret; and keys or tokens written into the file. Not covered: a workflow lockfile
     (which, if your repository uses one, supersedes SHA pinning), your repository's default token setting, composite actions'
     own files, and what an action does with the token. YAML anchors and aliases are followed; merge keys (<code>&lt;&lt;</code>),
-    which GitHub does not support, are refused.</p>
+    which GitHub does not support, are refused. Pinned to SHAs? Dependabot's <code>github-actions</code> updates move the pins
+    forward: check your config with the <a href="dependabot-tools.html">dependabot.yml checker</a>.</p>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>

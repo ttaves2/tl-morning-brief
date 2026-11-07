@@ -64,6 +64,8 @@ fair game, as long as it stays static.
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
     public/sdk-tools.html global.json + dotnet --list-sdks → the SDK dotnet picks, each rollForward policy's pick, radar date
+    public/dependabot-tools.html .github/dependabot.yml per entry, with GitHub Docs' options reference: credentials, code execution, ignores, limits
+    public/dependabot-tools.js YAML via ActionsWorkflow.parse (actions-tools.js, loaded, not copied); real dotnet/* configs in scripts/fixtures/dependabot/
     public/ngversion-tools.html ng version (both layouts): Angular's own Node.js (CLI), TypeScript (compiler) and peer checks, support and latest from the radar
     public/ngversion-tools.js CLI Node rule ported from angular-cli bin/version.js; per-minor ranges from npm (18.0-22.2); VersionTools for ranges
     public/runtime-tools.html dotnet --list-runtimes/--list-sdks/--info: support dates, highest patch vs the radar's latest, unused older patches
@@ -181,7 +183,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js and ngversion-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js and dependabot-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

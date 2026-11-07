@@ -145,6 +145,13 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/dependabot-tools.html` (`/dependabot`) reads a `.github/dependabot.yml` with the Actions checker's YAML parser and lists each
+update entry (schedule, pull request limit, cooldown, registries, target branch). Findings from GitHub's Dependabot options reference:
+registry credentials not given as `${{secrets.NAME}}` (never shown), `insecure-external-code-execution` (a Risk when the entry uses
+registries), ignore rules with only a name (they stop security updates too; `"*"` is a Risk), entries limited to security updates,
+target branches that security updates ignore, cooldown details, schema mistakes Dependabot rejects, and no `github-actions` entry. Tested on
+147 real files from GitHub; dotnet/aspnetcore's and dotnet/extensions' (MIT) are fixtures.
+
 `public/ngversion-tools.html` (`/ngversion`) reads `ng version` output in either layout (the CLI 20+ box table, or the older
 "Angular: x" with "..." lines). It checks what Angular itself checks: Node.js by the CLI's own rule (ported from angular-cli's
 `bin/version.js`: supported, runs with a warning, or refused), TypeScript by the compiler's range (`typescript_support.ts`), RxJS by

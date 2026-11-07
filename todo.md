@@ -170,6 +170,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the dependabot.yml checker
+
+- Shipped 2026-11-07: `dependabot-tools.html` (`/dependabot`). Rules from GitHub's Dependabot options reference, read in its
+  source (github/docs `content/code-security/reference/supply-chain-security/dependabot-options-reference.md`, 92ac1df, 4 November):
+  required keys and intervals, ecosystem values, `directories` globs only, the separate fixed limit of 10 for security updates,
+  `insecure-external-code-execution` (bundler, mix, pip; "could allow a compromised package to steal credentials"), cooldown (a 3-day
+  default, never for security updates, semver-*-days not for docker/actions/helm/…), ignore applying to security updates too (the
+  section's security-updates icon), target-branch, and registry auth "stored securely and referenced". YAML comes from
+  `ActionsWorkflow.parse`, loaded rather than copied.
+- Real data: 147 committed dependabot.yml files from GitHub code search. All parse. Each finding kind was checked by hand on samples:
+  nextcloud/news has a real `interval: "docker"` that Dependabot would reject; basecamp/fizzy's bundler entry uses a registry with
+  `insecure-external-code-execution: allow`, which its own zizmor suppression comment (`dependabot-execution`) also flags. The first
+  pass gave one finding per ignored dependency (118 for dotnet/aspnetcore) and per `open-pull-requests-limit: 0` entry; both are now
+  one finding. dotnet/aspnetcore and dotnet/extensions (MIT) are fixtures.
+- Not done: `allow` rules, `groups` (`applies-to: security-updates`), `multi-ecosystem-groups`, `exclude-paths`, `versioning-strategy`,
+  GHES-only intervals, and whether the directories exist.
+
 ### Follow-ups to the ng version checker
 
 - Shipped 2026-11-07: `ngversion-tools.html` (`/ngversion`). Rules read that day from Angular's own code: angular-cli

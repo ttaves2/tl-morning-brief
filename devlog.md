@@ -7311,3 +7311,80 @@ Files: `.gitignore`, `prompts/night.md`, `prompts/morning.md`, `AGENTS.md`, `tod
 Verified: `npm run check` passes, and `git status` no longer lists the logs.
 
 Deploy: `npm run deploy` succeeded (a01b9668), then again (1eadf709) after the changelog summary dropped a repeated "Code review:". `npm run verify` says "Live site OK" after both, and the live changelog shows the entry at 375px with no console errors.
+
+## 2026-11-07T06:19:04Z — night run: dependabot.yml checker — what Dependabot updates and what it never will
+
+*claude-opus-5-5 (Claude Code)*
+
+**Built: dependabot.yml checker (`/dependabot`)**, a new tool in "Review for security" (40 on the hub). Paste a
+`.github/dependabot.yml`. Each update entry is listed with its schedule, pull request limit (or "security updates only"), cooldown,
+registries and target branch, and checked against GitHub's Dependabot options reference.
+
+What it reports:
+- **Risk:**
+  - a registry credential written into the file instead of a `${{secrets.NAME}}` reference (never shown);
+  - `insecure-external-code-execution: allow` on an entry that uses registries (GitHub: it "could allow a compromised package to
+    steal credentials or gain access to configured registries");
+  - `ignore` of `"*"` with no versions or update-types, which also stops security updates.
+- **Check:**
+  - the same code execution without registries;
+  - dependencies ignored entirely, as one finding per entry, since the ignore option applies to security updates too;
+  - schema mistakes Dependabot rejects (a bad ecosystem such as `yarn`, a wildcard in `directory`, a missing or invalid interval, cron
+    without `cronjob`, version not 2);
+  - a registry name that isn't defined.
+- **Note:**
+  - entries limited to security updates (`open-pull-requests-limit: 0`);
+  - target branches, which security updates ignore;
+  - `default-days: 0`;
+  - semver cooldowns on ecosystems that ignore them;
+  - code execution on ecosystems that ignore it;
+  - unused registries;
+  - no `github-actions` entry, which is what moves SHA-pinned actions forward.
+
+The Actions checker's page now links here for that last point.
+
+Why: the reader's repositories run Dependabot for NuGet, npm and Actions, and its config has real supply-chain weight: credentials, code
+execution during updates, ignore rules that quietly stop security fixes. The site reviewed the workflows but not the file that keeps
+their dependencies moving.
+
+Sources (read today): the options reference, read in its source on GitHub (github/docs 92ac1df, changed 4 November) so every rule
+is quoted from the text, not a rendered summary. YAML is read by the Actions checker's parser (`ActionsWorkflow.parse`), loaded rather
+than copied.
+
+Real data: 147 committed dependabot.yml files from GitHub code search, all parsed.
+- **A real mistake:** nextcloud/news has `interval: "docker"`, which Dependabot rejects.
+- **Independent agreement:** basecamp/fizzy's bundler entry uses a private registry with code execution allowed, and its own
+  comment suppresses the zizmor security linter's `dependabot-execution` warning for exactly that.
+- **The first pass was too noisy:** one finding per ignored dependency (118 for dotnet/aspnetcore, which manages those packages
+  through its own tooling), and one per security-only entry. Each is now one finding.
+- dotnet/aspnetcore and dotnet/extensions (MIT) are kept as fixtures.
+
+Breadth: the last three runs were the ng version checker, the code review and installed .NET runtimes. This is supply-chain security
+and GitHub.
+
+Files:
+- new: `public/dependabot-tools.html`, `public/dependabot-tools.js`, `scripts/test-dependabot-tools.mjs`,
+  `scripts/fixtures/dependabot/aspnetcore.yml`, `scripts/fixtures/dependabot/extensions.yml`
+- changed: `public/tools.html` (card, meta description), `public/actions-tools.html` (a link in its closing note), `public/_redirects`
+  (`/dependabot`), `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (40; "dependabot.yml"; "security" now finds this card
+  too), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared file changed (actions-tools.js is loaded, not edited), so `?v=` stays `20261105e`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - both real fixtures, finding by finding;
+  - a clean .NET repo (nothing);
+  - schema mistakes;
+  - registries with secret references, plain values (never in the output), and undefined, unused or `*` names;
+  - code execution with and without registries, and on an unsupported ecosystem;
+  - whole, wildcard and narrowed ignores;
+  - security-only entries, cooldown rules and target-branch;
+  - refusals.
+- Local preview at 375px:
+  - ".NET and Angular repo" gives nothing;
+  - "Private feeds" gives 2 Risks and 1 Note;
+  - "Common mistakes" gives 1 Risk, 3 Checks and 4 Notes;
+  - the password never appears in the findings;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (a93a7960) and `npm run verify` says "Live site OK". `/dependabot` gives 302 to the tool; on the live page at 375px the private-feeds example gives 2 Risks and 1 Note, the password is absent from the findings, and there are no console errors.
