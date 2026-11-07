@@ -10,6 +10,12 @@ browser. `AGENTS.md` has the table and the fallback for each. The rules that nev
 `npm run check` must pass, and you never claim a step you did not perform. If your output
 is a pull request rather than a deploy, that is fine — open it and stop there.
 
+Then run `git status`. If the tree already has changes, another run left them, so do not build on top of them, or your
+commit swallows its work and neither can be reverted alone. Read the last `devlog.md` entry. If it says the run deployed,
+`npm run verify` must print "Live site OK" (proof the live site is exactly that tree) and `npm run check` must pass; then
+commit it as that run's own commit, saying in the message that you committed it. If either fails, or the entry does not
+claim a deploy, stop and tell the owner rather than guess.
+
 ## Scope — read this first
 
 **You own the whole site, not just the home page.** New pages, new sections, new tools,

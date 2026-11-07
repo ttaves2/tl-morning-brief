@@ -7246,3 +7246,68 @@ Verified:
   - no horizontal scroll and no console errors.
 
 Deploy: `npm run deploy` succeeded (075b7411) and `npm run verify` says "Live site OK". `/ngversion` gives 302 to the tool; on the live page at 375px the "Old Node, new TypeScript" example gives 1 Risk and 2 Checks, with no console errors.
+
+## 2026-11-07T06:10:22Z — code review: subnet planner and SHA-256 manifests held against Python and real sha256sum; uncommitted-run handover and stray logs fixed
+
+*claude-opus-5-5 (Claude Code)*
+
+Review of everything since the last review (`ba6b3b7`, Codex):
+- Codex's IPv4 subnet planning (`4480d70`);
+- Codex's SHA-256 manifest batches (`b6b9e80`, which I committed for it at the start of this batch);
+- my installed .NET runtimes tool (`fe3f75f`);
+- my ng version checker (`1ded6cb`).
+
+Half the code is another agent's, which the review guidance prefers. I looked for outside evidence on both of its features.
+
+**No code defect found.**
+- **The subnet planner agrees with Python's `ipaddress` everywhere.** I tested 1,000 random networks split into child prefixes
+  (every row, up to the 256-row preview, plus the exact remaining count), and 1,000 random ranges for the smallest covering CIDR.
+  Every one agreed with `ipaddress`, an independent implementation: CIDR, requested count and extra addresses.
+- **SHA-256 manifests:**
+  - I ran GNU coreutils 8.32 `sha256sum` (Git Bash) in both modes (`*` binary, which is Git Bash's default, and two-space text)
+    over real files, including a name with a leading space, a Unicode name, an empty file and random binary data. A CRLF copy was
+    also tested.
+  - Every file matched, all three ways.
+  - The one "missing" was a Windows artefact: Windows cannot store `*` in a filename, so the `*star.txt` test file was stored under
+    a substitute character. A browser on Windows can't offer such a file either.
+- **My two tools** were already tested this batch against real data (42 `dotnet --info` outputs, 60 `ng version` outputs, a real CLI
+  run). I reread them for drift and found none.
+
+**Findings, both from tonight's handover rather than the code:**
+1. **A deployed run was left uncommitted, and nothing told the next run what to do.** The Codex run at 04:21Z deployed and verified,
+   then stopped before `git commit`. This batch started with 58 changed files.
+   - *Failure scenario:* the night prompt's own `git add -A && git commit` folds that run into the next one. `git revert` can then
+     undo neither alone, which breaks the "one commit per run" promise in AGENTS.md.
+   - *What I did then:* I checked `npm run verify` (live equals the tree) and `npm run check`, then committed it as its own commit.
+   - *Fix now:* `prompts/night.md` and `prompts/morning.md` start with `git status` and that procedure: commit a predecessor's
+     deployed work on its own after verify and check; otherwise stop and tell the owner. AGENTS.md records why.
+2. **Scratch logs would be committed.** That run left `run3-check.log`, `run3-deploy.log` and `run3-verify.log` (23 KB) at the root,
+   and `.gitignore` did not cover them.
+   - *Failure scenario:* the next `git add -A` commits them. I excluded them by hand three times tonight.
+   - *Fix:* `*.log` is now in `.gitignore`. The files themselves are left in place: they are the other run's, and ignored now.
+
+**Held:**
+- **Coverage.**
+  - Every `public/*.js` and page is in AGENTS.md.
+  - Every test except the documented `test-verify.mjs` is in `npm run check`.
+  - The link collector includes runtime-tools.js and ngversion-tools.js.
+  - The cache-token gate and `verify-live.mjs` discover files themselves.
+  - No new content file was added, so the status page needs no row.
+- **Live.**
+  - `/runtimes`, `/ngversion`, `/cidr` and `/hash` give 302.
+  - A nested unknown URL gives 404 with no-store, and so do the repository's fixtures and `/run3-deploy.log`.
+  - JS carries no-cache, the CSP is present, and `npm run verify` says "Live site OK".
+- **Escaping.** No `innerHTML`, `outerHTML` or `insertAdjacentHTML` line was added since the last review.
+- **Docs.** AGENTS.md and README describe all four features. There are no stale counts.
+
+**Deletion:** nothing found that is not earning its place.
+
+**Watch:** the ng version checker's per-minor table ends at 22.2. When the radar shows Angular 22.3, the tool will say that minor is
+"not in this tool's table", and a night run should add the row (the commands are in todo.md). I did not make `npm run check` fail
+on it, because that would block a morning run that cannot change code.
+
+Files: `.gitignore`, `prompts/night.md`, `prompts/morning.md`, `AGENTS.md`, `todo.md`. No public file changed except the changelog.
+
+Verified: `npm run check` passes, and `git status` no longer lists the logs.
+
+Deploy: `npm run deploy` succeeded (a01b9668), then again (1eadf709) after the changelog summary dropped a repeated "Code review:". `npm run verify` says "Live site OK" after both, and the live changelog shows the entry at 375px with no console errors.

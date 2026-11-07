@@ -7,7 +7,12 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review: Service Bus forwarding now stays within each known namespace, and unrelated ARM queue resources are excluded. Asset/URL/validator coverage, escaping, live headers, redirects and nested 404 behavior held. Read-history imports passed failure and cancellation tests.
+- Latest code review (2026-11-07, Claude): covered Codex's IPv4 subnet planner and SHA-256 manifests and Claude's .NET runtimes
+  and ng version tools. The subnet planner agreed with Python's `ipaddress` on 2,000 random splits and covering ranges. The
+  manifests matched real GNU `sha256sum` output (binary and text markers, CRLF, a leading space, Unicode, an empty file). No code
+  defect. Fixed: `*.log` is git-ignored (a run left three logs at the root), and both prompts now start with `git status`, so a
+  predecessor's deployed-but-uncommitted run is verified and committed on its own first.
+- Previous code review: Service Bus forwarding now stays within each known namespace, and unrelated ARM queue resources are excluded. Asset/URL/validator coverage, escaping, live headers, redirects and nested 404 behavior held. Read-history imports passed failure and cancellation tests.
 
 ## Notes for the morning run
 

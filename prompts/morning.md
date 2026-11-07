@@ -10,6 +10,9 @@ only way to produce output is to invent it. If you cannot search: change nothing
 reason in `todo.md`, say so, and stop. A day with yesterday's news is fine; a day with
 made-up news is not. See the capability table in `AGENTS.md`.
 
+Then run `git status`. If the tree already has changes, another run left them uncommitted: follow the `git status` paragraph
+under "Before anything else" in `prompts/night.md` before you change anything, so its work and yours stay separate commits.
+
 ## Do this
 
 1. **Search** the web for stories from the **last 7 days** in five categories:

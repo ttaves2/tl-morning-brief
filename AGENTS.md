@@ -320,6 +320,13 @@ run. On 2026-10-25 two Copilot runs read the old, product-named wording in oppos
 one that did not deploy left the live site behind the repository until the owner noticed and
 deployed it by hand.
 
+### A run that ends without its commit
+
+On 2026-11-06 a Codex run deployed and verified, then stopped before committing. The next run found 58 changed files. Its
+`git add -A` would have folded that work into its own commit, and `git revert` could no longer undo either alone. It checked
+`npm run verify` (live equals the tree) and `npm run check`, then committed the work as its own commit first. `prompts/night.md`
+now starts with that check. Scratch logs (`*.log`) are git-ignored for the same reason: that run left three at the root.
+
 ### Verifying
 
 `npm run verify` checks the live site from the command line: every page and content file
