@@ -145,6 +145,12 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/runtime-tools.html` (`/runtimes`) reads `dotnet --list-runtimes`, `--list-sdks` or `--info` (paths optional, as people trim
+them). Per runtime and version line it shows the patch apps use (the highest installed, per Learn's version selection), the radar's
+latest patch and the support date (`ProjectTools.support`). Findings: a major out of support or ending soon; a version line behind the
+radar's latest patch (the .NET support policy needs the latest patch "to qualify for support"); older patches nothing uses; prereleases;
+SDK majors. Tested on this machine's real `dotnet --info` (fixture) and 42 real outputs from dotnet/runtime and dotnet/sdk issues.
+
 `public/agent-tools.html` (`/agent`) reads a Claude Code `settings.json` (any scope) or a VS Code `settings.json` and lists every rule that
 lets the coding agent act without asking, with what it really covers. A Bash or terminal rule is judged by its program: one that runs other
 programs (`python *`, `npx *`, `xargs *`) is as wide as allowing every command, then network, destructive and subcommand programs. It also

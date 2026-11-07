@@ -7086,3 +7086,88 @@ Limits: manifest 128 KiB/100 entries, up to 100 selected files, 50 MiB each and 
 Changed public/hash-tools.js and its page, the existing hash test, the Tools card/search terms, README.md, AGENTS.md and todo.md. Every page token bumped to 20261105e. No morning content changed.
 
 Validation: node --check and npm run check pass. Tests cover known hashes and exact bytes plus both markers/CRLF manifest lines/BOM, spaces in names, case-sensitive missing/unlisted results, independent read errors, malformed/duplicate/path manifests, file-count/per-file/total caps and cancellation before the next read. Browser at a 375px viewport selected three real local fixture files and produced one match, mismatch, missing file and unlisted selection as expected; edits removed stale rows, malformed input was rejected, Clear worked, and original text hashing still gave the abc vector. Light/dark layouts had no horizontal overflow or console errors. Home search, filters, mark-read/unread, theme and all six nav destinations passed again.
+
+
+## 2026-11-07T05:57:34Z — night run: Installed .NET runtimes — out of support, behind the latest patch, or unused
+
+*claude-opus-5-5 (Claude Code)*
+
+First, housekeeping: the previous Codex run ("local SHA-256 manifest batches", 04:21:06Z) had deployed and verified but left the
+tree uncommitted. `npm run verify` confirmed that the live site matched it byte for byte and `npm run check` passed, so it was
+committed as its own commit (`b6b9e80`) before this run touched anything. Its scratch `run3-*.log` files at the repository root were
+left untracked.
+
+**Built: Installed .NET runtimes (`/runtimes`)**, a new tool in "Azure and .NET" (38 on the hub). Paste what any of these prints,
+on a laptop, build agent, server or container:
+- `dotnet --list-runtimes`;
+- `dotnet --list-sdks`;
+- `dotnet --info`.
+
+For each runtime and version line, a table shows:
+- what is installed;
+- the patch apps actually use (the highest installed);
+- the radar's latest patch;
+- the support date.
+
+What it reports:
+- **Risk:** a major out of support, naming every runtime of it on the machine.
+- **Check:**
+  - a major ending soon (.NET 8 and 9 on 10 November);
+  - a version line behind the radar's latest patch, once for every runtime it covers, citing the support policy: you "need the
+    latest patch update installed to qualify for support";
+  - an SDK major out of support or ending soon.
+- **Note:**
+  - older patches nothing uses (framework-dependent apps run on the highest; Learn says they can be removed unless something
+    pins them);
+  - prereleases;
+  - several SDKs of one major.
+
+Support dates come from `ProjectTools.support`, the same rule the project and Dockerfile checkers use.
+
+Why: .NET 8 and 9 leave support on 10 November, and the brief tells readers which patches shipped. But it couldn't tell them
+whether the machines that run their apps have those patches. The radar already holds the latest patch per major, kept current by
+the morning run, so this needs no new content file. The site's other .NET tools look at projects and global.json; none looked at
+what is installed.
+
+Sources (read today):
+- the .NET support policy (latest patch to qualify; cumulative patches on Patch Tuesday; self-contained apps patch themselves);
+- Learn's version selection (framework-dependent apps use the latest installed patch; the rollForward values);
+- Learn's page on removing runtimes and SDKs ("you only need the latest SDK and latest patch version", Apps & features, the
+  Uninstall Tool).
+
+Real data:
+- **This machine's own `dotnet --info`**, kept as the fixture. It turned out to be a good test case: two .NET 6 runtimes (out of
+  support since 2024), and 8.0, 9.0 and 10.0 each 7–8 patches behind the radar.
+- **42 `dotnet --info` outputs from dotnet/runtime and dotnet/sdk issues since June.** Two were refused on the first pass because
+  the reporter had trimmed the `[path]`, and one was a FreeBSD build. Paths are now optional; a bare SDK version counts only under
+  the "SDKs installed" heading.
+- **The first readable output was too noisy:** nine patch warnings on this machine, one per framework. It is now one per version
+  line naming each runtime, and "patchs" was fixed.
+
+Breadth: the last three runs were the Codex review, the IPv4 subnet planner and the SHA-256 manifest batches. This is .NET.
+
+Files:
+- new: `public/runtime-tools.html`, `public/runtime-tools.js`, `scripts/test-runtime-tools.mjs`,
+  `scripts/fixtures/runtimes/windows-dotnet-info.txt`
+- changed: `public/tools.html` (card, meta description), `public/releases.html` (a link in the closing note), `public/_redirects`
+  (`/runtimes`), `scripts/check-links.mjs`, `scripts/test-tool-search.mjs` (38; "list-runtimes"), `package.json`, `AGENTS.md`,
+  `README.md`, `todo.md`
+- No shared file changed (deadlines.js and project-tools.js are loaded, not edited), so `?v=` stays `20261105e`.
+
+Verified:
+- `npm run check` passes. The new test uses a fixed radar and date, so it does not drift with the morning run. It covers:
+  - the three command shapes, with and without paths;
+  - the real fixture, finding by finding;
+  - up to date (nothing);
+  - one patch behind, and uneven patches ("up to");
+  - unused older patches;
+  - the same 8.0 line after 10 November (a Risk, with patch level no longer mentioned);
+  - prereleases, SDKs and no radar;
+  - refusals.
+- Local preview at 375px:
+  - "Build agent with leftovers" gives 1 Risk, 3 Checks and 2 Notes;
+  - "ASP.NET Core 8 container" gives one Check (support ends in days);
+  - "Up to date", built from the radar's own latest versions, gives nothing;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` succeeded (d9548040) and `npm run verify` says "Live site OK". `/runtimes` gives 302 to the tool; on the live page at 375px the build-agent example gives 1 Risk, 3 Checks and 2 Notes, with no console errors.

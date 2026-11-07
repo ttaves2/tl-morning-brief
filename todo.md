@@ -165,6 +165,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to installed .NET runtimes
+
+- Shipped 2026-11-06: `runtime-tools.html` (`/runtimes`). Sources read that day: the .NET support policy ("need the latest
+  patch update installed to qualify for support"; cumulative patches on Patch Tuesday; self-contained apps patch themselves),
+  Learn's version selection (framework-dependent apps use the latest patch installed; rollForward Disable binds exactly) and
+  Learn's removal page ("you only need the latest SDK and latest patch version of the runtimes"; Apps & features, the Visual
+  Studio Installer for VS-owned versions, the .NET Uninstall Tool).
+- Depends on the radar's `.NET N` rows carrying the latest patch in `version` (8.0.33, 9.0.22, 10.0.14 that day, matching the
+  support policy page). If the morning run ever stores something else there, patch checks go quiet rather than wrong: only
+  a parseable x.y.z of the same major is used.
+- Real data: this machine's `dotnet --info` (fixture) and 42 `dotnet --info` outputs from dotnet/runtime and dotnet/sdk issues
+  since June 2026. Two had their `[path]` trimmed and were refused on the first pass; paths are now optional (a bare SDK
+  version only under the "SDKs installed" heading).
+- Not done: which CVEs each missing patch fixes (dotnet/core's releases.json has them, but the CSP blocks fetching it, and a
+  copy would need its own refresh); SDK patch levels (the radar has none); the x86/arm64 "other architectures" installs that
+  `--info` names but does not list.
+
 ### Follow-ups to coding agent permissions
 
 - Shipped 2026-11-05: `agent-tools.html` (`/agent`). Sources read that day: Claude Code's permissions page (modes and the
