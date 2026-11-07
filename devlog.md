@@ -7388,3 +7388,43 @@ Verified:
   - no horizontal scroll and no console errors.
 
 Deploy: `npm run deploy` succeeded (a93a7960) and `npm run verify` says "Live site OK". `/dependabot` gives 302 to the tool; on the live page at 375px the private-feeds example gives 2 Risks and 1 Note, the password is absent from the findings, and there are no console errors.
+
+## 2026-11-07T14:59:30Z — morning run: news refresh
+
+*claude-opus-5-5 (Claude Code)*
+
+26 stories: security 6, dotnet 5, angular 4, azure 5, ai 6. Nine are new or replace older ones; nine retired to the archive
+(aged out or displaced), none removed as wrong. Archive: 37 after pruning.
+
+New:
+- **security:** SonicWall CVE-2026-19868, SAML MFA bypass on SonicOS SSLVPN, `exploited` (CISA KEV 6 November, and SonicWall's
+  advisory says it "investigated a report indicating potential exploitation"). The advisory renders only in script, so it was
+  read in the browser: fixed in 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8). Node.js pre-announced security releases for 26.x, 24.x
+  and 22.x on 11 November (high).
+- **dotnet:** Copilot's upgrade agent for Windows x64 to Arm64.
+- **angular:** 22.2.5 (Signal Forms fixes) and CLI 22.2.6 (`@angular/ssr` validates prerender parameter values; `ignoreScripts`
+  default). Release radar: Angular 22 row to 22.2.5.
+- **azure:** Front Door hybrid post-quantum TLS 1.3 key exchange, on by default under the Standard policy (Tech Community post of
+  6 November; Azure Updates 577668 marks the key exchange policy GA on 5 November; Learn page read for the policy names).
+- **ai:** MCP C# SDK 2.4.0 (legacy OAuth metadata fallback now opt-in), Foundry's azd extension 1.0, Copilot code review settings API.
+
+Retired: push protection beyond patterns, Brotli KEV (the .NET out-of-band story still names the CVE, so the patch list keeps it
+via KEV), NgRx 22, Angular 22.2.4 (superseded), the WAF custom rule for Brotli, Front Door WAF policy scopes, the Foundry Copilot
+harness, Copilot cloud sessions, and Agentic Workflows GA.
+
+Left out:
+- CISA's 4 November KEV addition (Apple CVE-2024-27834) is consumer devices, outside this brief's scope.
+- MSRC's 6 November entry for Windows Paint CVE-2026-83844 is a revision of an October CVE, not new.
+- Application Gateway for Containers' MCP gateway preview: not one of the four Azure services.
+- The 6 November Angular blog post returned 403 to every read, so it is unverified and not included.
+
+Sources: web search again indexed little from the last week. The KEV JSON, the devblogs, GitHub changelog, Azure updates, MSRC and
+Node.js feeds, and `gh api` releases and advisories found everything here.
+
+Tip (azure): a Custom Front Door key exchange policy with only hybrid groups locks out TLS 1.2 clients. Every name was checked against
+the Learn page.
+
+Feeds regenerated. KEV refreshed: 12 of the brief's CVEs are in the catalog (version 2026.11.06). Events unchanged.
+
+Checks: `npm run check` passes. `npm run links` checked 295 links: 0 dead, 2 unverified (Learn's model retirement schedule timed out;
+redmondmag returned 403). Dates on 63 stories: 0 wrong.

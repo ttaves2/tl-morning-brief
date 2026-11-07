@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T14:55:52Z",
+  "updated": "2026-11-07T14:58:44Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -60,6 +60,14 @@
       "code": "import {inject} from '@angular/core';\nimport {RenderMode, ServerRoute} from '@angular/ssr';\n\nexport const serverRoutes: ServerRoute[] = [\n  {\n    path: 'post/:id',\n    renderMode: RenderMode.Prerender,\n    async getPrerenderParams() {\n      const dataService = inject(PostService); // before any await\n      const ids = await dataService.getIds();\n      return ids.filter(id => /^[a-z0-9-]+$/.test(String(id))).map(id => ({id}));\n    },\n  },\n];",
       "url": "https://angular.dev/guide/ssr#parameterized-routes",
       "source": "angular.dev"
+    },
+    {
+      "date": "2026-11-07",
+      "category": "azure",
+      "title": "Front Door key exchange: a custom policy with only hybrid groups locks out TLS 1.2 clients",
+      "body": "Hybrid post-quantum groups such as X25519MLKEM768 work only on TLS 1.3. If a custom domain still allows TLS 1.2, a Custom key exchange policy must keep a classical group (prime256v1, secp384r1, secp521r1 or X25519), or those clients cannot finish the handshake. Standard is the default and already mixes both; Enhanced drops X25519-based exchanges. Test real clients before you narrow it.",
+      "url": "https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy",
+      "source": "Microsoft Learn"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05T14:55:52Z",
+  "updated": "2026-11-07T14:58:44Z",
   "stories": [
     {
       "category": "security",
@@ -265,6 +265,90 @@
       "published": "2026-10-20",
       "summary": "CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps.",
       "retired": "2026-11-05"
+    },
+    {
+      "category": "security",
+      "title": "GitHub push protection can block secrets that match no known pattern (preview)",
+      "url": "https://github.blog/changelog/2026-10-28-push-protection-beyond-predefined-secret-patterns",
+      "source": "GitHub Changelog",
+      "summary": "A classifier that reads how a value is used in the code can now block generic passwords and keys at push time, not just known token formats. It is off by default, needs Secret Protection or Advanced Security, and spends AI credits once you enable blocking.",
+      "published": "2026-10-28",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "security",
+      "title": "CISA confirms exploitation of the Brotli flaw affecting Node.js and .NET",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/27/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA",
+      "published": "2026-10-27",
+      "summary": "CVE-2026-111497 is now in KEV, replacing the earlier no-exploitation status. Patch Node.js to 22.23.4, 24.22.1 or 26.12.1 and apply the .NET out-of-band updates; CISA names the shared Brotli library without identifying which runtime was attacked.",
+      "exploited": [
+        "CVE-2026-111497"
+      ],
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.2.4 fixes Signal Forms, i18n hydration and Navigation API routing",
+      "url": "https://github.com/angular/angular/releases/tag/v22.2.4",
+      "source": "Angular GitHub",
+      "summary": "The 29 October patch rejects unsupported updateOn values in SignalFormControl, fixes i18n hydration and ICU handling, keeps prototype-named keys in transfer state, and fixes several router bugs with the Navigation API. A routine update for 22.x; 22.3 is at next.3.",
+      "published": "2026-10-29",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "angular",
+      "title": "NgRx 22 adds resource extensions and dynamic deep signals",
+      "url": "https://www.infoq.com/news/2026/10/ngrx-22-angular/",
+      "source": "InfoQ",
+      "published": "2026-10-23",
+      "summary": "Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations.",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "azure",
+      "title": "Front Door Premium WAF policies can now cover a whole profile or a single route (GA)",
+      "url": "https://mc.merill.net/message/AZ578153",
+      "source": "Azure Updates (message archive)",
+      "summary": "Attach a baseline policy to the profile and stricter ones to routes such as sign-in or checkout. Where scopes overlap the most specific wins (route, then domain, then profile); existing domain-level associations keep working unchanged.",
+      "published": "2026-10-27",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "azure",
+      "title": "Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets",
+      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288",
+      "source": "Microsoft Tech Community",
+      "published": "2026-10-23",
+      "summary": "If a Front Door WAF policy is on an older managed rule set, Microsoft's custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix.",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox",
+      "url": "https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.",
+      "published": "2026-10-28",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot cloud sessions become resumable across clients and draw on shared Actions compute",
+      "url": "https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/",
+      "source": "GitHub Changelog",
+      "summary": "Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.",
+      "published": "2026-10-28",
+      "retired": "2026-11-07"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Agentic Workflows are generally available",
+      "url": "https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available",
+      "source": "GitHub Changelog",
+      "summary": "Workflows written in Markdown compile to Actions YAML and run a coding agent read-only by default, sandboxed behind a firewall, with a threat-detection job checking proposed changes before they apply. The default Copilot CLI engine needs a Copilot licence; gh aw forecast estimates the spend.",
+      "published": "2026-10-28",
+      "retired": "2026-11-07"
     }
   ]
 }

@@ -42,6 +42,9 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   `www.microsoft.com/releasecommunications/api/v2/azure/rss` (needs a browser User-Agent; its descriptions are cut short and
   the azure.microsoft.com update pages render only in script, so cite the AZ id via mc.merill.net). cisa.gov returns 403 to
   automated reads; find a news article that names the CVE instead.
+- **Pages that render only in script** (2026-11-07): SonicWall's PSIRT advisories (`psirt.global.sonicwall.com/vuln-detail/…`)
+  and Tech Community posts return an empty shell to fetches; read them in a browser. The KEV JSON's `notes` field gives the
+  vendor advisory URL, and `cvelistV5` on GitHub gives affected versions. blog.angular.dev returns 403 to automated reads.
 - Search snippets for this period often carry wrong "age" metadata. Read the date on the page
   itself (WebFetch or the article) before trusting a result's recency.
 

@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-05T14:55:52Z",
+  "updated": "2026-11-07T14:58:44Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "SonicWall SSLVPN flaw CVE-2026-19868 bypasses SAML MFA and is exploited; update SonicOS",
+      "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014",
+      "source": "SonicWall PSIRT (SNWLID-2026-0014); CISA KEV catalog",
+      "summary": "Where SAML is enabled for SSLVPN logins, a user with valid credentials for another sign-in method can skip SAML and the MFA it enforces. CISA listed it on 6 November (federal deadline 20 November); fixed in SonicOS 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8), with six more SonicOS flaws in the same advisory.",
+      "published": "2026-11-06",
+      "exploited": [
+        "CVE-2026-19868"
+      ]
+    },
     {
       "category": "security",
       "title": "CISA: WordPress core upgrade-window flaw CVE-2026-119977 is exploited; update to 7.1.4",
@@ -11,6 +22,14 @@
       "exploited": [
         "CVE-2026-119977"
       ]
+    },
+    {
+      "category": "security",
+      "title": "Node.js security releases for 26.x, 24.x and 22.x are due on 11 November",
+      "url": "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+      "source": "Node.js blog",
+      "summary": "The highest severity fixed in every line is high; details come with the releases. Plan to update Node on build agents, SSR hosts and containers next week; end-of-life lines are affected too and get no fix.",
+      "published": "2026-11-03"
     },
     {
       "category": "security",
@@ -44,23 +63,12 @@
       ]
     },
     {
-      "category": "security",
-      "title": "GitHub push protection can block secrets that match no known pattern (preview)",
-      "url": "https://github.blog/changelog/2026-10-28-push-protection-beyond-predefined-secret-patterns",
-      "source": "GitHub Changelog",
-      "summary": "A classifier that reads how a value is used in the code can now block generic passwords and keys at push time, not just known token formats. It is off by default, needs Secret Protection or Advanced Security, and spends AI credits once you enable blocking.",
-      "published": "2026-10-28"
-    },
-    {
-      "category": "security",
-      "title": "CISA confirms exploitation of the Brotli flaw affecting Node.js and .NET",
-      "url": "https://www.cisa.gov/news-events/alerts/2026/10/27/cisa-adds-two-known-exploited-vulnerabilities-catalog",
-      "source": "CISA",
-      "published": "2026-10-27",
-      "summary": "CVE-2026-111497 is now in KEV, replacing the earlier no-exploitation status. Patch Node.js to 22.23.4, 24.22.1 or 26.12.1 and apply the .NET out-of-band updates; CISA names the shared Brotli library without identifying which runtime was attacked.",
-      "exploited": [
-        "CVE-2026-111497"
-      ]
+      "category": "dotnet",
+      "title": "Copilot's upgrade agent can now move .NET apps from Windows x64 to Arm64",
+      "url": "https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/",
+      "source": ".NET Blog",
+      "summary": "It looks for architecture-specific build settings and native dependencies with no Arm64 binary, writes a migration plan, then updates code, packages and project settings and runs tests where Arm64 hardware or runners exist. Worth a look before committing to Arm64 VMs or Copilot+ PCs.",
+      "published": "2026-11-05"
     },
     {
       "category": "dotnet",
@@ -96,19 +104,27 @@
     },
     {
       "category": "angular",
+      "title": "Angular 22.2.5 fixes Signal Forms required validators and null image sources",
+      "url": "https://github.com/angular/angular/releases/tag/v22.2.5",
+      "source": "Angular GitHub",
+      "summary": "Signal Forms compat fields now reflect required validators and custom FormValueControls honour updateOn blur and submit; a null or undefined attr.src now removes the attribute. Patch release, safe to take.",
+      "published": "2026-11-06"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 22.2.6 validates prerender parameters and stops running install scripts by default",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.2.6",
+      "source": "Angular CLI GitHub",
+      "summary": "@angular/ssr now validates prerender parameter values, following last week's manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.",
+      "published": "2026-11-04"
+    },
+    {
+      "category": "angular",
       "title": "Angular 21.2.26 and 20.3.35 fix template compilation for downgraded components",
       "url": "https://github.com/angular/angular/releases/tag/v21.2.26",
       "source": "Angular GitHub (21.2.26 and 20.3.35 release notes)",
       "summary": "Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.",
       "published": "2026-11-02"
-    },
-    {
-      "category": "angular",
-      "title": "Angular 22.2.4 fixes Signal Forms, i18n hydration and Navigation API routing",
-      "url": "https://github.com/angular/angular/releases/tag/v22.2.4",
-      "source": "Angular GitHub",
-      "summary": "The 29 October patch rejects unsupported updateOn values in SignalFormControl, fixes i18n hydration and ICU handling, keeps prototype-named keys in transfer state, and fixes several router bugs with the Navigation API. A routine update for 22.x; 22.3 is at next.3.",
-      "published": "2026-10-29"
     },
     {
       "category": "angular",
@@ -119,12 +135,12 @@
       "published": "2026-10-28"
     },
     {
-      "category": "angular",
-      "title": "NgRx 22 adds resource extensions and dynamic deep signals",
-      "url": "https://www.infoq.com/news/2026/10/ngrx-22-angular/",
-      "source": "InfoQ",
-      "published": "2026-10-23",
-      "summary": "Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations."
+      "category": "azure",
+      "title": "Front Door negotiates post-quantum hybrid TLS 1.3 key exchange by default",
+      "url": "https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081",
+      "source": "Microsoft Tech Community; Azure Updates 577668 (key exchange policy GA, 5 November)",
+      "summary": "Client connections on TLS 1.3 can use ML-KEM hybrid groups under the Standard key exchange policy, the default for new and existing Standard and Premium profiles; no action needed. Enhanced and Custom policies narrow the groups. The Front Door-to-origin connection is not covered yet.",
+      "published": "2026-11-06"
     },
     {
       "category": "azure",
@@ -152,22 +168,6 @@
     },
     {
       "category": "azure",
-      "title": "Front Door Premium WAF policies can now cover a whole profile or a single route (GA)",
-      "url": "https://mc.merill.net/message/AZ578153",
-      "source": "Azure Updates (message archive)",
-      "summary": "Attach a baseline policy to the profile and stricter ones to routes such as sign-in or checkout. Where scopes overlap the most specific wins (route, then domain, then profile); existing domain-level associations keep working unchanged.",
-      "published": "2026-10-27"
-    },
-    {
-      "category": "azure",
-      "title": "Azure WAF custom rule blocks the Brotli CVE on policies still using older rule sets",
-      "url": "https://techcommunity.microsoft.com/blog/azurenetworksecurityblog/protect-against-brotli-cve-2026-111497-with-azure-web-application-firewall-waf/4567288",
-      "source": "Microsoft Tech Community",
-      "published": "2026-10-23",
-      "summary": "If a Front Door WAF policy is on an older managed rule set, Microsoft's custom rule mitigates CVE-2026-111497 until you upgrade. Patching Node itself is still the real fix."
-    },
-    {
-      "category": "azure",
       "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
       "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
       "source": "Microsoft Tech Community",
@@ -176,10 +176,34 @@
     },
     {
       "category": "ai",
+      "title": "MCP C# SDK 2.4.0 hardens OAuth and adds experimental Skills",
+      "url": "https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0",
+      "source": "MCP C# SDK GitHub",
+      "summary": "The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.",
+      "published": "2026-11-07"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot code review settings can be managed through the REST and GraphQL APIs",
+      "url": "https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/",
+      "source": "GitHub Changelog",
+      "summary": "Enterprise, organization and repository admins can set enablement, review effort and whether reviews use custom instructions and MCP tools; enterprise settings cannot be overridden below. Comments now say which skills, MCP servers and instructions Copilot used. Enterprise and org endpoints do not accept GitHub Apps or fine-grained tokens.",
+      "published": "2026-11-06"
+    },
+    {
+      "category": "ai",
       "title": "Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents",
       "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/",
       "source": "Microsoft Foundry Blog",
       "summary": "Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.",
+      "published": "2026-11-05"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry's Azure Developer CLI extension reaches 1.0: agents deploy from azure.yaml",
+      "url": "https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.",
       "published": "2026-11-05"
     },
     {
@@ -197,30 +221,6 @@
       "source": "GitHub Security Advisories (modelcontextprotocol/csharp-sdk)",
       "summary": "ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other's session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.",
       "published": "2026-11-03"
-    },
-    {
-      "category": "ai",
-      "title": "Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox",
-      "url": "https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/",
-      "source": "Microsoft Foundry Blog",
-      "summary": "You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.",
-      "published": "2026-10-28"
-    },
-    {
-      "category": "ai",
-      "title": "Copilot cloud sessions become resumable across clients and draw on shared Actions compute",
-      "url": "https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/",
-      "source": "GitHub Changelog",
-      "summary": "Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.",
-      "published": "2026-10-28"
-    },
-    {
-      "category": "ai",
-      "title": "GitHub Agentic Workflows are generally available",
-      "url": "https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available",
-      "source": "GitHub Changelog",
-      "summary": "Workflows written in Markdown compile to Actions YAML and run a coding agent read-only by default, sandboxed behind a firewall, with a threat-detection job checking proposed changes before they apply. The default Copilot CLI engine needs a Copilot licence; gh aw forecast estimates the spend.",
-      "published": "2026-10-28"
     }
   ]
 }

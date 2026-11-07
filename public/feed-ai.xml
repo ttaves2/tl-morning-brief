@@ -5,8 +5,26 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-05T14:55:52Z</updated>
+  <updated>2026-11-07T14:58:44Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0</id>
+    <title>MCP C# SDK 2.4.0 hardens OAuth and adds experimental Skills</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0"/>
+    <updated>2026-11-07T00:00:00Z</updated>
+    <author><name>MCP C# SDK GitHub</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/</id>
+    <title>Copilot code review settings can be managed through the REST and GraphQL APIs</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/"/>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Enterprise, organization and repository admins can set enablement, review effort and whether reviews use custom instructions and MCP tools; enterprise settings cannot be overridden below. Comments now say which skills, MCP servers and instructions Copilot used. Enterprise and org endpoints do not accept GitHub Apps or fine-grained tokens.</summary>
+  </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/</id>
     <title>Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents</title>
@@ -15,6 +33,15 @@
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/</id>
+    <title>Foundry&apos;s Azure Developer CLI extension reaches 1.0: agents deploy from azure.yaml</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/"/>
+    <updated>2026-11-05T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.</summary>
   </entry>
   <entry>
     <id>https://code.visualstudio.com/updates/v1_145</id>
@@ -33,32 +60,5 @@
     <author><name>GitHub Security Advisories (modelcontextprotocol/csharp-sdk)</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other&apos;s session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/</id>
-    <title>Foundry Agent Service previews the Copilot harness: Microsoft runs the agent loop and sandbox</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/microsoft-copilot-harness-in-foundry/"/>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">You supply instructions, skills and tools; tool authentication and approvals must be configured explicitly, and existing agents cannot switch to it yet. Runtime is free until 1 December, then billed per vCPU-hour and GiB-hour; long-running resilience for hosted agents is now GA.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/</id>
-    <title>Copilot cloud sessions become resumable across clients and draw on shared Actions compute</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/"/>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Paid Copilot plans gain cloud sandboxes whose sessions resume across web, mobile, IDE and CLI clients. Sandbox billing starts in November from a shared Actions compute entitlement; review cloud-access policies, agent permissions and MCP allowlists before enabling team use.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available</id>
-    <title>GitHub Agentic Workflows are generally available</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-10-28-github-agentic-workflows-generally-available"/>
-    <updated>2026-10-28T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Workflows written in Markdown compile to Actions YAML and run a coding agent read-only by default, sandboxed behind a firewall, with a threat-detection job checking proposed changes before they apply. The default Copilot CLI engine needs a Copilot licence; gh aw forecast estimates the spend.</summary>
   </entry>
 </feed>

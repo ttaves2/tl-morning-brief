@@ -5,8 +5,26 @@
   <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
-  <updated>2026-11-05T14:55:52Z</updated>
+  <updated>2026-11-07T14:58:44Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/angular/angular/releases/tag/v22.2.5</id>
+    <title>Angular 22.2.5 fixes Signal Forms required validators and null image sources</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.5"/>
+    <updated>2026-11-06T00:00:00Z</updated>
+    <author><name>Angular GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">Signal Forms compat fields now reflect required validators and custom FormValueControls honour updateOn blur and submit; a null or undefined attr.src now removes the attribute. Patch release, safe to take.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/angular/angular-cli/releases/tag/v22.2.6</id>
+    <title>Angular CLI 22.2.6 validates prerender parameters and stops running install scripts by default</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.2.6"/>
+    <updated>2026-11-04T00:00:00Z</updated>
+    <author><name>Angular CLI GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">@angular/ssr now validates prerender parameter values, following last week&apos;s manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.</summary>
+  </entry>
   <entry>
     <id>https://github.com/angular/angular/releases/tag/v21.2.26</id>
     <title>Angular 21.2.26 and 20.3.35 fix template compilation for downgraded components</title>
@@ -17,15 +35,6 @@
     <summary type="text">Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.2.4</id>
-    <title>Angular 22.2.4 fixes Signal Forms, i18n hydration and Navigation API routing</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.4"/>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <author><name>Angular GitHub</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">The 29 October patch rejects unsupported updateOn values in SignalFormControl, fixes i18n hydration and ICU handling, keeps prototype-named keys in transfer state, and fixes several router bugs with the Navigation API. A routine update for 22.x; 22.3 is at next.3.</summary>
-  </entry>
-  <entry>
     <id>https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj</id>
     <title>@angular/build fixes code injection in SSR manifests built from prerender params</title>
     <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj"/>
@@ -33,14 +42,5 @@
     <author><name>GitHub Security Advisories (angular/angular-cli)</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">With outputMode &quot;server&quot; and parameterized prerendered routes, a route value containing a quote (from a CMS or API) could inject code that runs in the Node SSR server; a harmless apostrophe gave HTTP 500s. Rated high, no CVE yet: update to @angular/build 22.2.5, 21.2.29 or 20.3.42; 19.x and older get no fix.</summary>
-  </entry>
-  <entry>
-    <id>https://www.infoq.com/news/2026/10/ngrx-22-angular/</id>
-    <title>NgRx 22 adds resource extensions and dynamic deep signals</title>
-    <link rel="alternate" type="text/html" href="https://www.infoq.com/news/2026/10/ngrx-22-angular/"/>
-    <updated>2026-10-23T00:00:00Z</updated>
-    <author><name>InfoQ</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">Experimental resource extensions stop values resetting on reload and reads throwing in an error state. Needs Angular 22 and TypeScript 6.0; most breaking changes ship with automated migrations.</summary>
   </entry>
 </feed>
