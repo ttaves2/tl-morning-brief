@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-07T14:58:44Z",
+  "updated": "2026-11-08T13:21:54Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -67,6 +67,15 @@
       "title": "Front Door key exchange: a custom policy with only hybrid groups locks out TLS 1.2 clients",
       "body": "Hybrid post-quantum groups such as X25519MLKEM768 work only on TLS 1.3. If a custom domain still allows TLS 1.2, a Custom key exchange policy must keep a classical group (prime256v1, secp384r1, secp521r1 or X25519), or those clients cannot finish the handshake. Standard is the default and already mixes both; Enhanced drops X25519-based exchanges. Test real clients before you narrow it.",
       "url": "https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-08",
+      "category": "dotnet",
+      "title": "Validate configuration during startup with ValidateOnStart",
+      "body": "Options validation normally runs when options are first accessed. Chain ValidateOnStart after Bind and ValidateDataAnnotations to validate during host startup instead, so a bad setting is discovered before traffic reaches that code. ValidateDataAnnotations needs Microsoft.Extensions.Options.DataAnnotations; define the annotated options class first.",
+      "code": "builder.Services\n    .AddOptions<SettingsOptions>()\n    .Bind(builder.Configuration.GetSection(SettingsOptions.ConfigurationSectionName))\n    .ValidateDataAnnotations()\n    .ValidateOnStart();",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/extensions/options",
       "source": "Microsoft Learn"
     }
   ]

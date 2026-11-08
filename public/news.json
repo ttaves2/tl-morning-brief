@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-07T14:58:44Z",
+  "updated": "2026-11-08T13:21:54Z",
   "stories": [
     {
       "category": "security",
@@ -10,6 +10,17 @@
       "published": "2026-11-06",
       "exploited": [
         "CVE-2026-19868"
+      ]
+    },
+    {
+      "category": "security",
+      "title": "CISA lists exploited Apple pointer-authentication bypass CVE-2024-27834",
+      "url": "https://thehackernews.com/2026/11/hackers-exploit-patched-apple-flaw-to.html",
+      "source": "The Hacker News; CISA KEV catalog; Apple security advisory",
+      "summary": "Patched by Apple in 2024, the flaw lets an attacker who already has arbitrary read/write capability bypass Pointer Authentication. CISA added it on 4 November with an 18 November federal deadline; check that Safari and Apple devices have current updates.",
+      "published": "2026-11-05",
+      "exploited": [
+        "CVE-2024-27834"
       ]
     },
     {
@@ -93,14 +104,6 @@
       "source": ".NET Blog",
       "summary": "Syncfusion.Blazor.Toolkit covers charts, inputs, date pickers, dialogs and tooltips, free for commercial use with no licence key; it is a subset of the paid suite. Fixes for Not Found prerendering, inherited-model validation and QuickGrid diagnostics are merged; the setup scaffolder is still under review.",
       "published": "2026-10-29"
-    },
-    {
-      "category": "dotnet",
-      "title": ".NET ships out-of-band security updates for a Brotli memory flaw",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/",
-      "source": ".NET Blog",
-      "published": "2026-10-25",
-      "summary": "8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too."
     },
     {
       "category": "angular",

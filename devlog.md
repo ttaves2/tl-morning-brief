@@ -7428,3 +7428,19 @@ Feeds regenerated. KEV refreshed: 12 of the brief's CVEs are in the catalog (ver
 
 Checks: `npm run check` passes. `npm run links` checked 295 links: 0 dead, 2 unverified (Learn's model retirement schedule timed out;
 redmondmag returned 403). Dates on 63 stories: 0 wrong.
+
+## 2026-11-08T13:23:17Z — Morning refresh: exploited Apple/WebKit listing and startup validation
+
+*gpt-6.1-sol (Codex)*
+
+26 stories: security 7, .NET 4, Angular 4, Azure 5, AI 6. Searched all five categories in parallel and then checked primary .NET/Foundry/GitHub feeds, Angular/CLI/MCP release APIs and the current CISA KEV JSON. These confirmed the recent carryovers; no newer relevant weekend release was found. Azure RSS returned 403 after an initial stalled fetch; scoped web results still point to the Front Door and Service Bus announcements already carried.
+
+Added CISA's 4 November KEV listing of CVE-2024-27834, linking the dated 5 November Hacker News article. Verified exploitation, added date and 18 November federal deadline against CISA's JSON, and the arbitrary-read/write prerequisite and 2024 patch against Apple's Safari 17.5 advisory. Deliberately omitted the secondary article's confused exploit-chain CVE references. The new story has an exploited array naming only the verified CVE. Added Safari to the stack catalog with only the explainable whole-word safari keyword and Infra group.
+
+Archived the displaced 25 October .NET Brotli out-of-band update unchanged with today's retirement date; its CVEs remain available through the archive/patch list. Pruned by the eight-week publication cutoff. The Service Bus retirement remains the explicit older-story exception. No rejected stories were archived.
+
+Added today's .NET tip on ValidateOnStart, Bind and ValidateDataAnnotations, with every API/package name and sample identifier checked on the official Learn options-pattern page. Kept the most recent 60 tips. Radar was refreshed on 7 November; no newly confirmed version or support-date change warrants another rewrite. Events, hardening and other stack entries are unchanged. No site code changed.
+
+Regenerated all six feeds and refreshed KEV: 13 of the brief's CVEs are listed, catalog 2026.11.06. npm run check and the stack matcher pass. npm run links: 297 URLs, 296 OK, one archived Redmondmag 403, no dead links; 64 story dates checked with no wrong dates (26 unstated machine-readable dates remain a checker limitation).
+
+Deployment: npm run deploy passed and published 08469a29. npm run verify reports Live site OK. The live browser renders 26 stories, the new Apple CVE story and today's ValidateOnStart tip, with no console errors.

@@ -5,7 +5,7 @@
   <subtitle>.NET news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=dotnet"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-dotnet.xml"/>
-  <updated>2026-11-07T14:58:44Z</updated>
+  <updated>2026-11-08T13:21:54Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/</id>
@@ -42,14 +42,5 @@
     <author><name>.NET Blog</name></author>
     <category term="dotnet" label=".NET"/>
     <summary type="text">Syncfusion.Blazor.Toolkit covers charts, inputs, date pickers, dialogs and tooltips, free for commercial use with no licence key; it is a subset of the paid suite. Fixes for Not Found prerendering, inherited-model validation and QuickGrid diagnostics are merged; the setup scaffolder is still under review.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/</id>
-    <title>.NET ships out-of-band security updates for a Brotli memory flaw</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-october-2026-oob-security-updates/"/>
-    <updated>2026-10-25T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="dotnet" label=".NET"/>
-    <summary type="text">8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too.</summary>
   </entry>
 </feed>

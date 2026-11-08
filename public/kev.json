@@ -1,9 +1,16 @@
 {
-  "updated": "2026-11-07T14:58:44Z",
+  "updated": "2026-11-08T13:21:57Z",
   "catalogVersion": "2026.11.06",
   "catalogReleased": "2026-11-06T19:44:45.1797Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
+    {
+      "cve": "CVE-2024-27834",
+      "added": "2026-11-04",
+      "due": "2026-11-18",
+      "ransomware": false,
+      "product": "Apple Multiple Products"
+    },
     {
       "cve": "CVE-2026-19868",
       "added": "2026-11-06",

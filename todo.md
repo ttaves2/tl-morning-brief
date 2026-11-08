@@ -16,6 +16,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.
+
 - The 3 November content refresh completed on 4 November after model attribution was confirmed. Its content timestamps and tip stay dated 3 November; a new morning run must research again rather than merely bumping the stamps. Angular 20.3.35 and 21.2.26 shipped on 2 November; GitHub Actions pull_request_target brownouts are 9 and 16 November, 16:00–18:00 UTC, before the 2 December default block.
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
