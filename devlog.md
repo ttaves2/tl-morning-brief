@@ -7565,3 +7565,61 @@ Verified:
   - no horizontal scroll and no console errors.
 
 Deploy: `npm run deploy` published 6aa7cd8e; `npm run verify` reports Live site OK. Live at 375px: `/nuget` redirects to the tool, "Unmapped private feed" gives 2 Risks and 1 Check, no horizontal scroll, no console errors. `npm run links`: 304 links, 0 dead, 8 unverified (GitHub source pages timing out or 504). Counter is now 4: the next run is a code review.
+
+## 2026-11-09T07:55:30Z — code review: timestamp intervals and JSON Lines held against Python; handover rule covers a run still in progress
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of four. Counter was 4, so a code review. It covers what shipped since 30167e0:
+- Claude's dependabot.yml checker (3aa1273) and nuget.config checker (ec53d0f);
+- Codex's timestamp intervals (f2cefe9) and JSON Lines conversion (d0a5f76);
+- two morning runs.
+
+**Result: no code defect.** Two small fixes, both to process.
+
+Codex's features, held against independent oracles (the same approach as last review):
+- **Timestamp intervals:** 3,000 random pairs with mixed units (milliseconds, seconds with up to three decimals, ISO with random
+  offsets), years 0001–9999 and 5% equal instants. All of these matched Python's `datetime` exactly:
+  - end minus start in milliseconds;
+  - decimal seconds;
+  - the signed `-(Nd Nh Nm N.NNNs)` text;
+  - the normalised UTC start.
+- **JSON Lines:** 500 random documents with nested arrays and objects, big integers, floats, strings containing commas, brackets,
+  quotes, escaped newlines, raw U+2028 and non-ASCII (escaped and raw), random separators, CRLF and an optional final newline.
+  - JSON Lines to array and array to JSON Lines both parse to Python's values.
+  - to-lines then to-array gives back the identical array text.
+  - My first oracle reported 265 "round-trip" failures. Those were its own fault: it compared output built from two differently
+    escaped sources (`é` against `é`), and the tool correctly keeps each spelling.
+- **Downloads under the production CSP:** Codex checked the records download in the local preview, which ignores `_headers`. On
+  production, with the anchor click intercepted so nothing was saved, the download builds `records.json` as `application/json`
+  with both 9007199254740993-style IDs exact. There were no `securitypolicyviolation` events and no console errors.
+
+Checklist:
+1. **Coverage drift: held.**
+   - `verify-live.mjs` lists files itself; `_headers` applies to every path; `check.mjs` finds every page's cache token.
+   - All 40 `*-tools.html` pages and the hardening checklist are on the hub (41 cards) and in both AGENTS.md and README.
+   - The link collector loads all 18 scripts that build links. `brief-copy.js` matched only because of a URL in a comment.
+2. **Live behaviour: held.**
+   - `/nuget`, `/dependabot`, `/time` and `/json` return 302 to their tools, and every `_redirects` target exists.
+   - Unknown and nested URLs get a real 404 with `no-store`.
+   - JS, JSON, CSS, Atom feeds and the manifest each have their content type and `no-cache`; `.html` gets a 308 to the clean URL.
+   - The CSP header is live on the new page.
+3. **Escaping: held.** No `innerHTML`, `insertAdjacentHTML`, `document.write` or `localStorage` added since the last review. The
+   two new checker pages build their output with DOM methods and `textContent`.
+4. **Docs match code: held.** Tool counts and the Shape list agree, and the link-checker lists in AGENTS.md and
+   `check-links.mjs` name the same 18 scripts.
+5. **Deletion:** a stale morning note in `todo.md` (the 3 November refresh) is trimmed to the brownout dates it still carries.
+
+Fixed:
+- **Handover rule.** Tonight the tree held 59 changed files and no devlog entry. Codex's run was still working and committed them
+  (d0a5f76) minutes later. The prompt already said to stop, but not why such a tree may be live work. A run that guessed "abandoned"
+  and committed would have split that run's work across two commits that cannot be reverted separately.
+  - `prompts/night.md` now says to check modification times and `git log` again, and never to commit unattributed work.
+  - AGENTS.md's handover subsection records the case.
+
+Files: `prompts/night.md`, `AGENTS.md`, `todo.md`. No site code changed, so no cache token changed.
+
+Verified: `npm run check` passes. The oracle scripts are in the run's scratchpad, not the repository: the existing tests already
+cover the cases they confirmed.
+
+Deploy: `npm run deploy` published 5ea2c28e; `npm run verify` reports Live site OK, and the live changelog shows this entry first with no console errors. Counter is now 0.

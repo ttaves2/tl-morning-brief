@@ -331,6 +331,10 @@ On 2026-11-06 a Codex run deployed and verified, then stopped before committing.
 `npm run verify` (live equals the tree) and `npm run check`, then committed the work as its own commit first. `prompts/night.md`
 now starts with that check. Scratch logs (`*.log`) are git-ignored for the same reason: that run left three at the root.
 
+On 2026-11-09 the next run found 59 changed files with no devlog entry: Codex's run was still working, and committed them minutes
+later. Changes nobody has logged yet are not abandoned work. Check modification times and `git log` again, and never commit what
+you cannot attribute to a finished run.
+
 ### Verifying
 
 `npm run verify` checks the live site from the command line: every page and content file

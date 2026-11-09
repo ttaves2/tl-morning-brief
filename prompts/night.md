@@ -14,7 +14,9 @@ Then run `git status`. If the tree already has changes, another run left them, s
 commit swallows its work and neither can be reverted alone. Read the last `devlog.md` entry. If it says the run deployed,
 `npm run verify` must print "Live site OK" (proof the live site is exactly that tree) and `npm run check` must pass; then
 commit it as that run's own commit, saying in the message that you committed it. If either fails, or the entry does not
-claim a deploy, stop and tell the owner rather than guess.
+claim a deploy, stop and tell the owner rather than guess. Changes with no devlog entry of their own may be another agent's run
+that is still working (on 2026-11-09 one committed minutes after the next run found its files): check the files' modification
+times and `git log` again before deciding anything, and never commit or deploy work you cannot attribute to a finished run.
 
 ## Scope — read this first
 
