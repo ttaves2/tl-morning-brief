@@ -7,7 +7,16 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-09, Claude): covered Codex's timestamp intervals and JSON Lines conversion and Claude's dependabot.yml
+- Latest code review (2026-11-09, Claude, second of the day): covered the OpenAPI, tsconfig, sshd_config and npm 12 lockfile tools.
+  The lockfile review agreed with npm's own matcher (arborist 10.0.4's script-allowed.js, byte-identical to npm 12.2.2's source) on
+  about 16,000 random package verdicts across registry, aliased, bundled, git and tarball packages and every allowScripts key form.
+  The sshd checker's cipher, MAC and key-exchange lists, supported and default, match OpenSSH's C tables (cipher.c, mac.c,
+  kex-names.c, myproposal.h); no sshd binary was available to run sshd -T (no Docker engine, no WSL distro with OpenSSH). One defect,
+  fixed: at startup sshd treats "Match all" as active, so a global-only keyword after it is accepted and applies globally, but the
+  checker reported it as fatal; old and deprecated keyword names now also keep their own Match scope. None of the 585 surveyed real
+  configs hit it. Coverage, live redirects, content types and headers, the nested 404 and escaping (DOM methods only, constant
+  source links) held.
+- Earlier code review (2026-11-09, Claude, first of the day): covered Codex's timestamp intervals and JSON Lines conversion and Claude's dependabot.yml
   and nuget.config checkers. Intervals matched Python's `datetime` on 3,000 random pairs (mixed units, offsets, years 0001–9999;
   milliseconds, seconds, duration text and normalised start). JSON Lines agreed with Python's `json` on 500 random documents both ways
   and round-tripped exactly; the records download builds the exact-ID file under the production CSP with no violation. Coverage
@@ -19,13 +28,12 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   manifests matched real GNU `sha256sum` output (binary and text markers, CRLF, a leading space, Unicode, an empty file). No code
   defect. Fixed: `*.log` is git-ignored (a run left three logs at the root), and both prompts now start with `git status`, so a
   predecessor's deployed-but-uncommitted run is verified and committed on its own first.
-- Previous code review: Service Bus forwarding now stays within each known namespace, and unrelated ARM queue resources are excluded. Asset/URL/validator coverage, escaping, live headers, redirects and nested 404 behavior held. Read-history imports passed failure and cancellation tests.
 
 ## Notes for the morning run
 
 - 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.
 
-- GitHub Actions pull_request_target brownouts are 9 and 16 November, 16:00–18:00 UTC, before the 2 December default block.
+- GitHub Actions pull_request_target brownout: 16 November, 16:00–18:00 UTC (the 9 November one has passed), before the 2 December default block.
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
 - **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.

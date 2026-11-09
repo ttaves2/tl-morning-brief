@@ -75,6 +75,15 @@ assert.deepEqual(where(out), ["high line 5"]);
 assert.match(out.findings[0].text, /UseDNS comes after "Match User git" on line 3.*not allowed within a Match block/);
 assert.deepEqual(row(out, "AllowTcpForwarding").match, ["Match User git: no"]);
 assert.equal(row(out, "AllowTcpForwarding").value, "yes");
+// "Match all" is active when sshd starts, so a global-only keyword after it is accepted and applies globally; first value still wins.
+out = analyze(cfg(...KEYONLY, "Match User git", "  AllowTcpForwarding no", "Match all", "UseDNS no", "PermitUserEnvironment yes", "StrictModes no", "StrictModes yes"));
+assert.deepEqual(where(out).sort(), ["warn line 7", "warn line 8", "warn line 9"]);
+assert.match(text(out, "line 9"), /StrictModes yes is ignored: line 8 already set StrictModes no, and/);
+assert.match(text(out, "line 7"), /^PermitUserEnvironment yes lets users/);
+// Old and deprecated names keep their own scope: allowed or fatal in a Match block like the keyword table says.
+out = analyze(cfg(...KEYONLY, "Match Address 10.0.0.0/8", "  PubkeyAcceptedKeyTypes +ssh-ed25519", "  KeepAlive yes", "  UsePrivilegeSeparation no"));
+assert.deepEqual(where(out), ["high line 5", "high line 6", "info line 4"]);
+
 // Passwords on for one Match, and root by password.
 out = analyze(cfg(...KEYONLY, "Match Address 10.0.0.0/8", "  PasswordAuthentication yes", "  PermitRootLogin yes", "  PermitEmptyPasswords yes"));
 assert.deepEqual(where(out), ["high Match Address 10.0.0.0/8, line 5", "high Match Address 10.0.0.0/8, line 6", "warn Match Address 10.0.0.0/8, line 4"]);

@@ -26,7 +26,9 @@ window.SshdConfig = (() => {
   // Keywords that may repeat: every instance counts (servconf.c). Everything else: the first obtained value is used.
   const MULTI = new Set(["port", "listenaddress", "hostkey", "hostcertificate", "acceptenv", "allowusers", "denyusers", "allowgroups", "denygroups", "subsystem", "include", "match"]);
   const CANON = new Map([...GLOBAL, ...MATCHABLE, "Match", ...DEPRECATED, ...Object.keys(ALIASES)].map(k => [k.toLowerCase(), k]));
-  const IN_MATCH = new Set(MATCHABLE.map(k => k.toLowerCase()));
+  // Old names and deprecated keywords keep their own scope in servconf.h; these are the ones allowed in a Match block.
+  const IN_MATCH = new Set([...MATCHABLE, "HostBasedAcceptedKeyTypes", "PubkeyAcceptedKeyTypes", "ChallengeResponseAuthentication", "SKeyAuthentication",
+    "RhostsRSAAuthentication", "RSAAuthentication", "AuthorizedKeysFile2"].map(k => k.toLowerCase()));
 
   // sshd_config(5) defaults for the settings the table shows.
   const DEFAULTS = { PasswordAuthentication: "yes", KbdInteractiveAuthentication: "yes", UsePAM: "no", PermitRootLogin: "prohibit-password",
@@ -89,7 +91,7 @@ window.SshdConfig = (() => {
       // A template (Jinja, Go, ERB, envsubst): placeholders are not values, so those lines are left out.
       if (/\{\{|\{%|\{#|<%|\$\{/.test(raw)) { templated.push(n); return; }
       const key = lc(p.keyword), canon = CANON.get(key);
-      const block = blocks[blocks.length - 1];
+      const current = blocks[blocks.length - 1];
       const where = `line ${n}`;
       if (!canon) {
         unknown++;
@@ -102,8 +104,12 @@ window.SshdConfig = (() => {
         blocks.push({ match: p.args.join(" "), line: n, set: new Map() });
         return;
       }
-      if (block.match && !IN_MATCH.has(key) && !DEPRECATED.includes(canon) && !ALIASES[canon]) {
-        add("high", where, `${canon} comes after "Match ${block.match}" on line ${block.line}, so it belongs to that block, and ${canon} is not allowed in a Match block: sshd stops with "Directive '${canon}' is not allowed within a Match block" and does not start. A Match block runs to the next Match line or the end of the file, so global settings go above the first Match.`, at("Match"));
+      // At startup sshd parses every Match block as inactive except "Match all", and a global-only keyword in an inactive block
+      // is fatal. After "Match all" it is accepted and applies globally (servconf.c: match_cfg_line with no connection).
+      const matchAll = !!current.match && /^all\s*(#.*)?$/i.test(current.match);
+      const block = current.match && !IN_MATCH.has(key) && matchAll ? blocks[0] : current;
+      if (block.match && !IN_MATCH.has(key)) {
+        add("high", where, `${canon} comes after "Match ${block.match}" on line ${block.line}, so it belongs to that block, and ${canon} is not allowed in a Match block: sshd stops with "Directive '${canon}' is not allowed within a Match block" and does not start. A Match block runs to the next Match line or the end of the file, so global settings go above the first Match, or after a "Match all" line.`, at("Match"));
         return;
       }
       if (DEPRECATED.includes(canon)) {

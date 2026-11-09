@@ -8015,3 +8015,63 @@ Verified:
 - `npm run links`: 325 links, 0 dead.
 
 Deployment: `npm run deploy` published cb4849e2; `npm run verify` reports Live site OK. Live: /lockfile redirects to the tool, the policy example shows 1 blocked package and the git dependency, and the console is clean.
+
+## 2026-11-09T18:41:54Z — code review: npm 12 lockfile verdicts match npm's own matcher; sshd checker fixed for Match all
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of four. The counter read 4, so this is the scheduled code review. It covers what landed since 39ead45: OpenAPI to API
+Management, tsconfig.json for Angular, the sshd_config checker and package-lock.json for npm 12. The reviewer wrote all four, which
+the prompt allows but does not prefer, so the checks were done against outside oracles rather than re-reading my own reasoning.
+
+**Correctness against the source of truth**
+- **package-lock.json for npm 12.** I installed @npmcli/arborist 10.0.4, with scripts disabled, in a scratch folder. Its
+  `script-allowed.js` is byte-identical to npm 12.2.2's tagged source. Then I compared the tool's verdict with npm's
+  `isScriptAllowed`, after npm's own `validatePolicy` from `resolve-allow-scripts.js`.
+  - Random lockfiles: registry packages on three hosts, aliased, bundled, git and tarball packages.
+  - Random allowScripts policies: bare names, `name@*`, exact pins, `||` lists, `^` and partial-version ranges, dist-tags, npm:
+    aliases, github: and git+ssh keys with and without short SHAs, tarball URLs; allow and deny.
+  - Result: 0 mismatches in about 16,000 package verdicts, with every outcome (allowed, denied, blocked, bundled) on registry, git
+    and remote packages represented.
+  - My own oracle had a bug first: the random generator's low bits cycle, so the first 3,600 verdicts were nearly all denials.
+    The rerun with high bits is the one counted.
+- **sshd_config checker.** The supported and default Ciphers, MACs and KexAlgorithms lists, taken from the manual, were compared with
+  OpenSSH's C tables at the same commit (cipher.c, mac.c, kex-names.c with kex.h's names, myproposal.h's server proposals): all six
+  sets are identical. The repeatable keywords (Port, ListenAddress, HostKey, HostCertificate, Allow/Deny Users/Groups, AcceptEnv,
+  Subsystem by name) were re-read in `servconf.c`; everything else keeps the first value, as the tool assumes.
+  - Not possible: running a real `sshd -T`. There is no sshd binary here, the Docker engine is not running, and the only WSL distro
+    is docker-desktop. I did not download one.
+
+**Defect found and fixed (sshd_config checker)**
+- At startup sshd parses every Match block as inactive, except `Match all`. `match_cfg_line` with no connection returns 1 for "all"
+  and 0 for User, Group, Host and the rest. A global-only keyword is fatal only in an inactive block.
+- The checker reported a global-only keyword after `Match all` as "sshd does not start". In fact sshd accepts it and applies it
+  globally. `Match all` is the usual way to end a Match block.
+- Those keywords are now read as global (first value still wins against the global section). The Risk text names `Match all` as the
+  other place global settings can go.
+- Also fixed: old and deprecated names keep their own scope from `servconf.h`. HostDSAKey, DSAAuthentication, KeepAlive and the
+  global deprecated keywords are fatal inside an inactive Match; PubkeyAcceptedKeyTypes and the other SSHCFG_ALL ones are allowed.
+  Before, every alias and deprecated keyword was exempt.
+- Impact: none of the 585 real configs from the survey hit either case (5 use `Match all`, none with a global keyword after it).
+- Two tests were added.
+
+**The rest of the checklist**
+- Coverage: each new tool has its `_redirects` alias, link-collector entry, package.json test, hub card, AGENTS Shape lines and
+  README paragraph. `verify-live` discovers pages and aliases by itself.
+- Live: `/sshd`, `/lockfile`, `/tsconfig` and `/openapi` answer 302 to their pages. The new scripts are `application/javascript` with
+  `no-cache`, CSP and `nosniff`. A deep unknown URL is a 404.
+- Escaping: the four pages use DOM methods and `textContent` only. Their links come from constant source tables. No storage.
+- Docs:
+  - `check-links.mjs`'s header still said its tool pages were "Learn and GitHub Docs pages"; they now include OpenSSH, npm, NuGet
+    and TypeScript docs. Reworded.
+  - todo.md's GitHub brownout note still listed today's (9 November) brownout; it now gives only 16 November.
+  - The review history keeps three entries.
+- Deletion: nothing found that is not earning its place.
+
+Files: `public/sshd-tools.js`, `scripts/test-sshd-tools.mjs`, `scripts/check-links.mjs` (comment), `todo.md`. Not a shared file,
+so `?v=` stays `20261108b`.
+
+Verified: `npm run check` passes. The sshd test has the two new cases: global keywords after `Match all` (accepted, first value
+wins), and alias and deprecated scope inside a Match block.
+
+Deployment: `npm run deploy` published 0a9791bc; `npm run verify` reports Live site OK. Live: UseDNS after "Match all" is accepted and after "Match Group" is still reported as fatal; the console is clean.
