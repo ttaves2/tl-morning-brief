@@ -10,15 +10,19 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261108b">
-<script src="theme.js?v=20261108b"></script>
-<script src="header-tools.js?v=20261108b"></script>
+<link rel="stylesheet" href="style.css?v=20261109a">
+<script src="theme.js?v=20261109a"></script>
+<script src="header-tools.js?v=20261109a"></script>
 <style>
 .hdr-input{display:flex;flex-direction:column;gap:7px;margin-top:18px}
 .hdr-input label{font-size:.9rem;font-weight:600}
 .hdr-input textarea{width:100%;min-height:150px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;
   padding:10px;font:inherit;font-size:.85rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
 .hdr-input textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hdr-response{display:flex;flex-direction:column;gap:7px;margin:16px 0}
+.hdr-response select{width:100%;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+.hdr-response[hidden]{display:none}
+.hdr-response select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -33,6 +37,8 @@
     <p class="tool-note">Paste response headers, for example from <code>curl -sI https://your.app/</code> or your browser's
     network panel. They are read in this tab only: nothing is fetched, sent or saved, so it works on internal APIs and
     staging slots too. Cookie values and Authorization are never shown back.</p>
+    <p class="tool-note">Redirect, proxy and interim response blocks stay separate. The last pasted response is selected initially;
+    use the selector to inspect an earlier one. Paste a header-only dump such as <code>curl -sIL https://your.app/</code>, not a raw HTTP stream.</p>
 
     <form id="hdrform">
       <div class="hdr-input"><label for="hdrinput">Response headers</label>
@@ -42,8 +48,10 @@
         <button class="pill" type="submit">Check</button>
         <button class="pill" type="button" data-example="HTTP/1.1 200 OK&#10;Content-Type: text/html; charset=utf-8&#10;Server: Microsoft-IIS/10.0&#10;X-Powered-By: ASP.NET&#10;X-AspNet-Version: 4.0.30319&#10;X-XSS-Protection: 1; mode=block&#10;Set-Cookie: ASP.NET_SessionId=REDACTED; path=/&#10;Access-Control-Allow-Origin: *&#10;Access-Control-Allow-Credentials: true">Leaky ASP.NET site</button>
         <button class="pill" type="button" data-example="HTTP/2 200&#10;content-type: text/html; charset=utf-8&#10;strict-transport-security: max-age=63072000; includeSubDomains&#10;content-security-policy: default-src 'self'; script-src 'self' 'nonce-REDACTED'; frame-ancestors 'none'&#10;x-content-type-options: nosniff&#10;referrer-policy: strict-origin-when-cross-origin&#10;set-cookie: __Host-session=REDACTED; Path=/; Secure; HttpOnly; SameSite=Strict&#10;permissions-policy: geolocation=(), camera=(), microphone=()&#10;cross-origin-opener-policy: same-origin&#10;cross-origin-resource-policy: same-site">Hardened response</button>
+        <button class="pill" type="button" data-example="HTTP/1.1 301 Moved Permanently&#10;Location: https://example.test/app&#10;Strict-Transport-Security: max-age=63072000&#10;Content-Security-Policy: default-src 'none'&#10;&#10;HTTP/2 200&#10;Content-Type: text/html">Redirect with weaker destination</button>
       </div>
     </form>
+    <div class="hdr-response" id="hdrresponsepanel" hidden><label for="hdrresponse">Response to inspect</label><select id="hdrresponse"></select></div>
     <p class="tool-status" id="hdrresult" role="status">Paste headers, or try an example.</p>
     <ul class="findings" id="hdrfindings"></ul>
     <dl class="fields" id="hdrlist"></dl>
@@ -58,17 +66,17 @@ const input = document.getElementById("hdrinput"), result = document.getElementB
 const findings = document.getElementById("hdrfindings"), list = document.getElementById("hdrlist");
 const LEVEL = { high: "Risk", warn: "Check", ok: "OK", info: "Note" };
 const ORDER = { high: 0, warn: 1, info: 2, ok: 3 };
+const responseSelect=document.getElementById('hdrresponse'),responsePanel=document.getElementById('hdrresponsepanel');
+let responseBlocks=[];
 
 // DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
 function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
 function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
 function clearOutput() { findings.replaceChildren(); list.replaceChildren(); }
 
-function run() {
+function renderResponse(index) {
   clearOutput();
-  let parsed;
-  try { parsed = HeaderTools.parse(input.value); }
-  catch (error) { report(error.message, true); return; }
+  const parsed=responseBlocks[index];if(!parsed)return;
   const out = HeaderTools.check(parsed);
   // Most serious first: a reviewer should not have to scroll to find the risk.
   for (const f of out.slice().sort((a, b) => ORDER[a.level] - ORDER[b.level])) {
@@ -79,13 +87,27 @@ function run() {
   for (const [name, value] of HeaderTools.display(parsed)) list.append(el("dt", name), el("dd", value));
   const n = level => out.filter(f => f.level === level).length;
   const risks = n("high");
-  report(`${parsed.headers.size} header${parsed.headers.size === 1 ? "" : "s"}${parsed.status ? ` · ${parsed.status}` : ""} · ${risks} risk${risks === 1 ? "" : "s"} · ${n("warn")} to check · ${n("ok")} OK` +
-    (parsed.skipped ? ` · ${parsed.skipped} line${parsed.skipped === 1 ? "" : "s"} skipped (not Name: value)` : ""));
+  report((responseBlocks.length>1?`Response ${index+1} of ${responseBlocks.length}${index===responseBlocks.length-1?' (last pasted)':''} · `:'')+
+    `${parsed.headers.size} header${parsed.headers.size === 1 ? "" : "s"}${parsed.status ? ` · ${parsed.status}` : ""} · ${risks} risk${risks === 1 ? "" : "s"} · ${n("warn")} to check · ${n("ok")} OK` +
+    (parsed.skipped ? ` · ${parsed.skipped} line${parsed.skipped === 1 ? "" : "s"} skipped (not Name: value)` : "")+
+    (parsed.bodyLines?` · ${parsed.bodyLines} nonempty line${parsed.bodyLines===1?'':'s'} after the header section ignored`:''));
 }
+function resetResponses(){responseBlocks=[];responseSelect.replaceChildren();responsePanel.hidden=true;}
+function run() {
+  clearOutput();resetResponses();
+  let parsed;
+  try { parsed = HeaderTools.parse(input.value); }
+  catch (error) { report(error.message, true); return; }
+  responseBlocks=parsed.responses;
+  responseBlocks.forEach((block,index)=>{const option=el('option',`${index+1}: ${block.status||'Headers without a status line'}`);option.value=String(index);responseSelect.append(option);});
+  responseSelect.value=String(responseBlocks.length-1);responsePanel.hidden=responseBlocks.length<2;
+  renderResponse(responseBlocks.length-1);
+}
+responseSelect.onchange=()=>renderResponse(Number(responseSelect.value));
 
 document.getElementById("hdrform").onsubmit = e => { e.preventDefault(); run(); };
 document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = b.dataset.example; run(); });
-input.addEventListener("input", () => { clearOutput(); report("Choose Check to update."); });
+input.addEventListener("input", () => { clearOutput();resetResponses(); report("Choose Check to update."); });
 </script>
 </body>
 </html>

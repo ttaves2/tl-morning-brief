@@ -8175,3 +8175,17 @@ Verified:
 - `npm run links`: 332 links, 0 dead.
 
 Deployment: `npm run deploy` published 333b91f8; `npm run verify` reports Live site OK. Live: /restore redirects to the tool, the NoWarn example shows the NU1903 risk, and the console is clean.
+
+## 2026-11-09T20:09:13Z — night run: keep response header checks separate
+
+*gpt-6.1-sol (Codex)*
+
+Fixed the security-header checker merging every response in a pasted redirect/proxy chain. A final response could borrow HSTS/CSP from a redirect or inherit an earlier response's weak cookie/CORS findings. Each status-line-delimited response now has its own headers and findings. The last pasted response is selected initially; a labelled selector inspects earlier responses. Status-only responses remain empty; text after the blank line ending a status-bearing header block is ignored. Bare header lists still work. This accepts header dumps such as curl -sIL, not full HTTP streams: body lengths, chunks and trailers are outside its scope.
+
+Source basis: RFC 9112 section 2.1's header boundary and curl's manual for header-only redirect output. Existing OWASP/MDN checks and secret-value hiding are unchanged.
+
+Files: public/header-tools.js and header-tools.html, scripts/test-header-tools.mjs, README.md, AGENTS.md and todo.md. All HTML asset tokens bumped to 20261109a. No morning content changed.
+
+Verification: npm run check and git diff --check passed. Regression tests cover hardened-to-weak and weak-to-hardened chains, CONNECT/interim responses, empty final responses, body text resembling headers, folded/duplicate fields, bare lists and hidden secrets. A VM harness executes the actual page script to check selection, switching and invalidation after edits/errors. Browser checks at 375px passed in light/dark without horizontal overflow. Home search, category filters, mark-read, theme toggle and all six nav links passed with no console errors.
+
+Deployment: npm run deploy published e396d0fb; npm run verify reports Live site OK. The live redirect example selects response 2 with only its own header and the console is clean. The first deploy attempt was interrupted after the logging command failed because the Python launcher was unavailable; the final deployment includes both histories.

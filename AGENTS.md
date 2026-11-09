@@ -49,7 +49,7 @@ fair game, as long as it stays static.
     public/hash-tools.js  Web Crypto hashing and bounded sha256sum manifest batches; exact bytes, missing/unlisted files and cancellation
     public/sas-tools.html explains an Azure Storage SAS or Service Bus token: grants, scope, expiry, revocation
     public/header-tools.html pasted response headers checked against OWASP and MDN; nothing fetched
-    public/header-tools.js parses headers, checks HSTS/CSP/framing/cookies/CORS/leaks, hides secret values
+    public/header-tools.js separates pasted response blocks, checks HSTS/CSP/framing/cookies/CORS/leaks, hides secret values
     public/cert-tools.html pasted PEM certificate or chain decoded locally; private keys refused
     public/cert-tools.js  strict DER reader for X.509: names, dates, SANs, keys, extensions, BR 6.3.2 limits
     public/type-tools.html JSON sample → System.Text.Json classes and TypeScript interfaces, locally

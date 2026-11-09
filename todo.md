@@ -67,6 +67,10 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
+- Security headers now keeps status-line-delimited responses separate and selects the last pasted one initially. The
+  selector inspects earlier redirect/proxy/interim blocks; no header is inherited between them. An empty line ends headers
+  in a block with a status line. Paste header dumps, not a raw HTTP stream: body lengths, chunk framing and trailers are not parsed.
+
 - JSON tools now converts JSON Lines/NDJSON records to a JSON array and back without reserializing token values. Limits:
   1,000,000 input characters and 10,000 records. Blank lines/BOM are refused, CRLF/final LF are accepted, and errors name the
   physical line. No streaming or file ingestion: larger datasets belong in a command-line processor.

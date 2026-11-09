@@ -64,7 +64,9 @@ with a 100 MiB total cap; directory paths, escaped names and tagged manifests ar
 `public/sas-tools.html` explains what an Azure
 Storage SAS or Service Bus token grants and how to revoke it, without verifying it.
 `public/header-tools.html` checks pasted response headers against OWASP (HSTS, CSP, framing,
-cookies, CORS, stack-revealing headers) without fetching anything. `public/type-tools.html` turns a pasted JSON sample into System.Text.Json classes and TypeScript interfaces. `public/cert-tools.html` decodes a pasted
+cookies, CORS, stack-revealing headers) without fetching anything. Status-line-delimited redirect/proxy response blocks stay
+separate, defaulting to the last pasted response with an earlier-response selector; body lines after a header section are ignored.
+`public/type-tools.html` turns a pasted JSON sample into System.Text.Json classes and TypeScript interfaces. `public/cert-tools.html` decodes a pasted
 certificate or chain (expiry, SANs, key, signature, thumbprints) and refuses private keys.
 `public/project-tools.html`
 checks a pasted project file (.csproj, packages.config, global.json, package.json, Bicep, ARM or

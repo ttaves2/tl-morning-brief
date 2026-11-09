@@ -10,29 +10,36 @@ window.HeaderTools = (() => {
   const SECRET = new Set(["set-cookie", "cookie", "authorization", "proxy-authorization"]);
   const YEAR = 31536000;
 
-  // → { status, headers: Map(lowercase name → [values]), names: Map(lowercase → as written), skipped }
+  // Every explicit status line starts a separate pasted response. The top-level fields
+  // describe the last one for existing callers; responses keeps earlier blocks inspectable.
   function parse(input) {
     const text = String(input ?? "");
     if (!text.trim()) throw new Error("Paste the response headers, for example the output of curl -I.");
     if (text.length > LIMIT) throw new Error(`That is over ${LIMIT.toLocaleString("en-US")} characters, the limit for this tool.`);
-    const headers = new Map(), names = new Map();
-    let status = null, skipped = 0, last = null;
+    const fresh=status=>({status,headers:new Map(),names:new Map(),skipped:0,bodyLines:0});
+    const responses=[];let block=fresh(null), last=null, ended=false;
     for (const raw of text.split(/\r?\n/)) {
-      if (!raw.trim()) continue;
-      if (/^HTTP\/\d(\.\d)?\s+\d{3}\b/i.test(raw.trim())) { status = raw.trim(); continue; }
+      if (/^HTTP\/\d(\.\d)?\s+\d{3}\b/i.test(raw.trim())) {
+        if(block.status!==null||block.headers.size)responses.push(block);
+        block=fresh(raw.trim());last=null;ended=false;continue;
+      }
+      if (!raw.trim()) {if(block.status!==null)ended=true;last=null;continue;}
+      if(ended){block.bodyLines++;continue;}
+      const {headers,names}=block;
       if (/^[ \t]/.test(raw) && last) {                 // obsolete line folding: continue the last value
         const list = headers.get(last); list[list.length - 1] += " " + raw.trim(); continue;
       }
       const i = raw.indexOf(":");
       const name = i > 0 ? raw.slice(0, i).trim() : "";
-      if (!TOKEN.test(name)) { skipped++; last = null; continue; }
+      if (!TOKEN.test(name)) { block.skipped++; last = null; continue; }
       const key = name.toLowerCase();
       if (!headers.has(key)) { headers.set(key, []); names.set(key, name); }
       headers.get(key).push(raw.slice(i + 1).trim());
       last = key;
     }
-    if (!headers.size) throw new Error("No headers found. Each line should look like Name: value.");
-    return { status, headers, names, skipped };
+    if(block.status!==null||block.headers.size)responses.push(block);
+    if(!responses.length)throw new Error("No headers found. Each line should look like Name: value.");
+    return {...responses.at(-1),responses};
   }
 
   const directives = csp => new Map(csp.split(";").map(d => d.trim()).filter(Boolean)
