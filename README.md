@@ -146,6 +146,15 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/openapi-tools.html` (`/openapi`) reads an OpenAPI 3 or Swagger 2.0 document (JSON, or YAML with the Actions checker's
+parser) and lists each operation with the name API Management's import gives it (operationId normalized, or generated from method
+and path, with -1 suffixes for clashes). Findings from Microsoft Learn's API import restrictions: versions it does not list (OpenAPI
+3.2, ASP.NET Core 11's default), 3.1 as import-only, security definitions it ignores, operations without operationId (a re-import
+deletes unmatched operations), servers (first HTTPS wins, templates, per-path), cookie and formData parameters, query serialization,
+URL template name clashes, request bodies on GET/HEAD/OPTIONS, recursive schemas, external and dangling `$ref`s, unsupported fields,
+custom extensions and the 4 MB inline limit. Tested on 200 real documents from GitHub; microsoft/SimpleL7Proxy's and
+bkawk/typescript-express-tsoa's (MIT) are fixtures.
+
 `public/nuget-tools.html` (`/nuget`) reads a `nuget.config` with the API Management checker's XML parser and lists each package
 source (public, private, local folder; disabled), the patterns mapped to it and how it signs in. Findings from NuGet's own docs:
 several remote feeds with no package source mapping (a Risk when nuget.org is one of them: dependency confusion), plain HTTP and

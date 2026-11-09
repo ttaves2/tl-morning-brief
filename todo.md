@@ -190,6 +190,25 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to OpenAPI to API Management
+
+- Shipped 2026-11-09: `openapi-tools.html` (`/openapi`). Rules from Microsoft Learn's "API import restrictions and known issues",
+  read in its source (MicrosoftDocs/azure-docs `articles/api-management/api-management-api-import-restrictions.md`, 4a74bf2), and
+  ASP.NET Core's OpenAPI version docs (dotnet/AspNetCore.Docs e0756e5): .NET 10 writes 3.1 and .NET 11 writes 3.2 by default, set with
+  `options.OpenApiVersion`. API Management lists 2.0, 3.0.x up to 3.0.3 and 3.1 import-only, so 3.2 is a Check from tomorrow's
+  release on. YAML comes from `ActionsWorkflow.parse`, loaded rather than copied.
+- Real data: 200 documents from GitHub code search (120 YAML-heavy, 80 JSON/Swagger 2.0); 184 parse, 3,519 operations. Refusals: JSON
+  Schema files and templates that are not OpenAPI, two failed downloads, and two real YAML files whose plain keys contain quote
+  marks (`Inflected forms of "United States" in Russian:`), which the shared Actions YAML parser does not accept. That is a parser
+  limit, also in the Actions checker; fixing it means changing a shared file and bumping every token. Checked by hand: tsoa's
+  `/user/authenticate` reuses `RegisterUser` (fixture); go-swagger output with `$ref`s to a `#/responses` section it never defines;
+  Azure-Samples' AI gateway accelerator imports Document Intelligence's spec with four self-referencing schemas, so "doesn't support
+  recursion" cannot mean the import fails, and the finding says so. API Management's own exports carry apiKeyHeader/apiKeyQuery
+  schemes; they get a Note, not the "security ignored" Check.
+- Not done: the 128-character API URL limit (Learn's wording is ambiguous about which URL), WSDL and WADL, x-ms-paths semantics,
+  full OpenAPI schema validation, and comparing two versions of a document to predict which operations a re-import deletes (a
+  possible next slice: paste old and new).
+
 ### Follow-ups to the nuget.config checker
 
 - Shipped 2026-11-09: `nuget-tools.html` (`/nuget`). Rules from NuGet's own docs, read in their source (NuGet/docs.microsoft.com-nuget

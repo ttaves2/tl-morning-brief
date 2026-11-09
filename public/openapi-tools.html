@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenAPI to API Management — Morning Brief</title>
+<meta name="description" content="Paste an OpenAPI or Swagger document to see what an Azure API Management import does with it: the operation names it creates, the security it ignores, the versions and fields it does not support, and what a re-import deletes. From Microsoft Learn's import restrictions, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261108b">
+<script src="theme.js?v=20261108b"></script>
+<script src="actions-tools.js?v=20261108b"></script>
+<script src="openapi-tools.js?v=20261108b"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>OpenAPI to API Management</h1><div class="sub">What an Azure API Management import will do with your OpenAPI document.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste an OpenAPI 3 or Swagger 2.0 document, JSON or YAML. Each operation is listed with the name API Management
+    gives it. Findings come from Microsoft Learn's import restrictions: versions it does not list (including OpenAPI 3.2, which
+    ASP.NET Core 11 writes by default), authentication it ignores, operations a later import would delete, and parameters, servers,
+    schemas and fields it does not support. Nothing is sent or saved, and no <code>$ref</code> is fetched.</p>
+    <div class="editor"><label for="oainput">OpenAPI document</label><textarea id="oainput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="openapi: 3.0.3&#10;info:&#10;  title: Orders&#10;paths:"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="aspnet">ASP.NET Core 11 API</button>
+      <button class="pill" type="button" data-example="azure">Azure-style API</button>
+      <button class="pill" type="button" data-example="mistakes">Common mistakes</button>
+      <button class="pill" type="button" id="oaclear">Clear</button>
+    </div>
+    <p class="tool-status" id="oaresult" role="status">Paste an OpenAPI document, or try an example.</p>
+    <ul class="findings" id="oafindings"></ul>
+    <div id="oatable"></div>
+    <p class="tool-note">Rules from Microsoft Learn's <a href="https://learn.microsoft.com/en-us/azure/api-management/api-management-api-import-restrictions" target="_blank" rel="noopener noreferrer">API
+    import restrictions and known issues</a>, read in its source on 9 November 2026, and ASP.NET Core's
+    <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi" target="_blank" rel="noopener noreferrer">OpenAPI
+    version settings</a>. Names are API Management's normalization as Learn states it. Not checked: full OpenAPI schema validity
+    (Learn suggests validating first), the 128-character API URL limit, and what your policies do. To review those, use the
+    <a href="apim-tools.html">API Management policies</a> checker.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("oainput"), result = document.getElementById("oaresult");
+const findings = document.getElementById("oafindings"), table = document.getElementById("oatable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const EXAMPLES = {
+  aspnet: `{
+  "openapi": "3.2.0",
+  "info": { "title": "Orders | v1", "version": "1.0.0" },
+  "servers": [ { "url": "https://localhost:7001/" } ],
+  "paths": {
+    "/orders/{id}": {
+      "get": {
+        "tags": [ "Orders" ],
+        "operationId": "GetOrder",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int32" } } ],
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } } } }
+      }
+    },
+    "/orders": {
+      "post": {
+        "tags": [ "Orders" ],
+        "operationId": "CreateOrder",
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Order" } } }, "required": true },
+        "responses": { "201": { "description": "Created" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": { "Order": { "type": "object", "properties": { "id": { "type": "integer" }, "total": { "type": "number" } } } },
+    "securitySchemes": { "Bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } }
+  },
+  "security": [ { "Bearer": [ ] } ]
+}
+`,
+  azure: `openapi: 3.0.1
+info:
+  title: Catalog
+  version: "2026-10-01"
+servers:
+  - url: "https://{endpoint}/catalog"
+    variables:
+      endpoint:
+        default: contoso.example.com
+paths:
+  /categories/{categoryId}:
+    get:
+      operationId: Categories_Get
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: api-version
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+components:
+  schemas:
+    Category:
+      type: object
+      properties:
+        name: { type: string }
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+`,
+  mistakes: `openapi: 3.0.3
+info:
+  title: Shop
+  version: "1"
+servers:
+  - url: http://shop.internal:8080
+paths:
+  /products:
+    get:
+      summary: List products
+      parameters:
+        - name: tags
+          in: query
+          style: pipeDelimited
+          schema: { type: array, items: { type: string } }
+        - name: session
+          in: cookie
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filter: { type: string }
+      responses:
+        "200": { description: OK }
+  /products/{id}:
+    get:
+      operationId: Products.Get
+      responses:
+        "200":
+          $ref: "shared.yaml#/components/responses/Product"
+  /products/{id}/reviews:
+    get:
+      operationId: products-get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+x-internal-team: catalog
+`
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste an OpenAPI document, or try an example."); return; }
+  let out;
+  try { out = OpenApiImport.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.rows.length) {
+    const t = el("table", null, "projects"), head = el("tr");
+    head.append(el("th", "Operation"), el("th", "Name in API Management"));
+    t.append(head);
+    for (const r of out.rows) {
+      const tr = el("tr"), opCell = el("td"), nameCell = el("td");
+      opCell.append(el("code", r.method), ` ${r.path}`);
+      nameCell.append(el("code", r.name), r.generated ? " (generated: no operationId)" : "", r.display !== r.name ? ` · shown as ${r.display}` : "");
+      tr.append(opCell, nameCell);
+      t.append(tr);
+    }
+    table.append(t);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.version} ${out.format.toUpperCase()} · ${plural(out.rows.length, "operation")}${out.server ? ` · backend ${out.server}` : ""} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("oaclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>
