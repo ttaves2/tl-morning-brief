@@ -183,6 +183,24 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the nuget.config checker
+
+- Shipped 2026-11-09: `nuget-tools.html` (`/nuget`). Rules from NuGet's own docs, read in their source (NuGet/docs.microsoft.com-nuget
+  2c5fff2, 30 October): the nuget.config reference (sources, `allowInsecureConnections`, `disableTLSCertificateValidation`,
+  credentials, `_x0020_` names, apikeys, trustedSigners, `%VAR%` but never `$VAR`), Package Source Mapping (patterns "Must end with a
+  *", exact keys, shared patterns "not recommended", metadata commands still query every source, the global packages folder bypass),
+  security best practices (`<clear />`, dependency confusion), NU1302/NU1803 and NU1507. XML comes from `ApimPolicy.parse`, loaded
+  rather than copied; its "policy" wording is rewritten for this page.
+- Real data: 415 nuget.config files from GitHub code search; 406 parse, and the 9 refusals are fragments, API error bodies, an
+  element name with `@` (not XML; NuGet refuses it too) and a truncated value. Checked by hand: NuGet/NuGet.Client maps packages to a
+  source "VS" that its `<clear />`ed file never defines; dotnet/systemweb-adapters maps `"*"` to all six feeds; 40 files carry a
+  literal ClearTextPassword. Fixed during the run: HTTP to localhost/127.x/[::1]/host.docker.internal is a Note, not a Risk; one
+  finding for all shared patterns (NuGet.Client had seven); `%VAR%` API keys are not flagged; a near-miss mapping key no longer counts
+  its patterns for the source. dotnet/systemweb-adapters and dotnet/interactive-window (MIT) are fixtures.
+- Not done: merging user/machine configs (only one file is seen), `auditSources` (NU1905), `fallbackPackageFolders`, proxy settings,
+  trusted signer certificate details, and testing a package list against the mapping (that needs `dotnet list package
+  --include-transitive` output: a possible next slice). A `%VAR%` source URL counts as neither remote nor local.
+
 ### Follow-ups to the dependabot.yml checker
 
 - Shipped 2026-11-07: `dependabot-tools.html` (`/dependabot`). Rules from GitHub's Dependabot options reference, read in its

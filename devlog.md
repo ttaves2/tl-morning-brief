@@ -7476,3 +7476,92 @@ Changed public/json-tools.js and its page, existing JSON tests, the Tools card/s
 Validation: node --check, focused tests and npm run check pass. Tests round-trip exact tokens including 9007199254740993, 1e400, negative zero, duplicate keys, nested arrays and escaped newlines; also cover scalar records, CRLF/final newline, empty arrays, malformed/blank lines, BOM, record/input caps and non-array roots. At a 375px browser viewport, examples preserved the IDs, a four-record JSONL download retained exact tokens and LF bytes, and a blank second line removed the output and disabled Copy. Light/dark layouts had no overflow or console errors. Home search, category filtering, mark-read/unread, theme and all six nav destinations passed again.
 
 Deployment: npm run deploy passed its full gate and published 659a3a25. npm run verify reports Live site OK. The production JSON Lines example yields two exact-ID records in an array, with no console errors. Counter is now 3; both requested runs are complete.
+
+## 2026-11-09T07:50:55Z — night run: nuget.config checker — where each package can come from
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of four requested night runs. Before starting, the tree held another agent's uncommitted work (Codex's JSON Lines run);
+it finished and committed it as d0a5f76 while I was checking, so I built on a clean tree. Counter was 3: a feature run.
+
+**Built: nuget.config checker (`/nuget`)**, a new tool in "Review for security" (41 on the hub). Paste a repository's
+`nuget.config`. Each package source is listed: public (nuget.org), remote, plain HTTP or a local folder; whether it is disabled;
+the package patterns mapped to it; and how it signs in (none, environment variable, clear text, encrypted, broken variable).
+
+What it reports, each with NuGet's own words:
+- **Risk:**
+  - several remote feeds with no package source mapping while nuget.org is one of them: "it may not be deterministic which source
+    the package will be downloaded from", so a package published under one of your private names can be restored (dependency confusion);
+  - a ClearTextPassword written into the file (never shown): "Storing passwords in clear text is strongly discouraged";
+  - a plain HTTP source (NU1302 from the .NET 9 SDK, NU1803 before; with `allowInsecureConnections` the error is off, the risk is not);
+  - `disableTLSCertificateValidation`.
+- **Check:**
+  - no `<clear />`, so each developer's user- and machine-level sources are added;
+  - several private feeds with no mapping;
+  - mapping keys that match no source, or match only in case ("must exactly match");
+  - invalid patterns ("Must end with a *");
+  - patterns mapped to more than one source (one finding);
+  - `$VAR` values, which NuGet never expands, so a `$PAT` password is that literal text;
+  - encrypted passwords and API keys, which only work for the person who saved them;
+  - nuget.org's old V2 address;
+  - `signatureValidationMode` require with no trusted signers;
+  - credentials for a source that does not exist.
+- **Note:**
+  - HTTP to this machine;
+  - V2 protocol feeds;
+  - unmapped sources;
+  - no `"*"` default;
+  - metadata commands still sending package IDs to every source;
+  - the global packages folder bypassing the mapping.
+
+Why: the reader works in .NET, and nuget.config decides where every package comes from and who else can read the feed
+credentials. The site checked Dependabot, Actions, Dockerfiles and package vulnerabilities, but not the file behind restore.
+
+Sources (read today): the nuget.config reference, Package Source Mapping, security best practices, authenticated feeds, NU1302,
+NU1803, NU1507 and NU1100, read in their source on GitHub (NuGet/docs.microsoft.com-nuget 2c5fff2). XML is read by the API
+Management checker's parser (`ApimPolicy.parse`), loaded rather than copied.
+
+Real data: 415 nuget.config files from GitHub code search; 406 parse. The 9 refusals: 6 were not config files (API error bodies,
+fragments, templates), one has `<sycartifact@Local>` (not an XML name, so NuGet refuses the file too), one is cut off mid-value.
+- **NuGet's own repository** (NuGet/NuGet.Client) maps packages to a source "VS" that its `<clear />`ed file never defines: a dead
+  mapping.
+- **dotnet/systemweb-adapters** maps `"*"` to all six of its feeds, which leaves any package free to come from any of them.
+- **40 files** carry a literal ClearTextPassword; 2 use `$GH_TOKEN`, which NuGet sends as that text.
+- **The first pass was too noisy or wrong in four places, all fixed:**
+  - HTTP to localhost was a Risk;
+  - shared patterns gave one finding each (seven for NuGet.Client);
+  - a `%VAR%` API key was flagged;
+  - a mapping keyed "Contoso" credited its patterns to the source "contoso" while saying the key does not match.
+- dotnet/systemweb-adapters and dotnet/interactive-window (MIT) are kept as fixtures.
+
+Breadth: the last three runs were Codex's JSON Lines conversion and timestamp intervals, and my dependabot.yml checker. This is
+.NET supply chain.
+
+Files:
+- new: `public/nuget-tools.html`, `public/nuget-tools.js`, `scripts/test-nuget-tools.mjs`,
+  `scripts/fixtures/nuget/systemweb-adapters.config`, `scripts/fixtures/nuget/interactive-window.config`
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/nuget`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (41; "dependency confusion"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- No shared file changed (apim-tools.js is loaded, not edited), so `?v=` stays `20261108b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - both real fixtures, finding by finding;
+  - a clean mapped config;
+  - dependency confusion with and without nuget.org, disabled and local sources;
+  - `<clear />` and `<remove>` order;
+  - HTTP, loopback, `allowInsecureConnections` and TLS validation;
+  - V2 addresses and `$VAR`;
+  - every credential form, and that no password, key or URL password appears in the output;
+  - mapping keys, invalid and shared patterns;
+  - signatures, case-insensitive names and refusals.
+- Local preview at 375px:
+  - "Mapped private feed" gives 1 Note;
+  - "Unmapped private feed" gives 2 Risks and 1 Check, and the password is not in the findings;
+  - "Common mistakes" gives 2 Risks, 6 Checks and 3 Notes;
+  - broken XML names its line; Clear resets;
+  - the hub search finds it;
+  - home filters, theme and nav work;
+  - no horizontal scroll and no console errors.
+
+Deploy: `npm run deploy` published 6aa7cd8e; `npm run verify` reports Live site OK. Live at 375px: `/nuget` redirects to the tool, "Unmapped private feed" gives 2 Risks and 1 Check, no horizontal scroll, no console errors. `npm run links`: 304 links, 0 dead, 8 unverified (GitHub source pages timing out or 504). Counter is now 4: the next run is a code review.

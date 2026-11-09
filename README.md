@@ -146,6 +146,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/nuget-tools.html` (`/nuget`) reads a `nuget.config` with the API Management checker's XML parser and lists each package
+source (public, private, local folder; disabled), the patterns mapped to it and how it signs in. Findings from NuGet's own docs:
+several remote feeds with no package source mapping (a Risk when nuget.org is one of them: dependency confusion), plain HTTP and
+`disableTLSCertificateValidation`, passwords in clear text (never shown), `$VAR` values NuGet does not expand, encrypted passwords and
+API keys that only work for one user, mapping keys that match no source, invalid patterns, patterns shared between sources, and
+`signatureValidationMode` without trusted signers. Tested on 415 real files from GitHub; dotnet/systemweb-adapters' and
+dotnet/interactive-window's (MIT) are fixtures.
+
 `public/dependabot-tools.html` (`/dependabot`) reads a `.github/dependabot.yml` with the Actions checker's YAML parser and lists each
 update entry (schedule, pull request limit, cooldown, registries, target branch). Findings from GitHub's Dependabot options reference:
 registry credentials not given as `${{secrets.NAME}}` (never shown), `insecure-external-code-execution` (a Risk when the entry uses

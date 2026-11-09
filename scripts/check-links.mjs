@@ -2,7 +2,7 @@
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html, plus the
-//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js and dependabot-tools.js build
+//                                             Learn and GitHub Docs pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js and nuget-tools.js build
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -240,6 +240,9 @@ async function main() {
   new Function(readFileSync(new URL("../public/dependabot-tools.js", import.meta.url), "utf8"))();
   for (const url of window.DependabotCheck.links())
     if (!links.has(url)) links.set(url, { where: "page: dependabot-tools.html (built in dependabot-tools.js)" });
+  new Function(readFileSync(new URL("../public/nuget-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.NugetConfig.links())
+    if (!links.has(url)) links.set(url, { where: "page: nuget-tools.html (built in nuget-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();

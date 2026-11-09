@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nuget.config checker — Morning Brief</title>
+<meta name="description" content="Paste a nuget.config to see where each package can come from: sources without package source mapping (dependency confusion), plain HTTP feeds, passwords in clear text, mapping mistakes and inherited sources. Checked against NuGet's own docs, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261108b">
+<script src="theme.js?v=20261108b"></script>
+<script src="apim-tools.js?v=20261108b"></script>
+<script src="nuget-tools.js?v=20261108b"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>nuget.config checker</h1><div class="sub">Where each NuGet package can come from, and who else can read the credentials.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste your repository's <code>nuget.config</code>. Each package source is listed with what it is, the
+    package patterns mapped to it and how it signs in. Findings come from NuGet's own documentation: several feeds and no package
+    source mapping (dependency confusion), plain HTTP or unchecked certificates, passwords written into the file, mapping mistakes,
+    and settings inherited from each developer's machine. Nothing is sent or saved; passwords and keys are never shown.</p>
+    <div class="editor"><label for="nginput">nuget.config</label><textarea id="nginput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="&lt;configuration&gt;&#10;  &lt;packageSources&gt;&#10;    &lt;clear /&gt;"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="mapped">Mapped private feed</button>
+      <button class="pill" type="button" data-example="unmapped">Unmapped private feed</button>
+      <button class="pill" type="button" data-example="mistakes">Common mistakes</button>
+      <button class="pill" type="button" id="ngclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ngresult" role="status">Paste a nuget.config, or try an example.</p>
+    <ul class="findings" id="ngfindings"></ul>
+    <div id="ngtable"></div>
+    <p class="tool-note">Rules from NuGet's <a href="https://learn.microsoft.com/en-us/nuget/reference/nuget-config-file" target="_blank" rel="noopener noreferrer">nuget.config
+    reference</a>, <a href="https://learn.microsoft.com/en-us/nuget/consume-packages/package-source-mapping" target="_blank" rel="noopener noreferrer">Package
+    Source Mapping</a> and <a href="https://learn.microsoft.com/en-us/nuget/concepts/security-best-practices" target="_blank" rel="noopener noreferrer">security
+    best practices</a>, read in their source on 9 November 2026. One file is read on its own: user- and machine-level configs, and
+    sources given on the command line (<code>--source</code>, <code>RestoreSources</code>), are not seen. Whether every package you
+    restore matches a pattern needs a real restore. For what those packages contain, see the
+    <a href="audit-tools.html">vulnerable packages report</a>; for the update bot, the <a href="dependabot-tools.html">dependabot.yml checker</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("nginput"), result = document.getElementById("ngresult");
+const findings = document.getElementById("ngfindings"), table = document.getElementById("ngtable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const EXAMPLES = {
+  mapped: `<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <config>
+    <add key="globalPackagesFolder" value=".packages" />
+  </config>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="contoso" value="https://pkgs.dev.azure.com/contoso/_packaging/internal/nuget/v3/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <contoso>
+      <add key="Username" value="build" />
+      <add key="ClearTextPassword" value="%CONTOSO_FEED_PAT%" />
+    </contoso>
+  </packageSourceCredentials>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="contoso">
+      <package pattern="Contoso.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+`,
+  unmapped: `<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="Contoso Internal" value="https://pkgs.dev.azure.com/contoso/_packaging/internal/nuget/v3/index.json" />
+  </packageSources>
+  <packageSourceCredentials>
+    <Contoso_x0020_Internal>
+      <add key="Username" value="build" />
+      <add key="ClearTextPassword" value="ghp-example-not-a-real-token" />
+    </Contoso_x0020_Internal>
+  </packageSourceCredentials>
+</configuration>
+`,
+  mistakes: `<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <config>
+    <add key="signatureValidationMode" value="require" />
+  </config>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://www.nuget.org/api/v2/" />
+    <add key="build-server" value="http://buildsrv:8624/nuget/internal/v3/index.json" allowInsecureConnections="true" />
+    <add key="vendor" value="https://nuget.vendor.example/v3/index.json" disableTLSCertificateValidation="true" />
+  </packageSources>
+  <packageSourceCredentials>
+    <vendor>
+      <add key="Username" value="contoso" />
+      <add key="ClearTextPassword" value="$VENDOR_PASSWORD" />
+    </vendor>
+  </packageSourceCredentials>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="build-server">
+      <package pattern="Contoso.*" />
+      <package pattern="runtime.*.Contoso.Native" />
+    </packageSource>
+    <packageSource key="Vendor">
+      <package pattern="Vendor.*" />
+      <package pattern="Contoso.*" />
+    </packageSource>
+  </packageSourceMapping>
+</configuration>
+`
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste a nuget.config, or try an example."); return; }
+  let out;
+  try { out = NugetConfig.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), `Line ${f.line} · `, el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.rows.length) {
+    const t = el("table", null, "projects"), head = el("tr");
+    head.append(el("th", "Source"), el("th", "Packages and sign-in"));
+    t.append(head);
+    for (const r of out.rows) {
+      const tr = el("tr"), name = el("td");
+      name.append(el("code", r.key || "?"), ` ${r.url}`);
+      const what = [r.kind + (r.disabled ? ", disabled" : ""),
+        out.mapped ? (r.patterns.length ? `packages ${r.patterns.join(", ")}` : "no packages mapped") : "any package",
+        r.creds !== "none" && `password: ${r.creds}`].filter(Boolean).join(" · ");
+      tr.append(name, el("td", what));
+      t.append(tr);
+    }
+    table.append(t);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.rows.length, "source")}${out.cleared ? "" : " plus inherited ones"} · ${out.mapped ? "package source mapping on" : "no package source mapping"} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("ngclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>
