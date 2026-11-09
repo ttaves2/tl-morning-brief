@@ -198,6 +198,25 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to NuGet restore settings
+
+- Shipped 2026-11-09: `restore-tools.html` (`/restore`). Rules from NuGet's docs source (NuGet/docs.microsoft.com-nuget 2c5fff2):
+  Auditing-Packages.md (NuGetAudit, NuGetAuditMode with `all` from net10.0 and `direct` before, NuGetAuditLevel, NU1900-NU1905,
+  NuGetAuditSuppress "a last resort", the conditional audit-pipeline pattern and WarningsNotAsErrors advice),
+  Central-Package-Management.md, Package-References-in-Project-Files.md (lock files, locked mode, floating versions) and the NU1008,
+  NU1010, NU1011 and NU1604 pages. `dotnet msbuild -getProperty` from the MSBuild command-line reference.
+- Real data: 398 MSBuild files from five GitHub searches (one deliberately for `NoWarn NU1903`, so that count is not a base rate).
+  51 hide high or critical audit warnings with NoWarn, 17 turn NuGetAudit off, 31 get `direct` by default on pre-.NET 10 targets and
+  10 set it explicitly, 10 raise the level to high or critical, 82 suppress advisories, 89 have TreatWarningsAsErrors without the audit
+  codes excepted, and 15 use the conditional audit-pipeline pattern (Azure Functions' own repositories among them).
+- Fixed during the run: an old-style ProjectReference's nested `<Project>{GUID}</Project>` was taken for a second file;
+  `NuGetAuditSuppress Include="a;b"` is two items; "has no Version" is only a Note when Central Package Management may be on in a file
+  not pasted.
+- Limits: MSBuild is not evaluated (Conditions are shown, not tested; imports, Choose/When and the SDK's own props are not read), and
+  several project files pasted together are read as one. packages.config is refused.
+- Not done: reading `packages.lock.json` itself (format versions, a lock file out of step with the project), `GlobalPackageReference`
+  checks, NU1507 (needs nuget.config: that tool's job) and `auditSources`.
+
 ### Follow-ups to package-lock.json for npm 12
 
 - Shipped 2026-11-09: `lockfile-tools.html` (`/lockfile`). Rules from npm/cli v12.2.2: the npm-install-scripts and package-lock.json

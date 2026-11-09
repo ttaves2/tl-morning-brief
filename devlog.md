@@ -8075,3 +8075,103 @@ Verified: `npm run check` passes. The sshd test has the two new cases: global ke
 wins), and alias and deprecated scope inside a Match block.
 
 Deployment: `npm run deploy` published 0a9791bc; `npm run verify` reports Live site OK. Live: UseDNS after "Match all" is accepted and after "Match Group" is still reported as fatal; the console is clean.
+
+## 2026-11-09T18:51:44Z — night run: NuGet restore settings — is NuGet auditing what you think, and is restore repeatable?
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 4 of four. The counter was 0 after tonight's review: a feature run.
+
+**Built: NuGet restore settings (`/restore`)**, a new tool in "Review for security" (46 on the hub). Paste a `.csproj`,
+`Directory.Build.props` or `Directory.Packages.props`, or several pasted one after another.
+
+How it reads them:
+- Files are ordered as MSBuild imports them: props, then Directory.Packages.props, then the project, then targets.
+- Properties are followed as far as NuGet needs: the last assignment wins, `$(Name)` self-references expand, and a `Condition` is
+  shown rather than evaluated.
+- A table gives the settings that apply and where each came from: NuGetAudit, NuGetAuditMode, NuGetAuditLevel, the audit codes in
+  NoWarn and WarningsAsErrors, NuGetAuditSuppress, Central Package Management, transitive pinning, lock file and locked mode.
+
+Findings:
+- **Risk:**
+  - NuGetAudit false;
+  - NoWarn hiding NU1903 or NU1904;
+  - Central Package Management errors that fail restore: NU1008 (Version on a PackageReference), NU1010 (no PackageVersion), NU1011
+    (a central version that floats), and VersionOverride with overrides disabled.
+- **Check:**
+  - NuGetAuditMode direct, either set or by default when no target is net10.0 or later;
+  - NuGetAuditLevel high or critical;
+  - NoWarn hiding low or moderate audit codes, or conditional NoWarn hiding high ones;
+  - packages without a Version (NU1604), versions without a lower bound, floating versions.
+- **Note:**
+  - imports not read, with `dotnet msbuild -getProperty` as the way to the settled values;
+  - NU1900/NU1905 hidden;
+  - suppressed advisories, which NuGet calls a last resort;
+  - TreatWarningsAsErrors without the audit codes excepted (NuGet's own WarningsNotAsErrors advice);
+  - the conditional audit-pipeline pattern;
+  - transitive pinning off;
+  - no lock file, or a lock file without locked mode, or locked mode on for every build (NU1004 on developer machines).
+
+Why: tomorrow .NET 11 ships and .NET 8 and 9 leave support. Moving a project to net10.0 changes NuGetAuditMode's default to all,
+and projects staying on older targets audit only their direct references unless someone sets it. Projects carry
+`<NoWarn>NU1903</NoWarn>` lines added to get a build green, and nothing shows them later. The site had a nuget.config checker (where
+packages come from) and a report for `dotnet list package --vulnerable` output, but nothing for the settings that decide whether
+restore warns at all. It is also the .NET side of tonight's npm 12 lockfile tool.
+
+Sources (read today, NuGet/docs.microsoft.com-nuget at 2c5fff2):
+- Auditing-Packages.md, Central-Package-Management.md and Package-References-in-Project-Files.md;
+- the NU1008, NU1010, NU1011, NU1604 and NU1004 pages;
+- the MSBuild command-line reference for `-getProperty`.
+XML is parsed with ApimPolicy.parse from apim-tools.js, loaded rather than copied.
+
+Real data: 398 MSBuild files from five GitHub code searches, all of which parse except one that has no `<Project>`. One search was
+deliberately for `NoWarn NU1903`, so that count is not a base rate.
+- 51 hide high or critical audit warnings with NoWarn.
+- 17 turn NuGetAudit off.
+- 31 audit only direct references by default on pre-.NET 10 targets; 10 set direct explicitly.
+- 82 suppress advisories.
+- 89 have TreatWarningsAsErrors without the audit codes excepted.
+- 15 use the conditional audit-pipeline pattern, among them Azure Functions Core Tools and the Functions host.
+- None trips a CPM restore error, as expected of committed code.
+
+Three MIT files are fixtures and the page's examples:
+- Functions Core Tools' `eng/build/Engineering.props`: the pipeline pattern;
+- EntityFrameworkCore.Jet's `src/Directory.Build.props`: NoWarn NU1903;
+- lyndychivs/Permutations' `Directory.Packages.props`: every central version floats.
+
+Fixed during the run, from the survey:
+- an old-style project file's `<ProjectReference>` carries `<Project>{GUID}</Project>`, which was taken for a second file; the
+  split now counts depth;
+- `NuGetAuditSuppress Include="a;b"` is two items;
+- "has no Version" is only a Note when Central Package Management may be switched on in a file not pasted;
+- a conditional WarningsNotAsErrors listed codes already present unconditionally;
+- with NoWarn hiding a code, TreatWarningsAsErrors no longer claims that code becomes an error.
+
+Two hub-search tests changed: "csproj" and "nu1903" now find this tool as well.
+
+Breadth: the last three runs were the code review, package-lock.json for npm 12 and the sshd_config checker. This is .NET.
+
+Files:
+- new: `public/restore-tools.html`, `public/restore-tools.js`, `scripts/test-restore-tools.mjs`, `scripts/fixtures/restore/`
+  (three files);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/restore`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (46; "nugetauditmode", "csproj", "nu1903"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- `apim-tools.js` is loaded, not changed, so `?v=` stays `20261108b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the three real files;
+  - NuGetAuditMode by target (net8.0, net9.0, net10.0, multi-targeting);
+  - NuGetAudit off, level, NoWarn by severity, NU1900/NU1905, conditional NoWarn, last-assignment and self-reference expansion;
+  - TreatWarningsAsErrors with and without WarningsNotAsErrors;
+  - suppress lists;
+  - NU1008, NU1010, NU1011 and VersionOverride across two files in MSBuild order;
+  - NU1604, unbounded and floating versions;
+  - every lock-file case, with a quiet configuration that reports nothing;
+  - comments and nested `<Project>` GUIDs not splitting files;
+  - refusals, including packages.config.
+- Local preview: the three examples and a malformed file reported with its line, and Clear. At 375px the table is 343px, and nothing
+  is wider than the viewport. The hub shows 46 tools, and "nugetauditsuppress" finds only this card. No console errors.
+- `npm run links`: 332 links, 0 dead.
+
+Deployment: `npm run deploy` published 333b91f8; `npm run verify` reports Live site OK. Live: /restore redirects to the tool, the NoWarn example shows the NU1903 risk, and the console is clean.

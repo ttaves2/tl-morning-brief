@@ -146,6 +146,15 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/restore-tools.html` (`/restore`) reads one or more MSBuild files pasted together (`.csproj`, `Directory.Build.props`,
+`Directory.Packages.props`), orders them as MSBuild imports them, and follows properties as far as NuGet needs: the last assignment
+wins, `$(Name)` self-references expand, and a `Condition` is shown rather than evaluated. It reports NuGet audit turned off,
+`NuGetAuditMode` direct (explicit, or by default before net10.0), a raised `NuGetAuditLevel`, audit codes hidden by `NoWarn`,
+`NuGetAuditSuppress` entries, `TreatWarningsAsErrors` without the audit codes excepted, the conditional audit-pipeline pattern, lock
+files and locked mode, floating and unbounded versions, and Central Package Management errors (NU1008, NU1010, NU1011,
+VersionOverride) before restore hits them. Rules from NuGet's docs source; tested on 398 real files (fixtures in
+`scripts/fixtures/restore/`).
+
 `public/lockfile-tools.html` (`/lockfile`) reads a `package-lock.json` (v2 or v3; pasted or chosen as a file) and, optionally, the
 `package.json` beside it, and shows what npm 12 does at install time. Each package with `hasInstallScript` is allowed, denied or
 blocked by the root `allowScripts` policy, using npm's own matcher ported from arborist's `script-allowed.js`: the name and version

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NuGet restore settings — Morning Brief</title>
+<meta name="description" content="Paste a .csproj, Directory.Build.props or Directory.Packages.props to see whether NuGet audits transitive packages, which vulnerability warnings are hidden, lock files and locked mode, floating versions, and Central Package Management errors before restore hits them. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261108b">
+<script src="theme.js?v=20261108b"></script>
+<script src="apim-tools.js?v=20261108b"></script>
+<script src="restore-tools.js?v=20261108b"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>NuGet restore settings</h1><div class="sub">Is NuGet auditing what you think it is, and is restore repeatable?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a <code>.csproj</code>, <code>Directory.Build.props</code> or <code>Directory.Packages.props</code>, or several
+    of them one after another. You get the NuGet audit settings that apply (with the .NET 10 default for transitive packages),
+    vulnerability warnings that <code>NoWarn</code> or a severity level hides, advisories suppressed, lock files and locked mode,
+    floating versions, and Central Package Management mistakes that make restore fail. Nothing is sent or saved.</p>
+    <div class="editor"><label for="rsinput">MSBuild files</label><textarea id="rsinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="&lt;Project&gt;&#10;  &lt;PropertyGroup&gt;"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="pipeline">Audit pipeline (Functions Core Tools)</button>
+      <button class="pill" type="button" data-example="nowarn">NoWarn hides a severity</button>
+      <button class="pill" type="button" data-example="floating">Central versions that float</button>
+      <button class="pill" type="button" id="rsclear">Clear</button>
+    </div>
+    <p class="tool-status" id="rsresult" role="status">Paste a project or props file, or try an example.</p>
+    <ul class="findings" id="rsfindings"></ul>
+    <div id="rstable"></div>
+    <p class="tool-note">Rules from NuGet's own docs, read 9 November 2026: <a href="https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages" target="_blank" rel="noopener noreferrer">auditing
+    package dependencies</a>, <a href="https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management" target="_blank" rel="noopener noreferrer">Central
+    Package Management</a>, <a href="https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files" target="_blank" rel="noopener noreferrer">PackageReference
+    in project files</a> (lock files, floating versions) and the NU1008, NU1010, NU1011 and NU1604 error pages. MSBuild is followed
+    only as far as these settings need: the last assignment wins, a <code>Condition</code> is shown rather than evaluated, and imports
+    are not read. Where packages come from is <code>nuget.config</code>'s job: the <a href="nuget-tools.html">nuget.config checker</a>.
+    Known vulnerabilities in what is installed: the <a href="audit-tools.html">vulnerable packages report</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("rsinput"), result = document.getElementById("rsresult");
+const findings = document.getElementById("rsfindings"), table = document.getElementById("rstable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Real files (MIT), unchanged apart from a source comment: scripts/fixtures/restore/.
+const EXAMPLES = {
+  pipeline: "<!-- From Azure/azure-functions-core-tools (MIT), eng/build/Engineering.props at 23b19fd2073150d7377aea317feaa8bd6ee1fb4f -->\n<Project>\n\n  <PropertyGroup>\n    <!-- Always suppress these warnings -->\n    <NoWarn>$(NoWarn);NU1507;NU1701;NU5118;SA0001<\/NoWarn>\n    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU5123<\/WarningsNotAsErrors>\n\n    <!-- Nuget audit as warnings only, even in TreatWarningsAsErrors. -->\n    <!-- Except for in CI, critical will fail the build. -->\n    <WarningsNotAsErrors Condition=\"'$(CI)' == 'false'\">$(WarningsNotAsErrors);NU1904<\/WarningsNotAsErrors>\n    <WarningsAsErrors Condition=\"'$(CI)' == 'true'\">$(WarningsAsErrors);NU1904<\/WarningsAsErrors>\n\n    <!-- TreatWarningsAsErrors true only on CI -->\n    <TreatWarningsAsErrors>$(CI)<\/TreatWarningsAsErrors>\n\n    <!-- NuGet audit settings -->\n    <NuGetAuditLevel>moderate<\/NuGetAuditLevel> <!-- warn on moderate severity only. -->\n    <NuGetAuditMode>all<\/NuGetAuditMode> <!-- audit transitive dependencies. -->\n  <\/PropertyGroup>\n\n  <PropertyGroup>\n    <LangVersion>latest<\/LangVersion>\n    <ImplicitUsings>enable<\/ImplicitUsings>\n    <Nullable>enable<\/Nullable>\n    <DisableImplicitNamespaceImports>true<\/DisableImplicitNamespaceImports>\n    <AllowUnsafeBlocks>true<\/AllowUnsafeBlocks>\n  <\/PropertyGroup>\n\n  <PropertyGroup>\n    <EnforceCodeStyleInBuild>true<\/EnforceCodeStyleInBuild>\n  <\/PropertyGroup>\n\n  <!-- We still need this config to set xmlHeader = false & documentation settings -->\n  <ItemGroup>\n    <AdditionalFiles Include=\"$(RepoRoot)stylecop.json\" Link=\"stylecop.json\" />\n  <\/ItemGroup>\n\n  <Import Project=\"$(MSBuildThisFileDirectory)Release.props\" />\n\n<\/Project>\n",
+  nowarn: "<!-- From CirrusRedOrg/EntityFrameworkCore.Jet (MIT), src/Directory.Build.props at 164e449e75327d292d4a627fbe35d22f10b76e4b -->\n<Project>\n  <Import Project=\"..\\Directory.Build.props\" />\n\n  <PropertyGroup>\n    <!-- [CS1591] Missing XML comment for publicly visible type or member 'MySqlAnnotationCodeGenerator' -->\n    <!-- [CS1587] XML comment is not placed on a valid language element -->\n    <!-- [CS1574] XML comment has cref attribute 'Scoped' that could not be resolved -->\n    <NoWarn>$(NoWarn);CS1574;CS1587;CS1591;EF1001;NU1903<\/NoWarn>\n    <!--<CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)..\\rulesets\\EFCore.ruleset<\/CodeAnalysisRuleSet>-->\n    <GenerateDocumentationFile>true<\/GenerateDocumentationFile>\n    <!-- Code analysis and code-style analysis, for the shipping code only. The test projects import the\n         repo-root props instead, so they stay on the SDK's default rule set. -->\n    <AnalysisMode>Recommended<\/AnalysisMode>\n    <EnforceCodeStyleInBuild>true<\/EnforceCodeStyleInBuild>\n  <\/PropertyGroup>\n\n  <PropertyGroup>\n    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)..\\Key.snk<\/AssemblyOriginatorKeyFile>\n    <SignAssembly>true<\/SignAssembly>\n  <\/PropertyGroup>\n  \n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.SourceLink.GitHub\" PrivateAssets=\"All\" />\n  <\/ItemGroup>\n\n  <PropertyGroup>\n    <IsPackable>true<\/IsPackable>\n    <IncludeSymbols>true<\/IncludeSymbols>\n    <EmbedUntrackedSources>true<\/EmbedUntrackedSources>\n    <SymbolPackageFormat>snupkg<\/SymbolPackageFormat>\n    <AllowedOutputExtensionsInPackageBuildOutputFolder Condition=\"'$(PackPdb)' == 'true'\">$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb<\/AllowedOutputExtensionsInPackageBuildOutputFolder>\n  <\/PropertyGroup>\n<\/Project>\n",
+  floating: "<!-- From lyndychivs/Permutations (MIT), Directory.Packages.props at 18f062fbd0dca84e0112dced2bb51c6c1f7bd3c3 -->\n<Project>\n    <PropertyGroup>\n        <ManagePackageVersionsCentrally>true<\/ManagePackageVersionsCentrally>\n        <CentralPackageFloatingVersionsEnabled>true<\/CentralPackageFloatingVersionsEnabled>\n    <\/PropertyGroup>\n    <ItemGroup>\n        <PackageVersion Include=\"BenchmarkDotNet\" Version=\"0.*\" />\n        <PackageVersion Include=\"Microsoft.NET.Test.Sdk\" Version=\"18.*\" />\n        <PackageVersion Include=\"NUnit\" Version=\"5.*\" />\n        <PackageVersion Include=\"NUnit.Analyzers\" Version=\"4.*\" />\n        <PackageVersion Include=\"NUnit3TestAdapter\" Version=\"6.*\" />\n    <\/ItemGroup>\n<\/Project>\n"
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste a project or props file, or try an example."); return; }
+  let out;
+  try { out = RestoreSettings.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const t = el("table", null, "projects"), head = el("tr");
+  head.append(el("th", "Setting"), el("th", "Applies"), el("th", "From"));
+  t.append(head);
+  for (const r of out.rows) {
+    const tr = el("tr"), name = el("td");
+    name.append(el("code", r.name));
+    tr.append(name, el("td", r.value), el("td", r.source));
+    t.append(tr);
+  }
+  table.append(t);
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.files.join(", ")} · audit ${out.audit ? (out.mode || "on") : "off"} · ${plural(out.packages, "package reference")}${out.cpm ? " · central versions" : ""} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("rsclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>
