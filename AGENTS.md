@@ -41,7 +41,7 @@ fair game, as long as it stays static.
     public/retry-tools.html retry time-budget calculator: fixed/exponential delay, cap and full-jitter bounds
     public/retry-tools.js bounded retry arithmetic; all-timeout completion versus the caller's budget
     public/time-tools.html timestamp converter with explicit units and UTC offsets
-    public/time-tools.js exact millisecond conversion and strict date validation
+    public/time-tools.js exact millisecond conversion, elapsed-time comparison and strict date validation
     public/url-tools.html browser-only URL inspector, including ordered duplicate parameters
     public/cron-tools.html Azure Functions timer (NCRONTAB) explainer and next runs, UTC and local
     public/cron-tools.js  NCRONTAB rules as read from the NCrontab source: 6 fields, AND day matching

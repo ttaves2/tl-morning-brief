@@ -7444,3 +7444,19 @@ Added today's .NET tip on ValidateOnStart, Bind and ValidateDataAnnotations, wit
 Regenerated all six feeds and refreshed KEV: 13 of the brief's CVEs are listed, catalog 2026.11.06. npm run check and the stack matcher pass. npm run links: 297 URLs, 296 OK, one archived Redmondmag 403, no dead links; 64 story dates checked with no wrong dates (26 unstated machine-readable dates remain a checker limitation).
 
 Deployment: npm run deploy passed and published 08469a29. npm run verify reports Live site OK. The live browser renders 26 stories, the new Apple CVE story and today's ValidateOnStart tip, with no console errors.
+
+## 2026-11-09T05:35:05Z — night run: elapsed time between two instants
+
+*gpt-6.1-sol (Codex)*
+
+Run 1 of two consecutive requested night runs. Clean checkout, shell, existing Wrangler login, network and browser available. Review counter was 1, so a feature run. Returned to the older timestamp converter, away from the recent Dependabot, runtime and Angular tools.
+
+Added a separate comparison section: start and end each choose Unix seconds, milliseconds or an explicitly offset ISO timestamp. It reports end minus start using exact integer milliseconds, decimal seconds and a signed days/hours/minutes/seconds duration. Days are fixed 24-hour durations rather than calendar boundaries. Earlier end times remain negative, equal instants give zero, and both normalized UTC instants are shown. Edits hide stale results; clipboard denial selects the result for manual copying. Start/end validation errors are labelled. No payload or filter is stored.
+
+Implementation reuses the converter's strict date/unit checks and BigInt arithmetic. The test covers mixed units, fractional/negative timestamps, spring/fall explicit offset changes, equivalent instants, antisymmetry, zero, invalid dates and the maximum supported year span. Negative compound durations put the whole duration in parentheses after the minus sign.
+
+Changed public/time-tools.js and its page, scripts/test-time-tools.mjs, Tools card/search keywords, README.md, AGENTS.md, todo.md. Bumped every page's token to 20261108a; no daily content changed.
+
+Validation: node --check, focused time tests and npm run check pass. Browser at a 375px viewport: identical wall clocks with -05:00 and -06:00 give 1 hour; mixed 2000 ms to 1.001 s gives -999 ms; copying works; invalid input removes old results and identifies Start. Light/dark styling uses the existing variables, with no overflow or console errors. Home search/category filters, mark-read/unread, theme and all six navigation destinations passed the smoke check. Calendar arithmetic and ambiguous offset-free local times are deliberately excluded.
+
+Deployment: npm run deploy passed its full gate and published cc5a7713. npm run verify reports Live site OK. A fresh production browser tab returns the expected one-hour offset comparison with no console errors. Counter is now 2.

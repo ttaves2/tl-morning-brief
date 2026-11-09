@@ -52,6 +52,10 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
+- The timestamp converter now compares two instants with separate units and explicit offsets. It reports end minus start
+  exactly in milliseconds, decimal seconds and 24-hour days; input edits remove stale results. Calendar-month arithmetic,
+  offset-free local times and IANA-zone ambiguity resolution remain outside this tool.
+
 - SHA-256 now verifies batches against plain sha256sum manifests (100 entries/files, 50 MiB per file, 100 MiB total).
   Results separate matches, mismatches, missing/unlisted files and read errors. Names match exactly; path, escaped-name
   and BSD/tagged formats are refused. No archive extraction or directory traversal is attempted. Additional manifest

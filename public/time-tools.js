@@ -46,5 +46,15 @@ window.TimeTools = (() => {
     }
     return result(BigInt(date.getTime() - offset));
   }
-  return {convert};
+  function difference(startInput,startUnit,endInput,endUnit) {
+    const labeled=(input,unit,label)=>{try{return convert(input,unit);}catch(e){throw Error(label+': '+e.message);}};
+    const start=labeled(startInput,startUnit,'Start'),end=labeled(endInput,endUnit,'End');
+    const delta=BigInt(end.milliseconds)-BigInt(start.milliseconds),negative=delta<0n,absolute=negative?-delta:delta;
+    const sign=negative?'-':'',fraction=String(absolute%1000n).padStart(3,'0');
+    return {start:start.iso,end:end.iso,milliseconds:String(delta),
+      seconds:sign+String(absolute/1000n)+(absolute%1000n?'.'+fraction.replace(/0+$/,''):''),
+      duration:`${negative?'-(':''}${absolute/86400000n}d ${absolute/3600000n%24n}h ${absolute/60000n%60n}m ${absolute/1000n%60n}.${fraction}s${negative?')':''}`,
+      order:delta===0n?'same':negative?'earlier':'later'};
+  }
+  return {convert,difference};
 })();

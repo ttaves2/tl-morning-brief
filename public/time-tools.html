@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Timestamp converter — Morning Brief</title>
-<meta name="description" content="Convert Unix seconds, milliseconds and ISO dates to UTC and your local time, entirely in your browser.">
+<meta name="description" content="Convert timestamps or compare two instants with explicit units and offsets. Exact elapsed milliseconds, entirely in your browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261105e">
-<script src="theme.js?v=20261105e"></script>
-<script src="time-tools.js?v=20261105e"></script>
+<link rel="stylesheet" href="style.css?v=20261108a">
+<script src="theme.js?v=20261108a"></script>
+<script src="time-tools.js?v=20261108a"></script>
 <style>
 .time-inputs{display:grid;grid-template-columns:200px 1fr;gap:16px;margin-top:18px}
 .time-field{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -51,6 +51,27 @@
       <div class="time-field"><label for="timemilliseconds">Unix milliseconds</label><input id="timemilliseconds" readonly><button class="pill" data-copy="timemilliseconds" disabled>Copy milliseconds</button></div>
     </div>
     <p class="tool-note">Millisecond precision. Years 0001–9999. Unix time counts from 1970-01-01 00:00:00 UTC; negative values are earlier. No input is saved.</p>
+    <section aria-labelledby="elapsedheading">
+      <h2 id="elapsedheading">Elapsed time between two instants</h2>
+      <p class="tool-note">End minus start, with separate input units. A day here is exactly 24 hours; this measures elapsed time, not calendar-day boundaries. ISO timestamps need explicit offsets, including across daylight-saving changes.</p>
+      <form id="elapsedform">
+        <div class="time-inputs">
+          <div class="time-field"><label for="elapsedstartunit">Start format</label><select id="elapsedstartunit"><option value="iso">ISO date and time</option><option value="seconds">Unix seconds</option><option value="milliseconds">Unix milliseconds</option></select></div>
+          <div class="time-field"><label for="elapsedstart">Start timestamp</label><input id="elapsedstart" autocomplete="off" spellcheck="false" maxlength="96" placeholder="2026-11-01T01:30:00-05:00"></div>
+          <div class="time-field"><label for="elapsedendunit">End format</label><select id="elapsedendunit"><option value="iso">ISO date and time</option><option value="seconds">Unix seconds</option><option value="milliseconds">Unix milliseconds</option></select></div>
+          <div class="time-field"><label for="elapsedend">End timestamp</label><input id="elapsedend" autocomplete="off" spellcheck="false" maxlength="96" placeholder="2026-11-01T01:30:00-06:00"></div>
+        </div>
+        <div class="bar"><button class="pill" type="submit">Compare timestamps</button><button class="pill" type="button" id="elapsedexample">Try an offset change</button><button class="pill" type="button" id="elapsedclear">Clear comparison</button></div>
+      </form>
+      <p class="tool-status" id="elapsedstatus" role="status">Enter two timestamps, then choose Compare timestamps.</p>
+      <div id="elapsedoutput" hidden>
+        <div class="time-results">
+          <div class="time-field"><label for="elapsedmilliseconds">Signed elapsed milliseconds</label><input id="elapsedmilliseconds" readonly><button class="pill" id="elapsedcopy" type="button">Copy elapsed milliseconds</button></div>
+          <div class="time-field"><label for="elapsedseconds">Signed elapsed seconds</label><input id="elapsedseconds" readonly></div>
+        </div>
+        <p class="tool-note" id="elapsedutc"></p>
+      </div>
+    </section>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
 </div>
@@ -95,6 +116,24 @@ copyButtons.forEach(button => {
     catch { field.focus(); field.select(); message('Copy unavailable. Result selected — use your device’s copy command.'); }
   };
 });
+const elapsedId=id=>document.getElementById(id);
+function invalidateElapsed(){elapsedId('elapsedoutput').hidden=true;elapsedId('elapsedmilliseconds').value='';elapsedId('elapsedseconds').value='';elapsedId('elapsedutc').textContent='';elapsedId('elapsedstatus').textContent='Choose Compare timestamps to update the result.';}
+function compareElapsed(){
+  invalidateElapsed();
+  try{
+    const r=TimeTools.difference(elapsedId('elapsedstart').value,elapsedId('elapsedstartunit').value,elapsedId('elapsedend').value,elapsedId('elapsedendunit').value);
+    elapsedId('elapsedmilliseconds').value=r.milliseconds;elapsedId('elapsedseconds').value=r.seconds;
+    elapsedId('elapsedutc').textContent=`Start UTC: ${r.start} · End UTC: ${r.end}`;
+    elapsedId('elapsedstatus').textContent=(r.order==='same'?'Both timestamps are the same instant.':`End is ${r.order} than start.`)+` Elapsed: ${r.duration} (end minus start).`;
+    elapsedId('elapsedoutput').hidden=false;
+  }catch(e){elapsedId('elapsedstatus').textContent=e.message;}
+}
+elapsedId('elapsedform').onsubmit=e=>{e.preventDefault();compareElapsed();};
+['elapsedstart','elapsedend'].forEach(id=>elapsedId(id).addEventListener('input',invalidateElapsed));
+['elapsedstartunit','elapsedendunit'].forEach(id=>elapsedId(id).addEventListener('change',invalidateElapsed));
+elapsedId('elapsedexample').onclick=()=>{elapsedId('elapsedstartunit').value=elapsedId('elapsedendunit').value='iso';elapsedId('elapsedstart').value='2026-11-01T01:30:00-05:00';elapsedId('elapsedend').value='2026-11-01T01:30:00-06:00';compareElapsed();};
+elapsedId('elapsedclear').onclick=()=>{elapsedId('elapsedstart').value=elapsedId('elapsedend').value='';invalidateElapsed();elapsedId('elapsedstart').focus();};
+elapsedId('elapsedcopy').onclick=async()=>{const field=elapsedId('elapsedmilliseconds'),value=field.value;if(!value)return;try{await navigator.clipboard.writeText(value);if(field.value===value)elapsedId('elapsedstatus').textContent='Elapsed milliseconds copied (end minus start).';}catch{if(field.value===value){field.focus();field.select();elapsedId('elapsedstatus').textContent='Copy unavailable. Elapsed milliseconds selected for manual copying.';}}};
 </script>
 </body>
 </html>
