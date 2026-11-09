@@ -1,0 +1,36 @@
+/* Source: https://github.com/bluehalo/ngx-leaflet-markercluster tsconfig.json (git blob 3bafe1e), MIT licence. Unchanged below this line. */
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "baseUrl": "./",
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "strict": false,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "sourceMap": true,
+    "paths": {
+      "ngx-leaflet-markercluster": [
+        "dist/ngx-leaflet-markercluster"
+      ]
+    },
+    "declaration": false,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "es2020",
+    "useDefineForClassFields": false
+  },
+  "angularCompilerOptions": {
+	"enableI18nLegacyMessageIdFormat": false,
+	"strictInjectionParameters": true,
+	"strictInputAccessModifiers": true,
+	"strictTemplates": true
+  }
+}

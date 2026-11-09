@@ -146,6 +146,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/tsconfig-tools.html` (`/tsconfig`) reads a `tsconfig.json` (comments allowed) and shows the strict settings that apply,
+counting TypeScript 6's new default (`strict` on) or TypeScript 5's (off), chosen on the page, and Angular's (`strictTemplates` on,
+`strictInjectionParameters` off). Findings: `strict` off or its family turned off one by one, `strictTemplates: false` (basic mode),
+single template flags relaxed, what `ng new` (strict) sets that the file does not, `fullTemplateTypeCheck`, and every tsconfig option
+TypeScript 6 deprecates (`target es5`, `downlevelIteration`, `moduleResolution node`/`classic`, AMD/UMD/SystemJS/none modules,
+`baseUrl`, `esModuleInterop`/`allowSyntheticDefaultImports` false, `alwaysStrict` false, `outFile`), with `ignoreDeprecations`. Tested on
+137 real Angular configs from GitHub; adisreyaj/flagsy's and bluehalo/ngx-leaflet-markercluster's (MIT) are fixtures.
+
 `public/openapi-tools.html` (`/openapi`) reads an OpenAPI 3 or Swagger 2.0 document (JSON, or YAML with the Actions checker's
 parser) and lists each operation with the name API Management's import gives it (operationId normalized, or generated from method
 and path, with -1 suffixes for clashes). Findings from Microsoft Learn's API import restrictions: versions it does not list (OpenAPI

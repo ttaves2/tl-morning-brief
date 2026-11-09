@@ -7718,3 +7718,90 @@ Verified:
   - no horizontal scroll and no console errors.
 
 Deploy: `npm run deploy` published d96d527d; `npm run verify` reports Live site OK. Live at 375px: `/openapi` redirects to the tool, the ASP.NET Core 11 example gives 2 Checks, no horizontal scroll, no console errors. `npm run links`: 307 links, 0 dead, 3 unverified. Counter is now 1.
+
+## 2026-11-09T08:17:10Z — night run: tsconfig.json for Angular — real strictness under TypeScript 6, and what 7 will drop
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 4 of four. Counter was 1: a feature run.
+
+**Built: tsconfig.json for Angular (`/tsconfig`)**, a new tool in "Review for security" next to the other Angular checkers (43 on the
+hub). Paste a `tsconfig.json` (comments allowed) and choose TypeScript 6 or 5. A table shows each strict setting that applies and why:
+- set in the file;
+- TypeScript's default: TypeScript 6 turned `strict` on, 5 had it off;
+- Angular's default: `strictTemplates` on, `strictInjectionParameters` off.
+
+What it reports:
+- **Check:**
+  - `strict: false`, naming the strict-family checks it turns off and noting templates lose null checks too;
+  - strict-family flags turned off one by one under `strict`;
+  - `strictTemplates: false`, which is basic mode: angular.dev says it "validates only top-level expressions" and does not check
+    embedded views (`@if`, `@for`), `#refs`, pipes or `$event`;
+  - on TypeScript 5, `strict` unset (so off, and upgrading turns everything on at once);
+  - every tsconfig option TypeScript 6 deprecates: `target es5`, `downlevelIteration`, `moduleResolution node`/`node10`/`classic`,
+    `module amd`/`umd`/`system`/`none`, `baseUrl`, `esModuleInterop` or `allowSyntheticDefaultImports` false, `alwaysStrict` false,
+    `outFile`. With `ignoreDeprecations: "6.0"` it is a Note, quoting that TypeScript 7.0 will not support any of them.
+- **Note:**
+  - what `ng new` (strict by default) sets that the file does not;
+  - single template flags relaxed;
+  - `typeCheckHostBindings: false`;
+  - `fullTemplateTypeCheck`, which is no longer on angular.dev's options page;
+  - `extends`, saying what is not seen and suggesting `tsc --showConfig`.
+
+Why: Angular 22 requires TypeScript 6, and 6.0 changed defaults and deprecated options many Angular projects still carry. A tsconfig
+that says nothing about `strict` now means the opposite of what it meant on 5.x. The site had an angular.json checker and an ng
+version checker, but nothing for the file that decides how much the compiler checks.
+
+Sources (read today):
+- TypeScript 6.0's announcement;
+- angular.dev's compiler options and template type checking pages, in their source (angular/angular 934673b);
+- the CLI's `ng new` tsconfig template (angular/angular-cli f3d9ef6), which no longer writes `strict` or `strictTemplates` because
+  both default on;
+- TypeScript-Website's tsconfigRules for the nine strict-family flags.
+
+Real data: 155 Angular tsconfig.json files from GitHub code search; 137 parse. The rest are `.ts`/`.ejs` templates, Markdown and API
+error bodies.
+- 73 set `downlevelIteration`, which TypeScript 6 errors on.
+- 20 use `moduleResolution: node`, and 9 use `baseUrl`.
+- 35 still carry `fullTemplateTypeCheck`.
+- 8 have `strict` off, and 7 have `strictTemplates` off.
+- bluehalo/ngx-leaflet-markercluster has already moved to TypeScript 6 with `"ignoreDeprecations": "6.0"` covering `baseUrl`, and
+  keeps `strict: false`.
+- It and adisreyaj/flagsy (three deprecations in one file) are MIT fixtures.
+- The test caught one bug before shipping: the deprecation list was cut at six, hiding `outFile`. Every deprecation is now named.
+
+Considered first and dropped: a Foundry/Azure OpenAI deployment checker against Microsoft's model retirement schedule. Its source is
+not in a public repository, so the data would be scraped and need a daily refresh. Recorded in `todo.md`.
+
+Breadth: the last three runs were OpenAPI to API Management, the code review and the nuget.config checker. This is Angular and
+TypeScript.
+
+Files:
+- new: `public/tsconfig-tools.html`, `public/tsconfig-tools.js`, `scripts/test-tsconfig-tools.mjs`,
+  `scripts/fixtures/tsconfig/flagsy.json`, `scripts/fixtures/tsconfig/ngx-leaflet-markercluster.json`
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/tsconfig`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (43; "downleveliteration"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`
+- `jsonc.js` is loaded, not changed, so `?v=` stays `20261108b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - both fixtures, on TypeScript 6 and 5;
+  - today's `ng new` output: clean on 6, a Check on 5;
+  - the strict family against TypeScript's list;
+  - flags off one by one;
+  - `ng new`'s strict options;
+  - basic mode and relaxed template flags;
+  - every deprecation, case-insensitively, and `ignoreDeprecations`;
+  - `extends` as a string and as an array;
+  - comments, trailing commas and refusals.
+- Local preview at 375px:
+  - "ng new today" gives 1 Note;
+  - "Older project" gives 3 Checks and 3 Notes;
+  - "tsconfig.app.json" gives the extends Note;
+  - switching to TypeScript 5 turns `ng new`'s file into strict off;
+  - broken JSON reports its error; Clear resets;
+  - the table fits the content width;
+  - no horizontal scroll and no console errors.
+- Screenshots of the emulated viewport showed a stale frame, so layout was measured from the page instead.
+
+Deploy: `npm run deploy` published 500625b2; `npm run verify` reports Live site OK. Live: `/tsconfig` redirects to the tool, "Older project" gives 3 Checks and 3 Notes, the home page renders 26 stories and the tip, no console errors. `npm run links`: 311 links, 0 dead, 2 unverified. Counter is now 2.

@@ -51,3 +51,4 @@
 /dependabot /dependabot-tools 302
 /nuget /nuget-tools 302
 /openapi /openapi-tools 302
+/tsconfig /tsconfig-tools 302

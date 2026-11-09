@@ -190,6 +190,25 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to tsconfig.json for Angular
+
+- Shipped 2026-11-09: `tsconfig-tools.html` (`/tsconfig`). Sources: TypeScript 6.0's announcement (devblogs, 23 March: `strict` on by
+  default, the deprecation list, `ignoreDeprecations: "6.0"`, "TypeScript 7.0 will not support any of these"); angular.dev's compiler
+  options and template type checking pages (angular/angular 934673b: `strictTemplates` default true, `strictInjectionParameters`
+  "recommended value is true, but the default value is false", basic mode's limits); the CLI's `ng new` tsconfig template
+  (angular/angular-cli f3d9ef6), which omits `strict` and `strictTemplates` because both now default on; TypeScript-Website's
+  tsconfigRules for the nine strict-family flags. The page asks TypeScript 6 or 5 (ngversion-tools' table: Angular 22 needs 6.0,
+  21.2 accepts 5.9 or 6.0).
+- Real data: 155 Angular tsconfig.json files from GitHub; 137 parse (the rest are templates, .ts/.ejs sources and API error bodies).
+  73 set `downlevelIteration`, an error on TypeScript 6; 20 use `moduleResolution: node`; 9 `baseUrl`; 35 still carry
+  `fullTemplateTypeCheck`. bluehalo/ngx-leaflet-markercluster has already moved to TypeScript 6 and silences `baseUrl` with
+  `ignoreDeprecations`. Fixed during the run: a list of deprecations was cut at six; every one is now named.
+- Not done: merging `extends` chains (one file at a time; `tsc --showConfig` is suggested, and it omits angularCompilerOptions),
+  `types` (TypeScript 6 defaults it to `[]`), `rootDir`, and the `extendedDiagnostics` options.
+- Considered and dropped tonight: a Foundry/Azure OpenAI deployment checker against Microsoft's model retirement schedule. The schedule's
+  source is not in a public repository (MicrosoftDocs/azure-ai-docs is not public), so its data would have to be scraped from a page
+  the link checker often times out on, and refreshed every morning. Reconsider if Microsoft publishes the schedule as data.
+
 ### Follow-ups to OpenAPI to API Management
 
 - Shipped 2026-11-09: `openapi-tools.html` (`/openapi`). Rules from Microsoft Learn's "API import restrictions and known issues",
