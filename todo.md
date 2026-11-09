@@ -190,6 +190,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to package-lock.json for npm 12
+
+- Shipped 2026-11-09: `lockfile-tools.html` (`/lockfile`). Rules from npm/cli v12.2.2: the npm-install-scripts and package-lock.json
+  docs, the allow-git / allow-remote / allow-scripts definitions (workspaces/config definitions.js), 12.0.0's release notes, and
+  arborist's `script-allowed.js` (ported: identity from the registry URL via version-from-tgz, bare names and exact versions joined by
+  `||`, ranges/dist-tags/aliases ignored, deny wins, bundled never runs), `unreviewed-scripts.js` (links, workspaces and bundled
+  skipped) and `install-scripts.js`.
+- Real data: 282 lockfiles from GitHub (132 Angular projects) and 131 package.json files with `allowScripts`. 232 lockfiles have
+  install scripts; npm 12 would skip 915 packages' scripts across them, 608 in the Angular projects alone (esbuild, @parcel/watcher,
+  lmdb, msgpackr-extract and fsevents come mostly through the Angular CLI's build tooling). 137 have a git dependency that `allow-git=none`
+  refuses. The 131 policies hold 258 pinned keys, 51 name-only, 19 denials and 1 git key, and no range keys npm would ignore.
+- Limits: the lockfile says a package has install scripts, not what they run (the registry's packument does); `prepare` for git
+  dependencies is assumed; `.npmrc` (allow-scripts, ignore-scripts, allow-git=root) is not read; packages that npm skips on this
+  platform (os/cpu) are shown with "darwin only" and the like but still counted.
+- Not done: yarn.lock and pnpm-lock.yaml (pnpm's `onlyBuiltDependencies` is the same idea), the root package's own preinstall (now run
+  before dependencies), and comparing two lockfiles.
+
 ### Follow-ups to the sshd_config checker
 
 - Shipped 2026-11-09: `sshd-tools.html` (`/sshd`). Keyword table (which keywords exist, which a Match block allows, deprecated

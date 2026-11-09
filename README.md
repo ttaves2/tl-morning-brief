@@ -146,6 +146,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/lockfile-tools.html` (`/lockfile`) reads a `package-lock.json` (v2 or v3; pasted or chosen as a file) and, optionally, the
+`package.json` beside it, and shows what npm 12 does at install time. Each package with `hasInstallScript` is allowed, denied or
+blocked by the root `allowScripts` policy, using npm's own matcher ported from arborist's `script-allowed.js`: the name and version
+come from the registry URL, entries are bare names or exact versions joined by `||`, ranges, dist-tags and aliases are ignored, a
+deny wins, and bundled dependencies never run. It also reports git dependencies (`allow-git` now defaults to `none`), tarballs off the
+registry's host (`allow-remote`), plain-HTTP downloads, missing or sha1-only integrity, several registries, and stale or
+name-only entries. Tested on 282 real lockfiles and 131 `allowScripts` policies from GitHub (fixtures in `scripts/fixtures/lockfile/`).
+
 `public/sshd-tools.html` (`/sshd`) reads an `sshd_config` (or `sshd -T` output) the way OpenSSH's parser does: case-insensitive
 keywords, the first value wins, a `Match` block runs to the next `Match` or the end of the file, and global-only keywords inside one
 stop sshd starting. It shows the authentication settings that apply (with defaults and per-`Match` overrides) and reports password

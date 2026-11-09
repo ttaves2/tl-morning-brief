@@ -53,3 +53,4 @@
 /openapi /openapi-tools 302
 /tsconfig /tsconfig-tools 302
 /sshd /sshd-tools 302
+/lockfile /lockfile-tools 302

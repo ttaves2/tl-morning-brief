@@ -7929,3 +7929,89 @@ Verified:
 usual Redmondmag 403 and trojansource.codes.
 
 Deployment: `npm run deploy` published ab736eea; `npm run verify` reports Live site OK. Live: /sshd redirects to the tool, the hardening-guide example gives 3 risks, 4 checks and 4 notes, and the console is clean.
+
+## 2026-11-09T18:35:30Z — night run: package-lock.json for npm 12 — which install scripts it blocks and which dependencies it refuses
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of four. Counter was 3: a feature run.
+
+**Built: package-lock.json for npm 12 (`/lockfile`)**, a new tool in "Review for security" (45 on the hub). Paste a
+`package-lock.json`, or choose the file, and optionally the `package.json` beside it. A table lists every package with install
+scripts and what npm 12 does with it:
+- allowed or denied, by which `allowScripts` entry;
+- blocked because nothing covers it;
+- never run, because it is bundled.
+
+Findings:
+- **Check:** packages npm 12 skips, named, with the approve, deny and rebuild commands.
+- **Check:** `allowScripts` entries npm ignores: semver ranges (including a partial version such as `core-js@3`), dist-tags, npm:
+  aliases, and non-boolean values.
+- **Check:** git dependencies (`allow-git` now defaults to `none`) and tarballs off the registry's host (`allow-remote`).
+- **Check:** packages with no integrity hash.
+- **Risk:** packages downloaded over plain HTTP.
+- **Note:** name-only entries that allow every future version, entries that match nothing (`npm install-scripts prune`), packages
+  installed under an alias (the entry must name the real package), bundled packages with scripts, sha1-only integrity, several
+  registries, and lockfile version 2.
+
+Why: npm 12 (July 2026) blocks dependency install scripts by default and refuses git and URL dependencies. The Angular CLI's 22.2.6
+release in this week's news made the same move for its own installs. A project upgrading npm gets an install that succeeds and a
+build that then fails. The lockfile already says which packages have install scripts, so the list can be had before upgrading.
+
+Sources (read today, npm/cli at v12.2.2):
+- the npm-install-scripts and package-lock.json docs;
+- the allow-git, allow-remote and allow-scripts definitions;
+- 12.0.0's breaking-changes list;
+- arborist's `script-allowed.js`, ported. Its rules:
+  - name and version come from the registry URL, not the tarball's own package.json;
+  - only bare names and exact versions joined by `||` match;
+  - a deny wins;
+  - aliases match nothing;
+  - git keys match host/repo and a short-SHA prefix.
+- `unreviewed-scripts.js` (links, workspaces and bundled packages are skipped) and `install-scripts.js` (prepare only for
+  non-registry sources).
+
+Real data: 440 files from three GitHub code searches.
+- 282 lockfiles parse; 132 are Angular projects.
+- 232 have install scripts. npm 12 would skip 915 packages' scripts across them, 608 in the Angular projects alone. esbuild,
+  @parcel/watcher, lmdb, msgpackr-extract and fsevents come mostly through the build tooling.
+- 137 have a git dependency that npm 12 refuses, and 4 fetch something over plain HTTP.
+- 131 package.json files already have `allowScripts`: 258 pinned keys, 51 name-only, 19 denials and one git key. None uses a range
+  npm would ignore.
+
+Two MIT projects are fixtures:
+- The-L3rNa3aN/threejs-colyseus-practice: pinned approvals for esbuild and msgpackr-extract, fsevents unreviewed, and uWebSockets.js
+  from git;
+- hatayama/UnityHubCli: three blocked packages and no policy.
+The page's two examples are trimmed from them.
+
+Fixed during the run:
+- "dependencys" in the plural;
+- a lockfile version 2 without a packages section was described as npm 5 or 6;
+- packages limited to one OS now say so ("darwin only"), since npm skips them elsewhere.
+
+Breadth: the last three runs were the sshd_config checker, tsconfig.json for Angular and OpenAPI to API Management. This is npm and
+supply chain.
+
+Files:
+- new: `public/lockfile-tools.html`, `public/lockfile-tools.js`, `scripts/test-lockfile-tools.mjs`, `scripts/fixtures/lockfile/`
+  (two lockfiles, one package.json, SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/lockfile`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (45; "allowscripts"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- no shared file changed, so `?v=` stays `20261108b`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - registry identity from tarball URLs (including a registry mounted below the root);
+  - every allowScripts key form;
+  - both real projects;
+  - pins, `||` lists, name-only, deny over allow, ignored keys, aliases, bundled packages, links and workspaces;
+  - git keys with SHA prefixes;
+  - allow-git, allow-remote and the registry-host exception;
+  - HTTP, missing and sha1 integrity, several registries;
+  - lockfile versions and refusals.
+- Local preview: both examples, a broken package.json reported, and Clear. At 375px the editors and table are 343px, and nothing
+  is wider than the viewport. No console errors.
+- `npm run links`: 325 links, 0 dead.
+
+Deployment: `npm run deploy` published cb4849e2; `npm run verify` reports Live site OK. Live: /lockfile redirects to the tool, the policy example shows 1 blocked package and the git dependency, and the console is clean.
