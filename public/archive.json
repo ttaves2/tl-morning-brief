@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-08T13:21:54Z",
+  "updated": "2026-11-09T16:57:15Z",
   "stories": [
     {
       "category": "security",
@@ -358,6 +358,27 @@
       "published": "2026-10-25",
       "summary": "8.0.33, 9.0.22, 10.0.14 and 11 RC3 fix CVE-2026-111497, the Brotli decoder flaw Node.js patched on 21 October, and a Linux tarball privilege issue (CVE-2026-114148). Two fixes from 13 October were incomplete and are re-released, so rebuild self-contained apps and containers too.",
       "retired": "2026-11-08"
+    },
+    {
+      "category": "security",
+      "title": "CISA: critical GitLab CI flaw CVE-2026-97229 is exploited, with a 1 November federal deadline",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/29/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA",
+      "summary": "A crafted regular expression in CI configuration gives unauthenticated code execution (CVSS 10.0); fixed in 19.2.8, 19.3.5 and 19.4.2. It is a different flaw from CVE-2026-110264, but servers already on that fix's 19.3.6 or 19.4.3 and later are past these versions.",
+      "published": "2026-10-29",
+      "exploited": [
+        "CVE-2026-97229"
+      ],
+      "retired": "2026-11-09"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 21.2.26 and 20.3.35 fix template compilation for downgraded components",
+      "url": "https://github.com/angular/angular/releases/tag/v21.2.26",
+      "source": "Angular GitHub (21.2.26 and 20.3.35 release notes)",
+      "summary": "Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.",
+      "published": "2026-11-02",
+      "retired": "2026-11-09"
     }
   ]
 }

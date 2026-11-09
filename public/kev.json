@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-08T13:21:57Z",
-  "catalogVersion": "2026.11.06",
-  "catalogReleased": "2026-11-06T19:44:45.1797Z",
+  "updated": "2026-11-09T16:57:15Z",
+  "catalogVersion": "2026.11.09",
+  "catalogReleased": "2026-11-09T16:16:16.4275Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -94,6 +94,13 @@
       "due": "2026-11-06",
       "ransomware": false,
       "product": "WordPress WordPress Core"
+    },
+    {
+      "cve": "CVE-2026-123158",
+      "added": "2026-11-09",
+      "due": "2026-11-12",
+      "ransomware": false,
+      "product": "OpenBSD OpenSSH"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-08T13:21:54Z",
+  "updated": "2026-11-09T16:57:15Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -77,6 +77,15 @@
       "code": "builder.Services\n    .AddOptions<SettingsOptions>()\n    .Bind(builder.Configuration.GetSection(SettingsOptions.ConfigurationSectionName))\n    .ValidateDataAnnotations()\n    .ValidateOnStart();",
       "url": "https://learn.microsoft.com/en-us/dotnet/core/extensions/options",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-09",
+      "category": "security",
+      "title": "Key-only SSH servers should say so: PasswordAuthentication no, near the top of sshd_config",
+      "body": "PasswordAuthentication defaults to yes, so a server where everyone uses keys still accepts passwords unless you turn it off; this week's OpenSSH bypass on Alpine needed exactly that. sshd uses the first value it reads for each keyword, so a later line, or a file included after an earlier setting, does not override it. KbdInteractiveAuthentication (also yes by default) is the other way a password gets in.",
+      "code": "# /etc/ssh/sshd_config: the first obtained value wins\nPasswordAuthentication no\nKbdInteractiveAuthentication no",
+      "url": "https://man.openbsd.org/sshd_config",
+      "source": "OpenBSD manual: sshd_config(5)"
     }
   ]
 }

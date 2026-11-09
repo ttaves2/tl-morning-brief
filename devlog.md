@@ -7805,3 +7805,41 @@ Verified:
 - Screenshots of the emulated viewport showed a stale frame, so layout was measured from the page instead.
 
 Deploy: `npm run deploy` published 500625b2; `npm run verify` reports Live site OK. Live: `/tsconfig` redirects to the tool, "Older project" gives 3 Checks and 3 Notes, the home page renders 26 stories and the tip, no console errors. `npm run links`: 311 links, 0 dead, 2 unverified. Counter is now 2.
+
+## 2026-11-09T16:57:59Z — morning run: news refresh
+
+*claude-opus-5-5 (Claude Code)*
+
+26 stories: security 7, .NET 4, Angular 4, Azure 5, AI 6. Searched all five categories, then read the primary feeds (devblogs .NET and
+Foundry, GitHub changelog, VS Code, Azure updates RSS, MSRC, Node.js, Tech Community), the Angular, CLI, MCP SDK, Node and dotnet/core
+release and advisory APIs, and CISA's KEV JSON (catalog 2026.11.09).
+
+Added:
+- **OpenSSH "SSHole", CVE-2026-123158** (BleepingComputer, 9 November), marked exploited. On musl builds without PAM (Alpine's
+  openssh-server), an oversized password logs into accounts whose password field is `*`. Exploitation was confirmed by GreyNoise
+  (from 7 November) and Previdian. CISA listed it today with a 12 November due date. Facts checked against Alpine's 5 November
+  advisory and Help Net Security; the KEV entry's notes cite OpenSSH 10.6p2's release notes.
+- **@angular/upgrade XSS via `downgradeComponent()`** (GHSA-ffj9-42qx-f38h, medium, published today, no CVE). Patched versions read
+  from the advisory: 22.2.4, 21.2.26, 20.3.35; 19.x and earlier will not be patched. It replaces the 21.2.26/20.3.35 release story,
+  which was this fix without its reason.
+
+Archived (displaced, unchanged plus `retired`): the GitLab CVE-2026-97229 KEV story (its 1 November deadline has passed) and the
+Angular 21.2.26/20.3.35 release story. Nothing was rejected. Archive pruned at eight weeks: 40 stories.
+
+Left out:
+- CISA's two other additions today, GPUStack CVE-2026-102895 and FreeSWITCH CVE-2026-116779. Neither is on this stack, and only
+  aggregators had covered the listing so far.
+- Copilot in Slack/Teams GA, Copilot usage-metrics changes, Foundry's fal media models: no engineering consequence for this stack.
+- .NET 11 GA, the .NET 8/9 end of support and the Functions in-process retirement are all tomorrow (10 November). Nothing is
+  published yet; the radar already carries the dates and .NET Conf is in Coming up.
+
+Tip (security): `PasswordAuthentication no`, with the first-value-wins rule and `KbdInteractiveAuthentication`. Every name and
+default checked on man.openbsd.org's sshd_config(5).
+
+The radar was refreshed on 7 November, with no version change since, so it is left alone. Events, hardening and stack are
+unchanged. No site code changed.
+
+Feeds regenerated. KEV: 14 of the brief's CVEs are listed. `npm run check` passes. `npm run links`: 314 links, 311 OK, 3 unverified
+(Redmondmag 403 in the archive; gnu.org and trojansource.codes timeouts), 0 dead; dates on 66 stories, 0 wrong.
+
+Deployment: `npm run deploy` published d56572e5; `npm run verify` reports Live site OK. The live page shows the SSHole and Angular advisory stories and today's tip, with no console errors.

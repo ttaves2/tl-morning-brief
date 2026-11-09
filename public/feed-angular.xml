@@ -5,8 +5,17 @@
   <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
-  <updated>2026-11-08T13:21:54Z</updated>
+  <updated>2026-11-09T16:57:15Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h</id>
+    <title>@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h"/>
+    <updated>2026-11-09T00:00:00Z</updated>
+    <author><name>Angular security advisory (GitHub)</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">In AngularJS hybrid apps, a downgraded component could pass content already written by a directive on the same element, such as ng-bind-html, to AngularJS&apos;s $compile, which then runs any {{ }} expression in it (GHSA-ffj9-42qx-f38h, medium, no CVE yet). Update @angular/upgrade; 19.x and earlier will not be patched.</summary>
+  </entry>
   <entry>
     <id>https://github.com/angular/angular/releases/tag/v22.2.5</id>
     <title>Angular 22.2.5 fixes Signal Forms required validators and null image sources</title>
@@ -24,15 +33,6 @@
     <author><name>Angular CLI GitHub</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">@angular/ssr now validates prerender parameter values, following last week&apos;s manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular/releases/tag/v21.2.26</id>
-    <title>Angular 21.2.26 and 20.3.35 fix template compilation for downgraded components</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v21.2.26"/>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <author><name>Angular GitHub (21.2.26 and 20.3.35 release notes)</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.</summary>
   </entry>
   <entry>
     <id>https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj</id>
