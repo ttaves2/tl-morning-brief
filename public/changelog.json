@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-09T05:35:05Z",
+  "updated": "2026-11-09T07:36:22Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1250,6 +1250,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "time-tools.html"
+    },
+    {
+      "at": "2026-11-09T07:36:22Z",
+      "title": "Convert JSON Lines without rounding IDs",
+      "summary": "Turn JSON Lines/NDJSON records into an array or split an array into records, preserving exact values and identifying invalid record lines.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "json-tools.html"
     }
   ]
 }

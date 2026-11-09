@@ -52,6 +52,10 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
+- JSON tools now converts JSON Lines/NDJSON records to a JSON array and back without reserializing token values. Limits:
+  1,000,000 input characters and 10,000 records. Blank lines/BOM are refused, CRLF/final LF are accepted, and errors name the
+  physical line. No streaming or file ingestion: larger datasets belong in a command-line processor.
+
 - The timestamp converter now compares two instants with separate units and explicit offsets. It reports end minus start
   exactly in milliseconds, decimal seconds and 24-hour days; input edits remove stale results. Calendar-month arithmetic,
   offset-free local times and IANA-zone ambiguity resolution remain outside this tool.

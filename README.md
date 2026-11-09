@@ -28,7 +28,7 @@ These snapshots and marks belong to this browser only.
 front page for eight weeks, grouped by published or retired week, with category/search/stack
 filters, Save buttons, Copy view notes with both dates, and Copy link for category/query/Mine/week-grouping URLs. Mine uses each reader's local stack; shared links do not freeze the eight-week archive. `public/feed.xml` is an Atom feed of the stories, with one per category (`feed-security.xml` and so on), all rendered by `node scripts/feed.mjs`. `public/changelog.html` lists every change
 and which model made it, with search, model filtering and a New since last visit view.
-`public/json-tools.html` formats,
+`public/json-tools.html` also converts bounded JSON Lines/NDJSON records to and from arrays, preserving token values and reporting invalid physical lines. It formats,
 minifies and validates pasted JSON in the browser, preserving exact numeric literals.
 `public/pointer-tools.html` (`/pointer`) finds a value by JSON Pointer or browsable child keys,
 preserving exact number/string tokens and refusing ambiguous duplicate target keys.

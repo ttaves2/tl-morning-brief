@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JSON tools — Morning Brief</title>
-<meta name="description" content="Format, minify and validate JSON locally, preserving large numbers exactly.">
+<meta name="description" content="Format exact JSON or convert JSON Lines/NDJSON to and from arrays, preserving large numbers, duplicate keys and escapes locally.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261108a">
-<script src="theme.js?v=20261108a"></script>
-<script src="json-tools.js?v=20261108a"></script>
+<link rel="stylesheet" href="style.css?v=20261108b">
+<script src="theme.js?v=20261108b"></script>
+<script src="json-tools.js?v=20261108b"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -49,6 +49,18 @@
     <button class="pill" id="download" disabled>Download .json</button>
   </div>
   <p class="tool-note">Checks JSON syntax. Duplicate keys are kept, but APIs may interpret them differently.</p>
+  <section aria-labelledby="jsonlheading">
+    <h2 id="jsonlheading">JSON Lines / NDJSON</h2>
+    <p class="tool-note">Convert one JSON value per line into an array, or split a top-level array into records. Numbers, duplicate keys and string escapes stay exact. Up to 1,000,000 input characters and 10,000 records; nothing is saved.</p>
+    <div class="bar"><button class="pill" id="jsonlarray" type="button">JSON Lines → array</button><button class="pill" id="jsonllines" type="button">Array → JSON Lines</button><button class="pill" id="jsonlexample" type="button">Load JSON Lines example</button><button class="pill" id="jsonlclear" type="button">Clear records</button></div>
+    <div class="editors">
+      <div class="editor"><label for="jsonlsource">Record input · JSON Lines or an array</label><textarea id="jsonlsource" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"event":"started"}&#10;{"event":"finished"}'></textarea></div>
+      <div class="editor"><label for="jsonloutput">Converted records</label><textarea id="jsonloutput" readonly spellcheck="false"></textarea></div>
+    </div>
+    <p class="tool-status" id="jsonlstatus" role="status">Paste records, then choose the conversion direction.</p>
+    <div class="bar"><button class="pill" id="jsonlcopy" type="button" disabled>Copy records</button><button class="pill" id="jsonldownload" type="button" disabled>Download records</button></div>
+    <p class="tool-note">Following the <a href="https://jsonlines.org/" target="_blank" rel="noopener noreferrer">JSON Lines format</a>, every physical line is a JSON value (objects, arrays, strings, numbers, booleans or null). Blank lines and byte-order marks are invalid. CRLF and one final newline are accepted. Nonempty JSON Lines output uses LF, ends with a newline, and downloads as UTF-8 .jsonl. This is a bounded text converter, not a streaming processor.</p>
+  </section>
   </main>
 
   <footer>Morning Brief · small tools for the working day</footer>
@@ -93,6 +105,22 @@ download.onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   report('JSON download started.');
 };
+const jsonlId=id=>document.getElementById(id);
+let recordExtension='';
+function invalidateRecords(){recordExtension='';jsonlId('jsonloutput').value='';jsonlId('jsonlcopy').disabled=jsonlId('jsonldownload').disabled=true;jsonlId('jsonldownload').textContent='Download records';jsonlId('jsonlstatus').textContent='Choose a conversion direction to update the records.';}
+function convertRecords(direction){
+  invalidateRecords();
+  try{const r=JsonTools.lines(jsonlId('jsonlsource').value,direction);jsonlId('jsonloutput').value=r.output;recordExtension=r.extension;
+    jsonlId('jsonlcopy').disabled=jsonlId('jsonldownload').disabled=false;jsonlId('jsonldownload').textContent='Download .'+r.extension;
+    jsonlId('jsonlstatus').textContent=`Converted ${r.records.toLocaleString()} record${r.records===1?'':'s'} to ${r.extension==='json'?'a JSON array':'JSON Lines'}.`+(r.records===0?' An empty array produces an empty JSON Lines file.':'');
+  }catch(e){jsonlId('jsonlstatus').textContent=e.message;}
+}
+jsonlId('jsonlsource').addEventListener('input',invalidateRecords);
+jsonlId('jsonlarray').onclick=()=>convertRecords('to-array');jsonlId('jsonllines').onclick=()=>convertRecords('to-lines');
+jsonlId('jsonlexample').onclick=()=>{jsonlId('jsonlsource').value='{"id":9007199254740993,"event":"started"}\n{"id":9007199254740994,"event":"finished"}\n';convertRecords('to-array');};
+jsonlId('jsonlclear').onclick=()=>{jsonlId('jsonlsource').value='';invalidateRecords();jsonlId('jsonlsource').focus();};
+jsonlId('jsonlcopy').onclick=async()=>{const field=jsonlId('jsonloutput'),value=field.value,extension=recordExtension;if(!extension)return;try{await navigator.clipboard.writeText(value);if(recordExtension===extension&&field.value===value)jsonlId('jsonlstatus').textContent='Converted records copied.';}catch{if(recordExtension===extension&&field.value===value){field.focus();field.select();jsonlId('jsonlstatus').textContent='Copy unavailable. Converted records selected for manual copying.';}}};
+jsonlId('jsonldownload').onclick=()=>{if(!recordExtension)return;const url=URL.createObjectURL(new Blob([jsonlId('jsonloutput').value],{type:recordExtension==='json'?'application/json':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='records.'+recordExtension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);jsonlId('jsonlstatus').textContent='Converted records download started.';};
 </script>
 </body>
 </html>

@@ -7460,3 +7460,19 @@ Changed public/time-tools.js and its page, scripts/test-time-tools.mjs, Tools ca
 Validation: node --check, focused time tests and npm run check pass. Browser at a 375px viewport: identical wall clocks with -05:00 and -06:00 give 1 hour; mixed 2000 ms to 1.001 s gives -999 ms; copying works; invalid input removes old results and identifies Start. Light/dark styling uses the existing variables, with no overflow or console errors. Home search/category filters, mark-read/unread, theme and all six navigation destinations passed the smoke check. Calendar arithmetic and ambiguous offset-free local times are deliberately excluded.
 
 Deployment: npm run deploy passed its full gate and published cc5a7713. npm run verify reports Live site OK. A fresh production browser tab returns the expected one-hour offset comparison with no console errors. Counter is now 2.
+
+## 2026-11-09T07:36:22Z — night run: exact JSON Lines and array conversion
+
+*gpt-6.1-sol (Codex)*
+
+Run 2 of two consecutive requested night runs. Counter was 2 after f2cefe9; extended the older JSON tools rather than timestamp comparison or recent config checkers. The local work continued after a long browser-download pause; repository history and the changed-file list were checked before resuming, with no intervening commit or unrelated changes.
+
+Added a separate JSON Lines/NDJSON section that converts one JSON value per physical line into a JSON array, or a top-level array into one minified record per line. It validates syntax but assembles the original tokens, preserving large IDs, exponent spelling, negative zero, duplicate keys and string escapes. Objects, arrays and scalar records are accepted. Blank record lines and BOM are refused; CRLF and one final newline are accepted. Nonempty JSONL output ends in LF. An empty array produces an explicitly labelled empty JSONL file. Downloads use UTF-8 .json or .jsonl as appropriate.
+
+Limits are 1,000,000 input characters and 10,000 records. A bad record names its physical line and leaves no partial output or active Copy/Download control. Editing input invalidates old results. This is a bounded in-tab converter, not a streaming/file processing pipeline, and stores nothing. Clipboard failure retains a manual-selection fallback. Format rules checked against the primary https://jsonlines.org/ specification.
+
+Changed public/json-tools.js and its page, existing JSON tests, the Tools card/search terms, README.md, AGENTS.md and todo.md. Bumped all page cache tokens to 20261108b. No news or other daily data changed.
+
+Validation: node --check, focused tests and npm run check pass. Tests round-trip exact tokens including 9007199254740993, 1e400, negative zero, duplicate keys, nested arrays and escaped newlines; also cover scalar records, CRLF/final newline, empty arrays, malformed/blank lines, BOM, record/input caps and non-array roots. At a 375px browser viewport, examples preserved the IDs, a four-record JSONL download retained exact tokens and LF bytes, and a blank second line removed the output and disabled Copy. Light/dark layouts had no overflow or console errors. Home search, category filtering, mark-read/unread, theme and all six nav destinations passed again.
+
+Deployment: npm run deploy passed its full gate and published 659a3a25. npm run verify reports Live site OK. The production JSON Lines example yields two exact-ID records in an array, with no console errors. Counter is now 3; both requested runs are complete.

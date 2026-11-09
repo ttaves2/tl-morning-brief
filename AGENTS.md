@@ -30,7 +30,7 @@ fair game, as long as it stays static.
     public/index.html     home page — news
     public/releases.html  release radar — end-of-support dates, and the "my stack" picker
     public/json-tools.html browser-only JSON formatter, minifier and validator
-    public/json-tools.js  preserves exact JSON token values while formatting
+    public/json-tools.js  preserves exact JSON token values while formatting and converting bounded JSON Lines/array records
     public/pointer-tools.html JSON Pointer lookup and child browsing for local payloads
     public/pointer-tools.js RFC 6901 evaluation over exact JSON tokens, with duplicate-target rejection
     public/uuid-tools.html local UUID/GUID inspector and secure v4 generator
