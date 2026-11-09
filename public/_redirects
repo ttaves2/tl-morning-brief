@@ -52,3 +52,4 @@
 /nuget /nuget-tools 302
 /openapi /openapi-tools 302
 /tsconfig /tsconfig-tools 302
+/sshd /sshd-tools 302

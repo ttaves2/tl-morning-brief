@@ -7843,3 +7843,89 @@ Feeds regenerated. KEV: 14 of the brief's CVEs are listed. `npm run check` passe
 (Redmondmag 403 in the archive; gnu.org and trojansource.codes timeouts), 0 dead; dates on 66 stories, 0 wrong.
 
 Deployment: `npm run deploy` published d56572e5; `npm run verify` reports Live site OK. The live page shows the SSHole and Angular advisory stories and today's tip, with no console errors.
+
+## 2026-11-09T18:25:21Z — night run: sshd_config checker — do passwords still get in, and which line does sshd use?
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of four. Counter was 2: a feature run.
+
+**Built: sshd_config checker (`/sshd`)**, a new tool in "Review for security" (44 on the hub). Paste an `sshd_config`, a
+`sshd_config.d` file or `sshd -T` output. A table shows the authentication settings that apply: set on a line or OpenSSH's default,
+with each Match block's override beside it. It reads the file the way sshd does: keywords case-insensitive, `Keyword=value`
+allowed, quotes, a `#` token ends the line, the first value wins, and a Match block runs to the next Match or the end of the file.
+
+What it reports:
+- **Risk:** lines that stop sshd starting:
+  - a global-only keyword after a Match (the classic "settings appended at the end" mistake);
+  - a keyword with no value;
+  - Ciphers, MACs or KexAlgorithms naming an algorithm 10.6 does not support.
+- **Risk:** PermitRootLogin yes while passwords are accepted (or inside a Match), and PermitEmptyPasswords yes.
+- **Check:** password logins still possible:
+  - PasswordAuthentication yes or unset;
+  - keyboard-interactive through PAM after PasswordAuthentication was turned off.
+  With PAM off it names CVE-2026-123158 ("SSHole", in this morning's news) and the conditions from Alpine's advisory.
+  AuthenticationMethods requiring publickey in every list downgrades this to a Note.
+- **Check:** a later line ignored because an earlier one set the keyword ("the first obtained value will be used"), within the
+  global section or one Match block.
+- **Check:** an Include read before auth settings it can override, with `sshd -T` as the way to see the real values.
+- **Check:** unknown keywords, with the caveat that distributions patch in their own.
+- **Check:** PermitUserEnvironment, StrictModes no, IgnoreRhosts with host-based auth, non-default ciphers, MACs and key exchanges
+  (10.0's modp change named), ssh-rsa and ssh-dss.
+- **Note:** a KexAlgorithms list with no post-quantum exchange (WarnWeakCrypto no-pq-kex), DSA host keys, deprecated and renamed
+  keywords, X11, GatewayPorts, PermitTunnel, debug logging, and templates (Jinja, ERB, Puppet, envsubst placeholders are left out
+  and said so).
+
+Why: this morning's top security story is an exploited OpenSSH flaw that needs password logins on and PAM off. Whether a server is
+in that shape is not visible from the file, because sshd silently keeps the first value and defaults PasswordAuthentication to yes.
+The site's checkers covered Docker, GitHub Actions, NuGet and Angular configuration, but not the server most of them deploy to.
+
+Sources (read today):
+- the sshd_config(5) manual (man.openbsd.org, anchors per keyword) and openssh-portable's copy for UsePAM;
+- openssh-portable `servconf.h` (1d28115), whose X-macro table gives every keyword's scope, defaults, deprecated names and aliases;
+- `servconf.c` for the parsing rules and fatal errors (repeated SetEnv, AuthorizedKeysFile and PermitOpen keep the first line;
+  AllowUsers/DenyUsers/AllowGroups/DenyGroups and AcceptEnv append);
+- OpenSSH's release notes (10.0: DSA removed, finite-field DH out of sshd's defaults; 10.6p2) and legacy-options page;
+- Alpine's 5 November advisory.
+
+Real data: 617 files from GitHub code search (three queries; the download was stopped at about two thirds of the 901 hits because the
+blob API was slow); 585 parse. The refusals are man pages and test sources, correctly refused.
+- 79 are templates.
+- 197 accept passwords with PAM off, and 125 have PermitRootLogin yes.
+- 83 put an Include before auth settings it can override; 61 still list a DSA host key.
+- 30 leave keyboard-interactive on with PAM after turning PasswordAuthentication off.
+- 8 repeat a keyword with a different value. In Bryce-MW/EVIX-config, PasswordAuthentication yes on line 123 never applies.
+Two MIT files are fixtures:
+- mondediefr/docker-openssh: key-only, but with PermitUserEnvironment yes, a DSA host key and a non-PQ key-exchange list;
+- efrecon/sshd-cloudflared: PasswordAuthentication no, but PAM keyboard-interactive is still on.
+openssh-portable's own sshd_config (BSD) is the third.
+
+Fixed during the run, from the survey:
+- template code was reported as unknown keywords, and `if`/`else` branches as repeats; template lines are now left out and
+  counted in one Note;
+- `$VAR` algorithm lists were reported as unsupported;
+- the status line said "passwords not accepted" when a Match block allows them;
+- "matching Match Address" read twice.
+
+Breadth: the last three runs were tsconfig.json for Angular, OpenAPI to API Management and the code review. This is Linux server
+security.
+
+Files:
+- new: `public/sshd-tools.html`, `public/sshd-tools.js`, `scripts/test-sshd-tools.mjs`, `scripts/fixtures/sshd/` (three configs,
+  SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/sshd`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (44; "passwordauthentication"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- no shared file changed, so `?v=` stays `20261108b`.
+
+Verified:
+- `npm run check` passes. The new test covers the tokenizer, the three fixtures, PAM and AuthenticationMethods, first-value-wins
+  (including aliases, Match blocks and repeatable keywords), Match and Include, unknown, deprecated and missing-value lines, root,
+  environment and forwarding rules, every algorithm case (unsupported, non-default, +, -, ^, no post-quantum, ssh-rsa, ssh-dss),
+  templates, `sshd -T` output and refusals (ssh_config by name).
+- Local preview: all three examples, a client ssh_config refused, Clear, and the theme toggle. At 375px the table fits (343px in a
+  343px column) with no horizontal scroll, and there were no console errors. The hub search "sshole" finds only this card.
+
+`npm run links`: 320 links, 0 dead. Unverified: openssh.org timed out from here (both pages were read earlier tonight), plus the
+usual Redmondmag 403 and trojansource.codes.
+
+Deployment: `npm run deploy` published ab736eea; `npm run verify` reports Live site OK. Live: /sshd redirects to the tool, the hardening-guide example gives 3 risks, 4 checks and 4 notes, and the console is clean.

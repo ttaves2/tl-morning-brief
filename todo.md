@@ -190,6 +190,24 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the sshd_config checker
+
+- Shipped 2026-11-09: `sshd-tools.html` (`/sshd`). Keyword table (which keywords exist, which a Match block allows, deprecated
+  names and aliases) from openssh-portable's `servconf.h` at 1d28115; parsing rules (first value wins, Match to the next Match or end
+  of file, global keywords in a Match are fatal, unknown keywords are fatal, `found` for SetEnv/AuthorizedKeysFile/PermitOpen means
+  first line only) from `servconf.c`; defaults and algorithm lists from sshd_config(5) for OpenSSH 10.6; UsePAM from the portable
+  manual; DSA removal and the 10.0 modp change from the release notes; CVE-2026-123158's conditions from Alpine's advisory.
+- Real data: 585 sshd_config files from GitHub parse (79 templates). 197 accept passwords with PAM off (the SSHole shape on musl),
+  125 have PermitRootLogin yes, 18 PermitEmptyPasswords yes, 83 put Include before the auth settings it can override, 61 still list a
+  DSA host key, 30 leave keyboard-interactive on with PAM after turning PasswordAuthentication off, 8 repeat a keyword with a different
+  value (Bryce-MW/EVIX-config's PasswordAuthentication yes on line 123 never applies; OsbornePro's template turns
+  KbdInteractiveAuthentication off too late).
+- Judged against 10.6's lists only. An older sshd (Ubuntu 22.04's 8.9) does not know the ML-KEM names and has older defaults; a
+  version picker would need each release's lists. Distribution-patched keywords (DebianBanner, GSSAPIKeyExchange) are reported as
+  unknown with that caveat.
+- Not done: evaluating Match criteria against a test connection (sshd -T -C does that), following Include, PermitOpen/ChannelTimeout
+  syntax, AuthorizedKeysCommand ownership, and the client's ssh_config (refused by name).
+
 ### Follow-ups to tsconfig.json for Angular
 
 - Shipped 2026-11-09: `tsconfig-tools.html` (`/tsconfig`). Sources: TypeScript 6.0's announcement (devblogs, 23 March: `strict` on by

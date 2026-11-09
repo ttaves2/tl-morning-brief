@@ -1,0 +1,30 @@
+# From efrecon/sshd-cloudflared (MIT), sshd_config.tpl at 6b8eb44637f41b40479ef5ecb621d9bb95f3a636 ($VARS are filled in by envsubst)
+LogLevel DEBUG3
+Port $PORT
+HostKey $PWD/ssh_host_rsa_key
+PidFile $PWD/sshd.pid
+
+# PAM is necessary for password authentication on Debian-based systems
+UsePAM yes
+
+# Allow interactive authentication (default value)
+#KbdInteractiveAuthentication yes
+
+# Same as above but for older SSH versions (default value)
+#ChallengeResponseAuthentication yes
+
+# Allow password authentication (default value)
+PasswordAuthentication no
+
+# Only allow single user
+AllowUsers $USER
+
+# Only allow those keys
+AuthorizedKeysFile $PWD/authorized_keys
+
+# Turns on sftp-server
+Subsystem    sftp    /usr/lib/ssh/sftp-server
+
+# Force the shell for the user
+Match User $USER
+SetEnv SHELL=$SHELL

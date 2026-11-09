@@ -146,6 +146,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/sshd-tools.html` (`/sshd`) reads an `sshd_config` (or `sshd -T` output) the way OpenSSH's parser does: case-insensitive
+keywords, the first value wins, a `Match` block runs to the next `Match` or the end of the file, and global-only keywords inside one
+stop sshd starting. It shows the authentication settings that apply (with defaults and per-`Match` overrides) and reports password
+logins still possible (including keyboard-interactive through PAM, and the CVE-2026-123158 configuration when PAM is off), ignored
+repeats, settings an earlier `Include` can override, unknown and deprecated keywords, unsupported or non-default ciphers, MACs and
+key exchanges, removed DSA, and missing post-quantum key exchange. Keyword table from openssh-portable's `servconf.h`; defaults and
+algorithm lists from sshd_config(5) for OpenSSH 10.6; tested on real files from GitHub (fixtures in `scripts/fixtures/sshd/`).
+
 `public/tsconfig-tools.html` (`/tsconfig`) reads a `tsconfig.json` (comments allowed) and shows the strict settings that apply,
 counting TypeScript 6's new default (`strict` on) or TypeScript 5's (off), chosen on the page, and Angular's (`strictTemplates` on,
 `strictInjectionParameters` off). Findings: `strict` off or its family turned off one by one, `strictTemplates: false` (basic mode),

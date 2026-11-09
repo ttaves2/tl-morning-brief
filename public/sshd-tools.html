@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sshd_config checker — Morning Brief</title>
+<meta name="description" content="Paste an sshd_config or sshd -T output to see whether passwords still get in, which line sshd actually uses when a keyword repeats, settings that stop sshd starting, and algorithms OpenSSH no longer enables. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261108b">
+<script src="theme.js?v=20261108b"></script>
+<script src="sshd-tools.js?v=20261108b"></script>
+<style>
+.editor textarea{min-height:220px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>sshd_config checker</h1><div class="sub">Do passwords still get in, and which line does sshd actually use?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste <code>/etc/ssh/sshd_config</code>, a file from <code>sshd_config.d</code>, or the output of
+    <code>sudo sshd -T</code>. You get the authentication settings that apply, counting OpenSSH's defaults and each
+    <code>Match</code> block. Findings cover password logins that are still possible, repeated keywords where only the first
+    line counts, lines that stop sshd starting, and algorithms OpenSSH no longer enables by default. Nothing is sent or saved.</p>
+    <div class="editor"><label for="sshinput">sshd_config</label><textarea id="sshinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="PasswordAuthentication no"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="upstream">OpenSSH's own file</button>
+      <button class="pill" type="button" data-example="guide">Old hardening guide</button>
+      <button class="pill" type="button" data-example="keyonly">Key-only, one exception</button>
+      <button class="pill" type="button" id="sshclear">Clear</button>
+    </div>
+    <p class="tool-status" id="sshresult" role="status">Paste an sshd_config, or try an example.</p>
+    <ul class="findings" id="sshfindings"></ul>
+    <div id="sshtable"></div>
+    <p class="tool-note">Judged against OpenSSH 10.6: the <a href="https://man.openbsd.org/sshd_config" target="_blank" rel="noopener noreferrer">sshd_config(5)
+    manual</a>, portable OpenSSH's <a href="https://github.com/openssh/openssh-portable/blob/master/servconf.h" target="_blank" rel="noopener noreferrer">keyword
+    table</a> (which keywords exist and which a <code>Match</code> block allows) and its <a href="https://www.openssh.org/releasenotes.html" target="_blank" rel="noopener noreferrer">release
+    notes</a>, read 9 November 2026. Older servers have older default lists, and distributions patch in keywords of their own.
+    <code>Include</code>d files are not read: paste them too, or use <code>sshd -T</code>, which prints what sshd actually uses.
+    For the news behind the CVE-2026-123158 finding, see the <a href="patches.html">patch list</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("sshinput"), result = document.getElementById("sshresult");
+const findings = document.getElementById("sshfindings"), table = document.getElementById("sshtable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+const EXAMPLES = {
+  upstream: `#	$OpenBSD: sshd_config,v 1.106 2026/07/10 17:21:19 naddy Exp $
+
+# This is the sshd server system-wide configuration file.  See
+# sshd_config(5) for more information.
+
+# This sshd was compiled with PATH=/usr/bin:/bin:/usr/sbin:/sbin
+
+# The strategy used for options in the default sshd_config shipped with
+# OpenSSH is to specify options with their default value where
+# possible, but leave them commented.  Uncommented options override the
+# default value.
+
+#Port 22
+#AddressFamily any
+#ListenAddress 0.0.0.0
+#ListenAddress ::
+
+#HostKey /etc/ssh/ssh_host_rsa_key
+#HostKey /etc/ssh/ssh_host_ecdsa_key
+#HostKey /etc/ssh/ssh_host_ed25519_key
+#HostKey /etc/ssh/ssh_host_mldsa44_ed25519_key
+
+# Ciphers and keying
+#RekeyLimit default none
+
+# Logging
+#SyslogFacility AUTH
+#LogLevel INFO
+
+# Authentication:
+
+#LoginGraceTime 2m
+#PermitRootLogin prohibit-password
+#StrictModes yes
+#MaxAuthTries 6
+#MaxSessions 10
+
+#PubkeyAuthentication yes
+
+# The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2
+# but this is overridden so installations will only check .ssh/authorized_keys
+AuthorizedKeysFile	.ssh/authorized_keys
+
+#AuthorizedPrincipalsFile none
+
+#AuthorizedKeysCommand none
+#AuthorizedKeysCommandUser nobody
+
+# For this to work you will also need host keys in /etc/ssh/ssh_known_hosts
+#HostbasedAuthentication no
+# Change to yes if you don't trust ~/.ssh/known_hosts for
+# HostbasedAuthentication
+#IgnoreUserKnownHosts no
+# Don't read the user's ~/.rhosts and ~/.shosts files
+#IgnoreRhosts yes
+
+# To disable tunneled clear text passwords, change to "no" here!
+#PasswordAuthentication yes
+#PermitEmptyPasswords no
+
+# Change to "no" to disable keyboard-interactive authentication.  Depending on
+# the system's configuration, this may involve passwords, challenge-response,
+# one-time passwords or some combination of these and other methods.
+#KbdInteractiveAuthentication yes
+
+# Kerberos options
+#KerberosAuthentication no
+#KerberosOrLocalPasswd yes
+#KerberosTicketCleanup yes
+#KerberosGetAFSToken no
+
+# GSSAPI options
+#GSSAPIAuthentication no
+#GSSAPICleanupCredentials yes
+
+# Set this to 'yes' to enable PAM authentication, account processing,
+# and session processing. If this is enabled, PAM authentication will
+# be allowed through the KbdInteractiveAuthentication and
+# PasswordAuthentication.  Depending on your PAM configuration,
+# PAM authentication via KbdInteractiveAuthentication may bypass
+# the setting of "PermitRootLogin prohibit-password".
+# If you just want the PAM account and session checks to run without
+# PAM authentication, then enable this but set PasswordAuthentication
+# and KbdInteractiveAuthentication to 'no'.
+#UsePAM no
+
+#AllowAgentForwarding yes
+#AllowTcpForwarding yes
+#GatewayPorts no
+#X11Forwarding no
+#X11DisplayOffset 10
+#X11UseLocalhost yes
+#PermitTTY yes
+#PrintMotd yes
+#PrintLastLog yes
+#TCPKeepAlive yes
+#PermitUserEnvironment no
+#Compression delayed
+#ClientAliveInterval 0
+#ClientAliveCountMax 3
+#UseDNS no
+#PidFile /var/run/sshd.pid
+#MaxStartups 10:30:100
+#PermitTunnel no
+#ChrootDirectory none
+#VersionAddendum none
+
+# no default banner path
+#Banner none
+
+# override default of no subsystems
+Subsystem	sftp	/usr/libexec/sftp-server
+
+# Example of overriding settings on a per-user basis
+#Match User anoncvs
+#	X11Forwarding no
+#	AllowTcpForwarding no
+#	PermitTTY no
+#	ForceCommand cvs server
+`,
+  guide: `# Hardened per our 2018 guide
+Port 2222
+Protocol 2
+Include /etc/ssh/sshd_config.d/*.conf
+PermitRootLogin no
+ChallengeResponseAuthentication no
+UsePAM yes
+Ciphers aes256-ctr,aes192-ctr,aes128-ctr,arcfour256
+MACs hmac-sha2-512,hmac-sha2-256,hmac-ripemd160
+KexAlgorithms diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha1
+PasswordAuthentication yes
+PasswordAuthentication no
+X11Forwarding yes
+Subsystem sftp /usr/lib/openssh/sftp-server
+
+Match Group sftponly
+    ChrootDirectory /srv/%u
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+
+ClientAliveInterval 300
+UseDNS no
+`,
+  keyonly: `# Keys only, except password logins from the office VPN
+Include /etc/ssh/sshd_config.d/*.conf
+
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+AuthorizedKeysFile .ssh/authorized_keys
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+Subsystem sftp internal-sftp
+
+Match Address 10.20.0.0/16
+    PasswordAuthentication yes
+
+Match Group sftponly
+    ChrootDirectory /srv/sftp/%u
+    ForceCommand internal-sftp
+    DisableForwarding yes
+`
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste an sshd_config, or try an example."); return; }
+  let out;
+  try { out = SshdConfig.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const t = el("table", null, "projects"), head = el("tr");
+  head.append(el("th", "Setting"), el("th", "Applies"), el("th", "From"), el("th", "Match blocks"));
+  t.append(head);
+  for (const r of out.rows) {
+    const tr = el("tr"), name = el("td");
+    name.append(el("code", r.name));
+    tr.append(name, el("td", r.value), el("td", r.source), el("td", r.match.join("; ")));
+    t.append(tr);
+  }
+  table.append(t);
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.directives, "setting")} · ${plural(out.matchBlocks, "Match block")}${out.includes ? ` · ${plural(out.includes, "Include")} not read` : ""} · passwords ${out.passwords ? "accepted" : out.matchPasswords ? "accepted in a Match block" : "not accepted"} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("sshclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>
