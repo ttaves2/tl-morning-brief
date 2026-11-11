@@ -55,3 +55,4 @@
 /sshd /sshd-tools 302
 /lockfile /lockfile-tools 302
 /restore /restore-tools 302
+/isolated /isolated-tools 302

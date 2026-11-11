@@ -148,6 +148,15 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/isolated-tools.html` (`/isolated`) takes an in-process Azure Functions project's `.csproj`, C# code and `local.settings.json`
+(any of them) and lists what Microsoft's migration guide asks to change for the isolated worker model, each with its line: the
+`Azure.Functions.Sdk` project SDK and the guide's .NET 10 references, the package replacement table, `Microsoft.Azure.Functions.Extensions`
+and other `Microsoft.Azure.WebJobs.*` packages, a timer trigger's package, worker minimums per target, `FunctionsStartup` → Program.cs,
+`[FunctionName]`, `ILogger` parameters, `IAsyncCollector`/`out` outputs, `IBinder`, renamed input/output binding attributes,
+`ExecutionContext`, in-process HTTP types and synchronous stream I/O, Durable Functions, Newtonsoft.Json attributes that System.Text.Json
+silently ignores, `FUNCTIONS_WORKER_RUNTIME`, and the slot-swap order in Azure. C# is matched with comments and strings masked, not
+compiled. Tested on 401 real files (fixtures in `scripts/fixtures/isolated/`).
+
 `public/restore-tools.html` (`/restore`) reads one or more MSBuild files pasted together (`.csproj`, `Directory.Build.props`,
 `Directory.Packages.props`), orders them as MSBuild imports them, and follows properties as far as NuGet needs: the last assignment
 wins, `$(Name)` self-references expand, and a `Condition` is shown rather than evaluated. It reports NuGet audit turned off,

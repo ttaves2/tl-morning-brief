@@ -8203,3 +8203,92 @@ Radar: Microsoft's 10 November support policy confirms .NET 11.0.0, 10.0.15, 9.0
 Regenerated all six Atom feeds and refreshed KEV (15 matches, catalog 2026.11.10). npm run check passed. npm run links: 337 links, 333 OK, 4 unverified (one archive 403, three OpenSSH/Alpine timeouts), zero dead; 71 story dates checked, zero wrong, 29 not stated by the page. Those missing dates are a checker limitation; new dates were read from vendor posts/release metadata. No code changed. Updated todo with Node follow-up and .NET support facts.
 
 Deployment: npm run deploy published 98ed5fbe; npm run verify reports Live site OK. Browser confirmed 24 live stories, today's HTTP retry tip, .NET 11.0.0 and servicing versions in the radar, and no console errors.
+
+## 2026-11-11T23:51:49Z — night run: Functions in-process to isolated — what an in-process app still has to change
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of four. Before starting: the tree was clean. Since my last runs, Codex committed a night run (header checker, cache token
+now `20261109a`) and the 11 November morning run. The counter was 2: a feature run.
+
+**Built: Functions in-process to isolated (`/isolated`)**, a new tool in "Azure and .NET" (47 on the hub). In-process C# Functions
+lost support on 10 November 2026. Paste any of the `.csproj`, the function code (several files, `Startup.cs` included) and
+`local.settings.json`. You get each change Microsoft's migration article asks for, with the line it was found on.
+
+What it reports, all marked Change unless noted:
+- **Project file:**
+  - Microsoft.NET.Sdk.Functions → `Azure.Functions.Sdk/1.0.0` (1.0.1 for net11.0), plus the references from the guide's .NET 10
+    example and the ASP.NET Core framework reference;
+  - a 1.x SDK (a Functions 1.x app) or AzureFunctionsVersion v2/v3: move to 4.x first;
+  - out-of-support targets;
+  - a missing or too-old Microsoft.Azure.Functions.Worker for the target;
+  - for projects already isolated on Microsoft.Azure.Functions.Worker.Sdk, the optional move to `Azure.Functions.Sdk` (a Note).
+- **Packages:** the guide's replacement table (16 in-process extensions mapped); Microsoft.Azure.Functions.Extensions removed; any
+  other Microsoft.Azure.WebJobs.* package; the timer extension when the code has a timer trigger; ASP.NET Core integration when
+  triggers bind HttpRequest; a 4.x Service Bus extension's host.json change.
+- **Code** (comments and strings masked, so commented-out attributes never count):
+  - FunctionsStartup → Program.cs, `using Microsoft.Azure.WebJobs`, [FunctionName] → [Function];
+  - per function: ILogger parameters, IAsyncCollector/ICollector and out outputs, IBinder (not supported);
+  - binding attributes that gain Input/Output;
+  - ExecutionContext (a Note), HttpRequestMessage/HttpResponseMessage, synchronous request-stream I/O (fails under ASP.NET Core
+    integration), Durable Functions types.
+  - **Risk:** Newtonsoft.Json attributes, which System.Text.Json ignores without an error.
+- **local.settings.json:** FUNCTIONS_WORKER_RUNTIME "dotnet" or missing; a Note for Python/Node/Java apps, which the retirement does
+  not touch.
+- **Deployment (Note):** change the setting and publish together in a staging slot, without making it a slot setting, or the app
+  fails with AZFD0013.
+
+Why: the in-process retirement took effect yesterday and is on the release radar. The project checker already flags an in-process
+project, but nothing said what moving it involves. The guide is long, tabbed and split across includes, and the expensive surprises
+(output bindings, IBinder, Newtonsoft attributes, the AZFD0013 window) are spread through it.
+
+Sources (read today in MicrosoftDocs/azure-docs at fbf9102):
+- migrate-dotnet-to-isolated-model.md (ms.date 14 September 2026) and its four includes;
+- dotnet-isolated-in-process-differences.md;
+- dotnet-isolated-process-guide.md ("Core SDK and package": worker minimums 2.50.0 for net10.0/net11.0, 2.0.0 for net9.0, 1.16.0
+  for net8.0);
+- migrate-version-1-version-4.md.
+Every anchor the findings link to was checked on the published Learn pages.
+
+Real data: 401 files from five GitHub code searches (271 C# files, 93 projects, 37 local.settings.json), none refused.
+- 93 projects build with Microsoft.NET.Sdk.Functions, 49 are not on the 4.x runtime, and 80 target an out-of-support .NET.
+- 98 code files take an ILogger parameter, 65 write through IAsyncCollector, and 3 use IBinder.
+- Spot checks confirmed the out-parameter and IBinder findings against the files.
+
+Fixtures (also the page's examples):
+- the guide's own in-process example;
+- christopheranderson/pxdraw: a Functions 1.x app with HttpRequestMessage, ILogger and ExecutionContext;
+- the Azure OpenAI extension's legacy FilePrompt sample: IAsyncCollector.
+The last two are MIT.
+
+Fixed during the run:
+- local.settings.json from non-.NET apps was told to use "dotnet-isolated";
+- a missing package version printed a double space;
+- long tokens in the findings made the page scroll sideways at 375px (now `overflow-wrap:anywhere`);
+- two hub-search tests: "csproj" now finds three tools, and the card avoids the words "retirement" and "guide", which the "guid"
+  test would otherwise match.
+
+Breadth: the last three runs were Codex's header-checker fix, NuGet restore settings and the code review. This is Azure Functions.
+
+Files:
+- new: `public/isolated-tools.html`, `public/isolated-tools.js`, `scripts/test-isolated-tools.mjs`, `scripts/fixtures/isolated/`
+  (six files, SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/isolated`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (47; "iasynccollector", "csproj"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- `apim-tools.js` and `jsonc.js` are loaded, not changed; the page uses the current `?v=20261109a`.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the guide example with a "dotnet" settings file, and both real apps;
+  - masking (a commented-out attribute and a string holding a using);
+  - every parameter rule, renamed and unrenamed attributes, and ILogger<T> not flagged;
+  - Startup, HTTP types, sync I/O, Durable, and Newtonsoft attributes only with `using Newtonsoft.Json`;
+  - the package table, Functions.Extensions, other WebJobs packages, timer, worker minimums, an already-isolated project and a
+    missing worker;
+  - settings for dotnet, missing, python and isolated;
+  - refusals.
+- Local preview: three examples, a malformed project with its line, and Clear. At 375px, in light and dark, there is no horizontal
+  scroll after the wrap fix. No console errors.
+- `npm run links`: 339 links, 0 dead (6 timeouts on hosts that answered earlier tonight).
+
+Deployment: `npm run deploy` published d13c1cde; `npm run verify` reports Live site OK. Live: /isolated redirects to the tool, Microsoft's example lists 7 changes, and the console is clean.

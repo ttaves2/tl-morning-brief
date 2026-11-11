@@ -64,6 +64,8 @@ fair game, as long as it stays static.
     public/redact-tools.js formats that are always secret, plus values a name or position marks; fakes in tests are assembled from pieces
     public/apim-tools.html API Management policy or fragment: run order per section, what base inherits by scope, Learn-sourced findings
     public/sdk-tools.html global.json + dotnet --list-sdks → the SDK dotnet picks, each rollForward policy's pick, radar date
+    public/isolated-tools.html Azure Functions in-process → isolated worker: project SDK/packages, Program.cs, signatures, bindings, HTTP, serialization, settings
+    public/isolated-tools.js Learn's migration guide and package table; C# read with comments and strings masked; real files in scripts/fixtures/isolated/
     public/restore-tools.html .csproj / Directory.Build.props / Directory.Packages.props: NuGetAudit (mode, level, NoWarn, suppressions), lock files, floating versions, CPM errors
     public/restore-tools.js several pasted files ordered as MSBuild imports them; XML via ApimPolicy.parse (loaded, not copied); real files in scripts/fixtures/restore/
     public/lockfile-tools.html package-lock.json (+ package.json) for npm 12: install scripts vs allowScripts, allow-git/allow-remote, HTTP, integrity
@@ -195,7 +197,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js and restore-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js and isolated-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

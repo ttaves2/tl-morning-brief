@@ -204,6 +204,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Functions in-process to isolated
+
+- Shipped 2026-11-11: `isolated-tools.html` (`/isolated`). Rules from Microsoft Learn read in MicrosoftDocs/azure-docs (fbf9102):
+  migrate-dotnet-to-isolated-model.md (ms.date 2026-09-14) with its includes (the .NET 10 project file with `Azure.Functions.Sdk/1.0.0`
+  and the example's package versions, the package replacement table, Program.cs, JSON serialization, HTTP stream I/O, the slot-swap
+  order and AZFD0013), dotnet-isolated-in-process-differences.md (IBinder, HTTP types, out/IAsyncCollector) and
+  dotnet-isolated-process-guide.md (Azure.Functions.Sdk, worker minimums per target). Functions 1.x detection from
+  migrate-version-1-version-4.md.
+- Real data: 401 files from five GitHub searches (271 C# files, 93 projects, 37 local.settings.json), none refused. 93 projects still
+  build with Microsoft.NET.Sdk.Functions, 49 are not on the 4.x runtime, 80 out of support by target; 98 code files take an ILogger
+  parameter, 65 write through IAsyncCollector, 3 use IBinder. Fixtures: Microsoft's own guide example, christopheranderson/pxdraw (a
+  Functions 1.x app) and the Azure OpenAI extension's legacy FilePrompt sample (both MIT).
+- Fixed during the run: local.settings.json from Python, Node or Java apps was told it needs "dotnet-isolated" (now a Note that the
+  retirement does not apply); long tokens in findings made the page scroll sideways at 375px (`overflow-wrap:anywhere`).
+- Not done: rewriting code (the .NET Upgrade Assistant does that), per-binding attribute parameter changes (each binding's reference
+  page), C# script (.csx) apps, host.json changes beyond the Service Bus 4.x note (the host.json checker covers the file).
+
 ### Follow-ups to NuGet restore settings
 
 - Shipped 2026-11-09: `restore-tools.html` (`/restore`). Rules from NuGet's docs source (NuGet/docs.microsoft.com-nuget 2c5fff2):
