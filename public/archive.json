@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-09T16:57:15Z",
+  "updated": "2026-11-11T10:51:00Z",
   "stories": [
     {
       "category": "security",
@@ -379,6 +379,79 @@
       "summary": "Both 2 November LTS patches limit compilation to the template contents of a downgraded component. Update hybrid Angular/AngularJS applications on these branches; Angular 20 still reaches end of support on 28 November.",
       "published": "2026-11-02",
       "retired": "2026-11-09"
+    },
+    {
+      "category": "security",
+      "title": "CISA lists exploited Apple pointer-authentication bypass CVE-2024-27834",
+      "url": "https://thehackernews.com/2026/11/hackers-exploit-patched-apple-flaw-to.html",
+      "source": "The Hacker News; CISA KEV catalog; Apple security advisory",
+      "summary": "Patched by Apple in 2024, the flaw lets an attacker who already has arbitrary read/write capability bypass Pointer Authentication. CISA added it on 4 November with an 18 November federal deadline; check that Safari and Apple devices have current updates.",
+      "published": "2026-11-05",
+      "exploited": [
+        "CVE-2024-27834"
+      ],
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "security",
+      "title": "CISA: WordPress core upgrade-window flaw CVE-2026-119977 is exploited; update to 7.1.4",
+      "url": "https://securityaffairs.com/202394/security/u-s-cisa-adds-wordpress-flaw-to-its-known-exploited-vulnerabilities-catalog-2.html",
+      "source": "Security Affairs; CISA KEV catalog",
+      "summary": "A race during core updates lets an unauthenticated attacker run code through predictable, web-accessible staging paths (WordPress 4.7 through 7.1.3). CISA listed it on 3 November with a 6 November federal deadline; 7.1.4 fixes it, and Wordfence saw scanning nine minutes after its firewall rule shipped.",
+      "published": "2026-11-04",
+      "exploited": [
+        "CVE-2026-119977"
+      ],
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "security",
+      "title": "CISA adds two more exploited Ivanti Connect Secure flaws, chained with the October zero-day",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+      "source": "CISA; fix status from Ivanti's 29 October advisory update (via SecurityOnline)",
+      "summary": "CVE-2026-111357 (privilege escalation to root) and CVE-2026-118527 were used together with the 13 October authentication bypass CVE-2026-104935. Ivanti says fixes now exist for all three: upgrade Connect Secure along its advisory's path and check appliances for compromise.",
+      "published": "2026-10-30",
+      "exploited": [
+        "CVE-2026-111357",
+        "CVE-2026-118527"
+      ],
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET Conf 2026 runs 10–13 November and launches .NET 11",
+      "url": "https://devblogs.microsoft.com/dotnet/get-ready-for-dotnet-conf-2026/",
+      "source": ".NET Blog",
+      "summary": "The 8 AM PST keynote on 10 November is .NET 11's launch; Microsoft's days are 10–11 November and community days 12–13. The same day .NET 8 and .NET 9 leave support, so the upgrade to .NET 10 (LTS) or 11 is due now.",
+      "published": "2026-11-03",
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "dotnet",
+      "title": "Syncfusion open-sources a Blazor toolkit under MIT and contributes ASP.NET Core fixes",
+      "url": "https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/",
+      "source": ".NET Blog",
+      "summary": "Syncfusion.Blazor.Toolkit covers charts, inputs, date pickers, dialogs and tooltips, free for commercial use with no licence key; it is a subset of the paid suite. Fixes for Not Found prerendering, inherited-model validation and QuickGrid diagnostics are merged; the setup scaffolder is still under review.",
+      "published": "2026-10-29",
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "angular",
+      "title": "@angular/build fixes code injection in SSR manifests built from prerender params",
+      "url": "https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj",
+      "source": "GitHub Security Advisories (angular/angular-cli)",
+      "summary": "With outputMode \"server\" and parameterized prerendered routes, a route value containing a quote (from a CMS or API) could inject code that runs in the Node SSR server; a harmless apostrophe gave HTTP 500s. Rated high, no CVE yet: update to @angular/build 22.2.5, 21.2.29 or 20.3.42; 19.x and older get no fix.",
+      "published": "2026-10-28",
+      "retired": "2026-11-11"
+    },
+    {
+      "category": "ai",
+      "title": "MCP C# SDK 2.3.1 and 1.4.2 fix session hijacking between users with no ID claim",
+      "url": "https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc",
+      "source": "GitHub Security Advisories (modelcontextprotocol/csharp-sdk)",
+      "summary": "ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other's session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.",
+      "published": "2026-11-03",
+      "retired": "2026-11-11"
     }
   ]
 }

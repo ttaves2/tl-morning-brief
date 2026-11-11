@@ -5,8 +5,17 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-09T16:57:15Z</updated>
+  <updated>2026-11-11T10:51:00Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/</id>
+    <title>Content Understanding previews agentic extraction for documents needing multiple passes</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/"/>
+    <updated>2026-11-09T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The preview can revisit tables and visual evidence, calculate and validate schema fields rather than extracting everything in one pass. Start with standard mode, then compare representative documents: agentic mode uses more tokens and typically takes longer, so measure whether accuracy warrants the cost.</summary>
+  </entry>
   <entry>
     <id>https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0</id>
     <title>MCP C# SDK 2.4.0 hardens OAuth and adds experimental Skills</title>
@@ -51,14 +60,5 @@
     <author><name>Visual Studio Code release notes</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc</id>
-    <title>MCP C# SDK 2.3.1 and 1.4.2 fix session hijacking between users with no ID claim</title>
-    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc"/>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <author><name>GitHub Security Advisories (modelcontextprotocol/csharp-sdk)</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other&apos;s session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.</summary>
   </entry>
 </feed>

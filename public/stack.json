@@ -1,6 +1,16 @@
 {
-  "updated": "2026-11-08T13:21:54Z",
+  "updated": "2026-11-11T10:51:00Z",
   "items": [
+    {
+      "id": "net11",
+      "label": ".NET 11",
+      "group": ".NET",
+      "match": [
+        "net 11",
+        "dotnet 11",
+        "net11"
+      ]
+    },
     {
       "id": "net10",
       "label": ".NET 10",

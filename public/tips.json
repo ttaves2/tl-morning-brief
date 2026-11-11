@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-09T16:57:15Z",
+  "updated": "2026-11-11T10:51:00Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -86,6 +86,15 @@
       "code": "# /etc/ssh/sshd_config: the first obtained value wins\nPasswordAuthentication no\nKbdInteractiveAuthentication no",
       "url": "https://man.openbsd.org/sshd_config",
       "source": "OpenBSD manual: sshd_config(5)"
+    },
+    {
+      "date": "2026-11-11",
+      "category": "dotnet",
+      "title": "Stop automatic retries of HTTP methods that can change state",
+      "body": "The standard HTTP resilience handler retries all HTTP methods by default. With Microsoft.Extensions.Http.Resilience, call DisableForUnsafeHttpMethods to disable retries for POST, PATCH, PUT, DELETE and CONNECT, preventing an automatic retry from repeating a write. Add this to an existing IHttpClientBuilder; applications may still retry at other layers.",
+      "code": "httpClientBuilder.AddStandardResilienceHandler(options =>\n{\n    options.Retry.DisableForUnsafeHttpMethods();\n});",
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience?tabs=dotnet-cli",
+      "source": "Microsoft Learn"
     }
   ]
 }

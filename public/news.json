@@ -1,6 +1,25 @@
 {
-  "updated": "2026-11-09T16:57:15Z",
+  "updated": "2026-11-11T10:51:00Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "November patches fix exploited Outlook credential-disclosure flaw CVE-2026-124194",
+      "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-november-2026-patch-tuesday-fixes-1-235-flaws-outlook-zero-day/",
+      "source": "BleepingComputer; Microsoft MSRC; CISA KEV catalog",
+      "summary": "Opening a crafted message file in affected Outlook can disclose NTLM authentication information to an attacker-controlled location. Install the November Office updates; CISA added the exploited flaw on 10 November with a 24 November federal deadline.",
+      "published": "2026-11-10",
+      "exploited": [
+        "CVE-2026-124194"
+      ]
+    },
+    {
+      "category": "security",
+      "title": ".NET November servicing fixes ASP.NET Core privilege escalation and denial of service",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-november-2026-servicing-updates/",
+      "source": ".NET Blog",
+      "summary": "The advisory list includes ASP.NET Core privilege escalation CVE-2026-114146, .NET denial of service CVE-2026-109475 and ASP.NET Core denial of service CVE-2026-114147 affecting .NET 8, 9, 10 and 11. Update SDKs, runtimes and container images; the final 8.0.34 and 9.0.23 patches do not extend support, so migrate to a supported target.",
+      "published": "2026-11-10"
+    },
     {
       "category": "security",
       "title": "OpenSSH \"SSHole\" CVE-2026-123158 opens key-only accounts on Alpine and is exploited; update to 10.6p2",
@@ -11,6 +30,14 @@
       "exploited": [
         "CVE-2026-123158"
       ]
+    },
+    {
+      "category": "security",
+      "title": "@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35",
+      "url": "https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h",
+      "source": "Angular security advisory (GitHub)",
+      "summary": "In AngularJS hybrid apps, a downgraded component could pass content already written by a directive on the same element, such as ng-bind-html, to AngularJS's $compile, which then runs any {{ }} expression in it (GHSA-ffj9-42qx-f38h, medium, no CVE yet). Update @angular/upgrade; 19.x and earlier will not be patched.",
+      "published": "2026-11-09"
     },
     {
       "category": "security",
@@ -25,53 +52,27 @@
     },
     {
       "category": "security",
-      "title": "CISA lists exploited Apple pointer-authentication bypass CVE-2024-27834",
-      "url": "https://thehackernews.com/2026/11/hackers-exploit-patched-apple-flaw-to.html",
-      "source": "The Hacker News; CISA KEV catalog; Apple security advisory",
-      "summary": "Patched by Apple in 2024, the flaw lets an attacker who already has arbitrary read/write capability bypass Pointer Authentication. CISA added it on 4 November with an 18 November federal deadline; check that Safari and Apple devices have current updates.",
-      "published": "2026-11-05",
-      "exploited": [
-        "CVE-2024-27834"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "CISA: WordPress core upgrade-window flaw CVE-2026-119977 is exploited; update to 7.1.4",
-      "url": "https://securityaffairs.com/202394/security/u-s-cisa-adds-wordpress-flaw-to-its-known-exploited-vulnerabilities-catalog-2.html",
-      "source": "Security Affairs; CISA KEV catalog",
-      "summary": "A race during core updates lets an unauthenticated attacker run code through predictable, web-accessible staging paths (WordPress 4.7 through 7.1.3). CISA listed it on 3 November with a 6 November federal deadline; 7.1.4 fixes it, and Wordfence saw scanning nine minutes after its firewall rule shipped.",
-      "published": "2026-11-04",
-      "exploited": [
-        "CVE-2026-119977"
-      ]
-    },
-    {
-      "category": "security",
       "title": "Node.js security releases for 26.x, 24.x and 22.x are due on 11 November",
       "url": "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
       "source": "Node.js blog",
-      "summary": "The highest severity fixed in every line is high; details come with the releases. Plan to update Node on build agents, SSR hosts and containers next week; end-of-life lines are affected too and get no fix.",
+      "summary": "High-severity fixes for Node 26.x, 24.x and 22.x are scheduled on or shortly after 11 November; the announcement still has no release versions or CVE details at this refresh. Watch for the releases and update build agents, SSR hosts and containers; end-of-life lines are affected too.",
       "published": "2026-11-03"
     },
     {
       "category": "security",
-      "title": "GitHub delays the public-repository pull_request_target block to 2 December; brownouts start 9 November",
+      "title": "GitHub pull_request_target block takes effect 2 December; next brownout 16 November",
       "url": "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/",
       "source": "GitHub Changelog",
-      "summary": "Public repositories will block this privileged trigger unless an Actions event policy explicitly allows it. Check Insights before the 9 and 16 November brownouts (16:00–18:00 UTC); private/internal repositories and GitHub Enterprise Server are unaffected.",
+      "summary": "Public repositories will block this privileged trigger unless an Actions event policy explicitly allows it. The next brownout is 16 November, 16:00–18:00 UTC, before the 2 December change; private/internal repositories and GitHub Enterprise Server are unaffected.",
       "published": "2026-11-02"
     },
     {
-      "category": "security",
-      "title": "CISA adds two more exploited Ivanti Connect Secure flaws, chained with the October zero-day",
-      "url": "https://www.cisa.gov/news-events/alerts/2026/10/30/cisa-adds-two-known-exploited-vulnerabilities-catalog",
-      "source": "CISA; fix status from Ivanti's 29 October advisory update (via SecurityOnline)",
-      "summary": "CVE-2026-111357 (privilege escalation to root) and CVE-2026-118527 were used together with the 13 October authentication bypass CVE-2026-104935. Ivanti says fixes now exist for all three: upgrade Connect Secure along its advisory's path and check appliances for compromise.",
-      "published": "2026-10-30",
-      "exploited": [
-        "CVE-2026-111357",
-        "CVE-2026-118527"
-      ]
+      "category": "dotnet",
+      "title": ".NET 11 ships with C# 15 unions, asynchronous validation and OpenAPI 3.2",
+      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
+      "source": ".NET Blog; Microsoft .NET support policy",
+      "summary": "The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support yesterday, so choose a supported target and test the migration.",
+      "published": "2026-11-10"
     },
     {
       "category": "dotnet",
@@ -90,30 +91,6 @@
       "published": "2026-11-03"
     },
     {
-      "category": "dotnet",
-      "title": ".NET Conf 2026 runs 10–13 November and launches .NET 11",
-      "url": "https://devblogs.microsoft.com/dotnet/get-ready-for-dotnet-conf-2026/",
-      "source": ".NET Blog",
-      "summary": "The 8 AM PST keynote on 10 November is .NET 11's launch; Microsoft's days are 10–11 November and community days 12–13. The same day .NET 8 and .NET 9 leave support, so the upgrade to .NET 10 (LTS) or 11 is due now.",
-      "published": "2026-11-03"
-    },
-    {
-      "category": "dotnet",
-      "title": "Syncfusion open-sources a Blazor toolkit under MIT and contributes ASP.NET Core fixes",
-      "url": "https://devblogs.microsoft.com/dotnet/blazor-welcomes-syncfusion/",
-      "source": ".NET Blog",
-      "summary": "Syncfusion.Blazor.Toolkit covers charts, inputs, date pickers, dialogs and tooltips, free for commercial use with no licence key; it is a subset of the paid suite. Fixes for Not Found prerendering, inherited-model validation and QuickGrid diagnostics are merged; the setup scaffolder is still under review.",
-      "published": "2026-10-29"
-    },
-    {
-      "category": "angular",
-      "title": "@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35",
-      "url": "https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h",
-      "source": "Angular security advisory (GitHub)",
-      "summary": "In AngularJS hybrid apps, a downgraded component could pass content already written by a directive on the same element, such as ng-bind-html, to AngularJS's $compile, which then runs any {{ }} expression in it (GHSA-ffj9-42qx-f38h, medium, no CVE yet). Update @angular/upgrade; 19.x and earlier will not be patched.",
-      "published": "2026-11-09"
-    },
-    {
       "category": "angular",
       "title": "Angular 22.2.5 fixes Signal Forms required validators and null image sources",
       "url": "https://github.com/angular/angular/releases/tag/v22.2.5",
@@ -123,19 +100,19 @@
     },
     {
       "category": "angular",
+      "title": "Angular 22.3 next.4 improves local compilation checks; still a prerelease",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.0-next.4",
+      "source": "Angular GitHub",
+      "summary": "The preview adds defer validation in local compilation mode and fixes checks for optional signals and invalid tracking functions. Test it on a separate branch if you are evaluating 22.3; the current stable framework release remains 22.2.5.",
+      "published": "2026-11-05"
+    },
+    {
+      "category": "angular",
       "title": "Angular CLI 22.2.6 validates prerender parameters and stops running install scripts by default",
       "url": "https://github.com/angular/angular-cli/releases/tag/v22.2.6",
       "source": "Angular CLI GitHub",
       "summary": "@angular/ssr now validates prerender parameter values, following last week's manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.",
       "published": "2026-11-04"
-    },
-    {
-      "category": "angular",
-      "title": "@angular/build fixes code injection in SSR manifests built from prerender params",
-      "url": "https://github.com/angular/angular-cli/security/advisories/GHSA-w34w-96hf-98hj",
-      "source": "GitHub Security Advisories (angular/angular-cli)",
-      "summary": "With outputMode \"server\" and parameterized prerendered routes, a route value containing a quote (from a CMS or API) could inject code that runs in the Node SSR server; a harmless apostrophe gave HTTP 500s. Rated high, no CVE yet: update to @angular/build 22.2.5, 21.2.29 or 20.3.42; 19.x and older get no fix.",
-      "published": "2026-10-28"
     },
     {
       "category": "azure",
@@ -148,8 +125,8 @@
     {
       "category": "azure",
       "title": "Service Bus Premium geo-replication now works on partitioned namespaces (GA)",
-      "url": "https://mc.merill.net/message/AZ579021",
-      "source": "Azure Updates (message archive)",
+      "url": "https://azure.microsoft.com/en-us/updates?id=579021",
+      "source": "Azure Updates",
       "summary": "You no longer choose between partitioning for throughput and replicating messages and metadata to a secondary region. It can be enabled on an existing partitioned Premium namespace or set up with partitioning on a new one.",
       "published": "2026-11-02"
     },
@@ -176,6 +153,14 @@
       "source": "Microsoft Tech Community",
       "summary": "The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.",
       "published": "2023-10-11"
+    },
+    {
+      "category": "ai",
+      "title": "Content Understanding previews agentic extraction for documents needing multiple passes",
+      "url": "https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "The preview can revisit tables and visual evidence, calculate and validate schema fields rather than extracting everything in one pass. Start with standard mode, then compare representative documents: agentic mode uses more tokens and typically takes longer, so measure whether accuracy warrants the cost.",
+      "published": "2026-11-09"
     },
     {
       "category": "ai",
@@ -216,14 +201,6 @@
       "source": "Visual Studio Code release notes",
       "summary": "Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.",
       "published": "2026-11-04"
-    },
-    {
-      "category": "ai",
-      "title": "MCP C# SDK 2.3.1 and 1.4.2 fix session hijacking between users with no ID claim",
-      "url": "https://github.com/modelcontextprotocol/csharp-sdk/security/advisories/GHSA-x863-g495-4cjc",
-      "source": "GitHub Security Advisories (modelcontextprotocol/csharp-sdk)",
-      "summary": "ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other's session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.",
-      "published": "2026-11-03"
     }
   ]
 }

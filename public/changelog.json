@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-09T20:09:13Z",
+  "updated": "2026-11-11T10:52:19Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1336,6 +1336,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "header-tools.html"
+    },
+    {
+      "at": "2026-11-11T10:52:19Z",
+      "title": "Refreshed the news",
+      "summary": "24 stories: .NET 11 is here, November patches fix an exploited Outlook flaw, and the radar marks .NET 8 and 9 out of support. Added a tip on avoiding repeated HTTP writes.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
     }
   ]
 }

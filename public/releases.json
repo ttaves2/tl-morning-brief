@@ -1,34 +1,43 @@
 {
-  "updated": "2026-11-07T14:58:44Z",
+  "updated": "2026-11-11T10:51:00Z",
   "runtimes": [
+    {
+      "stack": "dotnet",
+      "name": ".NET 11",
+      "track": "STS",
+      "version": "11.0.0",
+      "eol": "2028-11-14",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
+      "note": "Released 10 November 2026. Two-year STS support; the same end date as .NET 10 LTS."
+    },
     {
       "stack": "dotnet",
       "name": ".NET 10",
       "track": "LTS",
-      "version": "10.0.14",
+      "version": "10.0.15",
       "eol": "2028-11-14",
-      "url": "https://endoflife.date/dotnet",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
       "note": "Current LTS. Where you want to be."
     },
     {
       "stack": "dotnet",
       "name": ".NET 9",
       "track": "STS",
-      "version": "9.0.22",
+      "version": "9.0.23",
       "eol": "2026-11-10",
-      "url": "https://endoflife.date/dotnet",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
       "guide": "https://learn.microsoft.com/en-us/dotnet/core/install/upgrade",
-      "note": "Upgrade to 10. Same-major jump, mostly a TFM bump."
+      "note": "Support ended 10 November 2026. Install the final servicing patch while migrating to .NET 10 or 11."
     },
     {
       "stack": "dotnet",
       "name": ".NET 8",
       "track": "LTS",
-      "version": "8.0.33",
+      "version": "8.0.34",
       "eol": "2026-11-10",
-      "url": "https://endoflife.date/dotnet",
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
       "guide": "https://learn.microsoft.com/en-us/dotnet/core/install/upgrade",
-      "note": "The old LTS expires the same day as 9. Nothing left behind it."
+      "note": "Support ended 10 November 2026. Install the final servicing patch while migrating to .NET 10 or 11."
     },
     {
       "stack": "angular",
@@ -95,7 +104,7 @@
       "eol": "2026-11-10",
       "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",
       "guide": "https://learn.microsoft.com/en-us/azure/azure-functions/migrate-dotnet-to-isolated-model",
-      "note": "Same day as .NET 8 and 9. Isolated worker model is the only supported path."
+      "note": "Support ended 10 November 2026. Existing apps can run, but migrate to isolated worker for continued support."
     },
     {
       "stack": "azure",

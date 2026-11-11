@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-09T16:57:15Z",
-  "catalogVersion": "2026.11.09",
-  "catalogReleased": "2026-11-09T16:16:16.4275Z",
+  "updated": "2026-11-11T10:51:14Z",
+  "catalogVersion": "2026.11.10",
+  "catalogReleased": "2026-11-10T19:03:29.8375Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -101,6 +101,13 @@
       "due": "2026-11-12",
       "ransomware": false,
       "product": "OpenBSD OpenSSH"
+    },
+    {
+      "cve": "CVE-2026-124194",
+      "added": "2026-11-10",
+      "due": "2026-11-24",
+      "ransomware": false,
+      "product": "Microsoft Office"
     }
   ]
 }

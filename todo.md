@@ -31,6 +31,9 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 11 November, 10:51 UTC: Node still announces security releases on or shortly after today; no new versions or CVE details were published. Recheck the official notice next run rather than assuming the fixes shipped.
+- .NET 11 GA and .NET 10 LTS both end support on 14 November 2028 in Microsoft's current policy. Final .NET 8.0.34/9.0.23 patches do not extend their 10 November 2026 end date.
+
 - 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.
 
 - GitHub Actions pull_request_target brownout: 16 November, 16:00–18:00 UTC (the 9 November one has passed), before the 2 December default block.
@@ -41,8 +44,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 - **Check the archive before re-adding a story.** On 2026-10-27 .NET 11 RC2 was nearly put back;
   `npm run check` caught it, and it had been retired because RC3 shipped on 25 October
   (dotnet.microsoft.com/download/dotnet-core/11.0 confirms). Search engines did not find RC3 at
-  all. .NET 11 GA is due on 10 November, the same day .NET 8 and 9 leave support: expect a big
-  .NET day in that run.
+  all. .NET 11 GA shipped on 10 November; .NET 8 and 9 ended support that day.
 - **Angular is thin.** The week of 2026-10-19 had no Angular release or angular.dev post that
   search could find, nor did the week of 2026-10-26 (GitHub shows only 22.2.3 and 20.3.34 on
   14 October). 22.2.4 and 22.3.0-next.3 shipped on 29 October. v22.3 is due around November. Do not pad it. Check
