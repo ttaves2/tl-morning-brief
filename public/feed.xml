@@ -5,8 +5,17 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-11-11T10:51:00Z</updated>
+  <updated>2026-11-12T12:12:01Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://nodejs.org/en/blog/release/v26.13.1/</id>
+    <title>Node 26.13.1, 24.22.3 and 22.23.5 fix HTTPS memory disclosure and TLS/HTTP2 flaws</title>
+    <link rel="alternate" type="text/html" href="https://nodejs.org/en/blog/release/v26.13.1/"/>
+    <updated>2026-11-11T00:00:00Z</updated>
+    <author><name>Node.js release notes and November security announcement</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">The fixes include HTTPS cross-connection memory disclosure CVE-2026-123864, TLS client-certificate policy bypass CVE-2026-123872 and HTTP/2 server abort CVE-2026-123863, with affected branches and application prerequisites varying by flaw. Update runtimes and container images to the patched release for your line; the announcement does not report exploitation.</summary>
+  </entry>
   <entry>
     <id>https://www.bleepingcomputer.com/news/microsoft/microsoft-november-2026-patch-tuesday-fixes-1-235-flaws-outlook-zero-day/</id>
     <title>November patches fix exploited Outlook credential-disclosure flaw CVE-2026-124194</title>
@@ -24,6 +33,15 @@
     <author><name>.NET Blog</name></author>
     <category term="security" label="Security"/>
     <summary type="text">The advisory list includes ASP.NET Core privilege escalation CVE-2026-114146, .NET denial of service CVE-2026-109475 and ASP.NET Core denial of service CVE-2026-114147 affecting .NET 8, 9, 10 and 11. Update SDKs, runtimes and container images; the final 8.0.34 and 9.0.23 patches do not extend support, so migrate to a supported target.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-10-dependabot-alerts-will-pause-on-inactive-repositories/</id>
+    <title>Dependabot alerts will pause on inactive repositories from 8 December</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-10-dependabot-alerts-will-pause-on-inactive-repositories/"/>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">GitHub will turn off alerts on most repositories with no activity for a year, archiving existing alerts until a push or manual re-enable restores them. Check maintained but quiet repositories; enforced security configurations and enterprise policies that prevent repository admins changing alerts are exempt, as is GitHub Enterprise Server.</summary>
   </entry>
   <entry>
     <id>https://www.bleepingcomputer.com/news/security/hackers-exploit-sshole-openssh-flaw-to-breach-linux-systems/</id>
@@ -53,31 +71,13 @@
     <summary type="text">Where SAML is enabled for SSLVPN logins, a user with valid credentials for another sign-in method can skip SAML and the MFA it enforces. CISA listed it on 6 November (federal deadline 20 November); fixed in SonicOS 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8), with six more SonicOS flaws in the same advisory.</summary>
   </entry>
   <entry>
-    <id>https://nodejs.org/en/blog/vulnerability/november-2026-security-releases</id>
-    <title>Node.js security releases for 26.x, 24.x and 22.x are due on 11 November</title>
-    <link rel="alternate" type="text/html" href="https://nodejs.org/en/blog/vulnerability/november-2026-security-releases"/>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <author><name>Node.js blog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">High-severity fixes for Node 26.x, 24.x and 22.x are scheduled on or shortly after 11 November; the announcement still has no release versions or CVE details at this refresh. Watch for the releases and update build agents, SSR hosts and containers; end-of-life lines are affected too.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/</id>
-    <title>GitHub pull_request_target block takes effect 2 December; next brownout 16 November</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/"/>
-    <updated>2026-11-02T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Public repositories will block this privileged trigger unless an Actions event policy explicitly allows it. The next brownout is 16 November, 16:00–18:00 UTC, before the 2 December change; private/internal repositories and GitHub Enterprise Server are unaffected.</summary>
-  </entry>
-  <entry>
     <id>https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/</id>
     <title>.NET 11 ships with C# 15 unions, asynchronous validation and OpenAPI 3.2</title>
     <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/"/>
     <updated>2026-11-10T00:00:00Z</updated>
     <author><name>.NET Blog; Microsoft .NET support policy</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support yesterday, so choose a supported target and test the migration.</summary>
+    <summary type="text">The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support on 10 November, so choose a supported target and test the migration.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/</id>
@@ -98,22 +98,22 @@
     <summary type="text">A package can carry SKILL.md files so an agent&apos;s guidance matches the API version you restored; dotnet-inspect lists them and dotnet-package-skills copies them into .agents/skills. The post calls package markdown read by agents a new threat vector: use packages only from maintainers you trust.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.2.5</id>
-    <title>Angular 22.2.5 fixes Signal Forms required validators and null image sources</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.5"/>
-    <updated>2026-11-06T00:00:00Z</updated>
+    <id>https://github.com/angular/angular/releases/tag/v22.2.6</id>
+    <title>Angular 22.2.6 fixes renderer memory leaks, hydration cleanup and Signal Forms updates</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.6"/>
+    <updated>2026-11-12T00:00:00Z</updated>
     <author><name>Angular GitHub</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">Signal Forms compat fields now reflect required validators and custom FormValueControls honour updateOn blur and submit; a null or undefined attr.src now removes the attribute. Patch release, safe to take.</summary>
+    <summary type="text">The stable patch fixes an animation-renderer memory leak, releases a pending task on hydration errors and avoids retaining controls in Signal Forms. It also prevents duplicate valueChanges events when parseErrors changes and fixes navigation cancellation before the first successful navigation.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.3.0-next.4</id>
-    <title>Angular 22.3 next.4 improves local compilation checks; still a prerelease</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.0-next.4"/>
-    <updated>2026-11-05T00:00:00Z</updated>
+    <id>https://github.com/angular/angular/releases/tag/v22.3.0-rc.0</id>
+    <title>Angular 22.3 reaches rc.0 with HTTP QUERY and route error boundaries</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.0-rc.0"/>
+    <updated>2026-11-12T00:00:00Z</updated>
     <author><name>Angular GitHub</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">The preview adds defer validation in local compilation mode and fixes checks for optional signals and invalid tracking functions. Test it on a separate branch if you are evaluating 22.3; the current stable framework release remains 22.2.5.</summary>
+    <summary type="text">The release candidate adds HttpClient.query() for HTTP QUERY requests and route error boundaries with redirect handling; it also cancels obsolete resource loads when parameters become unavailable. Test on a separate branch: 22.3 is still a prerelease, while 22.2.6 is the stable framework patch.</summary>
   </entry>
   <entry>
     <id>https://github.com/angular/angular-cli/releases/tag/v22.2.6</id>
@@ -122,7 +122,7 @@
     <updated>2026-11-04T00:00:00Z</updated>
     <author><name>Angular CLI GitHub</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">@angular/ssr now validates prerender parameter values, following last week&apos;s manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.</summary>
+    <summary type="text">@angular/ssr now validates prerender parameter values, following the manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.</summary>
   </entry>
   <entry>
     <id>https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081</id>
@@ -170,6 +170,15 @@
     <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
   </entry>
   <entry>
+    <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
+    <title>Enterprise GitHub Apps can now manage Copilot seats through the API</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/"/>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Enterprise Apps can assign Copilot seats to users and enterprise teams through the enterprise-level seat management APIs. Grant the new Enterprise Copilot license management fine-grained App permission when automating licence provisioning.</summary>
+  </entry>
+  <entry>
     <id>https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/</id>
     <title>Content Understanding previews agentic extraction for documents needing multiple passes</title>
     <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/"/>
@@ -213,14 +222,5 @@
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.</summary>
-  </entry>
-  <entry>
-    <id>https://code.visualstudio.com/updates/v1_145</id>
-    <title>VS Code 1.145: the managed MCP allow list now beats registry-only access</title>
-    <link rel="alternate" type="text/html" href="https://code.visualstudio.com/updates/v1_145"/>
-    <updated>2026-11-04T00:00:00Z</updated>
-    <author><name>Visual Studio Code release notes</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.</summary>
   </entry>
 </feed>

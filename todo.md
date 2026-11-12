@@ -35,7 +35,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
-- 11 November, 10:51 UTC: Node still announces security releases on or shortly after today; no new versions or CVE details were published. Recheck the official notice next run rather than assuming the fixes shipped.
+- 12 November: Node security releases are available: 26.13.1, 24.22.3 and 22.23.5. The November announcement now includes CVE details; the prior preannouncement is archived.
 - .NET 11 GA and .NET 10 LTS both end support on 14 November 2028 in Microsoft's current policy. Final .NET 8.0.34/9.0.23 patches do not extend their 10 November 2026 end date.
 
 - 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.

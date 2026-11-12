@@ -5,7 +5,7 @@
   <subtitle>.NET news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=dotnet"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-dotnet.xml"/>
-  <updated>2026-11-11T10:51:00Z</updated>
+  <updated>2026-11-12T12:12:01Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/</id>
@@ -14,7 +14,7 @@
     <updated>2026-11-10T00:00:00Z</updated>
     <author><name>.NET Blog; Microsoft .NET support policy</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support yesterday, so choose a supported target and test the migration.</summary>
+    <summary type="text">The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support on 10 November, so choose a supported target and test the migration.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/</id>

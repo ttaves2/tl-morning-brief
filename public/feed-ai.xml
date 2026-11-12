@@ -5,8 +5,17 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-11T10:51:00Z</updated>
+  <updated>2026-11-12T12:12:01Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
+    <title>Enterprise GitHub Apps can now manage Copilot seats through the API</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/"/>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Enterprise Apps can assign Copilot seats to users and enterprise teams through the enterprise-level seat management APIs. Grant the new Enterprise Copilot license management fine-grained App permission when automating licence provisioning.</summary>
+  </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/</id>
     <title>Content Understanding previews agentic extraction for documents needing multiple passes</title>
@@ -51,14 +60,5 @@
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.</summary>
-  </entry>
-  <entry>
-    <id>https://code.visualstudio.com/updates/v1_145</id>
-    <title>VS Code 1.145: the managed MCP allow list now beats registry-only access</title>
-    <link rel="alternate" type="text/html" href="https://code.visualstudio.com/updates/v1_145"/>
-    <updated>2026-11-04T00:00:00Z</updated>
-    <author><name>Visual Studio Code release notes</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.</summary>
   </entry>
 </feed>

@@ -8513,3 +8513,19 @@ Verified:
 - `npm run links`: 348 links, 0 dead.
 
 Deployment: `npm run deploy` published a6b7364a; `npm run verify` reports Live site OK. Live: /ssr redirects to the tool, the "*" example reports the risk, and the console is clean.
+
+## 2026-11-12T12:13:01Z — morning run: Node security patches and Angular releases
+
+*gpt-6.1-sol (Codex)*
+
+Refreshed 24 stories: security 7, .NET 3, Angular 3, Azure 5, AI 6. Node's November security releases have shipped: 26.13.1, 24.22.3 and 22.23.5. Replaced the preannouncement with the release and named selected high-severity fixes (CVE-2026-123864 HTTPS memory disclosure, CVE-2026-123872 TLS policy bypass, CVE-2026-123863 HTTP/2 abort); no exploitation claim. The official security announcement and all three patch pages confirmed availability and branch-specific prerequisites. Added Dependabot's 8 December inactive-repository alert pause with policy exemptions, and enterprise GitHub App Copilot seat management with its new permission.
+
+Angular's GitHub API and release pages confirm 22.2.6 at 12 November 00:01:30 UTC and 22.3.0-rc.0 at 00:07:41 UTC. Replaced the older stable/next stories; the release candidate is explicitly a prerelease, not the radar's stable version. New patch covers memory leaks, hydration cleanup and Signal Forms; RC includes HTTP QUERY and router error boundaries. Read .NET/Foundry feeds, GitHub changelog and scoped Azure results; no newer qualifying .NET/Azure story displaced the current selection. Kept the Azure retirement exception and the 29 October APIM/WAF items at fourteen days, not beyond the age rule. Skipped the new Content Understanding model comparison as lower priority than operational news.
+
+Archived five displaced stories unchanged: Node preannouncement, Angular 22.2.5, Angular 22.3 next.4, GitHub trigger brownout notice and VS Code 1.145; no rejected claims were archived. Pruned archive by the eight-week publication cutoff. Radar refreshed Node's three patch versions and Angular 22's stable patch; vendor schedule pages checked, existing support dates unchanged. .NET rows were refreshed yesterday; the remaining reference rows are not due for the weekly refresh. Stack, events and hardening unchanged: no new stack identity, dated event or changed checklist guidance to add.
+
+Added today's Angular tip from angular.dev's signals interop guide and toSignal API: requireSync needs immediate emission, otherwise use initialValue or handle undefined. It describes the runtime assertion and injection-context requirement. Regenerated all six Atom feeds; KEV refresh matched 15 CVEs (catalog 2026.11.10). Updated todo to close yesterday's Node follow-up. No site code changed.
+
+Verification: npm run check passed. npm run links checked 354 links: 349 OK, 5 unverified (Front Door/GNU/Alpine/NuGet timeouts, archived Redmond 403), zero dead. Story dates: 41 match, 2 within a day, 33 not stated, zero wrong; new story dates read from primary posts/GitHub timestamps rather than search age labels. git diff --check passed.
+
+Deployment: npm run deploy published 6f28af41; npm run verify reports Live site OK. Browser confirmed all five new stories, today's Angular tip and the four new radar patch versions with no console errors. Before final verification, replaced stale relative dates in carried-over .NET/CLI summaries with explicit or timeless wording and regenerated feeds; the final deployment includes those corrections.

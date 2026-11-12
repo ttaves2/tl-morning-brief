@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-11T10:51:00Z",
+  "updated": "2026-11-12T12:12:01Z",
   "stories": [
     {
       "category": "security",
@@ -452,6 +452,51 @@
       "summary": "ModelContextProtocol.AspNetCore tied stateful sessions to NameIdentifier, sub or UPN only, so two users signed in by API key, certificate or a custom handler without those claims counted as the same person; one holding the other's session ID could use it. Stateful Streamable HTTP and legacy SSE are affected: update.",
       "published": "2026-11-03",
       "retired": "2026-11-11"
+    },
+    {
+      "category": "security",
+      "title": "Node.js security releases for 26.x, 24.x and 22.x are due on 11 November",
+      "url": "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+      "source": "Node.js blog",
+      "summary": "High-severity fixes for Node 26.x, 24.x and 22.x are scheduled on or shortly after 11 November; the announcement still has no release versions or CVE details at this refresh. Watch for the releases and update build agents, SSR hosts and containers; end-of-life lines are affected too.",
+      "published": "2026-11-03",
+      "retired": "2026-11-12"
+    },
+    {
+      "category": "security",
+      "title": "GitHub pull_request_target block takes effect 2 December; next brownout 16 November",
+      "url": "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/",
+      "source": "GitHub Changelog",
+      "summary": "Public repositories will block this privileged trigger unless an Actions event policy explicitly allows it. The next brownout is 16 November, 16:00–18:00 UTC, before the 2 December change; private/internal repositories and GitHub Enterprise Server are unaffected.",
+      "published": "2026-11-02",
+      "retired": "2026-11-12"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.2.5 fixes Signal Forms required validators and null image sources",
+      "url": "https://github.com/angular/angular/releases/tag/v22.2.5",
+      "source": "Angular GitHub",
+      "summary": "Signal Forms compat fields now reflect required validators and custom FormValueControls honour updateOn blur and submit; a null or undefined attr.src now removes the attribute. Patch release, safe to take.",
+      "published": "2026-11-06",
+      "retired": "2026-11-12"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.3 next.4 improves local compilation checks; still a prerelease",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.0-next.4",
+      "source": "Angular GitHub",
+      "summary": "The preview adds defer validation in local compilation mode and fixes checks for optional signals and invalid tracking functions. Test it on a separate branch if you are evaluating 22.3; the current stable framework release remains 22.2.5.",
+      "published": "2026-11-05",
+      "retired": "2026-11-12"
+    },
+    {
+      "category": "ai",
+      "title": "VS Code 1.145: the managed MCP allow list now beats registry-only access",
+      "url": "https://code.visualstudio.com/updates/v1_145",
+      "source": "Visual Studio Code release notes",
+      "summary": "Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.",
+      "published": "2026-11-04",
+      "retired": "2026-11-12"
     }
   ]
 }

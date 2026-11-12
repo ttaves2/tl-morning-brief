@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-11T10:51:00Z",
+  "updated": "2026-11-12T12:12:01Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -95,6 +95,14 @@
       "code": "httpClientBuilder.AddStandardResilienceHandler(options =>\n{\n    options.Retry.DisableForUnsafeHttpMethods();\n});",
       "url": "https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience?tabs=dotnet-cli",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-12",
+      "category": "angular",
+      "title": "Use toSignal requireSync only with a synchronously emitting Observable",
+      "body": "For an Observable guaranteed to emit immediately on subscription, such as a BehaviorSubject, toSignal with requireSync: true gives a Signal without undefined and needs no initialValue. It throws at runtime if the source fails that guarantee. For an asynchronous source, supply initialValue or handle undefined instead; create the signal in an injection context, or pass an explicit Injector.",
+      "url": "https://angular.dev/guide/signals/rxjs-interop",
+      "source": "Angular documentation"
     }
   ]
 }
