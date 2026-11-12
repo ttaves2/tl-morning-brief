@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP authorization discovery — Morning Brief</title>
+<meta name="description" content="Paste an MCP server's 401 header, protected resource metadata and authorization server metadata to see whether a spec-following client can find, trust and use them: RFC 9728 resource matching, issuer, PKCE, HTTPS, client registration. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261109a">
+<script src="theme.js?v=20261109a"></script>
+<script src="mcpauth-tools.js?v=20261109a"></script>
+<style>
+.editor textarea{min-height:180px}
+.editor input{display:block;width:100%;box-sizing:border-box;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:.85rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.editor input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.findings a,.tool-note a{color:var(--accent)}
+.findings li{overflow-wrap:anywhere}
+ol.steps{margin:8px 0 0;padding-left:20px;font-size:.85rem}
+ol.steps li{margin:6px 0;overflow-wrap:anywhere}
+ol.steps code{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>MCP authorization discovery</h1><div class="sub">Can an MCP client find your authorization server, and will it trust what it finds?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">For an MCP server that uses OAuth. Enter its URL and paste what a client sees: the <code>WWW-Authenticate</code> header of
+    the 401 to an unauthenticated request, the protected resource metadata, and the authorization server metadata. Any of them alone
+    works. You get the URLs a client requests, in the specification's order, and what in the documents makes a spec-following client stop
+    or fall back. Nothing is fetched: copy the URLs into curl or a browser yourself.</p>
+    <div class="editors">
+      <div class="editor"><label for="mcpurl">MCP server URL</label><input id="mcpurl" type="url" spellcheck="false" autocomplete="off" placeholder="https://mcp.example.com/mcp"></div>
+      <div class="editor"><label for="mcphdr">WWW-Authenticate (from the 401)</label><input id="mcphdr" type="text" spellcheck="false" autocomplete="off" placeholder='Bearer resource_metadata="https://…", scope="…"'></div>
+    </div>
+    <div class="editors">
+      <div class="editor"><label for="mcpprm">Protected resource metadata</label><textarea id="mcpprm" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;resource&quot;: &quot;https://mcp.example.com/mcp&quot;, &quot;authorization_servers&quot;: [ … ] }"></textarea></div>
+      <div class="editor"><label for="mcpas">Authorization server metadata</label><textarea id="mcpas" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;issuer&quot;: &quot;https://auth.example.com&quot;, … }"></textarea></div>
+    </div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="linear">Linear (clean)</button>
+      <button class="pill" type="button" data-example="asana">Asana (resource mismatch)</button>
+      <button class="pill" type="button" data-example="github">GitHub (pre-registered clients)</button>
+      <button class="pill" type="button" id="mcpclear">Clear</button>
+    </div>
+    <p class="tool-status" id="mcpresult" role="status">Enter an MCP server URL or paste a document, or try an example.</p>
+    <ul class="findings" id="mcpfindings"></ul>
+    <div id="mcpsteps"></div>
+    <p class="tool-note">Rules from the MCP specification, revision 2026-07-28: <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener noreferrer">authorization</a>,
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery" target="_blank" rel="noopener noreferrer">authorization server discovery</a>,
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration" target="_blank" rel="noopener noreferrer">client registration</a> and
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations" target="_blank" rel="noopener noreferrer">security considerations</a>,
+    and <a href="https://datatracker.ietf.org/doc/html/rfc9728" target="_blank" rel="noopener noreferrer">RFC 9728</a>, read 11 November 2026.
+    The examples are the three services' public documents as fetched that day. For the tools a server exposes, see the
+    <a href="tooldefs-tools.html">MCP tool definitions review</a>; for client configuration, <a href="mcp-tools.html">MCP server configs</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const url = document.getElementById("mcpurl"), hdr = document.getElementById("mcphdr"), prm = document.getElementById("mcpprm"), as = document.getElementById("mcpas");
+const result = document.getElementById("mcpresult"), findings = document.getElementById("mcpfindings"), stepsBox = document.getElementById("mcpsteps");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Public discovery documents fetched 11 November 2026 (scripts/fixtures/mcpauth/SOURCES.md).
+const EXAMPLES = {
+  "linear": {
+    "endpoint": "https://mcp.linear.app/mcp",
+    "header": "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.linear.app/.well-known/oauth-protected-resource/mcp\", scope=\"read write\"",
+    "prm": "{\n  \"resource\": \"https://mcp.linear.app/mcp\",\n  \"authorization_servers\": [\n    \"https://mcp.linear.app\"\n  ],\n  \"scopes_supported\": [\n    \"read\",\n    \"write\"\n  ],\n  \"bearer_methods_supported\": [\n    \"header\"\n  ]\n}",
+    "as": "{\n  \"issuer\": \"https://mcp.linear.app\",\n  \"authorization_endpoint\": \"https://mcp.linear.app/authorize\",\n  \"token_endpoint\": \"https://mcp.linear.app/token\",\n  \"registration_endpoint\": \"https://mcp.linear.app/register\",\n  \"scopes_supported\": [\n    \"read\",\n    \"write\",\n    \"openid\",\n    \"email\"\n  ],\n  \"response_types_supported\": [\n    \"code\"\n  ],\n  \"response_modes_supported\": [\n    \"query\"\n  ],\n  \"grant_types_supported\": [\n    \"authorization_code\",\n    \"refresh_token\",\n    \"urn:ietf:params:oauth:grant-type:jwt-bearer\"\n  ],\n  \"authorization_grant_profiles_supported\": [\n    \"urn:ietf:params:oauth:grant-profile:id-jag\"\n  ],\n  \"token_endpoint_auth_methods_supported\": [\n    \"client_secret_basic\",\n    \"client_secret_post\",\n    \"none\"\n  ],\n  \"revocation_endpoint\": \"https://mcp.linear.app/token\",\n  \"code_challenge_methods_supported\": [\n    \"S256\"\n  ],\n  \"authorization_response_iss_parameter_supported\": true,\n  \"client_id_metadata_document_supported\": true,\n  \"resource\": \"https://mcp.linear.app/mcp\",\n  \"resource_metadata\": \"https://mcp.linear.app/.well-known/oauth-protected-resource/mcp\"\n}"
+  },
+  "asana": {
+    "endpoint": "https://mcp.asana.com/sse",
+    "header": "Bearer realm=\"OAuth\", resource_metadata=\"https://mcp.asana.com/.well-known/oauth-protected-resource\", error=\"invalid_token\", error_description=\"Missing or invalid access token\"",
+    "prm": "{\n  \"resource\": \"https://mcp.asana.com\",\n  \"authorization_servers\": [\n    \"https://mcp.asana.com\"\n  ],\n  \"scopes_supported\": [\n    \"default\"\n  ],\n  \"bearer_methods_supported\": [\n    \"header\"\n  ],\n  \"resource_documentation\": \"https://developers.asana.com/docs/using-asanas-mcp-server\",\n  \"resource_name\": \"Asana MCP\"\n}",
+    "as": "{\n  \"issuer\": \"https://mcp.asana.com\",\n  \"authorization_endpoint\": \"https://mcp.asana.com/authorize\",\n  \"token_endpoint\": \"https://mcp.asana.com/token\",\n  \"registration_endpoint\": \"https://mcp.asana.com/register\",\n  \"response_types_supported\": [\n    \"code\"\n  ],\n  \"response_modes_supported\": [\n    \"query\"\n  ],\n  \"grant_types_supported\": [\n    \"authorization_code\",\n    \"refresh_token\"\n  ],\n  \"token_endpoint_auth_methods_supported\": [\n    \"client_secret_basic\",\n    \"client_secret_post\",\n    \"none\"\n  ],\n  \"revocation_endpoint\": \"https://mcp.asana.com/token\",\n  \"code_challenge_methods_supported\": [\n    \"plain\",\n    \"S256\"\n  ]\n}"
+  },
+  "github": {
+    "endpoint": "https://api.githubcopilot.com/mcp",
+    "header": "Bearer error=\"invalid_request\", error_description=\"No access token was provided in this request\", resource_metadata=\"https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp\"",
+    "prm": "{\n  \"resource\": \"https://api.githubcopilot.com/mcp\",\n  \"authorization_servers\": [\n    \"https://github.com/login/oauth\"\n  ],\n  \"scopes_supported\": [\n    \"repo\",\n    \"read:org\",\n    \"read:user\",\n    \"user:email\",\n    \"read:packages\",\n    \"write:packages\",\n    \"read:project\",\n    \"project\",\n    \"gist\",\n    \"notifications\"\n  ],\n  \"bearer_methods_supported\": [\n    \"header\"\n  ],\n  \"resource_name\": \"GitHub MCP Server\"\n}",
+    "as": "{\n  \"issuer\": \"https://github.com/login/oauth\",\n  \"authorization_endpoint\": \"https://github.com/login/oauth/authorize\",\n  \"token_endpoint\": \"https://github.com/login/oauth/access_token\",\n  \"response_types_supported\": [\n    \"code\"\n  ],\n  \"grant_types_supported\": [\n    \"authorization_code\",\n    \"refresh_token\",\n    \"urn:ietf:params:oauth:grant-type:device_code\"\n  ],\n  \"service_documentation\": \"https://docs.github.com/apps/creating-github-apps/registering-a-github-app/registering-a-github-app\",\n  \"code_challenge_methods_supported\": [\n    \"S256\"\n  ],\n  \"device_authorization_endpoint\": \"https://github.com/login/device/code\",\n  \"authorization_response_iss_parameter_supported\": true,\n  \"scopes_supported\": [\n    \"offline_access\"\n  ]\n}"
+  }
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(u) { const a = el("a", "Source"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); stepsBox.replaceChildren();
+  if (![url, hdr, prm, as].some(t => t.value.trim())) { report("Enter an MCP server URL or paste a document, or try an example."); return; }
+  let out;
+  try { out = McpAuthCheck.analyze({ endpoint: url.value, header: hdr.value, prm: prm.value, as: as.value }); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.steps.length) {
+    stepsBox.append(el("h2", "What a client requests"));
+    const ol = el("ol", null, "steps");
+    for (const s of out.steps) { const li = el("li", s.what); for (const u of s.urls) li.append(el("code", u)); ol.append(li); }
+    stepsBox.append(ol);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.issuers.length, "authorization server")} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}${!n("high") && !n("warn") ? " · nothing stops a spec-following client" : ""}`);
+}
+
+for (const t of [url, hdr, prm, as]) t.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { const e = EXAMPLES[b.dataset.example]; url.value = e.endpoint; hdr.value = e.header; prm.value = e.prm; as.value = e.as; run(); });
+document.getElementById("mcpclear").onclick = () => { url.value = hdr.value = prm.value = as.value = ""; run(); url.focus(); };
+run();
+</script>
+</body>
+</html>

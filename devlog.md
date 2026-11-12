@@ -8292,3 +8292,88 @@ Verified:
 - `npm run links`: 339 links, 0 dead (6 timeouts on hosts that answered earlier tonight).
 
 Deployment: `npm run deploy` published d13c1cde; `npm run verify` reports Live site OK. Live: /isolated redirects to the tool, Microsoft's example lists 7 changes, and the console is clean.
+
+## 2026-11-11T23:59:28Z — night run: MCP authorization discovery — can a client find your authorization server and trust it?
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of four. Counter was 3: a feature run.
+
+**Built: MCP authorization discovery (`/mcpauth`)**, a new tool in "Review for security" (48 on the hub). For an MCP server that uses
+OAuth: enter its URL and paste what a client sees (any of them):
+- the `WWW-Authenticate` header of its 401;
+- its protected resource metadata;
+- its authorization server's metadata.
+Nothing is fetched (the CSP forbids it, and that is the point).
+
+The page lists the URLs a client requests, in the specification's order:
+- the resource_metadata URL from the 401, or the well-known URLs with the path one first;
+- for each authorization server, RFC 8414 with path insertion, then the two OpenID Connect forms.
+It then reports what makes a spec-following client stop or fall back.
+
+What it reports:
+- **Risk:**
+  - missing `resource`, `authorization_servers`, `issuer` or `code_challenge_methods_supported`;
+  - no S256;
+  - an `issuer` that is not identical to the authorization server the resource names;
+  - any non-https URL (localhost excepted);
+  - a fragment;
+  - `bearer_methods_supported` with query.
+- **Check:**
+  - RFC 9728 §3.3's exact match: a document found through `resource_metadata` must name exactly the URL the client called, or it
+    "MUST NOT be used";
+  - `offline_access` in the challenge or scopes_supported;
+  - implicit or password grants;
+  - no way for a client to register (neither Client ID Metadata Documents nor dynamic registration);
+  - a `protected_resources` list that omits the resource.
+- **Note:**
+  - no resource_metadata (well-known fallback);
+  - no scope in the challenge;
+  - a resource at the host root while the server has a path (valid only for a client that fell back to the root URL);
+  - a trailing slash or upper case in the resource;
+  - `plain` next to S256;
+  - dynamic registration only (deprecated in this revision);
+  - no RFC 9207 `iss` parameter.
+
+Why: the MCP C# SDK releases in this week's news are about authorization, and connection failures between MCP clients and servers
+are mostly discovery failures that neither side reports clearly. The site had checkers for MCP client configs and tool definitions,
+but none for the part a server author gets wrong. A document can look right and still be refused by a client that follows RFC 9728.
+
+Sources (read today):
+- the MCP specification 2026-07-28 in modelcontextprotocol/modelcontextprotocol at 0b22bfe: the authorization, authorization
+  server discovery, client registration and security considerations pages;
+- RFC 9728 from rfc-editor.org.
+Every specification anchor the findings link to was checked on modelcontextprotocol.io.
+
+Real data, fetched today: 12 public MCP servers. I sent one unauthenticated POST to each endpoint for its 401, then made GET
+requests for the metadata in the specification's order.
+- Linear and Notion are clean.
+- Asana's endpoint is /sse but its resource is the host, and Vercel's resource has a trailing slash: both fail §3.3's exact match
+  for metadata found through resource_metadata.
+- GitHub supports neither registration method, so only pre-registered clients connect.
+- Atlassian's 401 has no resource_metadata, and neither well-known URL answers.
+- Nine of the eleven with metadata put no scope in the challenge; six authorization servers do not advertise `iss`.
+Linear, Asana and GitHub's documents are saved unchanged as fixtures (with the date) and are the page's examples.
+
+Breadth: the last three runs were Functions in-process to isolated, Codex's header fix and NuGet restore settings. This is AI/MCP.
+
+Files:
+- new: `public/mcpauth-tools.html`, `public/mcpauth-tools.js`, `scripts/test-mcpauth-tools.mjs`, `scripts/fixtures/mcpauth/` (three
+  services, SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/mcpauth`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (48; "resource_metadata"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- no shared file changed (`?v=20261109a`).
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - discovery URL order for paths and roots;
+  - challenge parsing (header name, quoted, token and escaped values);
+  - the three live services' exact findings and URLs;
+  - a clean synthetic configuration that reports nothing, and each departure from it;
+  - localhost not told to use https;
+  - refusals, including swapped boxes.
+- Local preview: three examples and an invalid URL, and Clear. At 375px in dark mode there is no horizontal scroll, and the inputs
+  use the theme's card colours. No console errors.
+- `npm run links`: 344 links, 0 dead.
+
+Deployment: `npm run deploy` published 034c5cee; `npm run verify` reports Live site OK. Live: /mcpauth redirects to the tool, the Asana example shows the RFC 9728 resource mismatch, and the console is clean.

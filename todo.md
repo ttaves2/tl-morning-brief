@@ -204,6 +204,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to MCP authorization discovery
+
+- Shipped 2026-11-11: `mcpauth-tools.html` (`/mcpauth`). Rules from the MCP specification 2026-07-28 read in
+  modelcontextprotocol/modelcontextprotocol (0b22bfe): authorization/index.mdx (canonical server URI, scope selection, refresh tokens,
+  token requirements, iss validation), authorization-server-discovery.mdx (protected resource metadata, discovery order),
+  client-registration.mdx (Client ID Metadata Documents, deprecated DCR) and security-considerations.mdx (HTTPS, PKCE S256, OIDC must
+  list code_challenge_methods_supported); RFC 9728 §1.2, §2, §3.1, §3.3 and §5.1 from rfc-editor.org.
+- Real data, 11 November: 12 public MCP servers' 401 challenges, protected resource metadata and authorization server metadata
+  (GitHub, Linear, Notion, Stripe, Sentry, Atlassian, Asana, PayPal, Vercel, Supabase, Canva, Zapier). Linear and Notion are clean.
+  Asana's resource names the host while its endpoint is /sse, and Vercel's has a trailing slash: both fail RFC 9728 §3.3's exact
+  match for metadata found through resource_metadata. GitHub has neither metadata-document nor dynamic registration. Atlassian's 401
+  has no resource_metadata and neither well-known URL answers. Nine of the eleven with metadata send no scope in the challenge; six authorization servers do not advertise the iss parameter.
+- Not done: fetching (the CSP forbids it, and a proxy would need a backend), Client ID Metadata Document validation (the client's own
+  JSON: client_id equals its URL, redirect_uris), signed metadata (RFC 9728 §2.2), DPoP, and scope-challenge (403 insufficient_scope).
+
 ### Follow-ups to Functions in-process to isolated
 
 - Shipped 2026-11-11: `isolated-tools.html` (`/isolated`). Rules from Microsoft Learn read in MicrosoftDocs/azure-docs (fbf9102):

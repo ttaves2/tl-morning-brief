@@ -148,6 +148,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/mcpauth-tools.html` (`/mcpauth`) takes an MCP server's URL, the `WWW-Authenticate` header of its 401, its OAuth Protected
+Resource Metadata and its authorization server's metadata (any of them), lists the URLs a client requests in the order the MCP
+specification (2026-07-28) gives, and checks the documents: RFC 9728's exact `resource` match (including the stricter rule for
+metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `bearer_methods_supported`, `offline_access`, the
+`issuer` match, PKCE with S256, OAuth 2.1 grant types, client registration (metadata documents, deprecated dynamic registration, or
+pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
+documents (`scripts/fixtures/mcpauth/`).
+
 `public/isolated-tools.html` (`/isolated`) takes an in-process Azure Functions project's `.csproj`, C# code and `local.settings.json`
 (any of them) and lists what Microsoft's migration guide asks to change for the isolated worker model, each with its line: the
 `Azure.Functions.Sdk` project SDK and the guide's .NET 10 references, the package replacement table, `Microsoft.Azure.Functions.Extensions`
