@@ -148,6 +148,13 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/ngssr-tools.html` (`/ssr`) checks an Angular SSR app's `server.ts` and app config (comments stripped, not compiled),
+`angular.json` and `package.json` against angular.dev's security and SSR guides and @angular/ssr's engine source: `allowedHosts` from
+the engine and angular.json (merged, with `"*"` a Risk and ports or bare IPv6 never matching), `NG_ALLOWED_HOSTS`, `trustProxyHeaders`,
+`withHttpTransferCacheOptions` settings that put user-specific responses or sensitive headers into the HTML, a raised
+`maxResponseBodySize`, the deprecated `CommonEngine`, and @angular/ssr versions affected by CVE-2026-27739 (or `@nguniversal`, which
+has no fix). Tested on 387 real files from GitHub (fixtures in `scripts/fixtures/ngssr/`).
+
 `public/mcpauth-tools.html` (`/mcpauth`) takes an MCP server's URL, the `WWW-Authenticate` header of its 401, its OAuth Protected
 Resource Metadata and its authorization server's metadata (any of them), lists the URLs a client requests in the order the MCP
 specification (2026-07-28) gives, and checks the documents: RFC 9728's exact `resource` match (including the stricter rule for

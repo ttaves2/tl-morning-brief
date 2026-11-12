@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angular SSR security — Morning Brief</title>
+<meta name="description" content="Paste an Angular app's server.ts, app config, angular.json or package.json to check its SSR security settings: allowed hosts, trusted proxy headers, transfer cache options that can leak user data, the response size limit, CommonEngine, and CVE-2026-27739. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261111a">
+<script src="theme.js?v=20261111a"></script>
+<script src="jsonc.js?v=20261111a"></script>
+<script src="ngssr-tools.js?v=20261111a"></script>
+<style>
+.editor textarea{min-height:180px}
+#ssrcode{min-height:240px}
+.findings a,.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Angular SSR security</h1><div class="sub">Allowed hosts, proxy headers and what the server puts in the page.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">For an Angular app with server-side rendering. Paste <code>server.ts</code> and the app config
+    (<code>app.config.ts</code>, <code>app.config.server.ts</code>; several files one after another are fine), <code>angular.json</code>, or
+    <code>package.json</code>. You get the settings angular.dev's security and SSR guides warn about: hosts the server accepts
+    (<code>allowedHosts</code>, <code>"*"</code>), proxy headers it trusts, HttpClient transfer-cache options that put user-specific
+    responses into the HTML, a raised response size limit, the deprecated CommonEngine, and @angular/ssr versions affected by
+    CVE-2026-27739. Nothing is sent or saved.</p>
+    <div class="editor"><label for="ssrcode">server.ts and app config</label><textarea id="ssrcode" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="const angularApp = new AngularNodeAppEngine({ allowedHosts: ['example.com'] });"></textarea></div>
+    <div class="editors">
+      <div class="editor"><label for="ssrjson">angular.json</label><textarea id="ssrjson" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;projects&quot;: { … } }"></textarea></div>
+      <div class="editor"><label for="ssrpkg">package.json</label><textarea id="ssrpkg" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;dependencies&quot;: { &quot;@angular/ssr&quot;: &quot;^22.2.0&quot; } }"></textarea></div>
+    </div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="cli">ng new's server.ts</button>
+      <button class="pill" type="button" data-example="ifuyun">Transfer cache with auth</button>
+      <button class="pill" type="button" data-example="common">CommonEngine on 21.1</button>
+      <button class="pill" type="button" data-example="star">allowedHosts "*"</button>
+      <button class="pill" type="button" id="ssrclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ssrresult" role="status">Paste server.ts, app config, angular.json or package.json, or try an example.</p>
+    <ul class="findings" id="ssrfindings"></ul>
+    <p class="tool-note">Rules from angular.dev's <a href="https://angular.dev/best-practices/security#preventing-server-side-request-forgery-ssrf" target="_blank" rel="noopener noreferrer">server-side
+    request forgery section</a> and <a href="https://angular.dev/guide/ssr" target="_blank" rel="noopener noreferrer">SSR guide</a>, read in
+    their source with @angular/ssr's own engine code and advisory <a href="https://github.com/angular/angular-cli/security/advisories/GHSA-x288-3778-4hhx" target="_blank" rel="noopener noreferrer">GHSA-x288-3778-4hhx</a>,
+    on 11 November 2026. Code is read pattern by pattern, not compiled: a value held in a variable is reported as unreadable. The
+    examples are the Angular CLI's own template and two MIT projects; the "*" angular.json is a minimal one written for the page.
+    Template-level XSS: the <a href="angular-tools.html">Angular security scan</a>; the rest of angular.json: the
+    <a href="ngjson-tools.html">angular.json checker</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const code = document.getElementById("ssrcode"), json = document.getElementById("ssrjson"), pkg = document.getElementById("ssrpkg");
+const result = document.getElementById("ssrresult"), findings = document.getElementById("ssrfindings");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// The Angular CLI template and MIT projects (scripts/fixtures/ngssr/SOURCES.md); the "*" angular.json is written for the page.
+const EXAMPLES = {
+  cli: { code: "// From angular/angular-cli (MIT), packages/schematics/angular/ssr/files/application-builder/server.ts.template at c4028e8028406a2b67ecebbf5979805a6082702e, with <%= browserDistDirectory %> set to \"browser\"\nimport {\n  AngularNodeAppEngine,\n  createNodeRequestHandler,\n  isMainModule,\n  writeResponseToNodeResponse,\n} from '@angular/ssr/node';\nimport express from 'express';\nimport { join } from 'node:path';\n\nconst browserDistFolder = join(import.meta.dirname, '../browser');\n\nconst app = express();\nconst angularApp = new AngularNodeAppEngine();\n\n/**\n * Example Express Rest API endpoints can be defined here.\n * Uncomment and define endpoints as necessary.\n *\n * Example:\n * ```ts\n * app.get('/api/{*splat}', (req, res) => {\n *   // Handle API request\n * });\n * ```\n */\n\n/**\n * Serve static files from /browser\n */\napp.use(\n  express.static(browserDistFolder, {\n    maxAge: '1y',\n    index: false,\n    redirect: false,\n  }),\n);\n\n/**\n * Handle all other requests by rendering the Angular application.\n */\napp.use((req, res, next) => {\n  angularApp\n    .handle(req)\n    .then((response) =>\n      response ? writeResponseToNodeResponse(response, res) : next(),\n    )\n    .catch(next);\n});\n\n/**\n * Start the server if this module is the main entry point, or it is ran via PM2.\n * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.\n */\nif (isMainModule(import.meta.url) || process.env['pm_id']) {\n  const port = process.env['PORT'] || 4000;\n  app.listen(port, (error) => {\n    if (error) {\n      throw error;\n    }\n\n    console.log(`Node Express server listening on http://localhost:${port}`);\n  });\n}\n\n/**\n * Request handler used by the Angular CLI (for dev-server and during build) or Firebase Cloud Functions.\n */\nexport const reqHandler = createNodeRequestHandler(app);\n", angularJson: "", packageJson: "" },
+  ifuyun: { code: "// From ifuyun/ifuyun.com (MIT), projects/www/src/server.ts at a931fe4c679e71e8b62fb6fde96c532f61af0ff3\nimport { HttpStatusCode } from '@angular/common/http';\nimport {\n  AngularNodeAppEngine,\n  createNodeRequestHandler,\n  isMainModule,\n  writeResponseToNodeResponse\n} from '@angular/ssr/node';\nimport { TOOL_LINKS } from 'common/components';\nimport { ApiUrl, Message } from 'common/core';\nimport { SitemapData } from 'common/interfaces';\nimport { simpleRequest } from 'common/utils';\nimport { environment } from 'env/environment';\nimport express from 'express';\nimport { join } from 'node:path';\nimport { EnumChangefreq, SitemapItemLoose, SitemapStream, streamToPromise } from 'sitemap';\nimport { Readable } from 'stream';\n\nconst browserDistFolder = join(import.meta.dirname, '../browser');\n\nconst app = express();\nconst angularApp = new AngularNodeAppEngine({\n  allowedHosts: environment.allowedHosts,\n  trustProxyHeaders: environment.trustProxies\n});\n\napp.get('/sitemap.xml', async (req, res) => {\n  try {\n    const sitemap: SitemapData = (\n      await simpleRequest({\n        url: ApiUrl.SITEMAP_PAGE,\n        appId: environment.appId,\n        apiBase: environment.apiBase\n      })\n    ).data;\n    const sitemapStream = new SitemapStream({\n      hostname: environment.apps.www.url\n    });\n\n    const links: SitemapItemLoose[] = [\n      {\n        url: environment.apps.www.url,\n        changefreq: EnumChangefreq.ALWAYS,\n        priority: 1\n      },\n      {\n        url: environment.apps.blog.url,\n        changefreq: EnumChangefreq.ALWAYS,\n        priority: 1\n      },\n      {\n        url: environment.apps.wallpaper.url,\n        changefreq: EnumChangefreq.ALWAYS,\n        priority: 1\n      },\n      {\n        url: environment.apps.game.url,\n        changefreq: EnumChangefreq.ALWAYS,\n        priority: 1\n      },\n      {\n        url: environment.apps.www.url + '/tool',\n        changefreq: EnumChangefreq.WEEKLY,\n        priority: 0.8\n      },\n      {\n        url: environment.apps.www.url + '/user/signin',\n        changefreq: EnumChangefreq.MONTHLY,\n        priority: 0.8\n      },\n      {\n        url: environment.apps.www.url + '/user/signup',\n        changefreq: EnumChangefreq.MONTHLY,\n        priority: 0.8\n      }\n    ];\n    const pages: SitemapItemLoose[] = sitemap.posts.map((item) => ({\n      url: environment.apps.www.url + item.url,\n      changefreq: EnumChangefreq.DAILY,\n      priority: 1,\n      lastmod: new Date(item.updatedAt).toString()\n    }));\n    const tools: SitemapItemLoose[] = TOOL_LINKS.map((item) => ({\n      url: environment.apps.www.url + item.url,\n      changefreq: <EnumChangefreq>item.changefreq,\n      priority: item.priority\n    }));\n\n    streamToPromise(<Readable>Readable.from(links.concat(pages, tools)).pipe(sitemapStream)).then((data) => {\n      return res.type('application/xml').send(data.toString());\n    });\n  } catch {\n    res.status(HttpStatusCode.InternalServerError).send(Message.ERROR_500);\n  }\n});\n\n/**\n * Serve static files from /browser\n */\napp.use(\n  express.static(browserDistFolder, {\n    maxAge: '1y',\n    index: false,\n    redirect: false\n  })\n);\n\n/**\n * Handle all other requests by rendering the Angular application.\n */\napp.use((req, res, next) => {\n  angularApp\n    .handle(req)\n    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))\n    .catch(next);\n});\n\n/**\n * Start the server if this module is the main entry point, or it is ran via PM2.\n * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.\n */\nif (isMainModule(import.meta.url) || process.env['pm_id']) {\n  const port = environment.apps.www.port;\n  app.listen(port, (error) => {\n    if (error) {\n      throw error;\n    }\n\n    console.log(`Node Express server listening on http://localhost:${port}`);\n  });\n}\n\n/**\n * The request handler used by the Angular CLI (dev-server and during build).\n */\nexport const reqHandler = createNodeRequestHandler(app);\n\n// From ifuyun/ifuyun.com (MIT), projects/www/src/app/app.config.ts at a931fe4c679e71e8b62fb6fde96c532f61af0ff3\nimport { registerLocaleData } from '@angular/common';\nimport { provideHttpClient, withInterceptors } from '@angular/common/http';\nimport zh from '@angular/common/locales/zh';\nimport {\n  ApplicationConfig,\n  ErrorHandler,\n  importProvidersFrom,\n  provideBrowserGlobalErrorListeners\n} from '@angular/core';\nimport { FormsModule } from '@angular/forms';\nimport { provideClientHydration, withEventReplay, withHttpTransferCacheOptions } from '@angular/platform-browser';\nimport { provideRouter, withInMemoryScrolling } from '@angular/router';\nimport { apiRequestInterceptor, AppConfigModule, GlobalErrorHandler } from 'common/core';\nimport { environment } from 'env/environment';\nimport { provideNzNoAnimation } from 'ng-zorro-antd/core/animation';\nimport { provideNzI18n, zh_CN } from 'ng-zorro-antd/i18n';\nimport { provideNzIcons } from 'ng-zorro-antd/icon';\nimport { routes } from './app.routes';\nimport { icons } from './config/icons.constant';\n\nregisterLocaleData(zh);\n\nexport const appConfig: ApplicationConfig = {\n  providers: [\n    provideBrowserGlobalErrorListeners(),\n    provideRouter(\n      routes,\n      withInMemoryScrolling({\n        anchorScrolling: 'enabled',\n        scrollPositionRestoration: 'enabled'\n      })\n    ),\n    provideClientHydration(\n      withEventReplay(),\n      withHttpTransferCacheOptions({\n        includePostRequests: false,\n        includeRequestsWithAuthHeaders: true\n      })\n    ),\n    provideHttpClient(withInterceptors([apiRequestInterceptor])),\n    { provide: ErrorHandler, useClass: GlobalErrorHandler },\n    importProvidersFrom(\n      AppConfigModule.forRoot({\n        isDev: !environment.production,\n        apps: environment.apps,\n        appId: environment.appId,\n        apiBase: environment.apiBase,\n        cookie: {\n          domain: environment.cookie.domain,\n          expires: environment.cookie.expires\n        },\n        magazineUrl: environment.magazineUrl\n      })\n    ),\n    provideNzI18n(zh_CN),\n    importProvidersFrom(FormsModule),\n    provideNzIcons(icons),\n    provideNzNoAnimation()\n  ]\n};\n", angularJson: "", packageJson: "" },
+  common: { code: "// From AhsanAyaz/ngx-device-detector (MIT), projects/demo/server.ts at ba40981812c5e2d2c87523e9883eae2315ed0be0\nimport { APP_BASE_HREF } from '@angular/common';\nimport { CommonEngine } from '@angular/ssr/node';\nimport express from 'express';\nimport { fileURLToPath } from 'node:url';\nimport { dirname, join, resolve } from 'node:path';\nimport AppServerModule from './src/main.server';\n\n// The Express app is exported so that it can be used by serverless Functions.\nexport function app(): express.Express {\n  const server = express();\n  const serverDistFolder = dirname(fileURLToPath(import.meta.url));\n  const browserDistFolder = resolve(serverDistFolder, '../browser');\n  const indexHtml = join(serverDistFolder, 'index.server.html');\n\n  const commonEngine = new CommonEngine();\n\n  server.set('view engine', 'html');\n  server.set('views', browserDistFolder);\n\n  // Example Express Rest API endpoints\n  // server.get('/api/**', (req, res) => { });\n  // Serve static files from /browser\n  server.get('**', express.static(browserDistFolder, {\n    maxAge: '1y',\n    index: 'index.html',\n  }));\n\n  // All regular routes use the Angular engine\n  server.get('**', (req, res, next) => {\n    const { protocol, originalUrl, baseUrl, headers } = req;\n\n    commonEngine\n      .render({\n        bootstrap: AppServerModule,\n        documentFilePath: indexHtml,\n        url: `${protocol}://${headers.host}${originalUrl}`,\n        publicPath: browserDistFolder,\n        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],\n      })\n      .then((html) => res.send(html))\n      .catch((err) => next(err));\n  });\n\n  return server;\n}\n\nfunction run(): void {\n  const port = process.env['PORT'] || 4000;\n\n  // Start up the Node server\n  const server = app();\n  server.listen(port, () => {\n    console.log(`Node Express server listening on http://localhost:${port}`);\n  });\n}\n\nrun();\n", angularJson: "", packageJson: "{\n  \"dependencies\": {\n    \"@angular/ssr\": \"^21.1.0\",\n    \"express\": \"^5.1.0\"\n  }\n}" },
+  star: { code: "", angularJson: "{\n  \"projects\": {\n    \"shop\": {\n      \"architect\": {\n        \"build\": {\n          \"builder\": \"@angular/build:application\",\n          \"options\": {\n            \"server\": \"src/main.server.ts\",\n            \"ssr\": { \"entry\": \"src/server.ts\" },\n            \"security\": { \"allowedHosts\": [\"*\"] }\n          }\n        }\n      }\n    }\n  }\n}\n", packageJson: "" }
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren();
+  if (![code, json, pkg].some(t => t.value.trim())) { report("Paste server.ts, app config, angular.json or package.json, or try an example."); return; }
+  let out;
+  try { out = NgSsrCheck.analyze({ code: code.value, angularJson: json.value, packageJson: pkg.value }); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${out.engines.length ? out.engines.join(", ") : "no engine in the code"}${out.hosts.length ? ` · allowedHosts ${out.hosts.join(", ")}` : ""} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+for (const t of [code, json, pkg]) t.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { const e = EXAMPLES[b.dataset.example]; code.value = e.code; json.value = e.angularJson; pkg.value = e.packageJson; run(); });
+document.getElementById("ssrclear").onclick = () => { code.value = json.value = pkg.value = ""; run(); code.focus(); };
+run();
+</script>
+</body>
+</html>

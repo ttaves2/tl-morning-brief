@@ -208,6 +208,24 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Angular SSR security
+
+- Shipped 2026-11-12: `ngssr-tools.html` (`/ssr`). Sources: angular.dev's security guide (SSRF, allowedHosts, trustProxyHeaders,
+  NG_ALLOWED_HOSTS / NG_TRUST_PROXY_HEADERS) and SSR guide (maxResponseBodySize, transfer cache options) in angular/angular adev
+  (0118dc6); @angular/ssr in angular/angular-cli (c4028e8): app-engine.ts (engine and angular.json hosts merged; "*" warns),
+  node app-engine.ts (options before environment), common-engine.ts (deprecated since v22; environment before options),
+  validation.ts (hosts compared with URL.hostname, so ports never match and IPv6 keeps brackets); GHSA-x288-3778-4hhx
+  (CVE-2026-27739) for the fixed versions 21.1.5, 20.3.17 and 19.2.21.
+- Real data: 387 files from six GitHub searches (247 code files, 76 angular.json, 64 package.json), none refused. 69 still use
+  CommonEngine, 26 trust every proxy header, 24 cache responses to authorised requests into the page, 6 allow every host, and 53
+  package.json files pin or allow @angular/ssr versions before the CVE-2026-27739 fix. Fixtures: the CLI's own server.ts template,
+  ifuyun/ifuyun.com and AhsanAyaz/ngx-device-detector (MIT).
+- Fixed during the run: "[::1]" was reported as not a host name (URL.hostname keeps the brackets); hosts set from a variable no
+  longer also produce "no allowedHosts"; package.json alone no longer produces the allowedHosts note; the no-fix message named 18.x
+  for every old major.
+- Not done: evaluating values held in variables or environment files, `REQUEST`-based URL construction in app code (the advisory's
+  second path), Express middleware order, server routes' render modes, and CSP for SSR (autoCsp is the angular.json checker's).
+
 ### Follow-ups to MCP authorization discovery
 
 - Shipped 2026-11-11: `mcpauth-tools.html` (`/mcpauth`). Rules from the MCP specification 2026-07-28 read in

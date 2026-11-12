@@ -8425,3 +8425,91 @@ Files: `public/style.css` (one property), every page's `?v=` token (62 files), `
 Verified: `npm run check` passes, including the token-consistency check across all pages.
 
 Deployment: `npm run deploy` published 1d2aeddc; `npm run verify` reports Live site OK. Live: /restore, /isolated, /mcpauth, /lockfile and /sshd answer 302 to their pages; the new scripts are application/javascript with no-cache, CSP and nosniff; style.css 20261111a carries the wrap rule; a deep unknown URL is 404; the lockfile page's policy example fits 375px with no console errors.
+
+## 2026-11-12T00:15:02Z — night run: Angular SSR security — allowed hosts, proxy headers and what the server puts in the page
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 4 of four. The counter was 0 after tonight's review: a feature run.
+
+**Built: Angular SSR security (`/ssr`)**, a new tool in "Review for security" (49 on the hub). Paste any of:
+- an Angular SSR app's `server.ts` and app config (several files together, comments stripped, not compiled);
+- `angular.json`;
+- `package.json`.
+
+What it reports:
+- **Risk:**
+  - `allowedHosts` containing `"*"`, from the engine or angular.json, which are merged;
+  - `includeHeaders` copying Authorization, Cookie or Set-Cookie into the transfer cache;
+  - an @angular/ssr version before the CVE-2026-27739 fix (21.1.5, 20.3.17, 19.2.21), or 18.x and @nguniversal, which get none.
+- **Check:**
+  - `trustProxyHeaders: true`;
+  - transfer cache options that put user-specific responses into the HTML (`includeRequestsWithAuthHeaders`,
+    `includeRequestsWithCredentials`, `includeNonCacheableRequests`);
+  - CommonEngine (deprecated since v22, where `NG_ALLOWED_HOSTS` overrides the code);
+  - a floating version range that allows unfixed releases;
+  - allowedHosts entries that can never match: a port, a scheme, or an IPv6 address without brackets.
+- **Note:**
+  - no allowedHosts at all (any other hostname gets 400 Bad Request);
+  - an allowedHosts value held in a variable;
+  - a list of trusted proxy headers;
+  - `includePostRequests`;
+  - `maxResponseBodySize` above the 1 MB default, with its size worked out.
+
+Why: Angular hardened SSR's header handling after CVE-2026-27739 (critical), and the settings it added are easy to get wrong in two
+directions. One is too open: `"*"` or trusting every proxy header. The other is too closed: no allowedHosts, so production requests
+get 400. Transfer-cache options can serialize one user's authorised responses into HTML that a CDN may serve to the next visitor.
+The site's Angular tools covered templates, angular.json, tsconfig and ng version, but not the server.
+
+Sources (read today):
+- angular.dev's security guide (server-side request forgery, allowed hosts, trusted proxy headers) and SSR guide (response body
+  limit, transfer cache options), in angular/angular adev at 0118dc6;
+- @angular/ssr's source in angular/angular-cli at c4028e8: how the engine and angular.json lists merge and the `"*"` warning, the
+  options-versus-environment order in both engines, CommonEngine's deprecation, and host matching against URL.hostname;
+- advisory GHSA-x288-3778-4hhx.
+Ports never match, and IPv6 keeps its brackets.
+
+Real data: 387 files from six GitHub code searches (247 code files, 76 angular.json, 64 package.json), none refused.
+- 69 still use CommonEngine.
+- 26 trust every proxy header.
+- 24 cache responses to authorised requests into the page.
+- 6 allow every host.
+- 53 package.json files pin or allow @angular/ssr versions before the fix.
+Fixtures (and three of the page's four examples, all MIT):
+- the CLI's own server.ts template, which reports one Note (no allowedHosts, so production hosts need configuring);
+- ifuyun/ifuyun.com: hosts from an environment file, and auth-header caching;
+- AhsanAyaz/ngx-device-detector: CommonEngine.
+The fourth example, an angular.json with `"*"`, is a minimal one written for the page and labelled as such.
+
+Fixed during the run, from the survey:
+- `[::1]` was reported as not a host name;
+- hosts set from a variable also produced "no allowedHosts";
+- a package.json alone produced the allowedHosts note;
+- the no-fix message said "18.x" for older majors.
+
+Three hub-search tests changed: "security" and "angular.json" now also find this tool, and a new "trustproxyheaders" assertion.
+
+Breadth: the last three runs were the code review, MCP authorization discovery and Functions in-process to isolated. This is
+Angular.
+
+Files:
+- new: `public/ngssr-tools.html`, `public/ngssr-tools.js`, `scripts/test-ngssr-tools.mjs`, `scripts/fixtures/ngssr/` (four files,
+  SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/ssr`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (49), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- `jsonc.js` is loaded, not changed (`?v=20261111a`).
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the three real files;
+  - `"*"` in the engine and in angular.json;
+  - merged lists, wildcards, brackets, ports and schemes, bare IPv6;
+  - NG_ALLOWED_HOSTS and comments never counting;
+  - both trustProxyHeaders forms;
+  - every transfer cache option and the size arithmetic;
+  - CVE versions for exact, caret, tilde, 18.x, 22.x and @nguniversal;
+  - refusals.
+- Local preview: four examples, broken JSON reported, and Clear. At 375px there is no horizontal scroll. No console errors.
+- `npm run links`: 348 links, 0 dead.
+
+Deployment: `npm run deploy` published a6b7364a; `npm run verify` reports Live site OK. Live: /ssr redirects to the tool, the "*" example reports the risk, and the console is clean.
