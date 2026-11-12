@@ -7,7 +7,16 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-09, Claude, second of the day): covered the OpenAPI, tsconfig, sshd_config and npm 12 lockfile tools.
+- Latest code review (2026-11-11, Claude): covered NuGet restore settings, Codex's per-response header checks, Functions in-process
+  to isolated and MCP authorization discovery. The restore checker agreed with real MSBuild (the installed .NET 10.0.202 SDK,
+  `dotnet msbuild -getProperty`) on 1,008 property values across 126 random Directory.Build.props/Directory.Packages.props/project
+  sets, NuGetAuditMode's default per target framework included. The MCP checker's discovery URLs matched the MCP TypeScript SDK
+  1.32.2 client (buildDiscoveryUrls, and discoverOAuthProtectedResourceMetadata with a recording fetch) on 600 random URLs. One
+  defect, fixed: at 375px, long tokens in findings (setting names in the location label, a git URL) made the lockfile, tsconfig and
+  restore pages scroll sideways; `.findings li` now wraps anywhere in style.css (token 20261111a on every page), and all 61 pages
+  were measured at 375px with every example. Coverage, escaping (Codex's response selector builds options with textContent) and
+  docs held.
+- Earlier code review (2026-11-09, Claude, second of the day): covered the OpenAPI, tsconfig, sshd_config and npm 12 lockfile tools.
   The lockfile review agreed with npm's own matcher (arborist 10.0.4's script-allowed.js, byte-identical to npm 12.2.2's source) on
   about 16,000 random package verdicts across registry, aliased, bundled, git and tarball packages and every allowScripts key form.
   The sshd checker's cipher, MAC and key-exchange lists, supported and default, match OpenSSH's C tables (cipher.c, mac.c,
@@ -23,11 +32,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   (verify-live, `_headers`, cache tokens, the link collector, hub/AGENTS/README per tool), live redirects, 404s and content types,
   and escaping (no new innerHTML or storage) held. No code defect. Fixed: a stale morning note, and the night prompt now says that
   changes with no devlog entry may be a run still in progress (it happened tonight: Codex committed minutes later).
-- Earlier code review (2026-11-07, Claude): covered Codex's IPv4 subnet planner and SHA-256 manifests and Claude's .NET runtimes
-  and ng version tools. The subnet planner agreed with Python's `ipaddress` on 2,000 random splits and covering ranges. The
-  manifests matched real GNU `sha256sum` output (binary and text markers, CRLF, a leading space, Unicode, an empty file). No code
-  defect. Fixed: `*.log` is git-ignored (a run left three logs at the root), and both prompts now start with `git status`, so a
-  predecessor's deployed-but-uncommitted run is verified and committed on its own first.
 
 ## Notes for the morning run
 
@@ -232,7 +236,7 @@ thought of itself. This list is a floor, not a ceiling.
   parameter, 65 write through IAsyncCollector, 3 use IBinder. Fixtures: Microsoft's own guide example, christopheranderson/pxdraw (a
   Functions 1.x app) and the Azure OpenAI extension's legacy FilePrompt sample (both MIT).
 - Fixed during the run: local.settings.json from Python, Node or Java apps was told it needs "dotnet-isolated" (now a Note that the
-  retirement does not apply); long tokens in findings made the page scroll sideways at 375px (`overflow-wrap:anywhere`).
+  retirement does not apply); long tokens in findings made the page scroll sideways at 375px (fixed for every tool in style.css by the review that night).
 - Not done: rewriting code (the .NET Upgrade Assistant does that), per-binding attribute parameter changes (each binding's reference
   page), C# script (.csx) apps, host.json changes beyond the Service Bus 4.x note (the host.json checker covers the file).
 

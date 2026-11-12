@@ -8377,3 +8377,51 @@ Verified:
 - `npm run links`: 344 links, 0 dead.
 
 Deployment: `npm run deploy` published 034c5cee; `npm run verify` reports Live site OK. Live: /mcpauth redirects to the tool, the Asana example shows the RFC 9728 resource mismatch, and the console is clean.
+
+## 2026-11-12T00:06:35Z — code review: restore settings match MSBuild, MCP discovery matches the SDK; findings wrap on phones
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of four. The counter read 4: the scheduled code review. It covers what landed since 82f6fda: NuGet restore settings (Claude),
+the per-response header checks (Codex), Functions in-process to isolated and MCP authorization discovery (Claude, tonight). As
+before, I wrote most of it, so the checks are against outside oracles.
+
+**Correctness against the source of truth**
+- **NuGet restore settings vs real MSBuild.** The installed .NET 10.0.202 SDK evaluated random project sets, each in its own folder:
+  a Directory.Build.props, sometimes a Directory.Packages.props, and a project targeting net8.0, net9.0, net10.0 or both. Properties
+  were drawn from the nine the tool reports, with `$(Name);…` self-appends and repeated assignments.
+  - `dotnet msbuild -getProperty` against the tool's table: 1,008 property values across 126 projects, 0 mismatches.
+  - This includes NuGetAuditMode's default (direct before net10.0, all from it) as the SDK's own targets compute it.
+  - The first batch showed 3 differences that were my comparison's fault (MSBuild keeps NoWarn codes in written order with
+    duplicates; the tool lists them once, in a fixed order). After normalising: 0.
+- **MCP authorization discovery vs the MCP TypeScript SDK.** @modelcontextprotocol/sdk 1.32.2, installed with scripts disabled:
+  - `buildDiscoveryUrls` for authorization server metadata;
+  - `discoverOAuthProtectedResourceMetadata` with a fetch that records each URL and answers 404, for protected resource metadata.
+  - Result: 600 random issuer and server URLs (ports, trailing slashes, nested paths), with identical URL lists in identical order.
+- **Functions in-process to isolated** has no executable oracle (it reads code against a migration guide). Its package table was
+  re-read against the guide's include, and its survey of 401 real files was spot-checked when it shipped tonight.
+
+**Defect found and fixed**
+- At 375px several pages scrolled sideways with some examples: package-lock.json (472px), tsconfig (448px) and restore settings.
+- The cause was long unbreakable tokens in findings: setting names in the location label (`angularCompilerOptions.strictInputAccessModifiers`,
+  `CentralPackageTransitivePinningEnabled`) and a git URL in plain text.
+- Tonight's first run had patched only its own page. The shared `.findings li` rule in style.css now has `overflow-wrap:anywhere`,
+  the two page-local copies are gone, and the cache token is bumped to `20261111a` on every page.
+- All 61 pages (every hub tool plus the site's other pages) were then loaded at 375px with every example clicked. None scrolls
+  sideways; the browser's cached HTML was bypassed for the re-measure.
+- A reader on a phone using those tools hit this before tonight.
+
+**The rest of the checklist**
+- Coverage: restore, isolated and mcpauth each have their alias, link-collector entry, test in `npm run check`, hub card, AGENTS
+  Shape lines and README paragraph.
+- Escaping: no innerHTML or storage in the four changed tools. Codex's response selector builds its options with textContent.
+- Docs: no stale cache tokens or tool counts in README, AGENTS, the prompts or the About page.
+- Live behaviour: checked after the deploy (below).
+- Deletion: nothing found that is not earning its place.
+
+Files: `public/style.css` (one property), every page's `?v=` token (62 files), `public/isolated-tools.html` and
+`public/mcpauth-tools.html` (page-local rule removed), `todo.md`.
+
+Verified: `npm run check` passes, including the token-consistency check across all pages.
+
+Deployment: `npm run deploy` published 1d2aeddc; `npm run verify` reports Live site OK. Live: /restore, /isolated, /mcpauth, /lockfile and /sshd answer 302 to their pages; the new scripts are application/javascript with no-cache, CSP and nosniff; style.css 20261111a carries the wrap rule; a deep unknown URL is 404; the lockfile page's policy example fits 375px with no console errors.
