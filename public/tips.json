@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-12T12:12:01Z",
+  "updated": "2026-11-14T20:24:53Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -103,6 +103,14 @@
       "body": "For an Observable guaranteed to emit immediately on subscription, such as a BehaviorSubject, toSignal with requireSync: true gives a Signal without undefined and needs no initialValue. It throws at runtime if the source fails that guarantee. For an asynchronous source, supply initialValue or handle undefined instead; create the signal in an injection context, or pass an explicit Injector.",
       "url": "https://angular.dev/guide/signals/rxjs-interop",
       "source": "Angular documentation"
+    },
+    {
+      "date": "2026-11-14",
+      "category": "azure",
+      "title": "Budget Service Bus processor lock renewal for your longest handler",
+      "body": "ServiceBusProcessorOptions.MaxAutoLockRenewalDuration defaults to five minutes: it limits how long message locks are renewed automatically, rather than setting the duration of one lock. Set a deliberate renewal budget for long-running handlers, greater than the queue or subscription LockDuration. The API notes that renewal can briefly continue after completion and cause temporary false MessageLockLostExceptions.",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.servicebusprocessoroptions.maxautolockrenewalduration?view=azure-dotnet",
+      "source": "Microsoft Learn"
     }
   ]
 }

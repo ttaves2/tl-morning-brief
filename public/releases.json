@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-12T12:12:01Z",
+  "updated": "2026-11-14T20:25:41Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -131,9 +131,9 @@
       "name": "Azure gpt-4o (2024-05-13)",
       "track": "Deprecated",
       "version": "2024-05-13",
-      "eol": "2026-12-09",
+      "eol": "2027-01-14",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
-      "note": "Microsoft names gpt-5.6-sol as the replacement. Earliest of the gpt-4o retirements."
+      "note": "Active Azure public-cloud base-model offers retire 14 Jan 2027. Global/Data Zone Standard auto-upgrade to gpt-5.1 (2025-11-13); provisioned deployments require migration. Regional Standard already retired."
     },
     {
       "stack": "ai",
@@ -142,7 +142,7 @@
       "version": "2024-08-06, 2024-11-20",
       "eol": "2027-04-14",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
-      "note": "Replacement gpt-5.1. OpenAI's own API drops 4o and 4.1 earlier, on 14 Jan 2027 — different schedule from Azure's."
+      "note": "Active Azure public-cloud base-model offers retire 14 Apr 2027; replacement gpt-5.1. Already-retired Regional Standard deployments stay retired; fine-tuning has separate dates."
     }
   ]
 }

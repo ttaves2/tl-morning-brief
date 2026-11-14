@@ -5,8 +5,35 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-12T12:12:01Z</updated>
+  <updated>2026-11-14T20:24:53Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/</id>
+    <title>Copilot retires selected models on 14 December; check workflows and model policies</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/"/>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Claude Fable 5, Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3 are scheduled for deprecation across Copilot experiences; Haiku 4.5 remains for individual annual subscribers. Update integrations and check replacement-model policies, especially where administrators disabled default model enablement.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/</id>
+    <title>Copilot app 1.2 adds generally available GitHub Enterprise Server support</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/"/>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md</id>
+    <title>Foundry Toolkit 1.6.20 surfaces agent deployment policy restrictions</title>
+    <link rel="alternate" type="text/html" href="https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md"/>
+    <updated>2026-11-11T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Toolkit changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Agent Builder and hosted-agent creation now show applicable Azure Policy restrictions, including container image and registry checks. The release also restores model-policy notifications and improves recovery when the initial model deployment type is unavailable.</summary>
+  </entry>
   <entry>
     <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
     <title>Enterprise GitHub Apps can now manage Copilot seats through the API</title>
@@ -33,32 +60,5 @@
     <author><name>MCP C# SDK GitHub</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/</id>
-    <title>Copilot code review settings can be managed through the REST and GraphQL APIs</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/"/>
-    <updated>2026-11-06T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Enterprise, organization and repository admins can set enablement, review effort and whether reviews use custom instructions and MCP tools; enterprise settings cannot be overridden below. Comments now say which skills, MCP servers and instructions Copilot used. Enterprise and org endpoints do not accept GitHub Apps or fine-grained tokens.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/</id>
-    <title>Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/</id>
-    <title>Foundry&apos;s Azure Developer CLI extension reaches 1.0: agents deploy from azure.yaml</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.</summary>
   </entry>
 </feed>

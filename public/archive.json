@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-12T12:12:01Z",
+  "updated": "2026-11-14T20:24:53Z",
   "stories": [
     {
       "category": "security",
@@ -497,6 +497,69 @@
       "summary": "Servers on allowedMcpServers now run even when they are not in the registry, and registry servers not on the list are blocked, so recheck MCP policy. Copilot is the default harness for new sessions, and the local harness drops #runCommand and #installExtension, breaking custom agents that use them.",
       "published": "2026-11-04",
       "retired": "2026-11-12"
+    },
+    {
+      "category": "security",
+      "title": "@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35",
+      "url": "https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h",
+      "source": "Angular security advisory (GitHub)",
+      "summary": "In AngularJS hybrid apps, a downgraded component could pass content already written by a directive on the same element, such as ng-bind-html, to AngularJS's $compile, which then runs any {{ }} expression in it (GHSA-ffj9-42qx-f38h, medium, no CVE yet). Update @angular/upgrade; 19.x and earlier will not be patched.",
+      "published": "2026-11-09",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 22.2.6 validates prerender parameters and stops running install scripts by default",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.2.6",
+      "source": "Angular CLI GitHub",
+      "summary": "@angular/ssr now validates prerender parameter values, following the manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.",
+      "published": "2026-11-04",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "azure",
+      "title": "API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive",
+      "url": "https://github.com/Azure/API-Management/releases/tag/release-service-2026-10",
+      "source": "Azure API Management (GitHub release notes)",
+      "summary": "From management API version 2026-05-01, backend GET no longer returns credentials, so scripts must call listSecrets, and get-authorization-context is rejected in workspace policies. Also new: WebSocket routing and load balancing, SHA-256/512 backend certificate pinning, and correlation ID, reply-to and scheduled enqueue time in send-service-bus-message.",
+      "published": "2026-10-29",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "azure",
+      "title": "Front Door Premium WAF's adaptive HTTP DDoS ruleset is generally available",
+      "url": "https://mc.merill.net/message/AZ578681",
+      "source": "Azure Updates (message archive)",
+      "summary": "It learns profile and per-client traffic baselines and flags clients with abnormal request rates and bots Microsoft Threat Intelligence knows, now with exceptions for health probes and load tests. Rules start in Log mode so you can review matches; two geo rules are still in preview.",
+      "published": "2026-10-29",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot code review settings can be managed through the REST and GraphQL APIs",
+      "url": "https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/",
+      "source": "GitHub Changelog",
+      "summary": "Enterprise, organization and repository admins can set enablement, review effort and whether reviews use custom instructions and MCP tools; enterprise settings cannot be overridden below. Comments now say which skills, MCP servers and instructions Copilot used. Enterprise and org endpoints do not accept GitHub Apps or fine-grained tokens.",
+      "published": "2026-11-06",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents",
+      "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.",
+      "published": "2026-11-05",
+      "retired": "2026-11-14"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry's Azure Developer CLI extension reaches 1.0: agents deploy from azure.yaml",
+      "url": "https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/",
+      "source": "Microsoft Foundry Blog",
+      "summary": "azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.",
+      "published": "2026-11-05",
+      "retired": "2026-11-14"
     }
   ]
 }

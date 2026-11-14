@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-12T12:12:14Z",
-  "catalogVersion": "2026.11.10",
-  "catalogReleased": "2026-11-10T19:03:29.8375Z",
+  "updated": "2026-11-14T20:24:57Z",
+  "catalogVersion": "2026.11.13",
+  "catalogReleased": "2026-11-13T20:24:18.3008Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -94,6 +94,13 @@
       "due": "2026-11-06",
       "ransomware": false,
       "product": "WordPress WordPress Core"
+    },
+    {
+      "cve": "CVE-2026-123039",
+      "added": "2026-11-13",
+      "due": "2026-11-16",
+      "ransomware": false,
+      "product": "Check Point Multiple Products"
     },
     {
       "cve": "CVE-2026-123158",

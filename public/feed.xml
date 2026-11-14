@@ -5,8 +5,17 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-11-12T12:12:01Z</updated>
+  <updated>2026-11-14T20:24:53Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/</id>
+    <title>Check Point confirms PHP2Shell attacks chained with CVE-2026-123039 to gain root</title>
+    <link rel="alternate" type="text/html" href="https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/"/>
+    <updated>2026-11-12T00:00:00Z</updated>
+    <author><name>Check Point Research; Check Point security advisory; CISA KEV</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Attackers used PHP2Shell (CVE-2026-109618 and CVE-2026-109619) against unpatched Mobile Access portals, then DynamicCLI privilege escalation CVE-2026-123039; one investigated intrusion reached ESXi and deployed a wiper. Apply the vendor hotfixes and investigate affected gateways for compromise; CISA added CVE-2026-123039 on 13 November with a 16 November federal deadline.</summary>
+  </entry>
   <entry>
     <id>https://nodejs.org/en/blog/release/v26.13.1/</id>
     <title>Node 26.13.1, 24.22.3 and 22.23.5 fix HTTPS memory disclosure and TLS/HTTP2 flaws</title>
@@ -51,15 +60,6 @@
     <author><name>BleepingComputer; Alpine Linux advisory (5 November); CISA KEV catalog</name></author>
     <category term="security" label="Security"/>
     <summary type="text">On musl systems without PAM, such as Alpine&apos;s openssh-server, a password of 257 to 1024 bytes logs into any account whose password field is * while password logins are on; GreyNoise saw root takeovers from 7 November and CISA&apos;s federal deadline is 12 November. Update openssh and restart sshd, or set PasswordAuthentication no; containers that do not run sshd are not affected.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h</id>
-    <title>@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/security/advisories/GHSA-ffj9-42qx-f38h"/>
-    <updated>2026-11-09T00:00:00Z</updated>
-    <author><name>Angular security advisory (GitHub)</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">In AngularJS hybrid apps, a downgraded component could pass content already written by a directive on the same element, such as ng-bind-html, to AngularJS&apos;s $compile, which then runs any {{ }} expression in it (GHSA-ffj9-42qx-f38h, medium, no CVE yet). Update @angular/upgrade; 19.x and earlier will not be patched.</summary>
   </entry>
   <entry>
     <id>https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014</id>
@@ -116,13 +116,13 @@
     <summary type="text">The release candidate adds HttpClient.query() for HTTP QUERY requests and route error boundaries with redirect handling; it also cancels obsolete resource loads when parameters become unavailable. Test on a separate branch: 22.3 is still a prerelease, while 22.2.6 is the stable framework patch.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular-cli/releases/tag/v22.2.6</id>
-    <title>Angular CLI 22.2.6 validates prerender parameters and stops running install scripts by default</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.2.6"/>
-    <updated>2026-11-04T00:00:00Z</updated>
+    <id>https://github.com/angular/angular-cli/releases/tag/v22.2.7</id>
+    <title>Angular CLI 22.2.7 fixes pnpm patches, Vitest imports and service-worker manifest links</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.2.7"/>
+    <updated>2026-11-12T00:00:00Z</updated>
     <author><name>Angular CLI GitHub</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">@angular/ssr now validates prerender parameter values, following the manifest code-injection advisory, and the CLI defaults ignoreScripts to true when install options are given. Also fixes for the Jasmine-to-Vitest migration and watch-mode assets.</summary>
+    <summary type="text">The stable patch fixes pnpm-workspace.yaml sanitization when pnpm patches are used and adds a missing vi import in the Jasmine-to-Vitest migration. It also restores the PWA manifest link when the index option is an object and includes template paths in schematic errors.</summary>
   </entry>
   <entry>
     <id>https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081</id>
@@ -143,24 +143,6 @@
     <summary type="text">You no longer choose between partitioning for throughput and replicating messages and metadata to a secondary region. It can be enabled on an existing partitioned Premium namespace or set up with partitioning on a new one.</summary>
   </entry>
   <entry>
-    <id>https://github.com/Azure/API-Management/releases/tag/release-service-2026-10</id>
-    <title>API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive</title>
-    <link rel="alternate" type="text/html" href="https://github.com/Azure/API-Management/releases/tag/release-service-2026-10"/>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <author><name>Azure API Management (GitHub release notes)</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">From management API version 2026-05-01, backend GET no longer returns credentials, so scripts must call listSecrets, and get-authorization-context is rejected in workspace policies. Also new: WebSocket routing and load balancing, SHA-256/512 backend certificate pinning, and correlation ID, reply-to and scheduled enqueue time in send-service-bus-message.</summary>
-  </entry>
-  <entry>
-    <id>https://mc.merill.net/message/AZ578681</id>
-    <title>Front Door Premium WAF&apos;s adaptive HTTP DDoS ruleset is generally available</title>
-    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ578681"/>
-    <updated>2026-10-29T00:00:00Z</updated>
-    <author><name>Azure Updates (message archive)</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">It learns profile and per-client traffic baselines and flags clients with abnormal request rates and bots Microsoft Threat Intelligence knows, now with exceptions for health probes and load tests. Rules start in Log mode so you can review matches; two geo rules are still in preview.</summary>
-  </entry>
-  <entry>
     <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>
     <title>Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026</title>
     <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853"/>
@@ -168,6 +150,33 @@
     <author><name>Microsoft Tech Community</name></author>
     <category term="azure" label="Azure"/>
     <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/</id>
+    <title>Copilot retires selected models on 14 December; check workflows and model policies</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/"/>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Claude Fable 5, Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3 are scheduled for deprecation across Copilot experiences; Haiku 4.5 remains for individual annual subscribers. Update integrations and check replacement-model policies, especially where administrators disabled default model enablement.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/</id>
+    <title>Copilot app 1.2 adds generally available GitHub Enterprise Server support</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/"/>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md</id>
+    <title>Foundry Toolkit 1.6.20 surfaces agent deployment policy restrictions</title>
+    <link rel="alternate" type="text/html" href="https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md"/>
+    <updated>2026-11-11T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Toolkit changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Agent Builder and hosted-agent creation now show applicable Azure Policy restrictions, including container image and registry checks. The release also restores model-policy notifications and improves recovery when the initial model deployment type is unavailable.</summary>
   </entry>
   <entry>
     <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
@@ -195,32 +204,5 @@
     <author><name>MCP C# SDK GitHub</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/</id>
-    <title>Copilot code review settings can be managed through the REST and GraphQL APIs</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates/"/>
-    <updated>2026-11-06T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Enterprise, organization and repository admins can set enablement, review effort and whether reviews use custom instructions and MCP tools; enterprise settings cannot be overridden below. Comments now say which skills, MCP servers and instructions Copilot used. Enterprise and org endpoints do not accept GitHub Apps or fine-grained tokens.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/</id>
-    <title>Foundry in October: Browser Automation GA, and breaking changes in preview SDKs and azd agents</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-october-2026/"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Browser Automation (through a Toolbox remote MCP endpoint) and restarts for long-running hosted agents are GA; Microsoft says to treat browsed content as untrusted. Preview Projects SDKs changed APIs in Python, .NET and JavaScript, and the azd agents extension now needs a toolboxes list and azd 1.37.0.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/</id>
-    <title>Foundry&apos;s Azure Developer CLI extension reaches 1.0: agents deploy from azure.yaml</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/microsoft-foundry-azure-developer-cli-ga/"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.</summary>
   </entry>
 </feed>

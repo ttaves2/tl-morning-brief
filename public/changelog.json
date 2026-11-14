@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-12T12:13:01Z",
+  "updated": "2026-11-14T20:26:08Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1380,6 +1380,14 @@
       "at": "2026-11-12T12:13:01Z",
       "title": "Refreshed the news",
       "summary": "24 stories: Node security fixes are available, Angular 22.2.6 and 22.3 RC arrive, and Dependabot will pause alerts on inactive repositories. Added a signals interop tip.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
+    },
+    {
+      "at": "2026-11-14T20:26:08Z",
+      "title": "Refreshed the news",
+      "summary": "22 stories: exploited Check Point chain, Angular CLI fixes, Copilot migration notices and Foundry policy checks. Corrected an Azure model retirement date and added a Service Bus tip.",
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"

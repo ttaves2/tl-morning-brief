@@ -35,6 +35,11 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
+
+- 14 November: Check Point confirms PHP2Shell → DynamicCLI CVE-2026-123039 exploitation; CISA added the latter on 13 November, due 16 November. Check for compromise as well as applying the vendor hotfix.
+- Azure is quiet: the 29 October APIM and WAF announcements aged out. Keep the scope narrow rather than adding unrelated Azure products.
+
 - 12 November: Node security releases are available: 26.13.1, 24.22.3 and 22.23.5. The November announcement now includes CVE details; the prior preannouncement is archived.
 - .NET 11 GA and .NET 10 LTS both end support on 14 November 2028 in Microsoft's current policy. Final .NET 8.0.34/9.0.23 patches do not extend their 10 November 2026 end date.
 
