@@ -95,12 +95,14 @@ assert.deepEqual(at(26), ["warn"], "azure/login with creds");
 assert.deepEqual(at(27), ["high"], "gh pr checkout in pull_request_target");
 assert.deepEqual(levels(risky, "job call"), ["high", "warn", "warn", "warn"], "write-all, reusable on a tag, secrets: inherit, write in pull_request_target");
 assert.deepEqual(levels(risky, "job build"), ["warn"], "self-hosted in a PR workflow");
-assert.deepEqual(levels(risky, "on"), ["warn"]);
+assert.deepEqual(levels(risky, "on"), ["warn", "info"]);
+assert.match(risky.findings.find(f => f.where === "on" && f.level === "info").text, /^From 2 December 2026, GitHub Actions blocks pull_request_target by default in public repositories.*brownouts on 9 and 16 November/);
+assert.ok(links().includes("https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/"));
 assert.match(risky.findings.find(f => f.where === "permissions").text, /on job build/);
 assert.match(risky.findings.find(f => f.where === "actions").text, /^actions\/checkout@v4, actions\/github-script@v7:/);
 assert.equal(risky.findings.filter(f => f.where === "secret").length, 1, "secrets: inherit is not a secret");
 assert.deepEqual(risky.findings.map(f => f.level), [...risky.findings].sort((a, b) => "hwi".indexOf(a.level[0]) - "hwi".indexOf(b.level[0]) || a.line - b.line).map(f => f.level));
-for (const f of risky.findings) assert.ok(f.url.startsWith("https://docs.github.com/en/actions/") || f.url.startsWith("https://learn.microsoft.com/"), f.url);
+for (const f of risky.findings) assert.ok(f.url.startsWith("https://docs.github.com/en/actions/") || f.url.startsWith("https://learn.microsoft.com/") || f.url.startsWith("https://github.blog/changelog/"), f.url);
 
 // Untrusted text is fine without a privileged trigger for checkouts; nested secrets mappings are not secrets.
 const pr = analyze(y(["on: pull_request", "permissions: {}", "jobs:", "  t:", "    runs-on: ubuntu-latest", "    steps:", `      - uses: actions/checkout@${SHA}`, "        with:", "          ref: ${{ github.event.pull_request.head.sha }}",
@@ -114,7 +116,7 @@ assert.throws(() => analyze("- a"), /not a workflow/);
 assert.throws(() => analyze("on: push"), /No jobs/);
 
 // npm run links checks the pages this tool builds; the page and hub are wired.
-assert.ok(links().length >= 4 && links().every(u => /^https:\/\/(docs\.github\.com|learn\.microsoft\.com)\//.test(u) && !u.includes("#")));
+assert.ok(links().length >= 4 && links().every(u => /^https:\/\/(docs\.github\.com|learn\.microsoft\.com|github\.blog\/changelog)\//.test(u) && !u.includes("#")));
 assert.match(readFileSync(new URL("../public/actions-tools.html", import.meta.url), "utf8"), /actions-tools\.js\?v=/);
 assert.match(readFileSync(new URL("../public/tools.html", import.meta.url), "utf8"), /href="actions-tools\.html"/);
 assert.match(readFileSync(new URL("../public/_redirects", import.meta.url), "utf8"), /^\/actions +\/actions-tools +302$/m);

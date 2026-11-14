@@ -698,6 +698,10 @@ thought of itself. This list is a floor, not a ceiling.
   is used for).
 - Not done: the repository's default token setting and whether a workflow lockfile exists are outside the file; the
   page says so instead of guessing.
+- Added 2026-11-14: a Note on any `pull_request_target` trigger about GitHub's 2 November changelog (blocked by default in
+  public repositories from 2 December unless an Actions event policy allows it; brownouts 9 and 16 November). The tool
+  cannot see whether the repository is public or which policy applies, so it stays a Note. Drop or reword it once the
+  block is in force and the changelog is old news (early 2027).
 
 ### Follow-ups to Front Door WAF policies
 

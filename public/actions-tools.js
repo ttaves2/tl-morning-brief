@@ -17,7 +17,8 @@ window.ActionsWorkflow = (() => {
     forks: DOCS + "reference/workflows-and-actions/workflow-syntax#using-the-permissions-key-for-forked-repositories",
     inherit: DOCS + "reference/workflows-and-actions/workflow-syntax#jobsjob_idsecretsinherit",
     uses: DOCS + "reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsuses",
-    oidc: "https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect"
+    oidc: "https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect",
+    prtBlock: "https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/"
   };
   const LINE = Symbol("line");
 
@@ -292,6 +293,8 @@ window.ActionsWorkflow = (() => {
     const prt = triggers.includes("pull_request_target"), wfr = triggers.includes("workflow_run");
     const prTriggered = prt || triggers.includes("pull_request");
     if (prt) add("warn", lineOf(doc, "on", 1), "on", "pull_request_target runs in the base repository with a read/write GITHUB_TOKEN and its secrets, even when a fork opened the pull request. GitHub: avoid it unless necessary, and never check out the pull request's code in it.", SRC.forks);
+    // GitHub changelog, 2 November 2026: blocked by default in public repositories from 2 December unless an event policy allows it.
+    if (prt) add("info", lineOf(doc, "on", 1), "on", "From 2 December 2026, GitHub Actions blocks pull_request_target by default in public repositories unless an Actions event policy explicitly allows it (brownouts on 9 and 16 November, 16:00–18:00 UTC, fail such runs with an error annotation). Private and internal repositories and GitHub Enterprise Server are not affected. If the workflow is needed, allow it in a policy; better, move to pull_request where it can.", SRC.prtBlock);
 
     const workflowPerms = doc.permissions;
     if (workflowPerms === "write-all") add("high", lineOf(doc, "permissions", 1), "permissions", "write-all gives every job's token write access to everything. GitHub: grant the minimum, read access to contents by default, and raise it per job.", SRC.permissions);

@@ -8736,3 +8736,38 @@ Verified:
 - `npm run links`: 373 links, 0 dead.
 
 Deployment: `npm run deploy` published a6348c31; `npm run verify` reports Live site OK. Live: /funcsec redirects to the tool, the Front Door quickstart reports its two unrestricted Kudu sites, and the console is clean.
+
+## 2026-11-14T21:04:22Z — night run: GitHub Actions checker knows the 2 December pull_request_target block
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of four. Counter was 3: a feature run.
+
+**Updated: GitHub Actions workflows (`/actions`)** now knows that GitHub blocks `pull_request_target` by default in public
+repositories from 2 December 2026. Any workflow with that trigger gets a Note beside the existing Check:
+- the block applies unless an Actions event policy explicitly allows the event;
+- brownouts on 9 and 16 November, 16:00–18:00 UTC, fail such runs with an error annotation;
+- private and internal repositories and GitHub Enterprise Server are not affected;
+- what to do: allow it in a policy if it is needed, or better, move to `pull_request`.
+The tool cannot see whether a repository is public or which policy applies, so this is a Note, not a Check.
+
+Why: the second brownout is in two days and the block in under three weeks. The checker already warned about
+`pull_request_target`'s token and secrets; it did not say the workflow is about to stop running. The dependabot and OpenAPI
+pages load the same script and are unaffected (no finding there uses this trigger).
+
+Source (read today): the GitHub changelog of 2 November 2026, "pull_request_target blocked by default December 2".
+
+Breadth: the last three runs were the code review, the ASP.NET Core review and Function app security settings. This is
+GitHub Actions.
+
+Files:
+- changed: `public/actions-tools.js` (the Note and its source), `scripts/test-actions-tools.mjs` (the Note's level and text,
+  its link, and the GitHub changelog allowed beside docs.github.com and Learn), `todo.md`;
+- the `?v=` token is now `20261114a` on all 65 pages, because `actions-tools.js` is shared.
+
+Verified:
+- `npm run check` passes.
+- Local preview: a workflow on `pull_request_target` shows the Check, the permissions Check and the new Note; the page loads
+  `actions-tools.js?v=20261114a`. The dependabot page loads cleanly. No console errors.
+
+Deployed 886b16fa; `npm run verify` passes; live `/actions` loads `actions-tools.js?v=20261114a` with the new rule.
