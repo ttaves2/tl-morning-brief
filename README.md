@@ -148,6 +148,14 @@ and its support state (3.x and older deprecated, open or preview ranges), 1.x-la
 `functions`, `retry`, file logging, sampling, SQL command text, and each value's `AzureFunctionsJobHost__` override name
 (flattened by `appsettings-tools.js`).
 
+`public/aspnet-tools.html` (`/aspnet`) reviews an ASP.NET Core `Program.cs` (comments removed, not compiled, `IsDevelopment()`
+if/else blocks followed) against Microsoft's ASP.NET Core docs and API reference: the developer exception page, OpenAPI/Swagger or
+HSTS on the wrong side of a Development check, middleware order (UseCors, UseAuthentication, UseAuthorization; forwarded headers
+first; rate limiting after routing), CORS with AllowAnyOrigin or SetIsOriginAllowed(_ => true) plus AllowCredentials, plain-HTTP
+origins, `RequireHttpsMetadata = false`, token validation switched off, a replaced SignatureValidator, a signing key written as a
+string literal, a long ClockSkew, cleared KnownProxies/KnownNetworks, X-Forwarded-Host without AllowedHosts and `ForwardLimit = null`.
+It also lists the pipeline in order. Tested on 491 real Program.cs files from GitHub (fixtures in `scripts/fixtures/aspnet/`).
+
 `public/ngssr-tools.html` (`/ssr`) checks an Angular SSR app's `server.ts` and app config (comments stripped, not compiled),
 `angular.json` and `package.json` against angular.dev's security and SSR guides and @angular/ssr's engine source: `allowedHosts` from
 the engine and angular.json (merged, with `"*"` a Risk and ports or bare IPv6 never matching), `NG_ALLOWED_HOSTS`, `trustProxyHeaders`,

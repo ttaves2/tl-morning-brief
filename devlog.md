@@ -8547,3 +8547,99 @@ Added today's Azure tip from the ServiceBusProcessorOptions.MaxAutoLockRenewalDu
 Verification: npm run check passed. npm run links: 360 links, 346 OK, 14 unverified (Check Point 429, archive 403 and documentation timeouts), zero dead. Dates on 81 stories: 44 match, 2 within a day, 35 not stated, zero wrong. New dates were verified from posts/release metadata; blocked fetches remain a limitation, not a pass. No code changed.
 
 Deployment: npm run deploy published 3f9d1568; npm run verify reports Live site OK. Browser confirmed 22 stories, today's Service Bus tip, the completed conference removed, and the corrected 14 January 2027 model date and migration note; no console errors.
+
+## 2026-11-14T20:43:09Z — night run: ASP.NET Core Program.cs review — what runs in production, in which order, and what it trusts
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of four. Before starting: the tree was clean, and the only commits since my last batch were Codex's 12 and 14 November
+morning runs. The counter was 1: a feature run.
+
+**Built: ASP.NET Core Program.cs review (`/aspnet`)**, a new tool in "Review for security" (50 on the hub). Paste `Program.cs`
+(plus `Startup.cs` or the extension methods it calls). The page lists the pipeline in order, with which steps run only in
+Development or only outside it; `IsDevelopment()`, `IsProduction()` and `IsStaging()` if/else blocks are followed.
+
+Findings:
+- **Risk:**
+  - the developer exception page outside a Development check;
+  - a CORS policy that allows any origin with credentials: AllowAnyOrigin, SetIsOriginAllowed(_ => true) or WithOrigins("*")
+    together with AllowCredentials;
+  - ValidateLifetime or RequireSignedTokens set to false;
+  - a replaced SignatureValidator;
+  - a signing key written as a string literal.
+- **Check:**
+  - AllowAnyOrigin;
+  - RequireHttpsMetadata = false outside Development;
+  - ValidateIssuer, ValidateAudience or RequireExpirationTime set to false;
+  - UseAuthorization before UseAuthentication, and UseCors after either of them;
+  - UseForwardedHeaders after UseHsts, HTTPS redirection, authentication or CORS;
+  - both forwarded-header trust lists cleared;
+  - X-Forwarded-Host forwarded without AllowedHosts;
+  - ForwardLimit = null with no known proxies.
+- **Note:**
+  - OpenAPI or Swagger in production (the webapi template maps it only in Development);
+  - UseHsts that also runs in Development;
+  - a ClockSkew over 5 minutes;
+  - plain-HTTP origins (localhost excepted);
+  - rate limiting before routing, and CORS after response caching;
+  - one trust list cleared;
+  - ASPNETCORE_FORWARDEDHEADERS_ENABLED.
+
+Why: the site had .NET tools for configuration, packages and SDKs, but nothing for the file that wires up security in every
+ASP.NET Core app. The mistakes there are copied between projects, and Microsoft's docs warn about each one in different pages.
+
+Sources (read today):
+- dotnet/AspNetCore.Docs at 692feee: middleware (order, forwarded headers order), CORS, configure-jwt-bearer-authentication,
+  enforcing-ssl, proxy-load-balancer, error-handling and its developer-exception-page include, aspnetcore-openapi;
+- the .NET API reference for JwtBearerOptions.RequireHttpsMetadata and TokenValidationParameters (ValidateIssuer, ValidateAudience,
+  ValidateLifetime, RequireSignedTokens: their remarks and true defaults);
+- the webapi template's Program.Main.cs (dotnet/aspnetcore 37e809e).
+The Learn anchors the findings link to were checked on the published pages.
+
+Real data: 493 Program.cs files from seven GitHub code searches, 491 parsed. The other two are correctly refused: one's code is
+commented out, and one is an old host builder whose settings are in Startup.cs (the message now says to paste that). Several
+searches targeted the patterns, so these counts are not base rates:
+- 109 use AllowAnyOrigin, and 69 allow any origin with credentials;
+- 98 clear both forwarded-header lists, 21 forward X-Forwarded-Host without AllowedHosts, and 42 process forwarded headers too late;
+- 82 set RequireHttpsMetadata = false outside Development, and 73 turn off audience validation;
+- 92 expose OpenAPI or Swagger in production;
+- 13 run the developer exception page in production;
+- 4 write the signing key in the source.
+
+Three MIT files are fixtures and the page's examples, alongside the webapi template's own pipeline (which reports nothing):
+- jamesgurung/organisation-ai: an App Service app that clears the lists, forwards the host header with no AllowedHosts, and calls
+  UseForwardedHeaders after UseHsts;
+- fightroad/DicomSCP: AllowAnyOrigin, CORS after authorization, Swagger in production;
+- LightJack05/AnonKey-Backend: RequireHttpsMetadata, ValidateIssuer and ValidateAudience all off.
+
+Fixed during the run:
+- the X-Forwarded-Host rule I added after reading the first real file had a literal backspace character where `\b` belonged,
+  written through a shell heredoc (the known trap in todo.md). Its test failed, I found and replaced it, and no other file in
+  `public/` or `scripts/` contains a control character;
+- "1 hours" in the clock-skew message;
+- "security" matched this card only through "symmetricsecuritykey" in its keywords, now replaced. The "swagger" search
+  rightly finds it, and that expectation was updated.
+
+Breadth: the last three runs were Angular SSR security, the code review and MCP authorization discovery. This is .NET.
+
+Files:
+- new: `public/aspnet-tools.html`, `public/aspnet-tools.js`, `scripts/test-aspnet-tools.mjs`, `scripts/fixtures/aspnet/` (three
+  files, SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/aspnet`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (50; "useforwardedheaders", "swagger"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- no shared file changed (`?v=20261111a`).
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - the template shape (clean) and environment blocks, including negated and IsProduction ones;
+  - the comment and string views;
+  - every Development-only rule, every order rule, every CORS shape (and a real origin check not flagged);
+  - every JWT flag, with an expression not mistaken for a literal false;
+  - a key from configuration not flagged;
+  - the forwarded-header rules;
+  - the three real files, line by line;
+  - refusals.
+- Local preview: four examples and a non-startup file refused, and Clear. At 375px there is no horizontal scroll. No console errors.
+- `npm run links`: 368 links, 0 dead.
+
+Deployment: `npm run deploy` published ebc91440; `npm run verify` reports Live site OK. Live: /aspnet redirects to the tool, the proxy example reports its three findings, and the console is clean.

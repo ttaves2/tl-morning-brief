@@ -213,6 +213,26 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to ASP.NET Core Program.cs review
+
+- Shipped 2026-11-14: `aspnet-tools.html` (`/aspnet`). Rules from dotnet/AspNetCore.Docs (692feee): middleware order and forwarded
+  headers order, CORS (AllowAnyOrigin "insecure", with AllowCredentials or SetIsOriginAllowed(_ => true) "an insecure
+  configuration"), JWT bearer ("use the default values if possible"), enforcing-ssl (UseHsts not in development),
+  proxy-load-balancer ("Don't … clear both lists by default", AllowedHosts for X-Forwarded-Host, ForwardLimit = null only with known
+  proxies) and the developer exception page include; the .NET API reference for RequireHttpsMetadata ("should be disabled only in
+  development environments") and TokenValidationParameters; the webapi template (dotnet/aspnetcore 37e809e) for OpenAPI in Development.
+- Real data: 491 Program.cs files from seven GitHub searches (some searches targeted the patterns, so these are not base rates). 109
+  use AllowAnyOrigin and 69 allow any origin with credentials; 98 clear both forwarded-header lists and 21 forward X-Forwarded-Host
+  with no AllowedHosts; 82 set RequireHttpsMetadata = false outside a Development check; 73 turn off audience validation; 92 expose
+  OpenAPI/Swagger in production; 42 process forwarded headers too late; 13 run the developer exception page in production; 4 write
+  the signing key in the source. Fixtures: jamesgurung/organisation-ai, fightroad/DicomSCP, LightJack05/AnonKey-Backend (MIT).
+- Limits: environment checks are followed only through if/else on IsDevelopment/IsProduction/IsStaging, not helper methods or
+  compound conditions; values from configuration are not judged; Startup.cs's Configure is read the same way.
+- Not done: cookie options (SameSite/Secure/HttpOnly), antiforgery, authorization fallback policy, rate limiting policies, Kestrel
+  limits, Data Protection key storage.
+- Lesson again: a `\b` written through a shell heredoc became a literal backspace in a regex; the test caught it. Keep writing
+  scripts with the file tool.
+
 ### Follow-ups to Angular SSR security
 
 - Shipped 2026-11-12: `ngssr-tools.html` (`/ssr`). Sources: angular.dev's security guide (SSRF, allowedHosts, trustProxyHeaders,
