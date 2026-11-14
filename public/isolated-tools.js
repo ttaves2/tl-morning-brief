@@ -60,23 +60,47 @@ window.IsolatedMigration = (() => {
       const c = src[i], d = src[i + 1];
       if (c === "/" && d === "/") { while (i < src.length && src[i] !== "\n") { out += " "; i++; } continue; }
       if (c === "/" && d === "*") { const e = src.indexOf("*/", i + 2), end = e < 0 ? src.length : e + 2; out += src.slice(i, end).replace(/[^\n]/g, " "); i = end; continue; }
-      if (c === '"' || (c === "@" && d === '"') || (c === "$" && d === '"') || (c === "$" && d === "@" && src[i + 2] === '"') || (c === "@" && d === "$" && src[i + 2] === '"')) {
-        const verbatim = src.slice(i, i + 3).includes("@"), start = i;
-        i = src.indexOf('"', i) + 1;
-        while (i < src.length) {
-          if (!verbatim && src[i] === "\\") { i += 2; continue; }
-          if (src[i] === '"') { if (verbatim && src[i + 1] === '"') { i += 2; continue; } i++; break; }
-          if (!verbatim && src[i] === "\n") break;
-          i++;
-        }
+      if (stringAt(src, i)) {
+        const start = i; i = stringEnd(src, i);
         // Keep the quotes, blank the contents: attribute arguments stay countable but their text cannot match.
         const s = src.slice(start, i), q = s.indexOf('"'), blank = s.replace(/[^\n]/g, " ");
         out += blank.slice(0, q) + '"' + blank.slice(q + 1, s.length - 1) + (s.length > q + 1 && s.endsWith('"') ? '"' : blank.slice(-1));
         continue;
       }
+      // A char literal is code: '"' must not open a string (code review, 2026-11-14).
+      if (c === "'") { const m = /^'(\\.|[^'\\])'/.exec(src.slice(i, i + 8)); if (m) { out += m[0]; i += m[0].length; continue; } }
       out += c; i++;
     }
     return out;
+  }
+  // The same string scanner as aspnet-tools.js (keep the two in step): an interpolation hole is code, so a string inside one
+  // ($"{x ?? "https://…"}") does not end the outer string. Code review, 2026-11-14: Roslyn agreed on 263 real files.
+  const stringAt = (src, i) => { const c = src[i], d = src[i + 1]; return c === '"' || (c === "@" && d === '"') || (c === "$" && (d === '"' || (d === "@" && src[i + 2] === '"'))) || (c === "@" && d === "$" && src[i + 2] === '"'); };
+  function stringEnd(src, i) {
+    const q = src.indexOf('"', i), verbatim = src.slice(i, q).includes("@"), interpolated = src.slice(i, q).includes("$");
+    if (src.startsWith('"""', q)) { const e = src.indexOf('"""', q + 3); return e < 0 ? src.length : e + 3; }
+    let j = q + 1;
+    while (j < src.length) {
+      const c = src[j];
+      if (!verbatim && c === "\\") { j += 2; continue; }
+      if (c === '"') { if (verbatim && src[j + 1] === '"') { j += 2; continue; } return j + 1; }
+      if (!verbatim && c === "\n") return j;
+      if (interpolated && c === "{") { if (src[j + 1] === "{") { j += 2; continue; } j = holeEnd(src, j + 1, verbatim); continue; }
+      j++;
+    }
+    return j;
+  }
+  function holeEnd(src, j, verbatim) {
+    for (let depth = 1; j < src.length;) {
+      const c = src[j];
+      if (stringAt(src, j)) { j = stringEnd(src, j); continue; }
+      if (c === "'") { const m = /^'(\\.|[^'\\])'/.exec(src.slice(j, j + 8)); if (m) { j += m[0].length; continue; } }
+      if (!verbatim && c === "\n") return j;
+      if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) return j + 1;
+      j++;
+    }
+    return j;
   }
 
   function analyzeProject(text, add, state) {

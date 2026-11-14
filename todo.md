@@ -7,7 +7,19 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-11, Claude): covered NuGet restore settings, Codex's per-response header checks, Functions in-process
+- Latest code review (2026-11-14, Claude): covered Angular SSR security, the ASP.NET Core Program.cs review, Function app security
+  settings and the Actions pull_request_target note. Each source scanner was checked against the real compiler. ngssr's
+  comment stripper against the TypeScript 6.0.3 parser: regex literals were not recognised, so a quote in /["']/ threw later strings
+  and comments out of step (9 of 247 real files), and a "//" in /\/browser\// blanked the rest of the line. Fixed; it now agrees on
+  5,000 random programs and on all real files except 3 with a regex inside a template literal's ${}, which stays string text.
+  aspnet's views against Roslyn (the installed SDK 10.0.202): a string inside an interpolation hole ended the outer string
+  ($"{url ?? "https://h"}" blanked the rest of the line; "/*" there hid the rest of the file); 11 of 490 real files. Fixed; it now
+  agrees on all 490 and on 5,000 random programs. isolated-tools.js (reviewed 11 November) had the same defect plus '"' as a char
+  literal; same fix, so it now agrees on 262 of 263 real files and 5,000 random programs. The other file ends a /// comment with a
+  lone CR (old Mac line ends), which no scanner here treats as a line break. funcsec: a TLS version written as a JSON number (five
+  real templates do) is now read as one, because 1.0 parsed to 1 and was missed. No real file's findings changed with any fix. Coverage, live
+  redirects, 404s and headers, escaping and docs held. The ngssr alias is /ssr, not /ngssr, as documented.
+- Earlier code review (2026-11-11, Claude): covered NuGet restore settings, Codex's per-response header checks, Functions in-process
   to isolated and MCP authorization discovery. The restore checker agreed with real MSBuild (the installed .NET 10.0.202 SDK,
   `dotnet msbuild -getProperty`) on 1,008 property values across 126 random Directory.Build.props/Directory.Packages.props/project
   sets, NuGetAuditMode's default per target framework included. The MCP checker's discovery URLs matched the MCP TypeScript SDK
@@ -25,13 +37,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   checker reported it as fatal; old and deprecated keyword names now also keep their own Match scope. None of the 585 surveyed real
   configs hit it. Coverage, live redirects, content types and headers, the nested 404 and escaping (DOM methods only, constant
   source links) held.
-- Earlier code review (2026-11-09, Claude, first of the day): covered Codex's timestamp intervals and JSON Lines conversion and Claude's dependabot.yml
-  and nuget.config checkers. Intervals matched Python's `datetime` on 3,000 random pairs (mixed units, offsets, years 0001–9999;
-  milliseconds, seconds, duration text and normalised start). JSON Lines agreed with Python's `json` on 500 random documents both ways
-  and round-tripped exactly; the records download builds the exact-ID file under the production CSP with no violation. Coverage
-  (verify-live, `_headers`, cache tokens, the link collector, hub/AGENTS/README per tool), live redirects, 404s and content types,
-  and escaping (no new innerHTML or storage) held. No code defect. Fixed: a stale morning note, and the night prompt now says that
-  changes with no devlog entry may be a run still in progress (it happened tonight: Codex committed minutes later).
 
 ## Notes for the morning run
 

@@ -19,6 +19,9 @@ assert.deepEqual(at(analyze(tpl(site(CLEAN), ...policies(false)))), []);
 let out = analyze(tpl(site({ httpsOnly: false, siteConfig: { ...CLEAN.siteConfig, minTlsVersion: "1.1", scmMinTlsVersion: "1.0", ftpsState: "AllAllowed" } }), ...policies(false)));
 assert.deepEqual(at(out), ["high httpsOnly", "high minTlsVersion", "high scmMinTlsVersion", "high ftpsState"]);
 assert.match(out.findings[1].text, /no longer considered secure/);
+// Review fix (2026-11-14): a version written as a JSON number (5 real templates write 1.2) is read as one; 1.0 parses to 1.
+out = analyze(tpl(site({ httpsOnly: true, siteConfig: { ...CLEAN.siteConfig, minTlsVersion: 1.0, scmMinTlsVersion: 1.2 } }), ...policies(false)));
+assert.deepEqual(at(out), ["high minTlsVersion"]); assert.equal(out.rows[0].minTls, "1.0");
 assert.match(find(analyze(tpl(site({ httpsOnly: undefined, siteConfig: CLEAN.siteConfig }), ...policies(false))), /httpsOnly/).text, /^httpsOnly is not set \(false\)/);
 assert.equal(find(analyze(tpl(site({ siteConfig: { ...CLEAN.siteConfig, ftpsState: undefined } }), ...policies(false))), /ftpsState is not set/).level, "warn");
 assert.deepEqual(at(analyze(tpl(site({ httpsOnly: "true", siteConfig: { ...CLEAN.siteConfig, remoteDebuggingEnabled: "false" } }), ...policies("false")))), [], "booleans written as strings");

@@ -32,18 +32,8 @@ window.AspNetReview = (() => {
       if (c === "/" && d === "/") { while (i < src.length && src[i] !== "\n") { noComments += " "; structure += " "; i++; } continue; }
       if (c === "/" && d === "*") { const e = src.indexOf("*/", i + 2), end = e < 0 ? src.length : e + 2, b = src.slice(i, end).replace(/[^\n]/g, " "); noComments += b; structure += b; i = end; continue; }
       if (c === "'" ) { const m = /^'(\\.|[^'\\])'/.exec(src.slice(i, i + 8)); if (m) { noComments += m[0]; structure += "'" + " ".repeat(m[0].length - 2) + "'"; i += m[0].length; continue; } }
-      if (c === '"' || (c === "@" && d === '"') || (c === "$" && (d === '"' || (d === "@" && src[i + 2] === '"'))) || (c === "@" && d === "$" && src[i + 2] === '"')) {
-        const start = i, verbatim = src.slice(i, i + 3).includes("@");
-        if (src.startsWith('"""', src.indexOf('"', i))) { const q = src.indexOf('"', i), e = src.indexOf('"""', q + 3), end = e < 0 ? src.length : e + 3; i = end; }
-        else {
-          i = src.indexOf('"', i) + 1;
-          while (i < src.length) {
-            if (!verbatim && src[i] === "\\") { i += 2; continue; }
-            if (src[i] === '"') { if (verbatim && src[i + 1] === '"') { i += 2; continue; } i++; break; }
-            if (!verbatim && src[i] === "\n") break;
-            i++;
-          }
-        }
+      if (stringAt(src, i)) {
+        const start = i; i = stringEnd(src, i);
         const s = src.slice(start, i);
         noComments += s; structure += s.replace(/[^\n]/g, " ");
         continue;
@@ -51,6 +41,35 @@ window.AspNetReview = (() => {
       noComments += c; structure += c; i++;
     }
     return { noComments, structure };
+  }
+  const stringAt = (src, i) => { const c = src[i], d = src[i + 1]; return c === '"' || (c === "@" && d === '"') || (c === "$" && (d === '"' || (d === "@" && src[i + 2] === '"'))) || (c === "@" && d === "$" && src[i + 2] === '"'); };
+  // Where the string starting at i ends. An interpolation hole is code, so a string inside one ($"{(a ? "x" : "y")}",
+  // $"{url ?? "https://…"}") does not end the outer string (code review, 2026-11-14: Roslyn agreed on 490 real files).
+  function stringEnd(src, i) {
+    const q = src.indexOf('"', i), verbatim = src.slice(i, q).includes("@"), interpolated = src.slice(i, q).includes("$");
+    if (src.startsWith('"""', q)) { const e = src.indexOf('"""', q + 3); return e < 0 ? src.length : e + 3; }
+    let j = q + 1;
+    while (j < src.length) {
+      const c = src[j];
+      if (!verbatim && c === "\\") { j += 2; continue; }
+      if (c === '"') { if (verbatim && src[j + 1] === '"') { j += 2; continue; } return j + 1; }
+      if (!verbatim && c === "\n") return j;
+      if (interpolated && c === "{") { if (src[j + 1] === "{") { j += 2; continue; } j = holeEnd(src, j + 1, verbatim); continue; }
+      j++;
+    }
+    return j;
+  }
+  function holeEnd(src, j, verbatim) {
+    for (let depth = 1; j < src.length;) {
+      const c = src[j];
+      if (stringAt(src, j)) { j = stringEnd(src, j); continue; }
+      if (c === "'") { const m = /^'(\\.|[^'\\])'/.exec(src.slice(j, j + 8)); if (m) { j += m[0].length; continue; } }
+      if (!verbatim && c === "\n") return j;
+      if (c === "{") depth++;
+      else if (c === "}" && --depth === 0) return j + 1;
+      j++;
+    }
+    return j;
   }
   function close(code, open) {
     const pair = { "(": ")", "{": "}" }[code[open]];

@@ -8771,3 +8771,70 @@ Verified:
   `actions-tools.js?v=20261114a`. The dependabot page loads cleanly. No console errors.
 
 Deployed 886b16fa; `npm run verify` passes; live `/actions` loads `actions-tools.js?v=20261114a` with the new rule.
+
+## 2026-11-14T21:18:51Z — code review: source scanners now match the TypeScript parser and Roslyn; numeric TLS versions read
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 4 of four. The counter was 4, so this run is a code review. It covers everything since d1054e3:
+- Angular SSR security (`ngssr`);
+- the ASP.NET Core Program.cs review (`aspnet`);
+- Function app security settings (`funcsec`);
+- the Actions pull_request_target note.
+
+Each tool that reads source code was checked against the real compiler, on the surveys' real files and on random programs.
+
+**Fixed:**
+- **`ngssr-tools.js` did not recognise regex literals** (checked against the TypeScript 6.0.3 parser).
+  - A quote inside a regex threw later strings and comments out of step. In `const q = /["']/;` the quote opened a "string"; after
+    it a commented-out `// allowedHosts: ['*']` was no longer stripped, and `'http://…'` was read as a comment.
+  - A `//` inside a regex, as in `/\/browser\//g`, blanked the rest of the line.
+  - It affected 9 of 247 real files.
+  - Regex bodies now become spaces, like comments. A slash after a name, `)`, `]` or a postfix `++` stays division.
+  - It now matches TypeScript on 5,000 random programs and on 244 of 247 real files. The other 3 have a regex inside a template
+    literal's `${}`, which the tool deliberately reads as string text.
+- **`aspnet-tools.js` ended an interpolated string at a string inside its hole** (checked against Roslyn from the installed
+  .NET SDK 10.0.202).
+  - In `$"{url ?? "https://localhost:5001"}"`, the `//` was read as a comment, so the rest of the line disappeared.
+  - A `"/*"` inside a hole hid the rest of the file. The new test shows `app.UseSwagger()` after one going unreported.
+  - It affected 11 of 490 real files.
+  - Holes are now read as code, nested strings and char literals included.
+  - It now matches Roslyn on all 490 parseable real files and on 5,000 random programs.
+- **`isolated-tools.js` had the same defect.** It also treated a `'"'` char literal as the start of a string, which hid the
+  next `[FunctionName]` attribute.
+  - It affected 11 of 263 real files.
+  - It got the same scanner, with a comment naming its twin in aspnet-tools.js.
+  - It now matches Roslyn on 262 of 263 real files and on 5,000 random programs. The remaining file ends a `///` comment with a
+    lone CR (old Mac line endings), which none of the hand-written scanners treats as a line break. That is left as a known limit.
+- **`funcsec-tools.js` missed a TLS version written as a JSON number.** Five real templates write `"minTlsVersion": 1.2`;
+  `1.0` parses to `1`, so the TLS 1.0 Risk was missed and the table showed "1". The version is now read with one decimal.
+
+On every surveyed real file, each fix leaves the findings unchanged. Each new test fails on the old code and passes on the new.
+
+**Held:**
+- **Coverage:** `_headers`, the cache-token check, verify-live and the test gate all discover files. The links collector covers
+  every tool script that builds links. Hub, AGENTS, README and `_redirects` are complete for all three new tools.
+- **Live:**
+  - `/aspnet`, `/funcsec`, `/actions` and `/ssr` return 302.
+  - Unknown paths, scripts and fixtures return a 404 with `no-store`.
+  - Pages, scripts, styles and JSON are `no-cache`; feeds are Atom.
+  - On the live site, every example ran on the three new tools with a clean console.
+- **Escaping:** the new pages build findings with DOM methods only, and nothing uses `innerHTML` or storage. The changelog's three
+  new entries go through `esc()`.
+- **Docs:** every `npm run` command named in the docs exists. The README survey counts match the devlog.
+
+**Not findings:**
+- Angular SSR's short address is `/ssr`, not `/ngssr`. It is documented that way everywhere: the earlier run's choice.
+- Every tool exports `SRC` without a reader. That is the house pattern.
+
+Files:
+- changed: `public/ngssr-tools.js`, `public/aspnet-tools.js`, `public/isolated-tools.js`, `public/funcsec-tools.js`, their four
+  tests, and `todo.md`;
+- the `?v=` token is now `20261114b` on all 65 pages.
+
+Verified:
+- `npm run check` passes.
+- Local preview: every example on the four changed pages, with no console errors.
+- The oracles (TypeScript parser and Roslyn harnesses) live in the session scratchpad and are not part of the site.
+
+Deployed c52b7fb4; `npm run verify` passes; live `/aspnet`, `/isolated`, `/ssr` and `/funcsec` load token 20261114b and run every example with a clean console.

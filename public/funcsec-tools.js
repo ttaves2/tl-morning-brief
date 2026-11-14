@@ -85,13 +85,15 @@ window.FuncSecurity = (() => {
     for (const s of sites(doc)) {
       const add = (level, where, msg, url) => findings.push({ level, where: `${s.name} · ${where}`, text: msg, url });
       const P = k => get(s.props, k), C = k => get(s.config, k);
+      // Some real templates write the TLS version as a JSON number (1.2), and 1.0 parses to 1 (code review, 2026-11-14).
+      const tls = k => { const v = C(k); return typeof v === "number" ? v.toFixed(1) : v; };
       const full = !s.onlySettings && !s.onlyConfig;
       const fn = s.kind.includes("functionapp") || s.settings.some(x => lc(x.name) === "functions_extension_version");
       // Transport.
       const https = P("httpsOnly");
       if (full && (https === undefined || bool(https) === false)) add("high", "httpsOnly", `httpsOnly is ${https === undefined ? "not set (false)" : "false"}: clients can connect over plain HTTP. Microsoft: "By default, clients can connect to function endpoints by using either HTTP or HTTPS. Redirect HTTP to HTTPS".`, SRC.https);
       for (const k of ["minTlsVersion", "scmMinTlsVersion"]) {
-        const v = C(k);
+        const v = tls(k);
         if (v !== undefined && !expr(v) && ["1.0", "1.1"].includes(String(v))) add("high", k, `${k} is ${v}. TLS 1.0 and 1.1 "are legacy protocols and are no longer considered secure"; 1.2 is the default and 1.3 is supported.`, SRC.tls);
       }
       const ftps = C("ftpsState");
@@ -131,7 +133,7 @@ window.FuncSecurity = (() => {
       if (leaky.length) add("warn", "app settings", `${leaky.map(x => x.name).join(", ")} ${leaky.length === 1 ? "holds" : "hold"} a key, password or SAS signature written into the ${s.onlySettings ? "settings" : "template"} (values not shown). Use a Key Vault reference (@Microsoft.KeyVault(...)) or an identity-based connection; in a template, take secrets from parameters marked secure.`, SRC.secrets);
       const pkg = setting("WEBSITE_RUN_FROM_PACKAGE");
       if (pkg && typeof pkg.value === "string" && /[?&]sig=/i.test(pkg.value)) add("info", "WEBSITE_RUN_FROM_PACKAGE", "WEBSITE_RUN_FROM_PACKAGE is a blob URL with a SAS token, which expires and can be copied. WEBSITE_RUN_FROM_PACKAGE_BLOB_MI_RESOURCE_ID lets the app fetch the package with a managed identity instead.", SRC.settings);
-      rows.push({ site: s.name, httpsOnly: https === undefined ? (full ? "false (default)" : "—") : String(https), minTls: C("minTlsVersion") === undefined ? (s.onlySettings ? "—" : "1.2 (default)") : String(C("minTlsVersion")), ftps: ftps === undefined ? (s.onlySettings ? "—" : "not set") : String(ftps), identity: s.onlySettings || s.onlyConfig ? "—" : String(get(s.identity, "type") ?? "None"), settings: s.settings.length });
+      rows.push({ site: s.name, httpsOnly: https === undefined ? (full ? "false (default)" : "—") : String(https), minTls: tls("minTlsVersion") === undefined ? (s.onlySettings ? "—" : "1.2 (default)") : String(tls("minTlsVersion")), ftps: ftps === undefined ? (s.onlySettings ? "—" : "not set") : String(ftps), identity: s.onlySettings || s.onlyConfig ? "—" : String(get(s.identity, "type") ?? "None"), settings: s.settings.length });
     }
     const rank = { high: 0, warn: 1, info: 2 };
     findings.sort((a, b) => rank[a.level] - rank[b.level]);

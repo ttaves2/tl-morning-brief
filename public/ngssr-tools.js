@@ -20,15 +20,23 @@ window.NgSsrCheck = (() => {
   const SENSITIVE = ["authorization", "proxy-authorization", "cookie", "set-cookie"];
 
   // Comments become spaces (strings are kept: host names and header names live in them); positions and lines stay true.
+  // Regex literals keep their slashes but their body becomes spaces: a quote or "//" in /["']/ or /\/browser\//
+  // otherwise throws every later string and comment out of step (code review, 2026-11-14: 9 of 247 real files).
   function stripComments(src) {
-    let out = "", i = 0, q = null;
+    let out = "", i = 0, q = null, prev = "";
     while (i < src.length) {
       const c = src[i], d = src[i + 1];
-      if (q) { out += c; if (c === "\\") { out += src[i + 1] ?? ""; i += 2; continue; } if (c === q) q = null; i++; continue; }
+      if (q) { out += c; if (c === "\\") { out += src[i + 1] ?? ""; i += 2; continue; } if (c === q) { q = null; prev = c; } i++; continue; }
       if (c === '"' || c === "'" || c === "`") { q = c; out += c; i++; continue; }
       if (c === "/" && d === "/") { while (i < src.length && src[i] !== "\n") { out += " "; i++; } continue; }
       if (c === "/" && d === "*") { const e = src.indexOf("*/", i + 2), end = e < 0 ? src.length : e + 2; out += src.slice(i, end).replace(/[^\n]/g, " "); i = end; continue; }
-      out += c; i++;
+      // A slash where an expression starts is a regex; after a name, ")", "]" or a postfix ++/-- it is division.
+      if (c === "/" && (!prev || (/[(,=:[!&|?{};+\-*%<>~^]/.test(prev) && !/(\+\+|--)\s*$/.test(out.slice(-8))) || (/\w/.test(prev) && /\b(return|typeof|case|in|of|delete|void|throw|new|else|do|yield|await)\s*$/.test(out.slice(-16))))) {
+        let j = i + 1, cls = false;
+        while (j < src.length && src[j] !== "\n") { const x = src[j]; if (x === "\\" && src[j + 1] !== "\n") { j += 2; continue; } if (x === "[") cls = true; else if (x === "]") cls = false; else if (x === "/" && !cls) break; j++; }
+        if (src[j] === "/") { out += "/" + src.slice(i + 1, j).replace(/[^\n]/g, " ") + "/"; i = j + 1; prev = "/"; continue; }
+      }
+      out += c; if (!/\s/.test(c)) prev = c; i++;
     }
     return out;
   }

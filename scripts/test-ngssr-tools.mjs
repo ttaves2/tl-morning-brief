@@ -40,6 +40,12 @@ assert.match(find(analyze({ code: "const a = new AngularNodeAppEngine(); // proc
 // Comments never count.
 assert.deepEqual(analyze({ code: "// new CommonEngine({ allowedHosts: ['*'] })\n/* new AngularNodeAppEngine({ allowedHosts: ['*'] }) */" }).engines, []);
 assert.equal(stripComments("a // b\nc /* d */ 'e // f'"), "a     \nc         'e // f'");
+// Review fix (2026-11-14): a regex's quote or "//" no longer throws later strings and comments out of step (TypeScript agreed on
+// 5,000 random programs); division after a name, a bracket or a postfix ++ stays code.
+assert.equal(stripComments("s.replace(/\\/b\\//g, '/x') // c\nq = /[\"']/; n = a++ / 2 / b; // d"), "s.replace(/     /g, '/x')     \nq = /    /; n = a++ / 2 / b;     ");
+const quoted = analyze({ code: "const quote = /[\"']/g;\n// const angularApp = new AngularNodeAppEngine({ allowedHosts: ['*'] });\nconst angularApp = new AngularNodeAppEngine({ allowedHosts: ['example.com'] });" });
+assert.equal(quoted.engines.length, 1);
+assert.ok(!quoted.findings.some(f => f.level === "high"), "the commented-out '*' is not read");
 
 // trustProxyHeaders: all of them, or a list.
 assert.match(find(analyze(node("{ allowedHosts: ['a.com'], trustProxyHeaders: true }")), /trustProxyHeaders: true/).text, /spoof these headers/);

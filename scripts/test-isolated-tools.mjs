@@ -38,6 +38,11 @@ assert.ok(!find(out, /HTTP triggers bind HttpRequest/));
   assert.equal(m.length, src.length); assert.ok(!/FunctionName/.test(m)); assert.match(m, /^var s = " +"; +\n$/); }
 out = analyze({ code: `/* [FunctionName("A")] */\nvar s = @"using Microsoft.Azure.WebJobs;";\n[Function("B")] public void Run() {}` });
 assert.equal(out.functions, 0); assert.match(out.findings[0].text, /^Nothing in-process found/);
+// Review fix (2026-11-14): a '"' char literal and a string inside an interpolation hole no longer flip the masking out of step,
+// which hid the next attribute. Roslyn agreed on 263 real files and 5,000 random programs.
+{ const src = "var q = '\"'; var u = $\"{url ?? \"https://h\"}/x\"; // [FunctionName(\"C\")]\n[FunctionName(\"Run\")] public static void Run() {}", m = mask(src);
+  assert.equal(m.length, src.length); assert.match(m, /^var q = '"'; var u = +" +"; +\n\[FunctionName\(" +"\)\] public static void Run\(\) \{\}$/);
+  assert.equal(analyze({ code: src }).functions, 1); }
 
 // Parameters, per function: ILogger, collectors, IBinder, out, ExecutionContext and renamed binding attributes.
 out = analyze({ code: fn('[QueueTrigger("in")] string m, [Blob("b/{x}", FileAccess.Write)] Stream b, [Queue("out")] ICollector<string> q, IBinder binder, ExecutionContext ctx, out string o, ILogger log') });
