@@ -171,6 +171,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/funcsec-tools.html` (`/funcsec`) checks a Function App's (or App Service app's) settings from an ARM template (including
+languageVersion 2.0 symbolic resources and nested deployments), an ARM resource, `az functionapp show` / `config show` output, or an
+app settings list, against Learn's "Securing Azure Functions" and the App Service TLS, FTP and basic-auth pages: `httpsOnly`, minimum
+TLS (site and scm), `ftpsState`, `basicPublishingCredentialsPolicies`, remote debugging, `/admin` isolation, CORS `*`, access
+restrictions and the scm site, managed identity, out-of-support runtime and in-process worker settings, `AzureWebJobsStorage` with an
+account key, secrets written into app settings (named, never shown) and SAS package URLs. ARM expressions are not judged. Tested on
+223 real files (fixtures in `scripts/fixtures/funcsec/`).
+
 `public/isolated-tools.html` (`/isolated`) takes an in-process Azure Functions project's `.csproj`, C# code and `local.settings.json`
 (any of them) and lists what Microsoft's migration guide asks to change for the isolated worker model, each with its line: the
 `Azure.Functions.Sdk` project SDK and the guide's .NET 10 references, the package replacement table, `Microsoft.Azure.Functions.Extensions`

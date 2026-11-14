@@ -8643,3 +8643,96 @@ Verified:
 - `npm run links`: 368 links, 0 dead.
 
 Deployment: `npm run deploy` published ebc91440; `npm run verify` reports Live site OK. Live: /aspnet redirects to the tool, the proxy example reports its three findings, and the console is clean.
+
+## 2026-11-14T21:01:07Z — night run: Function app security settings — HTTPS, TLS, FTP, deployment credentials and secrets
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of four. Counter was 2: a feature run.
+
+**Built: Function app security settings (`/funcsec`)**, a new tool in "Azure and .NET" (51 on the hub).
+
+Input, any one of:
+- an ARM template: array or languageVersion 2.0 object resources (Bicep's compiled form), nested deployments, and child config,
+  appsettings and basicPublishingCredentialsPolicies resources;
+- a site resource;
+- `az functionapp show` or `config show` output;
+- `az functionapp config appsettings list`.
+Web apps work too.
+
+Findings:
+- **Risk:**
+  - httpsOnly off or unset;
+  - minimum TLS 1.0/1.1 on the site or the scm site;
+  - ftpsState AllAllowed;
+  - runtime ~1, ~2 or ~3.
+- **Check:**
+  - ftpsState unset (FTP is on by default);
+  - basic-auth publishing allowed;
+  - remote debugging on;
+  - CORS `*`;
+  - main-site allow rules with an unrestricted Kudu site;
+  - the in-process worker;
+  - secrets written into app settings (named, never shown).
+- **Note:**
+  - no basic-auth policies in a template;
+  - `/admin` endpoints open to the master key;
+  - no access restrictions;
+  - no managed identity;
+  - AzureWebJobsStorage built from an account key;
+  - a SAS package URL.
+ARM expressions are not judged; booleans written as strings are.
+
+Why: Functions is one of the four Azure services the brief follows, and the in-process retirement in this week's news has people
+editing these settings now. Microsoft's guidance is spread over the Functions security page and four App Service pages, and
+templates copied from samples carry old defaults: FTP on, no HTTPS-only, runtime ~2.
+
+Sources (read today, MicrosoftDocs/azure-docs at 2acd0be):
+- azure-functions/security-concepts.md;
+- app-service/overview-tls.md (TLS 1.0/1.1 "no longer considered secure"), deploy-ftp.md and configure-basic-auth-disable.md;
+- azure-functions/functions-app-settings.md and functions-versions.md.
+Every Learn anchor the findings link to was checked on the published pages.
+
+Real data: 386 JSON files from five GitHub searches. 223 are templates or site output, holding 335 sites; the rest are REST API
+specs, error bodies, policy definitions and the like, refused by name.
+- 79 sites leave httpsOnly off.
+- 48 run on runtime ~1, ~2 or ~3, and 35 still use the in-process worker.
+- 178 leave FTP at its default, and 316 never set basic-auth publishing policies.
+- 142 build AzureWebJobsStorage from an account key.
+- 5 allow CORS `*`.
+- 3 restrict the main site but not Kudu, including Azure's own multi-region Front Door quickstart.
+Three MIT templates are fixtures and three of the page's four examples:
+- that quickstart;
+- azure-search-power-skills' HelloWorld (runtime ~2);
+- AzureSearch_JFK_Files (a web app without HTTPS-only).
+The fourth example, an `az functionapp show` output, is written for the page.
+
+Fixed during the run, from the survey:
+- `"httpsOnly": "true"` (a string ARM accepts) was reported as off, and a stray `"bool"` value was judged. Booleans are now read
+  from either form, and anything else is left alone;
+- a SAS package URL was reported twice;
+- templates with symbolic resources or nested deployments were not read;
+- "security" now finds this card (its title), and that test expectation was updated.
+
+Breadth: the last three runs were the ASP.NET Core review, Angular SSR security and the code review. This is Azure.
+
+Files:
+- new: `public/funcsec-tools.html`, `public/funcsec-tools.js`, `scripts/test-funcsec-tools.mjs`, `scripts/fixtures/funcsec/` (three
+  templates, SOURCES.md);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/funcsec`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (51; "ftpsstate", "security"), `package.json`, `AGENTS.md`, `README.md`, `todo.md`;
+- `jsonc.js` is loaded, not changed.
+
+Verified:
+- `npm run check` passes. The new test covers:
+  - a hardened template that reports nothing;
+  - each transport, credential, debugging, admin, CORS, network and identity rule;
+  - ARM expressions and string booleans;
+  - app settings, with secret values asserted absent from every finding;
+  - all four input shapes, symbolic resources and nested deployments;
+  - the three real templates;
+  - refusals, including Bicep source.
+- Local preview: four examples and Bicep source refused, and Clear. At 375px there is no horizontal scroll. No console errors.
+- `npm run links`: 373 links, 0 dead.
+
+Deployment: `npm run deploy` published a6348c31; `npm run verify` reports Live site OK. Live: /funcsec redirects to the tool, the Front Door quickstart reports its two unrestricted Kudu sites, and the console is clean.

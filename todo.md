@@ -213,6 +213,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Function app security settings
+
+- Shipped 2026-11-14: `funcsec-tools.html` (`/funcsec`). Rules from MicrosoftDocs/azure-docs (2acd0be): azure-functions/
+  security-concepts.md, app-service/overview-tls.md, deploy-ftp.md and configure-basic-auth-disable.md, azure-functions/
+  functions-app-settings.md (functionsRuntimeAdminIsolationEnabled, AzureWebJobsStorage and its identity settings,
+  WEBSITE_RUN_FROM_PACKAGE_BLOB_MI_RESOURCE_ID) and functions-versions.md (2.x/3.x out of extended support since 13 December 2022).
+- Reads ARM templates (array or languageVersion 2.0 object resources, nested deployments, child config/appsettings/
+  basicPublishingCredentialsPolicies resources), a site resource, az show / config show output and an app settings list. ARM
+  expressions are not judged; booleans written as strings are.
+- Real data: 223 template files with 335 sites from five GitHub searches (the rest of the 386 downloads are REST API specs and other
+  JSON, refused by name). 79 sites leave httpsOnly off, 48 run on runtime ~1/~2/~3, 35 still use the in-process worker, 178 leave
+  FTP at its default, 316 never set basic-auth publishing policies, 142 build AzureWebJobsStorage from an account key, 3 restrict the
+  main site but not Kudu (including Azure's own multi-region Front Door quickstart). Fixtures: that quickstart,
+  azure-search-power-skills' HelloWorld and AzureSearch_JFK_Files (MIT).
+- Not done: Bicep source (compile first), slots (Microsoft.Web/sites/slots are not read), App Service Authentication (authsettingsV2),
+  client certificates, VNet integration and private endpoints, Key Vault reference validity, Flex Consumption's functionAppConfig.
+
 ### Follow-ups to ASP.NET Core Program.cs review
 
 - Shipped 2026-11-14: `aspnet-tools.html` (`/aspnet`). Rules from dotnet/AspNetCore.Docs (692feee): middleware order and forwarded

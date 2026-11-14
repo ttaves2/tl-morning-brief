@@ -2,7 +2,7 @@
 // `published` date agrees with the date the page itself states.
 //   node scripts/check-links.mjs              check news.json, releases.json, archive.json, tips.json, hardening.json, events.json
 //                                             and the https links written into public/*.html, plus the
-//                                             vendor documentation pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js and aspnet-tools.js build
+//                                             vendor documentation pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js, aspnet-tools.js and funcsec-tools.js build
 //   node scripts/check-links.mjs --self-test  check the classifiers only, no network
 //
 // `check.mjs` validates that URLs are well-formed https. That says nothing about whether
@@ -270,6 +270,9 @@ async function main() {
   new Function(readFileSync(new URL("../public/aspnet-tools.js", import.meta.url), "utf8"))();
   for (const url of window.AspNetReview.links())
     if (!links.has(url)) links.set(url, { where: "page: aspnet-tools.html (built in aspnet-tools.js)" });
+  new Function(readFileSync(new URL("../public/funcsec-tools.js", import.meta.url), "utf8"))();
+  for (const url of window.FuncSecurity.links())
+    if (!links.has(url)) links.set(url, { where: "page: funcsec-tools.html (built in funcsec-tools.js)" });
 
   async function probe(url, wantBody) {
     const ctl = new AbortController();
