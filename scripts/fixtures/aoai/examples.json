@@ -1,0 +1,6 @@
+{
+  "workshop": { "label": "Retired model (Bicep)", "file": "openaiworkshop.openai.bicep" },
+  "pinned": { "label": "NoAutoUpgrade (Bicep)", "file": "finagentsk.macae-dev.bicep" },
+  "terraform": { "label": "Terraform", "file": "copilot-studio-lab.main.tf" },
+  "arm": { "label": "ARM template", "file": "sql-vector-search.openai.json" }
+}

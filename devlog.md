@@ -8929,3 +8929,105 @@ Verified:
 - Local preview: four examples and the radar line; at 375px there is no horizontal scroll. No console errors.
 
 Deployed 1752c92d; `npm run verify` passes; live `/node` redirects, loads the release radar under the production CSP and runs all four examples with a clean console.
+
+## 2026-11-15T12:45:25Z — night run: Azure OpenAI deployments — when each model retires and what happens to the deployment then
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 2 of four. Counter was 1: a feature run.
+
+**Built: Azure OpenAI deployments (`/aoai`)**, a new tool in "Azure and .NET" (53 on the hub), and a content file for it,
+`public/models.json`.
+
+Paste the Bicep, ARM template or Terraform that creates an Azure OpenAI (Foundry) account and its model deployments, or
+`az cognitiveservices account deployment list` / `account show` output. A deployment can be nested, a child resource, an azd
+deployments array, a loop or a Terraform `azurerm_cognitive_deployment`.
+
+Each deployment's model and version is looked up in Learn's model retirement schedule. The `versionUpgradeOption` and deployment
+type then say what the date means.
+- **Risk:**
+  - already retired;
+  - retiring within 180 days while `NoAutoUpgrade` ("stops working") or provisioned (automatic updates are "only supported for
+    Standard deployment types").
+- **Check:**
+  - those beyond 180 days;
+  - a Standard deployment retiring within 90 days;
+  - `NoAutoUpgrade` on a version with no date yet.
+- **Note:**
+  - a retirement within a year;
+  - a model or version missing from the schedule;
+  - `versionUpgradeOption` on a provisioned deployment, where it does nothing.
+Learn's footnotes and named replacements go into the text.
+
+Accounts:
+- keys on (`disableLocalAuth` / `local_auth_enabled`), a Check;
+- keys off without a custom subdomain, which Entra ID "always needs", so nothing can call it, a Check;
+- reachable from any network, a Note.
+Parameters, variables and ARM expressions are not judged, and commented-out settings are ignored.
+
+**New content file:** `public/models.json`, the Azure OpenAI table of Learn's schedule (80 model versions with lifecycle, date,
+replacement and footnote).
+- `scripts/models.mjs` writes it from the Learn page, like `kev.mjs`. It refuses to write if the section or columns change.
+- `prompts/morning.md` runs it every morning (a new step after KEV, and a row in the content-file table).
+- `check.mjs` validates it, `status.js` lists it (30 hours late), and verify-live compares it. AGENTS.md lists both.
+- `status.js` changed, so the `?v=` token is now `20261115a` on all 65 pages.
+
+Why: Learn's schedule retires seven o-series models on 19 November, and the brief carried only two gpt-4o rows. Deployment
+templates are copied from samples that pin versions and leave keys on. What a retirement does to a deployment depends on two
+settings that Learn explains on a different page from the dates.
+
+Sources (read today on Learn):
+- "Working with Azure OpenAI models" (upgrade options; null is OnceCurrentVersionExpired; Standard-only automatic updates);
+- the model retirement schedule;
+- "Deployment types" (SKU names);
+- "Disable local authentication";
+- "Authentication" (Entra needs a custom subdomain);
+- "Configure virtual networks" ("accept connections from clients on any network").
+
+Real data: 892 files from four GitHub code searches (Bicep and ARM with `accounts/deployments`, `azurerm_cognitive_deployment`,
+`versionUpgradeOption`), 884 readable.
+- 625 hold 1,000 deployments, and there are 547 accounts. 429 deployments take their model from parameters, which are not judged.
+- 403 accounts leave keys on, and 398 are reachable from any network.
+- 6 deployments use a retired version; 289 have a retirement date on the schedule; 224 name a model the schedule does not list (gpt-35-turbo,
+  text-davinci-003, gpt-4, and the REST spec's "ada").
+
+Checked against an oracle: on JSON input, all 183 survey files with deployments (305 deployments) matched a `JSON.parse` walk
+for model, version, SKU and upgrade option. 89 of 90 files with accounts matched on account count and keys. The other uses
+Resource Graph's capitalised "Type", which the tool reads and my oracle did not. There is no Bicep oracle: the Bicep CLI is not
+installed, and installing it was not part of this run.
+
+Fixed during the run, from the survey and the oracle:
+- a commented-out Terraform `# local_auth_enabled = false` was read as set;
+- a deployment's name came from the whole template;
+- ARM expressions with commas were cut short;
+- a Bicep union type (`'a' | 'b'`) read as a value;
+- Foundry projects and data objects with `kind: AIServices` counted as accounts;
+- Learn's duplicate rows for one version now use the earlier date.
+
+Examples on the page are four real MIT files:
+- microsoft/OpenAIWorkshop's Bicep (gpt-5-chat 2025-10-03, retired 13 May);
+- akshata29/finagentsk (gpt-4o pinned NoAutoUpgrade);
+- Azure/Copilot-Studio-and-Azure's Terraform (gpt-4o 2024-05-13, 60 days);
+- Azure-Samples/azure-sql-db-vector-search's ARM template.
+
+Breadth: the last three runs were the Actions update, the code review and Node.js versions. This is AI and Azure.
+
+Files:
+- new: `public/aoai-tools.html`, `public/aoai-tools.js`, `public/models.json`, `scripts/models.mjs`, `scripts/test-aoai-tools.mjs`,
+  `scripts/fixtures/aoai/` (four templates, the trimmed Learn table, SOURCES.md, examples.json);
+- changed:
+  - `public/tools.html` (card, meta description), `public/_redirects` (`/aoai`), `public/status.js`;
+  - `scripts/check.mjs`, `scripts/verify-live.mjs`, `scripts/check-links.mjs`;
+  - `scripts/test-tool-search.mjs` (53; "versionupgradeoption"; "retirement" now also finds this card);
+  - `package.json`, `prompts/morning.md`, `AGENTS.md`, `README.md`, `todo.md` (follow-ups, and a morning note on the
+    19 November retirements);
+- the token on every page.
+
+Verified:
+- `npm run check` passes. The new test covers the Learn parser (80 rows, footnotes, refusals on a changed page), every retirement
+  rule by upgrade option, deployment type and distance, duplicates, unknown models, keys, subdomain, network, comments, union
+  types, all five input shapes and the four examples.
+- Local preview: four examples and the schedule line; no horizontal scroll at phone width. No console errors.
+- `npm run links`: 388 links, 0 dead.
+
+Deployed 9995249a; `npm run verify` passes (models.json included); live `/aoai` loads the schedule and runs all four examples, the status page lists models.json on time, no console errors.

@@ -1,0 +1,647 @@
+{
+  "updated": "2026-11-15T12:35:44Z",
+  "source": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
+  "pageUpdated": "2026-09-23T17:11:00Z",
+  "models": [
+    {
+      "model": "codex-mini",
+      "version": "2025-05-16",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4.1",
+      "version": "2025-04-14",
+      "lifecycle": "Deprecated",
+      "retires": "2027-04-14",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "version": "2025-04-14",
+      "lifecycle": "Deprecated",
+      "retires": "2027-04-14",
+      "replacement": "",
+      "note": "April 14, 2027 applies to all active customer-facing base-model inference offers in all applicable regions in Azure public cloud for gpt-4o versions 2024-08-06 and 2024-11-20, gpt-4o-mini version 2024-07-18, and gpt-4.1-mini version 2025-04-14. Already-retired Regional Standard deployments remain retired. For fine-tuning training and deployment retirement dates, see the separate schedules below."
+    },
+    {
+      "model": "gpt-4.1-nano",
+      "version": "2025-04-14",
+      "lifecycle": "Deprecated",
+      "retires": "2027-04-14",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o",
+      "version": "2024-05-13",
+      "lifecycle": "Deprecated",
+      "retires": "2027-01-14",
+      "replacement": "gpt-5.1 (2025-11-13)",
+      "note": "All active customer-facing base-model inference offers for gpt-4o version 2024-05-13 in Azure public cloud retire on January 14, 2027, in all applicable regions. These offers include Global Standard, Data Zone Standard, Regional Provisioned, Global Provisioned, Data Zone Provisioned, and Global Batch. Regional Standard deployments retired on March 31, 2026; that date is unchanged. Global Standard and Data Zone Standard deployments of gpt-4o version 2024-05-13 automatically upgrade to gpt-5.1 version 2025-11-13 at retirement. Provisioned deployments aren't automatically upgraded; create replacement deployments and move your traffic before retirement."
+    },
+    {
+      "model": "gpt-4o",
+      "version": "2024-08-06",
+      "lifecycle": "Deprecated",
+      "retires": "2027-04-14",
+      "replacement": "gpt-5.1",
+      "note": "April 14, 2027 applies to all active customer-facing base-model inference offers in all applicable regions in Azure public cloud for gpt-4o versions 2024-08-06 and 2024-11-20, gpt-4o-mini version 2024-07-18, and gpt-4.1-mini version 2025-04-14. Already-retired Regional Standard deployments remain retired. For fine-tuning training and deployment retirement dates, see the separate schedules below."
+    },
+    {
+      "model": "gpt-4o",
+      "version": "2024-11-20",
+      "lifecycle": "Legacy",
+      "retires": "2027-04-14",
+      "replacement": "gpt-5.1",
+      "note": "April 14, 2027 applies to all active customer-facing base-model inference offers in all applicable regions in Azure public cloud for gpt-4o versions 2024-08-06 and 2024-11-20, gpt-4o-mini version 2024-07-18, and gpt-4.1-mini version 2025-04-14. Already-retired Regional Standard deployments remain retired. For fine-tuning training and deployment retirement dates, see the separate schedules below."
+    },
+    {
+      "model": "gpt-4o-mini",
+      "version": "2024-07-18",
+      "lifecycle": "Deprecated",
+      "retires": "2027-04-14",
+      "replacement": "",
+      "note": "April 14, 2027 applies to all active customer-facing base-model inference offers in all applicable regions in Azure public cloud for gpt-4o versions 2024-08-06 and 2024-11-20, gpt-4o-mini version 2024-07-18, and gpt-4.1-mini version 2025-04-14. Already-retired Regional Standard deployments remain retired. For fine-tuning training and deployment retirement dates, see the separate schedules below."
+    },
+    {
+      "model": "gpt-4o-mini-transcribe",
+      "version": "2025-03-20",
+      "lifecycle": "GA",
+      "retires": "2026-10-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o-mini-transcribe",
+      "version": "2025-12-15",
+      "lifecycle": "GA",
+      "retires": "2027-06-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o-mini-tts",
+      "version": "2025-03-20",
+      "lifecycle": "Preview",
+      "retires": "2026-10-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o-mini-tts",
+      "version": "2025-12-15",
+      "lifecycle": "GA",
+      "retires": "2027-06-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o-transcribe",
+      "version": "2025-03-20",
+      "lifecycle": "GA",
+      "retires": "2026-10-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-4o-transcribe-diarize",
+      "version": "2025-10-15",
+      "lifecycle": "GA",
+      "retires": "2027-04-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5",
+      "version": "2025-08-07",
+      "lifecycle": "GA",
+      "retires": "2027-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-chat",
+      "version": "2025-08-07",
+      "lifecycle": "Retired",
+      "retires": "2026-06-29",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-chat",
+      "version": "2025-10-03",
+      "lifecycle": "Retired",
+      "retires": "2026-05-13",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-codex",
+      "version": "2025-09-15",
+      "lifecycle": "GA",
+      "retires": "2027-03-17",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-mini",
+      "version": "2025-08-07",
+      "lifecycle": "GA",
+      "retires": "2027-07-13",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-nano",
+      "version": "2025-08-07",
+      "lifecycle": "GA",
+      "retires": "2027-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5-pro",
+      "version": "2025-10-06",
+      "lifecycle": "GA",
+      "retires": "2027-04-07",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.1",
+      "version": "2025-11-13",
+      "lifecycle": "GA",
+      "retires": "2027-07-13",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.1-chat",
+      "version": "2025-11-13",
+      "lifecycle": "Retired",
+      "retires": "2026-06-29",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.1-codex",
+      "version": "2025-11-13",
+      "lifecycle": "GA",
+      "retires": "2027-05-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.1-codex-max",
+      "version": "2025-12-04",
+      "lifecycle": "GA",
+      "retires": "2027-05-18",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.1-codex-mini",
+      "version": "2025-11-13",
+      "lifecycle": "GA",
+      "retires": "2027-05-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.2",
+      "version": "2025-12-11",
+      "lifecycle": "GA",
+      "retires": "2027-06-08",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.2-chat",
+      "version": "2025-12-11",
+      "lifecycle": "Retired",
+      "retires": "2026-05-13",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.2-chat",
+      "version": "2026-02-10",
+      "lifecycle": "Retired",
+      "retires": "2026-06-29",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.2-codex",
+      "version": "2026-01-14",
+      "lifecycle": "GA",
+      "retires": "2027-07-13",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.3-chat",
+      "version": "2026-03-03",
+      "lifecycle": "Retired",
+      "retires": "2026-06-29",
+      "replacement": "gpt-chat-latest",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.3-codex",
+      "version": "2026-02-24",
+      "lifecycle": "GA",
+      "retires": "2027-08-24",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.4",
+      "version": "2026-03-05",
+      "lifecycle": "GA",
+      "retires": "2027-09-02",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.4-mini",
+      "version": "2026-03-17",
+      "lifecycle": "GA",
+      "retires": "2027-09-21",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.4-nano",
+      "version": "2026-03-17",
+      "lifecycle": "GA",
+      "retires": "2027-09-21",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.4-pro",
+      "version": "2026-03-05",
+      "lifecycle": "GA",
+      "retires": "2027-09-07",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.5",
+      "version": "2026-04-24",
+      "lifecycle": "GA",
+      "retires": "2027-10-26",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.6-luna",
+      "version": "2026-07-09",
+      "lifecycle": "GA",
+      "retires": "2028-01-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.6-sol",
+      "version": "2026-07-09",
+      "lifecycle": "GA",
+      "retires": "2028-01-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-5.6-terra",
+      "version": "2026-07-09",
+      "lifecycle": "GA",
+      "retires": "2028-01-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-audio",
+      "version": "2025-08-28",
+      "lifecycle": "GA",
+      "retires": "2027-03-02",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-audio-1.5",
+      "version": "2026-02-23",
+      "lifecycle": "GA",
+      "retires": "2027-08-24",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-audio-mini",
+      "version": "2025-10-06",
+      "lifecycle": "GA",
+      "retires": "2027-04-06",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-audio-mini",
+      "version": "2025-12-15",
+      "lifecycle": "GA",
+      "retires": "2027-06-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-chat-latest",
+      "version": "2026-05-05",
+      "lifecycle": "Preview",
+      "retires": "2026-11-17",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-chat-latest",
+      "version": "2026-05-28",
+      "lifecycle": "Preview",
+      "retires": "2026-12-08",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-chat-latest",
+      "version": "2026-06-24",
+      "lifecycle": "Preview",
+      "retires": "2026-11-17",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-chat-latest",
+      "version": "2026-08-06",
+      "lifecycle": "Preview",
+      "retires": "2027-01-12",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-chat-latest",
+      "version": "2026-10-07",
+      "lifecycle": "Preview",
+      "retires": "2027-05-18",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-1",
+      "version": "2025-04-15",
+      "lifecycle": "Preview",
+      "retires": "2026-10-23",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-1-mini",
+      "version": "2025-10-06",
+      "lifecycle": "GA",
+      "retires": "2027-04-07",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-1.5",
+      "version": "2025-12-16",
+      "lifecycle": "GA",
+      "retires": "2026-12-16",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-2",
+      "version": "2026-04-21",
+      "lifecycle": "GA",
+      "retires": "2027-10-21",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-2.5-flare",
+      "version": "2026-09-09",
+      "lifecycle": "GA",
+      "retires": "2027-09-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-image-2.5-sunburst",
+      "version": "2026-09-09",
+      "lifecycle": "GA",
+      "retires": "2027-09-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime",
+      "version": "2025-08-28",
+      "lifecycle": "GA",
+      "retires": "2027-03-02",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-1.5",
+      "version": "2026-02-23",
+      "lifecycle": "GA",
+      "retires": "2027-08-24",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-2",
+      "version": "2026-05-06",
+      "lifecycle": "Preview",
+      "retires": "2027-01-20",
+      "replacement": "gpt-realtime-2.1",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-2.1",
+      "version": "2026-07-07",
+      "lifecycle": "GA",
+      "retires": "2027-06-25",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-2.1-mini",
+      "version": "2026-07-07",
+      "lifecycle": "GA",
+      "retires": "2027-06-25",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-mini",
+      "version": "2025-10-06",
+      "lifecycle": "GA",
+      "retires": "2027-04-06",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-mini",
+      "version": "2025-12-15",
+      "lifecycle": "GA",
+      "retires": "2027-06-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-mini",
+      "version": "2025-10-06",
+      "lifecycle": "GA",
+      "retires": "2026-09-21",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-realtime-mini",
+      "version": "2025-12-15",
+      "lifecycle": "GA",
+      "retires": "2026-12-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "o1",
+      "version": "2024-12-17",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-sol",
+      "note": ""
+    },
+    {
+      "model": "o1-pro",
+      "version": "2025-03-19",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-sol",
+      "note": ""
+    },
+    {
+      "model": "o3",
+      "version": "2025-04-16",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-sol",
+      "note": ""
+    },
+    {
+      "model": "o3-deep-research",
+      "version": "2025-06-26",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-sol",
+      "note": ""
+    },
+    {
+      "model": "o3-mini",
+      "version": "2025-01-31",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-terra",
+      "note": ""
+    },
+    {
+      "model": "o3-pro",
+      "version": "2025-06-10",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-sol",
+      "note": ""
+    },
+    {
+      "model": "o4-mini",
+      "version": "2025-04-16",
+      "lifecycle": "Deprecated",
+      "retires": "2026-11-19",
+      "replacement": "gpt-5.6-terra",
+      "note": ""
+    },
+    {
+      "model": "sora-2",
+      "version": "2025-10-06",
+      "lifecycle": "Preview",
+      "retires": "2026-07-15",
+      "replacement": "sora-2 (2025-12-08)",
+      "note": ""
+    },
+    {
+      "model": "sora-2",
+      "version": "2025-12-08",
+      "lifecycle": "Preview",
+      "retires": "2026-10-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "text-embedding-3-large",
+      "version": "1",
+      "lifecycle": "GA",
+      "retires": "2028-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "text-embedding-3-small",
+      "version": "1",
+      "lifecycle": "GA",
+      "retires": "2028-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "text-embedding-ada-002",
+      "version": "1",
+      "lifecycle": "GA",
+      "retires": "2028-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "text-embedding-ada-002",
+      "version": "2",
+      "lifecycle": "GA",
+      "retires": "2028-02-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "tts",
+      "version": "001",
+      "lifecycle": "Preview",
+      "retires": "2026-12-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "tts-hd",
+      "version": "001",
+      "lifecycle": "GA",
+      "retires": "2026-12-15",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "whisper",
+      "version": "001",
+      "lifecycle": "GA",
+      "retires": "2026-12-15",
+      "replacement": "",
+      "note": ""
+    }
+  ]
+}

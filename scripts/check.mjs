@@ -246,6 +246,25 @@ for (const [i, e] of (kevFile.entries ?? []).entries()) {
   if (!namedCves.has(e.cve)) errs.push(`${at}: no story in news.json or archive.json names it — run node scripts/kev.mjs`);
 }
 
+// --- models.json -----------------------------------------------------------
+// The Azure OpenAI table of Learn's model retirement schedule, written by scripts/models.mjs, never by hand. aoai-tools.html
+// checks deployments against it, so a broken row would give a wrong retirement date.
+const modelsFile = load("models.json");
+if (!isStamp(modelsFile.updated)) errs.push("models.updated: must be a UTC stamp — run node scripts/models.mjs");
+if (!isUrl(modelsFile.source)) errs.push("models.source: must be https");
+if (!Array.isArray(modelsFile.models) || modelsFile.models.length < 20) errs.push("models.models: expected the Azure OpenAI table (20 or more rows) — run node scripts/models.mjs");
+const modelSeen = new Set();
+for (const [i, m] of (modelsFile.models ?? []).entries()) {
+  const at = `models.models[${i}] ${m.model ?? "?"} ${m.version ?? ""}`;
+  if (!m.model?.trim?.() || !m.version?.trim?.()) errs.push(`${at}: model and version are required`);
+  if (!isDate(m.retires)) errs.push(`${at}: retires must be a real YYYY-MM-DD date`);
+  if (!/^(GA|Preview|Deprecated|Legacy|Retired)$/.test(m.lifecycle ?? "")) errs.push(`${at}: lifecycle "${m.lifecycle}" is not one Learn uses (GA, Preview, Deprecated, Legacy, Retired) — check the page and scripts/models.mjs`);
+  if (typeof m.replacement !== "string" || typeof m.note !== "string") errs.push(`${at}: replacement and note must be strings ("" when none)`);
+  const key = `${m.model}@${m.version}@${m.retires}`;
+  if (modelSeen.has(key)) errs.push(`${at}: listed twice`);
+  modelSeen.add(key);
+}
+
 // --- feed.xml --------------------------------------------------------------
 // The Atom feed is rendered from news.json by scripts/feed.mjs. Render it again here: if the
 // file differs, a run changed the news without regenerating the feed, and readers would get

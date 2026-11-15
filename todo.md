@@ -40,6 +40,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates.
+
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
 
 - 14 November: Check Point confirms PHP2Shell → DynamicCLI CVE-2026-123039 exploitation; CISA added the latter on 13 November, due 16 November. Check for compromise as well as applying the vendor hotfix.
@@ -217,6 +219,23 @@ thought of itself. This list is a floor, not a ceiling.
 - Not done: Azure DevOps PATs and Azure's newer identifiable keys by shape alone. Their formats are not documented
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
+
+### Follow-ups to Azure OpenAI deployments
+
+- Shipped 2026-11-15: `aoai-tools.html` (`/aoai`) and a new content file, `public/models.json`: the Azure OpenAI table of Learn's
+  model retirement schedule, written by `scripts/models.mjs` (morning run, after kev.mjs; check.mjs validates it, the status page
+  lists it, verify-live compares it). The script refuses to write when the page loses the section or its columns change, so a
+  redesign shows up as a late file, not an empty one. Footnotes are attached to their rows (gpt-4o 2024-05-13's says Regional
+  Standard retired on 31 March 2026, and Global/Data Zone Standard upgrade to gpt-5.1 while provisioned deployments do not).
+- One block-span reader serves Bicep, ARM, az output and Terraform: a model block with a name is a deployment, its sku and
+  versionUpgradeOption come from the nearest enclosing blocks, comments are blanked first. On JSON, every one of 183 survey files
+  with deployments (305 deployments) matched JSON.parse; 89 of 90 files with accounts matched (the other uses Resource Graph's
+  "Type", which the tool reads and the oracle did not). No Bicep oracle: the Bicep CLI is not installed here.
+- Real data: 892 files from four GitHub code searches (884 readable); 625 hold 1,000 deployments, and there are 547 accounts. 429 deployments take their
+  model from parameters (not judged). Of the accounts, 403 leave keys on and 398 are reachable from any network.
+- Not done: Foundry projects and connections (accounts/projects), content filters (raiPolicyName), capacity and quota, other
+  providers' tables on the same Learn page (Meta, Mistral, DeepSeek… have their own retirement dates), fine-tuned model
+  deployment dates (a separate table on the page), Bicep parameter files (.bicepparam) feeding a module.
 
 ### Follow-ups to Node.js versions
 

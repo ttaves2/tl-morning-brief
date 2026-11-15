@@ -12,6 +12,7 @@ window.SiteStatus = (() => {
     { file: "archive.json", what: "Archive", page: "archive.html", cadence: "with each news refresh", lateAfter: null },
     { file: "releases.json", what: "Release radar", page: "releases.html", cadence: "weekly", lateAfter: 8 * 24 },
     { file: "kev.json", what: "CISA KEV due dates", page: "patches.html", cadence: "every morning", lateAfter: 30 },
+    { file: "models.json", what: "Azure OpenAI model retirements", page: "aoai-tools.html", cadence: "every morning", lateAfter: 30 },
     { file: "events.json", what: "Coming up", page: "events.html", cadence: "when an event is announced", lateAfter: null },
     { file: "hardening.json", what: "Hardening checklist", page: "hardening.html", cadence: "rarely", lateAfter: null },
     { file: "stack.json", what: "Stack catalog", page: "releases.html", cadence: "rarely", lateAfter: null }

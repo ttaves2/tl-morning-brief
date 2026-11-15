@@ -133,7 +133,7 @@ for (const [file, key, min] of [["news.json", "stories", 6], ["releases.json", "
                                 ["stack.json", "items", 1], ["changelog.json", "entries", 1],
                                 ["archive.json", "stories", 0], ["tips.json", "tips", 1],
                                 ["hardening.json", "items", 1], ["events.json", "events", 0],
-                                ["kev.json", "entries", 0]]) {
+                                ["kev.json", "entries", 0], ["models.json", "models", 20]]) {
   const mine = local(file);
   let live, res, failure;
   const ok = await settled(async () => {

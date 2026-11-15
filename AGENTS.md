@@ -72,6 +72,8 @@ fair game, as long as it stays static.
     public/mcpauth-tools.js MCP 2026-07-28 authorization pages and RFC 9728 §3.3; nothing fetched; live documents from three services in scripts/fixtures/mcpauth/
     public/funcsec-tools.html Function App / App Service settings (ARM template, az show, config show, app settings list): HTTPS, TLS, FTP, basic auth, CORS, admin, secrets
     public/funcsec-tools.js Learn's Functions security concepts and App Service TLS/FTP/basic-auth pages; secret values never shown; real templates in scripts/fixtures/funcsec/
+    public/aoai-tools.html Azure OpenAI accounts and deployments (Bicep, ARM, Terraform, az): retirement by upgrade option and deployment type, keys, subdomain, network
+    public/aoai-tools.js reads models.json (Learn's retirement schedule, copied each morning by scripts/models.mjs); real files in scripts/fixtures/aoai/
     public/node-tools.html Node.js pins (.nvmrc, package.json, Dockerfile, setup-node, Azure Pipelines, App Service) vs the radar's Node lines: EOL, behind the newest patch, floating
     public/node-tools.js reads releases.json at run time (no versions hard-coded); ranges via version-tools.js; real files in scripts/fixtures/node/
     public/isolated-tools.html Azure Functions in-process → isolated worker: project SDK/packages, Program.cs, signatures, bindings, HTTP, serialization, settings
@@ -160,6 +162,7 @@ fair game, as long as it stays static.
     public/news.json      home page content, rewritten by the morning run
     public/feed.xml       Atom feed rendered from news.json by scripts/feed.mjs; check.mjs fails if stale
     public/kev.json       CISA KEV entries (added, due, ransomware) for CVEs the stories name; scripts/kev.mjs writes it
+    public/models.json    Azure OpenAI table of Learn's model retirement schedule; scripts/models.mjs writes it, aoai-tools reads it
     public/feed-<category>.xml one Atom feed per category (security, dotnet, angular, azure, ai), same script and gate
     public/releases.json  radar content: per row a support-date source `url` and an optional migration `guide`
     public/stack.json     catalog of technologies that can be ticked as "mine"
@@ -201,13 +204,14 @@ fair game, as long as it stays static.
                           `python scripts/icons.py public` (needs Pillow); the PNGs are what ships
     scripts/check.mjs     validates every content file; gates deploy
     scripts/kev.mjs       morning run: fetches CISA's KEV catalog, writes public/kev.json for the brief's CVEs
+    scripts/models.mjs    morning run: reads Learn's model retirement schedule, writes public/models.json
     scripts/test-*.mjs    one per piece of real logic. Every one runs in `npm run check`
                           except test-verify.mjs (needs network); check.mjs fails if a new
                           test is not wired in, so this sentence cannot quietly go stale
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js, aspnet-tools.js, funcsec-tools.js and node-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js, aspnet-tools.js, funcsec-tools.js, node-tools.js and aoai-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

@@ -171,6 +171,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/aoai-tools.html` (`/aoai`) reads Azure OpenAI (Foundry) accounts and model deployments from Bicep, ARM templates,
+Terraform or `az cognitiveservices` output, and checks each deployment's model and version against the Azure OpenAI table of
+Microsoft Learn's model retirement schedule, which `scripts/models.mjs` copies into `public/models.json` each morning. The
+`versionUpgradeOption` and deployment type decide what that date means: `NoAutoUpgrade` stops working, provisioned deployments are
+migrated by hand, the rest move to the default version. Accounts are checked for keys (`disableLocalAuth` /
+`local_auth_enabled`), the custom subdomain Microsoft Entra ID needs, and public network access. Values set by parameters or
+variables are not judged. Tested on 884 real files (fixtures in `scripts/fixtures/aoai/`).
+
 `public/node-tools.html` (`/node`) reads the Node.js pins in `.nvmrc`, `.node-version`, `.tool-versions`, `mise.toml`,
 `package.json` (`engines`, `volta`, `devEngines.runtime`), Dockerfile `FROM node:…` lines, `actions/setup-node`, Azure Pipelines'
 `UseNode@1`/`NodeTool@0` and App Service's `linuxFxVersion`/`WEBSITE_NODE_DEFAULT_VERSION`, and checks each against the Node lines

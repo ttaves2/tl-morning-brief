@@ -105,6 +105,13 @@ under "Before anything else" in `prompts/night.md` before you change anything, s
    If CISA cannot be reached, leave `kev.json` as it is and say so in the devlog; the status page will show it late.
    `npm run check` fails if `kev.json` lists a CVE no story names, which means it was not rerun after pruning.
 
+   **Then refresh the Azure OpenAI model retirements: `node scripts/models.mjs`.** It reads the Azure OpenAI table of
+   Microsoft Learn's model retirement schedule and rewrites `public/models.json` (model, version, lifecycle, retirement date,
+   replacement, footnote), which the Azure OpenAI deployments page checks templates against. If Learn cannot be reached, or
+   the page no longer has the table the script expects, it stops without writing: leave `models.json` as it is and say so in
+   the devlog (the status page shows it late after 30 hours). Never edit `models.json` by hand. A retirement inside the next
+   few weeks for a widely used model is worth a story of its own, from Learn's page or Microsoft's announcement.
+
 3. **Validate**: `npm run check`. It must pass before you deploy.
 
    Then **`npm run links`**, which fetches every URL you are about to publish. `check`
@@ -207,6 +214,7 @@ instructions for refreshing it.
 | `public/archive.json` | Stories retired from the front page, kept eight weeks | Every run, as part of step 2: move retirees in, prune old ones |
 | `public/feed.xml`, `public/feed-<category>.xml` | Atom feeds of the stories (all, and one per category) | Never by hand: `node scripts/feed.mjs` after step 2 |
 | `public/kev.json` | CISA KEV entries (due date, ransomware use) for the CVEs the stories name | Never by hand: `node scripts/kev.mjs` after step 2 |
+| `public/models.json` | Azure OpenAI model retirement schedule (Learn), for the Azure OpenAI deployments page | Never by hand: `node scripts/models.mjs` after step 2 |
 | `public/tips.json` | "One thing today": one short tip a day, shown under the news and on `tips.html` | Every run — see below |
 | `public/hardening.json` | The hardening checklist on `hardening.html` | Rarely — see below |
 | `public/events.json` | "Coming up": conferences and launches on `events.html` and under the news | When one is announced — see below |
