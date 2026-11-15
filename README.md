@@ -7,7 +7,9 @@ These URL-only files stay local; they do not contain saved-story snapshots or ch
 Static news site: IT security, .NET, Angular, Azure (API Management, Service Bus,
 Functions, Front Door) and AI (enterprise AI, AI coding, RAG, MCP, Foundry, Copilot Studio). No framework, no build step. `public/index.html` fetches
 `public/news.json` and renders it. Filters stay in the page link, so that view can be
-bookmarked, and Copy view turns the stories on screen into a markdown note.
+bookmarked, and Copy view turns the stories on screen into a markdown note. A story whose headline calls for one of the
+site's tools (a Node security release, an OpenSSH flaw, a .NET servicing update) gets a "Check yours" link to it;
+`public/story-tools.js` holds the title rules, and most stories match none.
 `public/releases.html` does the same with
 `public/releases.json` for end-of-support dates, with stack/date filters, technology or
 monthly deadline grouping, a timeline of remaining support, and an

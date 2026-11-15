@@ -155,6 +155,7 @@ fair game, as long as it stays static.
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
     public/theme.js       shared theme preference and toggle
     public/story-groups.js groups the news feed into category sections, keeping feed order
+    public/story-tools.js  "Check yours" on a news card: the one hub tool a headline calls for (title rules, first match; most match none)
     public/brief-copy.js  markdown notes (visible stories, CVEs, the week, the hardening task list) with the escaping they share, and the news view's link format
     public/archive.html   stories retired from the front page, with filters, stack badges and Save
     public/archive-weeks.js Monday-start UTC week grouping (published or retired), archive filters and their share-link format

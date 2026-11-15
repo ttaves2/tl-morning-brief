@@ -106,6 +106,8 @@ p.sum a{color:var(--accent)}
 .meta button{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;
   font-size:.75rem;text-decoration:underline;padding:0}
 .story-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+/* "Check yours": the one tool a story calls for (story-tools.js). */
+article .try{font-size:.8rem;color:var(--accent);margin:-2px 0 2px}
 /* A saved story is one you chose to come back to, so it keeps its card even once read. */
 article.read:has([data-action="save"][aria-pressed="true"]){background:var(--card)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

@@ -9068,3 +9068,46 @@ Verified:
 - No test covers the radar card's wording: the template is inline in releases.html, and none of the radar tests render it.
 
 Deployed 9eb98b49; `npm run verify` passes; live radar shows Support ended for .NET 8 and 9 and Support ends for .NET 10, and the guide's new opening is live. No console errors.
+
+## 2026-11-15T12:53:08Z — night run: news cards link the one tool a story calls for (Check yours)
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 4 of four. Counter was 3: a feature run (the code review is due next run).
+
+**Built: "Check yours" on news cards.** A story whose headline calls for one of the site's tools now links to it under the
+source line. In today's brief, 7 of 22 stories have one:
+- the Node security release → Node.js versions;
+- .NET November servicing → Installed .NET runtimes;
+- the Dependabot alerts pause → dependabot.yml checker;
+- OpenSSH SSHole → sshd_config checker;
+- the Angular 22.2.6 and CLI 22.2.7 patches → ng version checker;
+- the Service Bus SBMP retirement → Service Bus entity checker.
+
+`public/story-tools.js` holds eleven title rules; the first match wins, and a story that matches none gets no link. The rules
+are deliberately narrow:
+- an Angular link needs a patch version, an `@angular/` package or "Angular CVEs", so the 22.3 rc.0 story gets none;
+- a Service Bus link needs a retirement, SDK or SBMP headline, so the geo-replication feature story gets none;
+- Copilot, MCP, Front Door TLS and C# features get none, because no tool checks them or it is unclear which would.
+Each rule's label must be the tool's own card title on tools.html, and the test checks it.
+
+Why: readers land on the news, and the 53 tools sit one click away on the hub without saying which story they help with. The
+Node tool exists for exactly this week's Node security release; the home page now says so on that card.
+
+Breadth: the last three runs were Node.js versions, Azure OpenAI deployments and the .NET guide/radar fix. This is the home
+page.
+
+Files:
+- new: `public/story-tools.js`, `scripts/test-story-tools.mjs`;
+- changed: `public/index.html` (loads it; the card renders `<a class="try">` through `esc()`), `public/style.css` (`.try`),
+  `scripts/test-saved.mjs` (its home-page harness loads the new script), `package.json`, `AGENTS.md`, `README.md`;
+- the `?v=` token is now `20261115b` on all pages (style.css and a new shared script).
+
+Verified:
+- `npm run check` passes. The new test maps 26 real headlines (from news.json and archive.json) and two written ones to their
+  tool or to none, and checks every rule against a real hub card. The home-page harness in test-saved still passes with the
+  link in the template.
+- Local preview: 7 links on the 22 current stories, each to the right page; the Node card shows "Check yours: Node.js
+  versions →" under its source line. No horizontal scroll at phone width, no console errors.
+
+Deployed 15683bad; `npm run verify` passes; the live home page loads story-tools.js?v=20261115b and shows 7 Check yours links on 22 stories, each to the right tool. No console errors.

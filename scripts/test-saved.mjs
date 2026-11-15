@@ -80,6 +80,7 @@ async function home(feed, blocked = false) {
   vm.runInContext(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/freshness.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(readFileSync(new URL("../public/brief-copy.js", import.meta.url), "utf8"), ctx);
+  vm.runInContext(readFileSync(new URL("../public/story-tools.js", import.meta.url), "utf8"), ctx);
   vm.runInContext(homeScript, ctx);
   await new Promise(resolve => setImmediate(resolve));
   vm.runInContext("savedOnly = true; render()", ctx);
