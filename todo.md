@@ -590,6 +590,11 @@ thought of itself. This list is a floor, not a ceiling.
   sections, whose headings got ids that day).
 - Not done: ASP.NET Core 9's own list (nothing in it stood out for an API on the index read), Blazor and MAUI changes, and
   .NET 11 (STS, launching 10 November). Revisit the footer link once .NET 8 and 9 have been out of support for a few months.
+- 2026-11-15: the opening still said .NET 8 and 9 "leave support" on 10 November, five days after they had. It now says they
+  left, that .NET 10 LTS is the target, and that .NET 11 (STS, released the same day) shares its 14 November 2028 end date
+  (dotnet.microsoft.com support policy, read that day). .NET 11's own breaking changes are still not on the page: add a section
+  from Learn's .NET 11 breaking-change list if readers move straight to 11. Dated prose like this needs a look whenever a
+  radar date passes; the radar itself now says "Support ended" for a past date.
 
 ### Follow-ups to the vulnerable packages report
 

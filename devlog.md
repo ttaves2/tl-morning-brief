@@ -9031,3 +9031,40 @@ Verified:
 - `npm run links`: 388 links, 0 dead.
 
 Deployed 9995249a; `npm run verify` passes (models.json included); live `/aoai` loads the schedule and runs all four examples, the status page lists models.json on time, no console errors.
+
+## 2026-11-15T12:48:58Z — night run: .NET upgrade guide and release radar say support ended, not ends
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 3 of four. Counter was 2: a feature run. Two broken things, so they come first.
+
+**Fixed:**
+1. **"Moving off .NET 8 and 9" still said they "leave support on 10 November 2026"**, five days after they had. The opening now:
+   - says .NET 8 and 9 left support on 10 November and get no more security fixes;
+   - says the Functions in-process model went with .NET 8;
+   - names .NET 10, the current LTS, as the target;
+   - says that .NET 11, released the same day, is a two-year STS release with the same end date, 14 November 2028, citing the
+     .NET support policy page (read today: .NET 11 STS and .NET 10 LTS both end 14 November 2028; 8 and 9 are listed out of
+     support);
+   - says the page covers the way to .NET 10, not .NET 11's own breaking changes.
+2. **The release radar said "Support ends 2026-11-10" on cards whose date has passed** (.NET 8, .NET 9, Functions in-process,
+   the Service Bus legacy SDKs), beside an "ended 5d ago" badge. A past date now reads "Support ended"; today and later still
+   read "Support ends".
+
+Why: a reader who opens the upgrade guide this week is told they still have time, and the radar's two lines contradict each
+other. The other pages that name 10 November (isolated-tools, funcsec, the tools hub) were already in the past tense; a search
+for future-tense support wording across `public/` found only these two.
+
+Breadth: the last three runs were the code review, Node.js versions and Azure OpenAI deployments, all on tools. This is the .NET
+reference page and the radar.
+
+Files: `public/dotnet-upgrade.html` (opening paragraph), `public/releases.html` (the card's support line), `todo.md`. No shared
+script changed, so no token bump.
+
+Verified:
+- `npm run check` passes.
+- Local preview: the radar shows ".NET 8 | Support ended 2026-11-10 | ended 5d ago" and ".NET 10 | Support ends 2028-11-14 |
+  2.0 years left"; the guide's new opening renders with its link. No console errors.
+- No test covers the radar card's wording: the template is inline in releases.html, and none of the radar tests render it.
+
+Deployed 9eb98b49; `npm run verify` passes; live radar shows Support ended for .NET 8 and 9 and Support ends for .NET 10, and the guide's new opening is live. No console errors.

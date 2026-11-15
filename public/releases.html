@@ -161,7 +161,7 @@ function card(r) {
       <span class="track">${esc(r.track)}</span>
       <span class="left ${l.cls}">${esc(l.text)}</span>
     </div>
-    <div class="when">Support ends <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
+    <div class="when">Support ${l.text.startsWith("ended") ? "ended" : "ends"} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
       ? ` <span class="changed" title="The end-of-support date changed since your last visit">moved from ${esc(c.eol)}</span>` : ""}</div>
     <p class="note">${esc(r.note || "")}</p>
     ${r.guide ? `<a class="guide" href="${esc(r.guide)}" target="_blank" rel="noopener noreferrer">How to move off it →</a>` : ""}

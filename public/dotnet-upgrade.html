@@ -33,8 +33,11 @@
   <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
   <main id="main" tabindex="-1" class="about">
 
-    <p>.NET 8 and .NET 9 both leave support on <strong>10 November 2026</strong>, and the Functions in-process model goes
-    with .NET 8 (see the <a href="releases.html">release radar</a>). .NET 10 is the LTS release to move to. For most apps
+    <p>.NET 8 and .NET 9 left support on <strong>10 November 2026</strong>: they get no more security fixes, and the Functions
+    in-process model went with .NET 8 (see the <a href="releases.html">release radar</a>). Move to .NET 10, the current LTS
+    release. .NET 11, released the same day, is a two-year STS release with the same end date, 14 November 2028
+    (<a href="https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core" target="_blank" rel="noopener noreferrer">.NET support policy</a>);
+    this page covers the way to .NET 10, not .NET 11's own breaking changes. For most apps
     the move is a target framework change and a test run. These are the changes that most often turn it into an afternoon:
     each one is from Microsoft Learn's breaking-change lists for .NET 9 and .NET 10, ASP.NET Core and EF Core, chosen for an
     ASP.NET Core API that runs in a container and talks to SQL Server. Each heading says which release changed it.</p>
