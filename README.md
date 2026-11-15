@@ -171,6 +171,13 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/node-tools.html` (`/node`) reads the Node.js pins in `.nvmrc`, `.node-version`, `.tool-versions`, `mise.toml`,
+`package.json` (`engines`, `volta`, `devEngines.runtime`), Dockerfile `FROM node:…` lines, `actions/setup-node`, Azure Pipelines'
+`UseNode@1`/`NodeTool@0` and App Service's `linuxFxVersion`/`WEBSITE_NODE_DEFAULT_VERSION`, and checks each against the Node lines
+on the release radar, loaded from `releases.json` at run time so the morning refresh keeps it current: end-of-life lines, pins that
+cannot reach the newest patch, floating aliases (`node`, `latest`), task defaults, and files that disagree. Ranges are read with
+`version-tools.js` (node-semver's rules). Tested on 1,411 real files from GitHub (fixtures in `scripts/fixtures/node/`).
+
 `public/funcsec-tools.html` (`/funcsec`) checks a Function App's (or App Service app's) settings from an ARM template (including
 languageVersion 2.0 symbolic resources and nested deployments), an ARM resource, `az functionapp show` / `config show` output, or an
 app settings list, against Learn's "Securing Azure Functions" and the App Service TLS, FTP and basic-auth pages: `httpsOnly`, minimum

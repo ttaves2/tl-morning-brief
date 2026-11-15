@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Node.js versions — Morning Brief</title>
+<meta name="description" content="Paste .nvmrc, package.json, a Dockerfile, a GitHub Actions or Azure Pipelines file, or App Service settings to see which Node.js line each pin runs, whether it is end of life, and whether it can reach the latest security patch. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261114b">
+<script src="theme.js?v=20261114b"></script>
+<script src="version-tools.js?v=20261114b"></script>
+<script src="node-tools.js?v=20261114b"></script>
+<style>
+.editor textarea{min-height:240px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Node.js versions</h1><div class="sub">Which Node line each file pins, and whether it still gets security fixes.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste any file that pins Node.js: <code>.nvmrc</code>, <code>.node-version</code>, <code>.tool-versions</code>,
+    <code>mise.toml</code>, <code>package.json</code> (<code>engines</code>, <code>volta</code>, <code>devEngines</code>), a Dockerfile,
+    a GitHub Actions workflow (<code>actions/setup-node</code>), an Azure Pipelines file (<code>UseNode@1</code>, <code>NodeTool@0</code>) or
+    App Service settings (<code>linuxFxVersion</code>, <code>WEBSITE_NODE_DEFAULT_VERSION</code>). Several files can go in one paste.
+    Each pin is checked against the Node lines on the <a href="releases.html">release radar</a>: end of life, behind the newest patch,
+    or floating to whatever is newest. Ranges are read the way npm's semver reads them. Nothing is sent or saved.</p>
+    <div class="editor"><label for="ndinput">Files that pin Node.js</label><textarea id="ndinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="FROM node:22-alpine"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="docker">Dockerfile on Node 12</button>
+      <button class="pill" type="button" data-example="actions">CI matrix 18 and 20</button>
+      <button class="pill" type="button" data-example="bicep">App Service in Bicep</button>
+      <button class="pill" type="button" data-example="several">Three files that disagree</button>
+      <button class="pill" type="button" id="ndclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ndresult" role="status">Loading the release radar…</p>
+    <ul class="findings" id="ndfindings"></ul>
+    <div id="ndtable"></div>
+    <p class="tool-note" id="ndradar"></p>
+    <p class="tool-note">Rules from <a href="https://nodejs.org/en/about/previous-releases" target="_blank" rel="noopener noreferrer">Node.js releases</a>
+    (production should run Active or Maintenance LTS), <a href="https://github.com/actions/setup-node#supported-version-syntax" target="_blank" rel="noopener noreferrer">setup-node's version syntax</a>,
+    the <a href="https://github.com/docker-library/docs/blob/master/node/README.md" target="_blank" rel="noopener noreferrer">official node image tags</a>,
+    Azure Pipelines' <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/use-node-v1" target="_blank" rel="noopener noreferrer">UseNode@1</a>
+    and App Service's <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs" target="_blank" rel="noopener noreferrer">Node.js configuration</a>,
+    read on 15 November 2026. The examples are real files from public repositories (MIT). Also: <a href="ngversion-tools.html">ng version checker</a>
+    (Angular's own Node ranges), <a href="docker-tools.html">Dockerfile checker</a>, <a href="actions-tools.html">GitHub Actions workflows</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("ndinput"), result = document.getElementById("ndresult");
+const findings = document.getElementById("ndfindings"), table = document.getElementById("ndtable"), radar = document.getElementById("ndradar");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Real files from public MIT repositories (scripts/fixtures/node/SOURCES.md).
+const EXAMPLES = {
+  docker: "FROM node:12 as client\nWORKDIR /usr/src/app\nENV PATH /usr/src/app/node_modules/.bin:$PATH\nENV REACT_APP_SERVER /\nCOPY client/package.json /usr/src/app/package.json\nRUN npm install --silent\nRUN npm install react-scripts@3.0.1 -g --silent\nCOPY client /usr/src/app\nRUN npm run build\n\nFROM node:12 as server \nWORKDIR /usr/src/app\nENV PATH /usr/src/app/node_modules/.bin:$PATH\nENV NODE_ENV production\nCOPY server/package.json /usr/src/app/package.json\nRUN npm install --silent\nRUN npm install --only=dev\nCOPY server /usr/src/app\nRUN npm run build\n\n\nFROM node:12\n\n# Create app directory\nWORKDIR /usr/src/app\n\n# Install app dependencies\n# A wildcard is used to ensure both package.json AND package-lock.json are copied\n# where available (npm@5+)\nCOPY server/package*.json ./\n\nRUN yarn install\n# If you are building your code for production\n# RUN npm ci --only=production\n\n# Bundle app source\nCOPY --from=server /usr/src/app/build /usr/src/app\nRUN mkdir -p /usr/src/app/client\nCOPY --from=client /usr/src/app/build /usr/src/app/client\n\nEXPOSE 8080\n\nCMD [ \"node\", \"server.js\" ]\n",
+  actions: "name: CI/CD\n\non:\n  push:\n    branches: [ main, develop ]\n  pull_request:\n    branches: [ main ]\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    \n    strategy:\n      matrix:\n        node-version: [18.x, 20.x]\n    \n    steps:\n    - uses: actions/checkout@v4\n    \n    - name: Use Node.js ${{ matrix.node-version }}\n      uses: actions/setup-node@v4\n      with:\n        node-version: ${{ matrix.node-version }}\n        cache: 'npm'\n    \n    - run: npm ci\n    - run: npm run lint\n    - run: npm run test:coverage\n    - run: npm run test:security\n    \n    - name: Upload coverage to Codecov\n      uses: codecov/codecov-action@v3\n",
+  bicep: "param location string = resourceGroup().location\nparam tags object = {}\n\nparam appServicePlanName string\nparam webAppName string\nparam containerAppUrl string = ''\n\n@description('Enable private endpoints \u2014 upgrades to Standard SKU for VNet integration')\nparam enablePrivateEndpoints bool = false\n\n@description('Subnet ID for App Service VNet integration')\nparam vnetSubnetId string = ''\n\nparam sku object = {\n  name: 'B1'\n  tier: 'Basic'\n}\n\n// Private endpoints require Standard tier or higher for VNet integration\nvar effectiveSku = enablePrivateEndpoints ? {\n  name: 'S1'\n  tier: 'Standard'\n} : sku\n\n// App Service Plan for hosting the React frontend\nresource appServicePlan 'Microsoft.Web/serverfarms@2023-01-01' = {\n  name: appServicePlanName\n  location: location\n  tags: tags\n  sku: effectiveSku\n  kind: 'linux'\n  properties: {\n    reserved: true\n  }\n}\n\n// Web App for React frontend with Microsoft Entra ID authentication\nresource webApp 'Microsoft.Web/sites@2023-01-01' = {\n  name: webAppName\n  location: location\n  tags: tags\n  kind: 'app,linux'\n  identity: {\n    type: 'SystemAssigned'\n  }\n  properties: {\n    serverFarmId: appServicePlan.id\n    httpsOnly: true\n    virtualNetworkSubnetId: !empty(vnetSubnetId) ? vnetSubnetId : null\n    siteConfig: {\n      linuxFxVersion: 'NODE|20-lts'\n      alwaysOn: enablePrivateEndpoints  // Supported on Standard+ only\n      ftpsState: 'Disabled'\n      minTlsVersion: '1.2'\n      appCommandLine: 'node server.js'  // Dependencies pre-installed during deployment\n      appSettings: [\n        {\n          name: 'WEBSITE_NODE_DEFAULT_VERSION'\n          value: '~20'\n        }\n        {\n          name: 'SCM_DO_BUILD_DURING_DEPLOYMENT'\n          value: 'false'  // We deploy pre-built static files, no build needed\n        }\n        {\n          name: 'VITE_API_BASE_URL'\n          value: containerAppUrl\n        }\n        {\n          name: 'PORT'\n          value: '8080'\n        }\n      ]\n    }\n  }\n}\n\n// Note: Microsoft Entra ID authentication must be configured manually after deployment\n// Navigate to: Azure Portal > App Service > Authentication > Add identity provider > Microsoft\n// This enables tenant-only access without requiring an app registration\n\noutput appServicePlanName string = appServicePlan.name\noutput appServicePlanId string = appServicePlan.id\noutput webAppName string = webApp.name\noutput webAppId string = webApp.id\noutput webAppUrl string = 'https://${webApp.properties.defaultHostName}'\n",
+  several: "# package.json\n{\n  \"name\": \"orders-web\",\n  \"engines\": { \"node\": \">=20\" },\n  \"volta\": { \"node\": \"22.11.0\" }\n}\n\n# Dockerfile\nFROM node:24-alpine AS build\nWORKDIR /app\nCOPY . .\nRUN npm ci && npm run build\nFROM node:24-alpine\nCOPY --from=build /app/dist /app\nCMD [\"node\", \"/app/server.js\"]\n\n# .github/workflows/ci.yml\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          node-version: lts/*\n"
+};
+let runtimes = null;
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!runtimes) return;
+  if (!input.value.trim()) { report("Paste a file that pins Node.js, or try an example."); return; }
+  let out;
+  try { out = NodeVersions.analyze(input.value, runtimes); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const t = el("table", null, "projects"), head = el("tr");
+  for (const h of ["Line", "File", "Pin", "Means", "Status"]) head.append(el("th", h));
+  t.append(head);
+  for (const p of out.pins) { const tr = el("tr"), pin = el("td"); pin.append(el("code", p.pin)); tr.append(el("td", String(p.line)), el("td", p.source), pin, el("td", p.means), el("td", p.status)); t.append(tr); }
+  table.append(t);
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.pins.length, "pin")} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("ndclear").onclick = () => { input.value = ""; run(); input.focus(); };
+fetch("releases.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
+  runtimes = data.runtimes;
+  const lines = NodeVersions.analyze("lts/*", runtimes).lines;
+  radar.textContent = `Checked against the release radar (updated ${String(data.updated).slice(0, 10)}): ` +
+    lines.map(l => `Node ${l.major} (${l.version}, ${l.track}, until ${l.eol})`).join(", ") + ". Any other line is end of life or not yet LTS.";
+  run();
+}).catch(() => report("Could not load the release radar (releases.json), so there is nothing to check against. Reload to try again.", true));
+</script>
+</body>
+</html>

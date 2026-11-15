@@ -1,0 +1,24 @@
+# package.json
+{
+  "name": "orders-web",
+  "engines": { "node": ">=20" },
+  "volta": { "node": "22.11.0" }
+}
+
+# Dockerfile
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY . .
+RUN npm ci && npm run build
+FROM node:24-alpine
+COPY --from=build /app/dist /app
+CMD ["node", "/app/server.js"]
+
+# .github/workflows/ci.yml
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*

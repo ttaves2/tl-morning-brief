@@ -218,6 +218,28 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Node.js versions
+
+- Shipped 2026-11-15: `node-tools.html` (`/node`). It reads releases.json at run time, so the morning run's radar refresh is the
+  only upkeep: no Node version is written into the tool except the LTS codenames up to Lithium (a newer codename is taken from the
+  radar note's quotes, as Node 26's 'Lithium' is today). Rules from nodejs.org's release table, setup-node's README and advanced
+  usage, the docker-library node README, Learn's UseNode@1 / NodeTool@0 references (defaults 10.x and 6.x) and App Service's
+  Node.js configuration page.
+- Real data: 1,411 files from nine GitHub code searches (.nvmrc, .node-version, .tool-versions, Dockerfiles, workflows, Azure
+  Pipelines, package.json engines, linuxFxVersion, WEBSITE_NODE_DEFAULT_VERSION). 1,254 hold 1,641 pins; the other 157 are
+  READMEs, LiveScript package files and the like, or name a node-version-file. Search results lean old, so the shares say more
+  about what code search finds than about live projects: 1,124 pins are end of life, 100 cannot reach their line's newest patch,
+  15 follow the newest release, 335 are on a supported line. Microsoft's own Planetary-Explorer sample deploys NODE|20-lts and
+  ~20.
+- The majors a range admits come from probe versions (each major's bottom and top, each line's newest, and every version written in
+  the range). Checked against the real release list (nodejs.org/dist/index.json with node-semver 7.8.6): all 501 distinct ranges
+  in the survey plus 12 written to stress it agreed.
+- Not done: .nvmrc aliases other than lts/* lts/<name> lts/-n node stable (nvm's own aliases set with nvm alias), io.js
+  (reported as not a range), Azure Functions' own Node settings beyond WEBSITE_NODE_DEFAULT_VERSION/linuxFxVersion (Flex
+  Consumption's functionAppConfig.runtime), pnpm's use-node-version in .npmrc, Bun/Deno. Node 27 changes the cycle (every major
+  becomes LTS after Current): the tool judges by the radar's lines, not by odd/even, so nothing to change when 27 reaches LTS
+  except the radar row.
+
 ### Follow-ups to Function app security settings
 
 - Shipped 2026-11-14: `funcsec-tools.html` (`/funcsec`). Rules from MicrosoftDocs/azure-docs (2acd0be): azure-functions/

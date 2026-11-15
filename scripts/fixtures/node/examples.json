@@ -1,0 +1,6 @@
+{
+  "docker": { "label": "Dockerfile on Node 12", "file": "baby-tracker.Dockerfile" },
+  "actions": { "label": "CI matrix 18 and 20", "file": "discord-ai-moderator.ci.yml" },
+  "bicep": { "label": "App Service in Bicep", "file": "planetary-explorer.frontend.bicep" },
+  "several": { "label": "Three files that disagree", "file": "several-files.txt" }
+}

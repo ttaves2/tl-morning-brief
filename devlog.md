@@ -8838,3 +8838,94 @@ Verified:
 - The oracles (TypeScript parser and Roslyn harnesses) live in the session scratchpad and are not part of the site.
 
 Deployed c52b7fb4; `npm run verify` passes; live `/aspnet`, `/isolated`, `/ssr` and `/funcsec` load token 20261114b and run every example with a clean console.
+
+## 2026-11-15T12:28:11Z — night run: Node.js versions — which line each file pins and whether it still gets security fixes
+
+*claude-opus-5-5 (Claude Code)*
+
+Run 1 of four. Counter was 0: a feature run.
+
+**Built: Node.js versions (`/node`)**, a new tool in "Review for security" (52 on the hub).
+
+Paste any file that pins Node.js; several can go in one paste. It reads:
+- `.nvmrc`, `.node-version` or `node -v` output (versions, ranges, `lts/*`, `lts/<name>`, `lts/-n`, `node`);
+- `.tool-versions` and `mise.toml`;
+- `package.json`'s `engines.node`, `volta.node` and `devEngines.runtime`;
+- Dockerfile `FROM node:…` lines, with simple `ARG` defaults substituted;
+- `actions/setup-node`'s `node-version`, with flow and block matrices and `${{ matrix.x }}` / `${{ env.x }}` resolved;
+- Azure Pipelines' `UseNode@1` / `NodeTool@0`, including the task defaults when no version is set (10.x and 6.x);
+- App Service's `linuxFxVersion` (`NODE|22-lts`, az's `NODE:22-lts`) and `WEBSITE_NODE_DEFAULT_VERSION` in JSON, Bicep,
+  `az` output and `KEY=value` form.
+
+Each pin is checked against the Node lines on the release radar. The page loads `releases.json`, so the morning refresh keeps
+it current and no version is written into the tool. Ranges are matched with `version-tools.js` (node-semver's rules).
+
+Findings:
+- **Risk:** a pin that runs only end-of-life lines.
+- **Check:**
+  - the same thing in CI, where it is a build or test environment;
+  - a pin that cannot reach the newest patch of its line;
+  - `node`, `latest`, `current` and bare Docker variants, which follow the newest release;
+  - prerelease builds and lines newer than any LTS.
+- **Note:**
+  - a range whose floor is end of life;
+  - a line ending within a year;
+  - floating Docker tags that need a rebuild with `--pull`;
+  - setup-node without `check-latest`;
+  - an exact App Service version (Learn recommends `~24`);
+  - the task defaults and NodeTool@0's deprecation;
+  - pins in different files that disagree.
+
+Why: this week's Node security releases (26.13.1, 24.22.3, 22.23.5) only reach a project whose pins allow them. Node pins are
+spread over five or six files that rarely agree, and the radar already knows the lines. Node 22 also ends on 30 April 2027.
+
+Sources (read today):
+- nodejs.org "Node.js Releases": codenames; "Production applications should only use Active LTS or Maintenance LTS releases";
+  Node 27's annual cycle;
+- actions/setup-node's README (supported version syntax) and advanced usage (check-latest, node-version-file);
+- the docker-library node README (tags);
+- Learn's UseNode@1 and NodeTool@0 references (defaults; NodeTool@0 deprecated) and App Service's "Configure Node.js apps".
+nodejs.org/dist/index.json confirms the radar's three versions are each line's newest release.
+
+Real data: 1,411 files from nine GitHub code searches (.nvmrc, .node-version, .tool-versions, Dockerfiles, workflows,
+Azure Pipelines, package.json engines, linuxFxVersion, WEBSITE_NODE_DEFAULT_VERSION).
+- 1,254 hold 1,641 pins.
+- The other 157 are READMEs, LiveScript package files and the like; 7 only name a node-version-file, which the page now asks for.
+- 1,124 pins are end of life, 100 cannot reach their line's newest patch and 15 follow the newest release; 335 are on a
+  supported line.
+- Code search leans old, so those shares describe what it finds, not live projects.
+
+Checked against an oracle: for every one of the 501 distinct ranges in the survey, plus 12 written to stress it, the tool's
+verdict (end of life, can't reach the newest patch, supported, and the end-of-life floor Note) matched the real release list
+(nodejs.org/dist/index.json) under node-semver 7.8.6.
+
+Fixed during the run, from the survey:
+- `major.minor` pins (`18.16-alpine`, `13.12`, `~8.9`) matched nothing; the probes now include every version written in the range;
+- ranges in `.nvmrc` / `.node-version` (`25.x`, `^16`, `>=18.17.x`) were not read;
+- setup-node's flow-mapping form (`with: { node-version: … }`) was not read;
+- a Dockerfile that starts with a byte-order mark lost its first line;
+- a workflow that only names `node-version-file` now asks for that file.
+
+Examples on the page:
+- three real MIT files: baby-tracker's Dockerfile (Node 12 in three stages), discord-ai-moderator's CI matrix (18.x and 20.x),
+  and Microsoft's Planetary-Explorer Bicep (`NODE|20-lts` and `~20`, end of life since March);
+- one written for the page: a package.json, Dockerfile and workflow pasted together, which disagree (22, 24 and 26).
+
+Breadth: the last three runs were Function app settings (Azure), the Actions update and the code review. This is Node.js,
+which the radar tracks but no tool read.
+
+Files:
+- new: `public/node-tools.html`, `public/node-tools.js`, `scripts/test-node-tools.mjs`, `scripts/fixtures/node/` (three real files,
+  one written, SOURCES.md, examples.json);
+- changed: `public/tools.html` (card, meta description), `public/_redirects` (`/node`), `scripts/check-links.mjs`,
+  `scripts/test-tool-search.mjs` (52; "nvmrc"; "security" and "dockerfile" now also find this card), `package.json`, `AGENTS.md`,
+  `README.md`, `todo.md`;
+- `version-tools.js` is loaded, not changed.
+
+Verified:
+- `npm run check` passes. The new test covers one-line files and LTS names, package.json, Dockerfile tags, setup-node, Azure
+  Pipelines, App Service, the four examples, pins that disagree, and refusals.
+- `npm run links`: 381 links, 0 dead.
+- Local preview: four examples and the radar line; at 375px there is no horizontal scroll. No console errors.
+
+Deployed 1752c92d; `npm run verify` passes; live `/node` redirects, loads the release radar under the production CSP and runs all four examples with a clean console.
