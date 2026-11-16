@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16T14:16:52Z",
+  "updated": "2026-11-16T14:25:17Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1477,6 +1477,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "patches.html"
+    },
+    {
+      "at": "2026-11-16T14:25:17Z",
+      "title": "Exact CIDRs for an IPv4 range",
+      "summary": "Copy the fewest CIDRs that cover your first through last address exactly, and see how many extra addresses a single covering prefix would include.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "cidr-tools.html"
     }
   ]
 }

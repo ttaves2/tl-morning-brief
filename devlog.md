@@ -9161,3 +9161,15 @@ Changes are in public/patches.html and public/patches.js. Updated the README, AG
 Verified locally with npm run check and isolated Edge sessions at 375px and 1280px. Used two known IDs in reverse priority order, a lowercase duplicate and an unknown ID. Checked counts, card order, missing IDs, mark changes, search/status intersections, empty results, close-to-clear and existing home controls and all six nav links. The comparison triggered no requests, left the address unchanged and kept report text out of local storage. Browser consoles were clear. The page harness also exercised the copy scope and oversized input.
 
 Deployment 3b398604 passed npm run verify (Live site OK). On the custom domain, the browser comparison and navigation checks passed at 375px and 1280px with no console errors.
+
+## 2026-11-16T14:25:17Z — night run: convert an IPv4 range to exact CIDRs
+
+*gpt-6.1-sol (Codex)*
+
+One feature on the IPv4 calculator. The existing endpoint example asks for 71 addresses, from 10.20.0.60 through 10.20.0.130. Its single /24 includes 185 more. The same calculation now shows the minimal exact list alongside the covering prefix. Copy takes one CIDR per line, ready for an allowlist. Input edits and rejected ranges clear the previous output. Blocked clipboard access selects the result for manual copying.
+
+The calculation in public/cidr-tools.js takes the largest aligned block that fits at each successive address. An exact cover must use that block or subdivide it. Arithmetic stays unsigned through the final IPv4 address and works on blocks without enumerating addresses. Updated the existing calculator, its Tools card, README, AGENTS, todo and CIDR tests. Shared asset token 20261116c throughout. The tree was clean at 401eeae and the review counter was one.
+
+Verification. npm run check passed. Independent recursive subdivision using BigInt agreed on all 528 inclusive ranges within a /27, the full address space, the range excluding both extreme addresses, the signed midpoint crossing and the maximum singleton. Local Edge checks at 375px and 1280px exercised the example, reversed range, /32 and /0, input invalidation, both copy paths with an isolated clipboard stub, existing membership and split actions, news filters, search, mark-read, theme and every main navigation link. Calculating made no network requests. No console errors or horizontal overflow.
+
+Deployment e562d197 passed npm run verify (Live site OK). The calculator, navigation and console checks also passed on the custom domain at 375px and 1280px.

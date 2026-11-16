@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IPv4 CIDR calculator — Morning Brief</title>
-<meta name="description" content="Calculate IPv4 boundaries, split a CIDR into subnets, find a covering CIDR, and check address membership locally.">
+<meta name="description" content="Convert an IPv4 range to exact CIDRs, find its single covering prefix, split subnets and check address membership locally.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261116b">
-<script src="theme.js?v=20261116b"></script>
-<script src="cidr-tools.js?v=20261116b"></script>
+<link rel="stylesheet" href="style.css?v=20261116c">
+<script src="theme.js?v=20261116c"></script>
+<script src="cidr-tools.js?v=20261116c"></script>
 <style>
 .cidr-inputs,.cidr-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
 .cidr-field label{display:block;font-weight:600;margin-bottom:8px}
-.cidr-field input,#splittext{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font: .9rem ui-monospace,SFMono-Regular,Consolas,monospace}
-.cidr-field input:focus-visible,#splittext:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cidr-field input,#splittext,#exacttext{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:12px;font: .9rem ui-monospace,SFMono-Regular,Consolas,monospace}
+.cidr-field input:focus-visible,#splittext:focus-visible,#exacttext:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cidr-results div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .cidr-results dt{color:var(--muted);font-size:.8rem;margin-bottom:6px}
 .cidr-results dd{margin:0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
@@ -64,16 +64,21 @@
       <div id="splitoutput" hidden><ol id="splitrows"></ol><label for="splittext">Shown CIDRs · one per line</label><textarea id="splittext" class="tool-note" style="width:100%;min-height:8em" readonly></textarea></div>
     </section>
     <section aria-labelledby="coverheading">
-      <h2 id="coverheading">Smallest single covering CIDR</h2>
-      <p class="tool-note">Find one CIDR that includes both endpoints and everything between. It can also include addresses outside your requested range; those extras are counted explicitly.</p>
+      <h2 id="coverheading">Convert an IPv4 range to CIDRs</h2>
+      <p class="tool-note">Get the fewest CIDRs covering exactly the addresses from first to last, including both endpoints. The single covering prefix shows how many extra addresses it includes.</p>
       <form id="coverform">
         <div class="cidr-inputs">
           <div class="cidr-field"><label for="coverfirst">First IPv4 address</label><input id="coverfirst" placeholder="10.20.0.60" autocomplete="off" spellcheck="false"></div>
           <div class="cidr-field"><label for="coverlast">Last IPv4 address</label><input id="coverlast" placeholder="10.20.0.130" autocomplete="off" spellcheck="false"></div>
         </div>
-        <div class="bar"><button class="pill" type="submit">Find covering CIDR</button><button class="pill" type="button" id="coverexample">Try covering a range</button></div>
+        <div class="bar"><button class="pill" type="submit">Find CIDRs</button><button class="pill" type="button" id="coverexample">Try covering a range</button></div>
       </form>
       <p class="tool-status" id="coverstatus" role="status">Enter two IPv4 addresses in ascending order.</p>
+      <div id="exactoutput" hidden>
+        <label for="exacttext">Exact CIDRs · one per line</label>
+        <textarea id="exacttext" rows="5" readonly></textarea>
+        <div class="bar"><button class="pill" type="button" id="exactcopy">Copy exact CIDRs</button></div>
+      </div>
     </section>
   </main>
   <footer>Morning Brief · small tools for the working day</footer>
@@ -127,14 +132,43 @@ function splitRun(){
 byId('splitform').onsubmit=e=>{e.preventDefault();splitRun();};
 ['splitnetwork','splitprefix'].forEach(id=>byId(id).addEventListener('input',splitReset));
 byId('splitexample').onclick=()=>{byId('splitnetwork').value='10.20.0.0/24';byId('splitprefix').value='26';splitRun();};
-byId('splitcopy').onclick=async()=>{
-  const text=byId('splittext').value;if(!text)return;
-  try{await navigator.clipboard.writeText(text);}catch{if(text===byId('splittext').value){byId('splittext').focus();byId('splittext').select();byId('splitstatus').textContent='Copy unavailable. The shown CIDRs are selected for manual copying.';}return;}
-  if(text===byId('splittext').value)byId('splitstatus').textContent=`${splitSummary} Copied ${text.split('\n').length} shown subnets.`;
-};
-function coverRun(){try{const r=CidrTools.covering(byId('coverfirst').value,byId('coverlast').value);byId('coverstatus').textContent=`${r.cidr} covers ${r.first} to ${r.last}: ${r.total.toLocaleString()} addresses, including ${r.extra.toLocaleString()} outside the requested ${r.requested.toLocaleString()}.`;}catch(e){byId('coverstatus').textContent=e.message;}}
+async function copyList(field, status, summary) {
+  const text = field.value;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (field.value === text) status.textContent = summary + ' Copied.';
+  } catch {
+    if (field.value !== text) return;
+    field.focus();
+    field.select();
+    status.textContent = summary + ' Select and copy the highlighted CIDRs.';
+  }
+}
+byId('splitcopy').onclick = () => copyList(byId('splittext'), byId('splitstatus'), splitSummary);
+let coverSummary = '';
+function resetCover() {
+  byId('exactoutput').hidden = true;
+  byId('exacttext').value = '';
+  coverSummary = '';
+  byId('coverstatus').textContent = 'Choose Find CIDRs to update the result.';
+}
+function coverRun() {
+  resetCover();
+  try {
+    const r = CidrTools.covering(byId('coverfirst').value, byId('coverlast').value);
+    coverSummary = `${r.exact.length} exact ${r.exact.length === 1 ? 'CIDR' : 'CIDRs'} for ${r.requested.toLocaleString()} ${r.requested === 1 ? 'address' : 'addresses'}. ` +
+      `The single prefix ${r.cidr} covers ${r.first} to ${r.last} and includes ${r.extra.toLocaleString()} extra ${r.extra === 1 ? 'address' : 'addresses'}.`;
+    byId('coverstatus').textContent = coverSummary;
+    byId('exacttext').value = r.exact.join('\n');
+    byId('exactoutput').hidden = false;
+  } catch (error) {
+    byId('coverstatus').textContent = error.message;
+  }
+}
+byId('exactcopy').onclick = () => copyList(byId('exacttext'), byId('coverstatus'), coverSummary);
 byId('coverform').onsubmit=e=>{e.preventDefault();coverRun();};
-['coverfirst','coverlast'].forEach(id=>byId(id).addEventListener('input',()=>{byId('coverstatus').textContent='Choose Find covering CIDR to update the result.';}));
+['coverfirst','coverlast'].forEach(id=>byId(id).addEventListener('input',resetCover));
 byId('coverexample').onclick=()=>{byId('coverfirst').value='10.20.0.60';byId('coverlast').value='10.20.0.130';coverRun();};
 </script>
 </body>

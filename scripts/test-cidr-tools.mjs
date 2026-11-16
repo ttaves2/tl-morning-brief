@@ -40,6 +40,35 @@ assert.equal(split('255.255.255.255/32',32).rows[0].last,'255.255.255.255');
 for(const p of ['',-1,33,'01','26.5','/26',23])assert.throws(()=>split('10.0.0.0/24',p));
 const covered=covering('10.20.0.60','10.20.0.130');
 assert.equal(covered.cidr,'10.20.0.0/24');assert.equal(covered.requested,71);assert.equal(covered.extra,185);
+assert.deepEqual(Array.from(covered.exact), ['10.20.0.60/30', '10.20.0.64/26', '10.20.0.128/31', '10.20.0.130/32']);
+// Independent oracle: bisect the whole address space and keep every fully included parent.
+function checkExact(first, last) {
+  const expected = [];
+  const lo = integer(first), hi = integer(last);
+  function visit(start, size, prefix) {
+    const end = start + size - 1n;
+    if (start > hi || end < lo) return;
+    if (lo <= start && end <= hi) {
+      expected.push([start, prefix]);
+      return;
+    }
+    visit(start, size / 2n, prefix + 1);
+    visit(start + size / 2n, size / 2n, prefix + 1);
+  }
+  visit(0n, 2n ** 32n, 0);
+  const actual = covering(first, last).exact;
+  assert.deepEqual(Array.from(actual, cidr => {
+    const [ip, prefix] = cidr.split('/');
+    return [integer(ip), Number(prefix)];
+  }), expected);
+}
+for (let lo = 0; lo < 32; lo++) {
+  for (let hi = lo; hi < 32; hi++) checkExact('192.0.2.' + lo, '192.0.2.' + hi);
+}
+for (const [lo, hi] of [
+  ['0.0.0.0', '255.255.255.255'], ['0.0.0.1', '255.255.255.254'],
+  ['127.255.255.255', '128.0.0.0'], ['255.255.255.255', '255.255.255.255']
+]) checkExact(lo, hi);
 assert.equal(covering('0.0.0.0','255.255.255.255').cidr,'0.0.0.0/0');
 assert.equal(covering('255.255.255.255','255.255.255.255').cidr,'255.255.255.255/32');
 for(const [a,b] of [['0.0.0.1','0.0.0.2'],['127.255.255.255','128.0.0.0'],['192.0.2.0','192.0.2.255'],['255.255.255.254','255.255.255.255']]){

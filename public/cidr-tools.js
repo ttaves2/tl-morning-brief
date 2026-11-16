@@ -36,7 +36,18 @@ globalThis.CidrTools = (() => {
     let prefix=32;
     while(prefix && Math.floor(first/2**(32-prefix))!==Math.floor(last/2**(32-prefix)))prefix--;
     const range=calculate(dotted(first)+'/'+prefix), requested=last-first+1;
-    return {...range,requested,extra:range.total-requested};
+    const exact = [];
+    // At each boundary, any exact cover must start with this aligned block or subdivide it.
+    for (let start = first; start <= last;) {
+      let size = 1, blockPrefix = 32;
+      while (start % (size * 2) === 0 && size * 2 <= last - start + 1) {
+        size *= 2;
+        blockPrefix--;
+      }
+      exact.push(dotted(start) + '/' + blockPrefix);
+      start += size;
+    }
+    return {...range,requested,extra:range.total-requested,exact};
   }
   return {calculate,split,covering};
 })();

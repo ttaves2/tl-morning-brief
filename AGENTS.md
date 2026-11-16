@@ -129,7 +129,7 @@ fair game, as long as it stays static.
     public/project-tools.js recognises TFMs, retired packages, Angular majors, Front Door classic; dates from the radar
     public/sas-tools.js   per-kind permission tables from Microsoft Learn; reads tokens, never verifies them
     public/cidr-tools.html IPv4 CIDR boundaries, masks, counts and address membership
-    public/cidr-tools.js  exact unsigned IPv4 arithmetic, subnet splits (256-row preview), covering CIDR and strict decimal parsing
+    public/cidr-tools.js  unsigned IPv4 arithmetic, subnet splits (256-row preview), single covering prefix and minimal exact CIDR list
     public/base64-tools.html local UTF-8 Base64/Base64url text encoder and decoder
     public/base64-tools.js strict alphabet, padding and Unicode handling
     public/diff-tools.html local line comparison for snippets, with additions/removals and line numbers
