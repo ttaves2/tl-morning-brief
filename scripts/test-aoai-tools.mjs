@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { build } from "./models.mjs";
 
 globalThis.window = globalThis;
+new Function(readFileSync(new URL("../public/deadlines.js", import.meta.url), "utf8"))();
 new Function(readFileSync(new URL("../public/aoai-tools.js", import.meta.url), "utf8"))();
 const { analyze, links, read } = AoaiDeployments;
 const fixture = f => readFileSync(new URL(`./fixtures/aoai/${f}`, import.meta.url), "utf8");
@@ -20,6 +21,10 @@ assert.match(g4o.note, /^All active customer-facing base-model inference offers 
 assert.equal(SCHEDULE.models.filter(m => m.note).length, 5);
 assert.equal(SCHEDULE.models.find(m => m.model === "codex-mini").replacement, "", "an em dash means none");
 assert.throws(() => build("<html></html>", "x"), /no Azure OpenAI section/);
+const html = fixture("learn-schedule.html");
+assert.throws(() => build(html.replace("<table>", "<h3>Another provider</h3><table>"), "x"), /Missing Azure OpenAI table/);
+assert.throws(() => build(html.replace("<td>codex-mini</td>", "<td></td>"), "x"), /Incomplete Azure OpenAI schedule row/);
+assert.throws(() => build(html.replace("<p><sup>2</sup>", "<p><sup>9</sup>"), "x"), /Incomplete Azure OpenAI schedule row/);
 assert.throws(() => build(fixture("learn-schedule.html").replace("<th>Lifecycle</th>", "<th>Stage</th>"), "x"), /Unexpected columns/);
 
 const TODAY = new Date("2026-11-15T00:00:00Z");
@@ -47,9 +52,23 @@ assert.deepEqual(at(out), ["high line 15 · chat"]);
 assert.match(out.findings[0].text, /provisioned deployment \(ProvisionedManaged\).*Learn: April 14, 2027 applies/);
 assert.equal(run(bicep(model("text-embedding-3-large", "1"), "DataZoneProvisionedManaged")).findings[0].level, "info", "more than a year away");
 assert.equal(run(bicep(model("gpt-4o", "2024-05-13"))).findings[0].level, "warn", "60 days, upgrades at retirement");
+const regional = run(bicep(model("gpt-4o", "2024-05-13"), "Standard"));
+assert.match(regional.deployments[0].status, /Regional Standard retirement note/);
+assert.match(regional.findings[0].text, /Regional Standard deployments retired on March 31, 2026/);
 assert.equal(run(bicep(model("gpt-4.1", "2025-04-14"))).findings[0].level, "info", "150 days");
 assert.match(run(bicep([...model("gpt-4.1", "2025-04-14"), "    versionUpgradeOption: 'OnceNewDefaultVersionAvailable'"])).findings[0].text, /follows the default version/);
 assert.deepEqual(at(run(bicep(model("gpt-5.6-luna", "2026-07-09")))), [], "over a year away and upgrades itself");
+const expiring = model("o3", "2025-04-16");
+for (const text of [
+  bicep(expiring, "GlobalBatch"),
+  bicep(expiring).replace("'GlobalStandard'", "deploymentSku"),
+  bicep([...expiring, "    versionUpgradeOption: upgradePolicy"]),
+  bicep([...expiring, "    versionUpgradeOption: 'UnknownOption'"])
+]) assert.match(run(text).findings[0].text, /Check the deployed type and upgrade policy/);
+assert.match(run(bicep([...expiring, "    versionUpgradeOption: null"])).findings[0].text, /moves to the default version/);
+for (const [stamp, expected] of [
+  ["2026-11-18T23:59:59Z", /in 1 day\./], ["2026-11-19T23:59:59Z", /today\./], ["2026-11-20T00:00:00Z", /retired on/]
+]) assert.match(analyze(bicep(expiring), SCHEDULE, new Date(stamp)).findings[0].text, expected);
 assert.match(run(bicep([...model("gpt-5.4", "2026-03-05"), "    versionUpgradeOption: 'NoAutoUpgrade'"], "GlobalProvisionedManaged")).findings.map(f => f.text).join(" "), /versionUpgradeOption has no effect here/);
 // Learn lists gpt-realtime-mini 2025-10-06 twice (2027-04-06 and 2026-09-21): the earlier date counts.
 assert.match(run(bicep(model("gpt-realtime-mini", "2025-10-06"))).findings[0].text, /retired on 21 September 2026/);
@@ -57,10 +76,17 @@ assert.match(run(bicep(model("gpt-realtime-mini", "2025-10-06"))).findings[0].te
 assert.match(run(bicep(model("gpt-35-turbo", "0613"))).findings[0].text, /not in the Azure OpenAI table .*If it is an older Azure OpenAI model, it has been retired/);
 assert.match(run(bicep(model("gpt-4o", "2099-01-01"))).findings[0].text, /lists 2024-05-13, 2024-08-06, 2024-11-20/);
 assert.deepEqual(at(run(bicep(["    model: { format: 'Meta', name: 'Llama-4', version: '1' }"]))), []);
+assert.deepEqual(at(run(bicep(["    model: { format: 'Meta', name: 'o3', version: '2025-04-16' }"]))), []);
+assert.equal(run(bicep(["    model: { format: 'OpenAI', name: 'o3', version: modelVersion }"])).deployments[0].status, "version is an expression");
 assert.equal(run(bicep(["    model: deployment.model"])).deployments.length, 0, "a model given as an expression is not a model block");
 assert.equal(run(bicep(["    model: { format: 'OpenAI', name: modelName, version: modelVersion }"])).deployments[0].status, "model is an expression");
 
 // Account: keys, custom subdomain, network. Defaults count; expressions are not judged; commented-out settings are not settings.
+const tagged = run(JSON.stringify({ type: "Microsoft.CognitiveServices/accounts", kind: "OpenAI",
+  tags: { publicNetworkAccess: "Disabled", customSubDomainName: "placeholder" },
+  properties: { disableLocalAuth: true, publicNetworkAccess: "Enabled" } }));
+assert.ok(tagged.findings.some(f => f.text.includes("no custom subdomain")));
+assert.ok(tagged.findings.some(f => f.text.includes("Reachable from any network")));
 assert.deepEqual(at(run(bicep(model("gpt-5.6-sol", "2026-07-09"), "GlobalStandard", "    customSubDomainName: 'contoso'"))), ["warn line 1 · contoso", "info line 1 · contoso"]);
 assert.match(run(bicep(model("gpt-5.6-sol", "2026-07-09"), "GlobalStandard", "    disableLocalAuth: true\n    publicNetworkAccess: 'Disabled'")).findings[0].text, /no custom subdomain/);
 assert.deepEqual(at(run(bicep(model("gpt-5.6-sol", "2026-07-09"), "GlobalStandard", "    disableLocalAuth: disableKeys\n    customSubDomainName: name\n    networkAcls: { defaultAction: 'Deny' }"))), []);

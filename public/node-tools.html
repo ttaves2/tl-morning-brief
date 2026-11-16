@@ -10,10 +10,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261115b">
-<script src="theme.js?v=20261115b"></script>
-<script src="version-tools.js?v=20261115b"></script>
-<script src="node-tools.js?v=20261115b"></script>
+<link rel="stylesheet" href="style.css?v=20261116a">
+<script src="theme.js?v=20261116a"></script>
+<script src="deadlines.js?v=20261116a"></script>
+<script src="version-tools.js?v=20261116a"></script>
+<script src="node-tools.js?v=20261116a"></script>
 <style>
 .editor textarea{min-height:240px}
 .findings a,.tool-note a{color:var(--accent)}
@@ -34,7 +35,7 @@ table.projects td{overflow-wrap:anywhere}
     a GitHub Actions workflow (<code>actions/setup-node</code>), an Azure Pipelines file (<code>UseNode@1</code>, <code>NodeTool@0</code>) or
     App Service settings (<code>linuxFxVersion</code>, <code>WEBSITE_NODE_DEFAULT_VERSION</code>). Several files can go in one paste.
     Each pin is checked against the Node lines on the <a href="releases.html">release radar</a>: end of life, behind the newest patch,
-    or floating to whatever is newest. Ranges are read the way npm's semver reads them. Nothing is sent or saved.</p>
+    or floating to whatever is newest. A Docker digest fixes the image. Check the installed Node version inside it. Ranges are read the way npm's semver reads them. Nothing is sent or saved.</p>
     <div class="editor"><label for="ndinput">Files that pin Node.js</label><textarea id="ndinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="FROM node:22-alpine"></textarea></div>
     <div class="bar">
       <button class="pill" type="button" data-example="docker">Dockerfile on Node 12</button>

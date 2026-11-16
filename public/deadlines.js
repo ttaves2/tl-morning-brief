@@ -7,10 +7,10 @@
 window.Deadlines = (() => {
   const DAY = 864e5;
 
-  // Compared at midday UTC so a reader's timezone can never shift the answer by a day.
+  // Compare UTC calendar days, including the exact instant a new day begins.
   // `now` is injectable so the tests do not depend on when they run.
   const daysLeft = (eol, now = Date.now()) =>
-    Math.round((Date.parse(eol + "T12:00:00Z") - now) / DAY);
+    Date.parse(eol + "T00:00:00Z") / DAY - Math.floor(now / DAY);
 
   return {
     daysLeft,

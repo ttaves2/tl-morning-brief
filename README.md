@@ -177,7 +177,7 @@ documents (`scripts/fixtures/mcpauth/`).
 Terraform or `az cognitiveservices` output, and checks each deployment's model and version against the Azure OpenAI table of
 Microsoft Learn's model retirement schedule, which `scripts/models.mjs` copies into `public/models.json` each morning. The
 `versionUpgradeOption` and deployment type decide what that date means: `NoAutoUpgrade` stops working, provisioned deployments are
-migrated by hand, the rest move to the default version. Accounts are checked for keys (`disableLocalAuth` /
+migrated by hand, and eligible Standard deployments follow their configured upgrade policy. Unresolved settings are flagged for inspection. Accounts are checked for keys (`disableLocalAuth` /
 `local_auth_enabled`), the custom subdomain Microsoft Entra ID needs, and public network access. Values set by parameters or
 variables are not judged. Tested on 884 real files (fixtures in `scripts/fixtures/aoai/`).
 
@@ -185,7 +185,7 @@ variables are not judged. Tested on 884 real files (fixtures in `scripts/fixture
 `package.json` (`engines`, `volta`, `devEngines.runtime`), Dockerfile `FROM node:…` lines, `actions/setup-node`, Azure Pipelines'
 `UseNode@1`/`NodeTool@0` and App Service's `linuxFxVersion`/`WEBSITE_NODE_DEFAULT_VERSION`, and checks each against the Node lines
 on the release radar, loaded from `releases.json` at run time so the morning refresh keeps it current: end-of-life lines, pins that
-cannot reach the newest patch, floating aliases (`node`, `latest`), task defaults, and files that disagree. Ranges are read with
+cannot reach the newest patch, immutable Docker image digests, floating aliases (`node`, `latest`), task defaults, and files that disagree. Ranges are read with
 `version-tools.js` (node-semver's rules). Tested on 1,411 real files from GitHub (fixtures in `scripts/fixtures/node/`).
 
 `public/funcsec-tools.html` (`/funcsec`) checks a Function App's (or App Service app's) settings from an ARM template (including

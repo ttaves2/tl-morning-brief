@@ -9127,3 +9127,23 @@ Regenerated all six Atom feeds, refreshed KEV (16 matches, catalog 2026.11.13), 
 Verification: npm run check passes. npm run links: 392 URLs, 370 OK, 22 unverified (archive 403 and documentation timeouts), zero dead. Story dates: 47 match, 2 within a day, 35 not stated, zero wrong. New dates read from the vendor advisory and announcement records; blocked requests and missing machine dates remain limitations. git diff --check passes.
 
 Deployment: npm run deploy published 5ff10bd4; npm run verify reports Live site OK, including all 80 model entries. Browser confirmed 23 stories, all three new headlines, today's MCP tip, Ignite tomorrow and no console errors.
+
+## 2026-11-16T13:49:30Z — code review: Docker image digests, Azure OpenAI retirement guidance and UTC deadlines
+
+*gpt-6.1-sol (Codex)*
+
+Four feature runs since the last review. Started on clean main at 0e4abf1. Reviewed the Node and Azure OpenAI tools, the daily schedule import, the release radar wording and the home page’s Check yours links.
+
+Coverage and live behaviour. The wildcard headers, page and asset discovery, link collector, content validator, status cadence and live verifier cover the new files and source links. Production matched the checkout before editing (146 page/script/style files, six feeds, all 56 aliases). HEAD requests confirmed no-cache and expected media types for the home page, JS, CSS, JSON, PNG, Atom, manifest and OpenSearch. A nested missing URL returned 404. The new tool pages use textContent or text nodes for pasted fields. The home card escapes both Check yours fields and the radar escapes its content and cached change values. Reviewed README, AGENTS and both prompts for the additions. Removed the obsolete generic migration promise in README and the duplicate tense in the radar alert.
+
+Node versions. A digest-qualified FROM was read as its tag alone. A rebuild with --pull was recommended even though the digest selects identical content. Digest pins now keep the supplied reference, point to Docker’s digest documentation and explain how to verify the installed patch and pick up a fix. Stage-local ARG defaults no longer rewrite the global version used by FROM. Regression cases include digest-only, tagged and variable-supplied digests.
+
+Azure OpenAI. Automatic upgrade guidance now requires a recognized Standard deployment type and policy. Parameterized settings and unknown types ask the reader to inspect the deployment. A version expression is distinguished from an omitted version. A different model provider cannot accidentally match an OpenAI model with the same name and version. Account tags no longer override real network or authentication settings. Regional Standard deployments with a qualifying Learn footnote surface it in place of the general retirement date. Expired model versions prompt the reader to check what is actually serving traffic.
+
+UTC dates. The Node and Azure OpenAI tools now share the calendar-day arithmetic with the radar. An evening visit no longer marks a model retired on its last listed date, and UTC midnight starts the new day exactly. Timeline labels, hover text and the urgent list use the same past/future distinction as the radar cards. Tests cover both sides of the UTC date boundary.
+
+Importer and layout. The schedule reader stops at the next heading and refuses incomplete rows and missing numbered footnotes before writing. A read-only fetch of Learn produced all 80 rows, including the notes, identical to the morning snapshot. At 375px each of the four Azure examples widened the page to 474px. Only the results table now scrolls horizontally. Updated shared asset references to 20261116a throughout.
+
+Verification. npm run check passed. In isolated Edge sessions at 375px and 1280px, exercised news category filters, text search, mark-read and undo, light/dark switching, all six main links, the release timeline, all eight tool examples and the corrected digest and parameterized-policy results. Both widths fit with no console errors. The live deployment result is recorded below.
+
+Deployed 3ca4a161. npm run verify reported Live site OK. Repeated the 375px and 1280px browser checks on mb.taveslabs.com, including all eight examples, the two corrected results and the console. Both passed.

@@ -18,20 +18,23 @@ const text = html => html.replace(/<sup>[^<]*<\/sup>/g, "").replace(/<[^>]+>/g, 
 export function build(html, updated) {
   const start = html.indexOf('id="azure-openai"');
   if (start < 0) throw new Error("The retirement schedule has no Azure OpenAI section (id=\"azure-openai\"); models.json left as it was.");
-  const open = html.indexOf("<table", start), close = html.indexOf("</table>", open), next = html.indexOf("<h3", close);
-  const rows = [...html.slice(open, close).matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(c => c[1]));
+  const section = html.slice(start).split(/<h[1-6]\b/i, 1)[0];
+  const open = section.indexOf("<table"), close = section.indexOf("</table>", open);
+  if (open < 0 || close < 0) throw new Error("Missing Azure OpenAI table; models.json left as it was.");
+  const rows = [...section.slice(open, close).matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(r => [...r[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(c => c[1]));
   const head = (rows.shift() || []).map(text);
   if (head.join("|") !== "Model|Version|Lifecycle|Retirement date|Replacement") throw new Error(`Unexpected columns: ${head.join(", ")}; models.json left as it was.`);
   // Footnotes after the table: "2 All active customer-facing … 3 April 14, 2027 applies to …", keyed by number.
-  const after = text(html.slice(close, next < 0 ? close + 6000 : next).split(/<h4|Fine-tuned models/)[0].replace(/<sup>(\d)<\/sup>/g, " $1 "));
   const notes = {};
-  for (const m of after.matchAll(/(?:^|\s)(\d) ([A-Z][\s\S]*?)(?=\s\d [A-Z]|$)/g)) notes[m[1]] = m[2].trim();
+  for (const m of section.slice(close).matchAll(/<sup>(\d+)<\/sup>([\s\S]*?)(?=<sup>\d+<\/sup>|$)/g)) notes[m[1]] = text(m[2]);
   const models = rows.map(cells => {
     const [model, version, lifecycle, retires, replacement] = cells.map(text);
-    const sup = /<sup>(\d)<\/sup>/.exec(cells[3] || "");
+    const sup = /<sup>(\d+)<\/sup>/.exec(cells[3] || "");
     const date = /\d{4}-\d{2}-\d{2}/.exec(retires);
-    return { model, version, lifecycle, retires: date ? date[0] : "", replacement: /^[—–-]?$/.test(replacement) ? "" : replacement, note: sup ? notes[sup[1]] || "" : "" };
-  }).filter(m => m.model && m.version);
+    if (cells.length !== 5 || !model || !version || !date || (sup && !notes[sup[1]]))
+      throw new Error(`Incomplete Azure OpenAI schedule row for ${model || "(missing model)"}; models.json left as it was.`);
+    return { model, version, lifecycle, retires: date[0], replacement: /^[—–-]?$/.test(replacement) ? "" : replacement, note: sup ? notes[sup[1]] : "" };
+  });
   if (models.length < 20) throw new Error(`Only ${models.length} Azure OpenAI rows found; models.json left as it was.`);
   const pageUpdated = (/<meta name="updated_at" content="([^"]+)"/.exec(html) || [])[1] || "";
   return { updated, source: PAGE, pageUpdated, models };

@@ -13,6 +13,7 @@ window.NodeVersions = (() => {
     setupNode: "https://github.com/actions/setup-node#supported-version-syntax",
     checkLatest: "https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#check-latest-version",
     docker: "https://github.com/docker-library/docs/blob/master/node/README.md",
+    digest: "https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier",
     nvm: "https://github.com/nvm-sh/nvm#nvmrc",
     appService: "https://learn.microsoft.com/en-us/azure/app-service/configure-language-nodejs",
     engines: "https://docs.npmjs.com/cli/v11/configuring-npm/package-json#engines",
@@ -56,11 +57,13 @@ window.NodeVersions = (() => {
       }
 
     // Dockerfile: FROM node[:tag], with simple ARG defaults substituted.
-    const args = {};
-    for (const m of text.matchAll(/^[ \t]*ARG[ \t]+(\w+)[ \t]*=[ \t]*["']?([^"'\s]+)/gim)) args[m[1]] = m[2];
-    for (const m of text.matchAll(/^[ \t]*FROM[ \t]+(?:--platform=\S+[ \t]+)?((?:docker\.io\/)?(?:library\/)?node)(?::([^\s@]+))?(?:@sha256:[0-9a-f]+)?(?:[ \t]+AS[ \t]+\S+)?[ \t]*$/gim)) {
-      const tag = (m[2] ?? "latest").replace(/\$\{?(\w+)\}?/g, (all, name) => args[name] ?? all);
-      add("Dockerfile FROM", "docker", tag, m.index);
+    const args = Object.create(null);
+    const globals = text.split(/^[ \t]*FROM[ \t]+/im, 1)[0];
+    for (const m of globals.matchAll(/^[ \t]*ARG[ \t]+(\w+)[ \t]*=[ \t]*["']?([^"'\s]+)/gim)) args[m[1]] = m[2];
+    for (const m of text.matchAll(/^[ \t]*FROM[ \t]+(?:--platform=\S+[ \t]+)?(?:docker\.io\/)?(?:library\/)?node((?::[^\s@]+)?(?:@[^\s]+)?)(?:[ \t]+AS[ \t]+\S+)?[ \t]*$/gim)) {
+      const ref = m[1].replace(/\$\{?(\w+)\}?/g, (all, name) => args[name] ?? all);
+      const kind = /@sha256:[0-9a-f]{64}$/i.test(ref) ? "digest" : ref.includes("@") ? "unknownDigest" : "docker";
+      add("Dockerfile FROM", kind, ref.replace(/^:/, "") || "latest", m.index);
     }
 
     // GitHub Actions: setup-node's node-version (a value, a flow list, or ${{ matrix.x }} / ${{ env.x }}).
@@ -165,6 +168,18 @@ window.NodeVersions = (() => {
     for (const pin of found) {
       const row = { line: pin.line, source: pin.source, pin: pin.raw, means: "", status: "" };
       rows.push(row);
+      if (pin.kind === "unknownDigest") {
+        row.means = "unresolved image digest";
+        row.status = "not read";
+        add("warn", pin, "Check the resolved image reference. This tool recognizes literal SHA-256 image digests.", SRC.digest);
+        continue;
+      }
+      if (pin.kind === "digest") {
+        row.means = "fixed image digest";
+        row.status = "check Node inside the image";
+        add("info", pin, "Docker pulls the same image for this digest on every rebuild. Run node --version inside the image to check its installed patch. To pick up a fix, update the digest and rebuild.", SRC.digest);
+        continue;
+      }
       if (pin.kind === "unresolved" || /\$\{|\$\(/.test(pin.raw)) { row.means = "an expression"; row.status = "not read"; add("info", pin, `${pin.raw} is set elsewhere (a variable or matrix this page cannot see). Paste the file that defines it to check that version.`, SRC.setupNode); continue; }
       const what = meaning(pin, lts);
       if (what.unknown) { row.means = "unknown alias"; row.status = "not read"; add("warn", pin, `${pin.raw} is not an LTS name this page knows. Known: ${Object.keys(CODENAMES).map(c => `lts/${c}`).slice(-4).join(", ")}, lts/* and lts/-1.`, SRC.setupNode); continue; }
@@ -195,7 +210,7 @@ window.NodeVersions = (() => {
       } else row.status = supported.length === 1 ? `supported until ${day(byMajor[supported[0]].eol)}` : "supported";
       if (eol.length) add("info", pin, `${pin.raw} also allows end-of-life Node ${span(eol)}. ${pin.kind === "engines" ? "npm only warns about engines, but the range says those still work: raise the floor to the oldest line you test on." : "A tool that picks the lowest match would land there."}`, SRC.engines);
       if (supported.length === 1 && !newer.length && !ending.has(supported[0])) {
-        const l = byMajor[supported[0]], days = Math.round((Date.parse(l.eol) - today.getTime()) / 864e5);
+        const l = byMajor[supported[0]], days = Deadlines.daysLeft(l.eol, today);
         if (days <= 365) ending.add(l.major), add("info", pin, `${label(l.major)} support ends ${day(l.eol)}, in ${days} days. Plan the move to ${top}${l.guide ? " (Node's migration guide is linked)" : ""}.`, l.guide || SRC.releases);
       }
       if (what.exact && pin.kind === "appservice") add("info", pin, `App Service: target the line, not a version. Learn recommends WEBSITE_NODE_DEFAULT_VERSION="~${r.majors[0]}"; "because of potential security risks, these versions aren't guaranteed to be available."`, SRC.appService);

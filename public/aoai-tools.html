@@ -10,13 +10,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261115b">
-<script src="theme.js?v=20261115b"></script>
-<script src="aoai-tools.js?v=20261115b"></script>
+<link rel="stylesheet" href="style.css?v=20261116a">
+<script src="theme.js?v=20261116a"></script>
+<script src="deadlines.js?v=20261116a"></script>
+<script src="aoai-tools.js?v=20261116a"></script>
 <style>
 .editor textarea{min-height:240px}
 .findings a,.tool-note a{color:var(--accent)}
-table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+#aotable{overflow-x:auto}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%;min-width:40rem}
 table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 table.projects td{overflow-wrap:anywhere}
 </style>
@@ -31,7 +33,7 @@ table.projects td{overflow-wrap:anywhere}
     <p class="tool-note">Paste the Bicep, ARM template or Terraform that creates an Azure OpenAI (or Foundry) account and its model
     deployments, or the output of <code>az cognitiveservices account deployment list</code> or <code>account show</code>. Each deployment's
     model and version is looked up in Microsoft Learn's model retirement schedule, and its <code>versionUpgradeOption</code> and deployment
-    type say what happens on that date: moved to the default version, migrated by hand, or stopped. The account is checked for keys
+    type determine the upgrade guidance. When either is unresolved, check the deployed settings. The account is checked for keys
     (<code>disableLocalAuth</code>), the custom subdomain Entra ID needs, and public network access. Values set by parameters or
     variables are not judged. Nothing is sent or saved.</p>
     <div class="editor"><label for="aoinput">Bicep, ARM, Terraform or az output</label><textarea id="aoinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="resource chat 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = { … }"></textarea></div>

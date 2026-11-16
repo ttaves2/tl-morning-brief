@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16T13:36:46Z",
+  "updated": "2026-11-16T13:49:30Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1462,6 +1462,13 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"
+    },
+    {
+      "at": "2026-11-16T13:49:30Z",
+      "title": "More accurate deployment checks",
+      "summary": "Node explains digest-pinned Docker images. Azure OpenAI flags uncertain upgrades and regional retirement dates. Deadline wording and the deployment table now work across the day and on phones.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex"
     }
   ]
 }

@@ -17,6 +17,7 @@ const is = (got, want, label) => {
 };
 
 is(D.daysLeft("2026-10-25", NOW), 0, "today is 0");
+is(D.daysLeft("2026-10-25", Date.parse("2026-10-25T00:00:00Z")), 0, "today starts at UTC midnight");
 is(D.daysLeft("2026-11-10", NOW), 16, "16 days out");
 is(D.daysLeft("2026-09-30", NOW), -25, "25 days past");
 

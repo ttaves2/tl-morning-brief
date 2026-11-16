@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 globalThis.window = globalThis;
-for (const f of ["version-tools.js", "node-tools.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
+for (const f of ["deadlines.js", "version-tools.js", "node-tools.js"]) new Function(readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"))();
 const { analyze, links, pins } = NodeVersions;
 // A snapshot of the radar's Node lines on 15 November 2026, so the morning refresh cannot move these expectations.
 const RADAR = [
@@ -48,9 +48,19 @@ assert.match(run('{"engines":{"node":">= banana"}}').findings[0].text, /not a ve
 out = run(["ARG NODE_VERSION=20", "FROM node:${NODE_VERSION}-alpine AS build", "FROM node:22.11.0-bookworm-slim", "FROM node:lts-alpine", "FROM node",
   "FROM node:27.0.0-alpha.0.1.0-alpine3.23", "FROM docker.io/library/node:jod@sha256:" + "a".repeat(64), "FROM nginx:1.27"].join("\n"));
 assert.deepEqual(status(out), ["20-alpine: end of life", "22.11.0-bookworm-slim: can't reach 22.23.5", "lts-alpine: supported until 30 April 2029",
-  "latest: moves without a change here", "27.0.0-alpha.0.1.0-alpine3.23: not for production", "jod: supported until 30 April 2027"]);
+  "latest: moves without a change here", "27.0.0-alpha.0.1.0-alpine3.23: not for production", "jod@sha256:" + "a".repeat(64) + ": check Node inside the image"]);
 assert.ok(out.findings.some(f => /docker build --pull/.test(f.text)), "floating tags need a rebuild");
 assert.ok(out.findings.some(f => /These pins disagree/.test(f.text)) === false, "stages of one Dockerfile are one source");
+const digest = "sha256:" + "b".repeat(64);
+for (const ref of ["node@" + digest, "node:24@" + digest, "node:latest@" + digest, "node:20.0.0@" + digest]) {
+  const fixed = run("FROM " + ref + " AS build");
+  assert.equal(fixed.pins[0].means, "fixed image digest");
+  assert.ok(fixed.pins[0].pin.endsWith(digest));
+  assert.deepEqual(fixed.findings.map(f => f.url), [NodeVersions.SRC.digest]);
+}
+assert.equal(run("ARG BASE=24@" + digest + "\nFROM node:${BASE}").pins[0].means, "fixed image digest");
+assert.equal(run("ARG V=20\nFROM node:${V}\nARG V=24\nFROM node:${V}").pins[1].pin, "20");
+assert.equal(run("FROM node:24@${DIGEST}").pins[0].status, "not read");
 
 // GitHub Actions: values, flow and block matrices, env references, check-latest; CI on an EOL line is a Check.
 out = run(["env:", "  NODE: 24", "jobs:", "  t:", "    strategy:", "      matrix:", "        node-version: [20.x, 22.x]", "    steps:", "      - uses: actions/setup-node@v4",

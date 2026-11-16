@@ -7,7 +7,8 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-14, Claude): covered Angular SSR security, the ASP.NET Core Program.cs review, Function app security
+- Latest code review (2026-11-16, Codex): Node image digests and global ARG scope, UTC retirement days, conditional Azure OpenAI upgrade guidance and Regional Standard footnotes, account settings versus tags, schedule import boundaries, and the deployment table on phones. Regression cases live with the Node, AOAI and deadlines tests.
+- Earlier code review (2026-11-14, Claude): covered Angular SSR security, the ASP.NET Core Program.cs review, Function app security
   settings and the Actions pull_request_target note. Each source scanner was checked against the real compiler. ngssr's
   comment stripper against the TypeScript 6.0.3 parser: regex literals were not recognised, so a quote in /["']/ threw later strings
   and comments out of step (9 of 247 real files), and a "//" in /\/browser\// blanked the rest of the line. Fixed; it now agrees on

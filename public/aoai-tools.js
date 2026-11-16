@@ -87,9 +87,10 @@ window.AoaiDeployments = (() => {
       const isAccount = /Microsoft\.CognitiveServices\/accounts@/i.test(head) || /resource\s+"azurerm_(cognitive_account|ai_services)"/.test(head)
         || type?.text && /^Microsoft\.CognitiveServices\/accounts$/i.test(type.text); // az output carries the type too; kind alone also matches projects and data
       if (!isAccount || kind?.text && !/^(OpenAI|AIServices)$/i.test(kind.text)) continue;
-      const inside = spans.filter(x => x[0] >= s[0] && x[1] <= s[1] && !/deployments@/i.test(header(text, x)));
-      const find = key => { for (const x of inside) { const v = value(own(text, x, spans), key); if (v) return v; } };
-      const acls = inside.map(x => child(text, x, spans, "networkAcls|network_acls")).find(Boolean);
+      const props = child(text, s, spans, "properties");
+      const settings = props ? own(text, props, spans) : body;
+      const find = key => value(settings, key);
+      const acls = child(text, props || s, spans, "networkAcls|network_acls");
       accounts.push({
         line: lineAt(text, s[0]), tf: /azurerm_/.test(head), name: value(body, "name") || value(body, "custom_subdomain_name"),
         disableLocalAuth: find("disableLocalAuth"), localAuthEnabled: find("local_auth_enabled"), subdomain: find("customSubDomainName|custom_subdomain_name"),
@@ -112,6 +113,7 @@ window.AoaiDeployments = (() => {
     if (!text.trim()) throw new Error("Paste a Bicep file, an ARM template, az cognitiveservices output or Terraform.");
     if (text.length > LIMIT) throw new Error("Keep the input under 500,000 characters.");
     // Learn lists a few model versions twice with different dates; the earlier one is the one to plan for.
+    const utcDay = today.toISOString().slice(0, 10);
     const table = schedule(data), byKey = new Map(), known = new Set(table.map(m => lc(m.model)));
     for (const m of [...table].sort((a, b) => a.retires.localeCompare(b.retires))) if (!byKey.has(m.key)) byKey.set(m.key, m);
     const { deployments, accounts } = read(text);
@@ -127,22 +129,33 @@ window.AoaiDeployments = (() => {
       rows.push(row);
       if (!model) { row.status = "model is an expression"; continue; }
       const provisioned = sku && PROVISIONED.test(sku), never = lc(upgrade) === "noautoupgrade", follows = lc(upgrade) === "oncenewdefaultversionavailable";
-      const hit = version && byKey.get(`${lc(model)}@${lc(version)}`);
       const openai = !d.format || lc(d.format.text) === "openai";
+      if (!openai) { row.status = "provider outside this schedule or unresolved"; continue; }
+      const hit = version && byKey.get(`${lc(model)}@${lc(version)}`);
       if (upgrade && provisioned) add("info", d.line, label, `versionUpgradeOption has no effect here: automatic model updates are only supported for Standard deployment types, and this is ${sku}. Provisioned deployments are migrated by hand.`, SRC.upgrade);
       if (!hit) {
-        row.status = !version ? "default version" : known.has(lc(model)) ? "version not on the schedule" : "not on the schedule";
-        if (version && openai && known.has(lc(model))) add("info", d.line, label, `${model} version ${version} is not in the Azure OpenAI table of Learn's retirement schedule (copied ${read_}), which lists ${table.filter(m => lc(m.model) === lc(model)).map(m => m.version).join(", ")}. Check that the version still exists.`, SRC.schedule);
-        else if (version && openai && d.format) add("info", d.line, label, `${model} is not in the Azure OpenAI table of Learn's retirement schedule (copied ${read_}), which lists the models Azure OpenAI still offers with their retirement dates. If it is an older Azure OpenAI model, it has been retired.`, SRC.schedule);
+        row.status = !version ? (d.version?.expr ? "version is an expression" : "default version") : known.has(lc(model)) ? "version not on the schedule" : "not on the schedule";
+        if (version && known.has(lc(model))) add("info", d.line, label, `${model} version ${version} is not in the Azure OpenAI table of Learn's retirement schedule (copied ${read_}), which lists ${table.filter(m => lc(m.model) === lc(model)).map(m => m.version).join(", ")}. Check that the version still exists.`, SRC.schedule);
+        else if (version && d.format) add("info", d.line, label, `${model} is not in the Azure OpenAI table of Learn's retirement schedule (copied ${read_}), which lists the models Azure OpenAI still offers with their retirement dates. If it is an older Azure OpenAI model, it has been retired.`, SRC.schedule);
         if (never && !provisioned) add("warn", d.line, label, `NoAutoUpgrade: "Once the retirement date is reached the model deployment stops working." Keep an eye on this version's date in Learn's retirement schedule.`, SRC.upgrade);
         continue;
       }
-      const days = Math.round((Date.parse(hit.retires) - today.getTime()) / 864e5), when = `${day(hit.retires)}${days > 0 ? `, in ${days} day${days === 1 ? "" : "s"}` : days === 0 ? ", today" : ""}`;
+      const days = Deadlines.daysLeft(hit.retires, today), when = `${day(hit.retires)}${days > 0 ? `, in ${days} day${days === 1 ? "" : "s"}` : days === 0 ? ", today" : ""}`;
       const next = hit.replacement ? ` Microsoft names ${hit.replacement} as the replacement.` : "", note = hit.note ? ` Learn: ${hit.note}` : "";
+      if (lc(sku) === "standard" && /Regional Standard/i.test(hit.note || "")) {
+        row.status = "see Regional Standard retirement note";
+        add("warn", d.line, label, `${model} ${version} has a separate Regional Standard retirement note. Check the deployment's region and current status.${note}`, SRC.schedule);
+        continue;
+      }
       row.status = days < 0 ? `retired ${day(hit.retires)}` : `${hit.lifecycle}, retires ${day(hit.retires)}`;
-      if (days < 0) { add("high", d.line, label, `${model} ${version} retired on ${day(hit.retires)}. A NoAutoUpgrade deployment of it stopped working then; one that upgrades was moved to the default version. Point this at a current version.${next}${note}`, SRC.schedule); continue; }
+      if (days < 0) { add("high", d.line, label, `${model} ${version} retired on ${day(hit.retires)}. Check the version currently serving traffic and update this configuration to a supported version.${next}${note}`, SRC.schedule); continue; }
       if (never || provisioned) {
-        add(days <= 180 ? "high" : days <= 365 ? "warn" : "info", d.line, label, `${model} ${version} retires on ${when}. ${never ? `This deployment is NoAutoUpgrade: "Once the retirement date is reached the model deployment stops working."` : `This is a provisioned deployment (${sku}), and automatic updates are only for Standard deployment types, so it will not be moved for you.`} Deploy a newer version and move traffic before then.${next}${note}`, SRC.upgrade);
+        add(days <= 180 ? "high" : days <= 365 ? "warn" : "info", d.line, label, `${model} ${version} retires on ${when}. ${provisioned ? `This is a provisioned deployment (${sku}), and automatic updates are only for Standard deployment types, so it will not be moved for you.` : `This deployment is NoAutoUpgrade: "Once the retirement date is reached the model deployment stops working."`} Deploy a newer version and move traffic before then.${next}${note}`, SRC.upgrade);
+        continue;
+      }
+      const knownPolicy = !d.upgrade || d.upgrade.null || follows || lc(upgrade) === "oncecurrentversionexpired";
+      if (!AUTO.test(sku || "") || !knownPolicy) {
+        add(days <= 90 ? "warn" : "info", d.line, label, `${model} ${version} retires on ${when}. Check the deployed type and upgrade policy before relying on an automatic migration.${next}${note}`, SRC.upgrade);
         continue;
       }
       if (days <= 365) add(days <= 90 ? "warn" : "info", d.line, label, `${model} ${version} retires on ${when}. ${follows ? "It follows the default version, so it moves when a new default is designated, at the latest by retirement." : "At retirement it moves to the default version on its own, so test your prompts against that version first."}${next}${note}`, SRC.schedule);
@@ -161,7 +174,7 @@ window.AoaiDeployments = (() => {
     }
     const rank = { high: 0, warn: 1, info: 2 };
     findings.sort((a, b) => rank[a.level] - rank[b.level] || a.line - b.line);
-    return { deployments: rows, accounts: accounts.length, findings, schedule: { versions: table.length, copied: read_, soonest: table.filter(m => Date.parse(m.retires) >= today.getTime()).sort((a, b) => a.retires.localeCompare(b.retires)).slice(0, 3) } };
+    return { deployments: rows, accounts: accounts.length, findings, schedule: { versions: table.length, copied: read_, soonest: table.filter(m => m.retires >= utcDay).sort((a, b) => a.retires.localeCompare(b.retires)).slice(0, 3) } };
   }
   const links = () => Object.values(SRC);
   return { analyze, links, SRC, read, blocks };

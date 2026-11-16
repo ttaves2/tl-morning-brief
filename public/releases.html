@@ -10,16 +10,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261115b">
-<script src="stack.js?v=20261115b"></script>
-<script src="deadlines.js?v=20261115b"></script>
-<script src="release-filters.js?v=20261115b"></script>
-<script src="release-groups.js?v=20261115b"></script>
-<script src="release-timeline.js?v=20261115b"></script>
-<script src="ics.js?v=20261115b"></script>
-<script src="radar-seen.js?v=20261115b"></script>
-<script src="theme.js?v=20261115b"></script>
-<script src="item-links.js?v=20261115b"></script>
+<link rel="stylesheet" href="style.css?v=20261116a">
+<script src="stack.js?v=20261116a"></script>
+<script src="deadlines.js?v=20261116a"></script>
+<script src="release-filters.js?v=20261116a"></script>
+<script src="release-groups.js?v=20261116a"></script>
+<script src="release-timeline.js?v=20261116a"></script>
+<script src="ics.js?v=20261116a"></script>
+<script src="radar-seen.js?v=20261116a"></script>
+<script src="theme.js?v=20261116a"></script>
+<script src="item-links.js?v=20261116a"></script>
 <style>
 .alert{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
   border-radius:10px;padding:12px 16px;margin:18px 0;font-size:.9rem}
@@ -135,6 +135,8 @@ const STACKS = ReleaseGroups.technologies;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const daysLeft = Deadlines.daysLeft;   // shared with the news page
 
+const endVerb = days => days < 0 ? "ended" : "ends";
+
 function left(d) {
   if (d < 0) return { cls: "gone", text: "ended " + -d + "d ago" };
   if (d === 0) return { cls: "gone", text: "ends today" };
@@ -147,7 +149,7 @@ function left(d) {
 let changed = new Map();
 
 function card(r) {
-  const l = left(daysLeft(r.eol));
+  const days = daysLeft(r.eol), l = left(days);
   const mine = ReleaseFilters.matches(r);
   const c = changed.get(r.name) || {};
   return `<article class="rt" id="${esc(ItemLinks.id('radar',r))}" tabindex="-1">
@@ -161,7 +163,7 @@ function card(r) {
       <span class="track">${esc(r.track)}</span>
       <span class="left ${l.cls}">${esc(l.text)}</span>
     </div>
-    <div class="when">Support ${l.text.startsWith("ended") ? "ended" : "ends"} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
+    <div class="when">Support ${endVerb(days)} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.eol)}</a>${c.eol
       ? ` <span class="changed" title="The end-of-support date changed since your last visit">moved from ${esc(c.eol)}</span>` : ""}</div>
     <p class="note">${esc(r.note || "")}</p>
     ${r.guide ? `<a class="guide" href="${esc(r.guide)}" target="_blank" rel="noopener noreferrer">How to move off it →</a>` : ""}
@@ -184,9 +186,9 @@ function timeline(rt) {
     return `<li id="${esc(ItemLinks.id('radar',r))}" tabindex="-1">
       <div class="lbl"><span class="name">${esc(r.name)}</span>
         ${mine.length ? `<span class="mine" title="Matches your stack: ${esc(mine.join(", "))}">affects you</span>` : ""}
-        <span class="meta">${esc(tech)} · ${esc(r.version)} · ends ${esc(r.eol)}</span>
+        <span class="meta">${esc(tech)} · ${esc(r.version)} · ${endVerb(days)} ${esc(r.eol)}</span>
         <span class="left ${l.cls}">${esc(l.text)}</span></div>
-      <div class="track" aria-hidden="true">${grid}<div class="bar${days < 0 ? " ended" : ""}" style="width:${pct.toFixed(3)}%" title="${esc(`${r.name}: support ends ${r.eol}`)}"></div></div>
+      <div class="track" aria-hidden="true">${grid}<div class="bar${days < 0 ? " ended" : ""}" style="width:${pct.toFixed(3)}%" title="${esc(`${r.name}: support ${endVerb(days)} ${r.eol}`)}"></div></div>
     </li>`;
   }).join("")}</ol>`;
 }
@@ -232,7 +234,7 @@ function paint(d) {
   const urgent = rt.filter(r => daysLeft(r.eol) <= 60);
   banner.innerHTML = urgent.length ? `<div class="alert">
       <strong>${urgent.length} in this view need${urgent.length === 1 ? "s" : ""} attention — expired, or expiring within 60 days.</strong>
-      ${groupMode === 'technology' ? `<ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(left(daysLeft(r.eol)).text)}, ends ${esc(r.eol)}</li>`).join("")}</ul>` : ''}
+      ${groupMode === 'technology' ? `<ul>${urgent.map(r => `<li>${esc(r.name)} — ${esc(r.eol)} (${esc(left(daysLeft(r.eol)).text)})</li>`).join("")}</ul>` : ''}
     </div>` : `<div class="alert" style="border-left-color:var(--ok)">
       <strong>Nothing in this view expired or expiring in the next 60 days.</strong></div>`;
 
