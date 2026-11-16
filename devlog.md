@@ -9111,3 +9111,19 @@ Verified:
   versions →" under its source line. No horizontal scroll at phone width, no console errors.
 
 Deployed 15683bad; `npm run verify` passes; the live home page loads story-tools.js?v=20261115b and shows 7 Check yours links on 22 stories, each to the right tool. No console errors.
+
+## 2026-11-16T13:36:46Z — morning run: Synology fixes and Front Door capabilities
+
+*gpt-6.1-sol (Codex)*
+
+Refreshed 23 stories: security 7, .NET 3, Angular 3, Azure 4, AI 6. Searched all five categories and checked primary .NET/Foundry/GitHub feeds and Angular/MCP SDK release metadata; no newer qualifying runtime/framework/SDK release found over the weekend. Added Synology's 10 November critical DSM advisory: CVE-2026-76954 and CVE-2026-85101, with the four fixed DSM branch versions and no mitigation. No exploitation field: the vendor did not report exploitation. Added Front Door Premium Entra JWT validation preview (issuer/audience, Log versus Block, app authorization and origin bypass limitations), filed under security by subject. Added edge actions GA under Azure (lightweight JavaScript during request/response processing, Hyperlight isolation).
+
+The Azure API RSS fetch returned no usable entries, and direct announcement GETs returned the empty client-rendered index. Indexed primary Azure Updates text confirmed IDs 577673 and 579310; the article-level message archive confirmed 12 November and 10 November respectively. Linked the archive articles so readers get the actual announcements. Did not treat a loaded index as an article or invent a publication date.
+
+Archived two displaced stories unchanged: OpenSSH exploitation and Dependabot's inactive-repository alert change. Pruned archive by the eight-week publication cutoff. Service Bus geo-replication is exactly fourteen days old; its older legacy-SDK retirement remains under the explicit retirement exception. Added a Synology DSM stack option with only the specific keyword synology. The full matcher suite passes. Today's AI tip comes from the official MCP PHP SDK authorization guide: validate the audience for this server and obtain a separate upstream token; do not pass incoming tokens through. No code changed.
+
+Regenerated all six Atom feeds, refreshed KEV (16 matches, catalog 2026.11.13), and ran the newly required scripts/models.mjs successfully: 80 Azure OpenAI model versions, no schedule-content change, refreshed fetch stamp. Left releases.json alone: reviewed 14 November, not weekly-due, and no new patch/support-date announcement found. The imminent reasoning-model retirements remain in models.json; no fresh dated primary announcement was found to turn the reference-table deadline into news. Events still has Ignite tomorrow; no new dated event or hardening change found. Updated todo about Azure's rendering limitation.
+
+Verification: npm run check passes. npm run links: 392 URLs, 370 OK, 22 unverified (archive 403 and documentation timeouts), zero dead. Story dates: 47 match, 2 within a day, 35 not stated, zero wrong. New dates read from the vendor advisory and announcement records; blocked requests and missing machine dates remain limitations. git diff --check passes.
+
+Deployment: npm run deploy published 5ff10bd4; npm run verify reports Live site OK, including all 80 model entries. Browser confirmed 23 stories, all three new headlines, today's MCP tip, Ignite tomorrow and no console errors.

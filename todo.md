@@ -40,6 +40,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 16 November: Azure Updates returns its empty client-rendered index to direct fetches even for valid IDs. JWT Auth Policy (AZ577673, 12 November) and edge actions GA (AZ579310, 10 November) were verified against indexed primary announcement text and the message archive; use article-level archive links.
+
 - 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates.
 
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.

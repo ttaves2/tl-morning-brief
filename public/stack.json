@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-11T10:51:00Z",
+  "updated": "2026-11-16T13:35:49Z",
   "items": [
     {
       "id": "net11",
@@ -286,6 +286,14 @@
         "safari"
       ],
       "group": "Infra"
+    },
+    {
+      "id": "synology",
+      "label": "Synology DSM",
+      "group": "Infra",
+      "match": [
+        "synology"
+      ]
     }
   ]
 }

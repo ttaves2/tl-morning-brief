@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14T20:24:53Z",
+  "updated": "2026-11-16T13:35:49Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -111,6 +111,14 @@
       "body": "ServiceBusProcessorOptions.MaxAutoLockRenewalDuration defaults to five minutes: it limits how long message locks are renewed automatically, rather than setting the duration of one lock. Set a deliberate renewal budget for long-running handlers, greater than the queue or subscription LockDuration. The API notes that renewal can briefly continue after completion and cause temporary false MessageLockLostExceptions.",
       "url": "https://learn.microsoft.com/en-us/dotnet/api/azure.messaging.servicebus.servicebusprocessoroptions.maxautolockrenewalduration?view=azure-dotnet",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-16",
+      "category": "ai",
+      "title": "Give an MCP server its own token audience; do not forward client tokens upstream",
+      "body": "An HTTP MCP server should accept access tokens issued for that server, not tokens meant for a different API. Validate the expected audience as well as the issuer, and obtain a separate token when calling an upstream API. The official PHP SDK guide explicitly rejects token passthrough; do not treat a correctly signed token for another resource as permission to invoke your tools.",
+      "url": "https://php.sdk.modelcontextprotocol.io/run/authorization/",
+      "source": "Official MCP PHP SDK documentation"
     }
   ]
 }

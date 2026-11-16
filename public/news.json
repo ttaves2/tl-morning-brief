@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14T20:24:53Z",
+  "updated": "2026-11-16T13:35:49Z",
   "stories": [
     {
       "category": "security",
@@ -13,6 +13,14 @@
         "CVE-2026-109619",
         "CVE-2026-123039"
       ]
+    },
+    {
+      "category": "security",
+      "title": "Front Door Premium previews Entra bearer-token validation at the edge",
+      "url": "https://mc.merill.net/message/AZ577673",
+      "source": "Azure Updates (message archive; announcement 577673)",
+      "summary": "Auth Policy can validate issuer and audience on a profile, domain or route, with Block mode returning 401 for missing or invalid JWTs and Log mode for evaluation. This is a public preview: applications still enforce their own authorization, and origins must be restricted so clients cannot bypass Front Door.",
+      "published": "2026-11-12"
     },
     {
       "category": "security",
@@ -43,22 +51,11 @@
     },
     {
       "category": "security",
-      "title": "Dependabot alerts will pause on inactive repositories from 8 December",
-      "url": "https://github.blog/changelog/2026-11-10-dependabot-alerts-will-pause-on-inactive-repositories/",
-      "source": "GitHub Changelog",
-      "summary": "GitHub will turn off alerts on most repositories with no activity for a year, archiving existing alerts until a push or manual re-enable restores them. Check maintained but quiet repositories; enforced security configurations and enterprise policies that prevent repository admins changing alerts are exempt, as is GitHub Enterprise Server.",
+      "title": "Synology DSM fixes critical Auth API SQL injection CVE-2026-76954 and rsync bypass CVE-2026-85101",
+      "url": "https://www.synology.com/en-us/security/advisory/Synology_SA_26_19",
+      "source": "Synology security advisory",
+      "summary": "The flaws let remote attackers read or write files and cause denial of service; the Auth API SQL injection is rated 9.8 and the rsync authentication bypass 8.6. Update to DSM 7.4.1-90080-1, 7.3.2-86009-5, 7.2.2-72806-10 or 7.2.1-69057-13 (or later on your branch); the vendor lists no mitigation.",
       "published": "2026-11-10"
-    },
-    {
-      "category": "security",
-      "title": "OpenSSH \"SSHole\" CVE-2026-123158 opens key-only accounts on Alpine and is exploited; update to 10.6p2",
-      "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-sshole-openssh-flaw-to-breach-linux-systems/",
-      "source": "BleepingComputer; Alpine Linux advisory (5 November); CISA KEV catalog",
-      "summary": "On musl systems without PAM, such as Alpine's openssh-server, a password of 257 to 1024 bytes logs into any account whose password field is * while password logins are on; GreyNoise saw root takeovers from 7 November and CISA's federal deadline is 12 November. Update openssh and restart sshd, or set PasswordAuthentication no; containers that do not run sshd are not affected.",
-      "published": "2026-11-09",
-      "exploited": [
-        "CVE-2026-123158"
-      ]
     },
     {
       "category": "security",
@@ -118,6 +115,14 @@
       "source": "Angular CLI GitHub",
       "summary": "The stable patch fixes pnpm-workspace.yaml sanitization when pnpm patches are used and adds a missing vi import in the Jasmine-to-Vitest migration. It also restores the PWA manifest link when the index option is an object and includes template paths in schematic errors.",
       "published": "2026-11-12"
+    },
+    {
+      "category": "azure",
+      "title": "Front Door edge actions are GA: JavaScript during request and response processing",
+      "url": "https://mc.merill.net/message/AZ579310",
+      "source": "Azure Updates (message archive; announcement 579310)",
+      "summary": "Run lightweight JavaScript at the edge for header changes, request filtering, A/B tests or dynamic origin selection, integrated with routing, caching and WAF. The service uses Hyperlight micro-VM isolation for customer code; evaluate it where rules-engine configuration no longer covers the request logic you need.",
+      "published": "2026-11-10"
     },
     {
       "category": "azure",

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14T20:24:53Z",
+  "updated": "2026-11-16T13:35:49Z",
   "stories": [
     {
       "category": "security",
@@ -560,6 +560,27 @@
       "summary": "azd ext install microsoft.foundry adds azd ai agent init and local testing in Agent Inspector, with agent and deployment settings kept in azure.yaml next to the code, so they are reviewed in pull requests and reused in CI. Needs azd 1.37.0 or later.",
       "published": "2026-11-05",
       "retired": "2026-11-14"
+    },
+    {
+      "category": "security",
+      "title": "Dependabot alerts will pause on inactive repositories from 8 December",
+      "url": "https://github.blog/changelog/2026-11-10-dependabot-alerts-will-pause-on-inactive-repositories/",
+      "source": "GitHub Changelog",
+      "summary": "GitHub will turn off alerts on most repositories with no activity for a year, archiving existing alerts until a push or manual re-enable restores them. Check maintained but quiet repositories; enforced security configurations and enterprise policies that prevent repository admins changing alerts are exempt, as is GitHub Enterprise Server.",
+      "published": "2026-11-10",
+      "retired": "2026-11-16"
+    },
+    {
+      "category": "security",
+      "title": "OpenSSH \"SSHole\" CVE-2026-123158 opens key-only accounts on Alpine and is exploited; update to 10.6p2",
+      "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-sshole-openssh-flaw-to-breach-linux-systems/",
+      "source": "BleepingComputer; Alpine Linux advisory (5 November); CISA KEV catalog",
+      "summary": "On musl systems without PAM, such as Alpine's openssh-server, a password of 257 to 1024 bytes logs into any account whose password field is * while password logins are on; GreyNoise saw root takeovers from 7 November and CISA's federal deadline is 12 November. Update openssh and restart sshd, or set PasswordAuthentication no; containers that do not run sshd are not affected.",
+      "published": "2026-11-09",
+      "exploited": [
+        "CVE-2026-123158"
+      ],
+      "retired": "2026-11-16"
     }
   ]
 }
