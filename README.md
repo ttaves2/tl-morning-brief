@@ -23,7 +23,9 @@ or not affected, under a line saying when the next Patch Tuesday lands. Visiting
 listed even after a story leaves the archive. Snapshots and backups also retain KEV listings;
 fallback dates are labelled as saved data, and current feed corrections replace them. Feed failures show available snapshots and
 an explicit notice. Search by CVE, title, summary or source intersects the status filters;
-a complete CVE ID selects that row alone. Copy view makes a markdown work note of the visible
+a complete CVE ID selects that row alone. “Compare CVEs from a report” accepts scanner or ticket text, shows
+the matching rows in patch priority order and lists IDs absent from the available stories. Closing it clears the text.
+Copy view makes a markdown work note of the visible
 CVEs, local statuses, exploitation flags and source links; Export backup still moves the saved data.
 These snapshots and marks belong to this browser only.
 `public/archive.html` keeps stories that rolled off the

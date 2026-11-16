@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261116a">
-<script src="theme.js?v=20261116a"></script>
-<script src="stack.js?v=20261116a"></script>
-<script src="patches.js?v=20261116a"></script>
-<script src="brief-copy.js?v=20261116a"></script>
-<script src="patch-tuesday.js?v=20261116a"></script>
+<link rel="stylesheet" href="style.css?v=20261116b">
+<script src="theme.js?v=20261116b"></script>
+<script src="stack.js?v=20261116b"></script>
+<script src="patches.js?v=20261116b"></script>
+<script src="brief-copy.js?v=20261116b"></script>
+<script src="patch-tuesday.js?v=20261116b"></script>
 <style>
 .cve h2{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem}
 .cve ul{margin:0;padding-left:18px;font-size:.88rem}
@@ -25,6 +25,8 @@
 .cve .kev.due{color:var(--sec);font-weight:600}
 .cve a{color:var(--accent);overflow-wrap:anywhere}
 #patchload:empty{display:none}
+#reporttext{min-height:6rem}
+#missingids{overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:.85rem}
 .cve.done{background:var(--bg)}
 .state{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--ok)}
 .exploited{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--sec)}
@@ -59,6 +61,19 @@
   Visiting this page keeps a local copy, so open work stays here even after a story leaves the archive.</p>
   <p class="ptue" id="ptue" hidden></p>
 
+  <details class="picker" id="reportbox">
+    <summary>Compare CVEs from a report</summary>
+    <div class="body editor">
+      <p class="sub">Paste scanner output, a ticket or a list of IDs. Only matching patch cards appear below. The text stays in this tab. Close to clear it.</p>
+      <label for="reporttext">Report or CVE IDs</label>
+      <textarea id="reporttext" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <p class="sub" role="status" id="reportresult"></p>
+      <details id="missingbox" hidden>
+        <summary id="missingcount">IDs outside this patch list</summary>
+        <p id="missingids"></p>
+      </details>
+    </div>
+  </details>
   <div class="bar" role="search" aria-label="Search patch list">
     <input id="patchquery" type="search" placeholder="CVE, title, summary or source…" aria-label="Search CVEs, titles, summaries or sources" autocomplete="off" spellcheck="false">
     <button class="pill" id="patchclear" type="button" disabled>Clear search</button>
@@ -102,6 +117,7 @@ const LABEL = {security: "Security", dotnet: ".NET", angular: "Angular", azure: 
 const NAMES = {open: "Open", patched: "Patched", na: "Not affected"};
 // current: the live and archived stories, kept for re-syncing after an import; kev: kev.json, CISA's entries for them
 let rows = [], show = "open", current = [], kev = null;
+let listLoaded = false;
 let copyRows = [], copyRevision = 0;
 const marks = Patches.open({
   getItem: k => localStorage.getItem(k),
@@ -163,7 +179,14 @@ function card({ id, stories, exploited, kev: listed }) {
 }
 
 function draw() {
-  const matched = Patches.search(rows, patchquery.value);
+  const report = Patches.compareReport(rows, reporttext.value);
+  const missing = report?.missing || [];
+  reportresult.textContent = report?.error || (!report ? "" : !listLoaded ? "Loading the patch list…" :
+    `${report.rows.length} of ${report.total} distinct report IDs found in the available patch list.`);
+  missingbox.hidden = !listLoaded || !missing.length;
+  missingcount.textContent = `IDs outside this patch list (${missing.length})`;
+  missingids.textContent = listLoaded ? missing.join(", ") : "";
+  const matched = Patches.search(report ? report.rows : rows, patchquery.value);
   const count = (list, s) => list.filter(r => marks.get(r.id) === s).length;
   const n = { open: count(matched, "open"), patched: count(matched, "patched"), na: count(matched, "na"), all: matched.length };
   const hot = rows.filter(r => r.exploited && marks.get(r.id) === "open").length;
@@ -182,10 +205,12 @@ function draw() {
   copynote.value = "";
   patchclear.disabled = !patchquery.value;
   patchcount.textContent = `Showing ${visible.length} of ${rows.length} CVEs` +
-    (patchquery.value.trim() ? ". Status counts match your search." : ".");
+    (report ? " · filtered by report" : "") + (patchquery.value.trim() ? ". Status counts match your search." : ".");
   out.replaceChildren(...visible.map(card));
   empty.hidden = visible.length > 0;
-  empty.textContent = !rows.length ? "No CVEs in the available stories or saved snapshots."
+  empty.textContent = report ? (!listLoaded ? "Loading the patch list…" : report.rows.length
+    ? "No report matches in this view. Try All or clear the search." : "No patch cards to show for this report.")
+    : !rows.length ? "No CVEs in the available stories or saved snapshots."
     : patchquery.value.trim() ? "No matches in this status. Try another status or clear the search."
     : show === "open" ? "Nothing open. Every CVE in the brief is marked." : "Nothing here yet.";
 }
@@ -205,13 +230,22 @@ out.addEventListener("click", e => {
 });
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
 patchquery.addEventListener("input", draw);
+reporttext.addEventListener("input", draw);
+reportbox.addEventListener("toggle", () => {
+  if (!reportbox.open) {
+    reporttext.value = "";
+    missingbox.open = false;
+    draw();
+  }
+});
 patchclear.onclick = () => { patchquery.value = ""; draw(); patchquery.focus(); };
 
 copypatches.onclick = async () => {
   if (!copyRows.length) return;
   const revision = copyRevision, count = copyRows.length;
   const note = BriefCopy.patchMarkdown({ rows: copyRows, status: show, query: patchquery.value,
-    at: new Date().toISOString(), notice: document.getElementById("patchload").textContent });
+    at: new Date().toISOString(), notice: [reporttext.value.trim() ? "Filtered by CVE IDs from a pasted report." : "",
+      document.getElementById("patchload").textContent].filter(Boolean).join(" ") });
   try {
     await navigator.clipboard.writeText(note);
     if (revision === copyRevision) copystatus.textContent = `Copied ${count} ${count === 1 ? "CVE" : "CVEs"}.`;
@@ -275,6 +309,7 @@ Promise.allSettled([get("news.json"), get("archive.json"), Stack.load(), kevLoad
   current = feeds.flatMap(r => r.status === "fulfilled" ? r.value : []);
   const merged = marks.sync(current, kev);
   rows = Patches.collect(merged.stories, kev);
+  listLoaded = true;
   draw();
   const notices = [];
   if (feeds.some(r => r.status === "rejected")) notices.push("Some stories could not load. Showing available stories and saved snapshots; this list may be incomplete.");

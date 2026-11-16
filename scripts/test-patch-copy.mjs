@@ -77,6 +77,29 @@ await pending;
 assert.equal(elements.copyfallback.hidden, true, "a late failure cannot show an old view");
 assert.equal(elements.copystatus.textContent, "");
 
+// Report text may contain private ticket details. Only matching patch rows reach the note.
+page.navigator.clipboard.writeText = async text => { copied = text; };
+elements.reporttext.value = "Internal host alpha: cve-2026-5678, CVE-2026-5678; CVE-2026-9999 and XCVE-2026-1234.";
+elements.reporttext.oninput();
+assert.match(elements.reportresult.textContent, /1 of 2 distinct/);
+assert.equal(elements.missingids.textContent, "CVE-2026-9999");
+assert.equal(elements.copypatches.disabled, true, "the previous Patched status still applies");
+buttons[3].onclick();
+await elements.copypatches.onclick();
+assert.match(copied, /Filtered by CVE IDs from a pasted report/);
+assert.match(copied, /## CVE-2026-5678/);
+assert.doesNotMatch(copied, /alpha|9999|1234/);
+elements.reporttext.value = "x".repeat(200001);
+elements.reporttext.oninput();
+assert.match(elements.reportresult.textContent, /200,000/);
+assert.equal(elements.copypatches.disabled, true);
+elements.reportbox.ontoggle();
+assert.equal(elements.reporttext.value, "");
+assert.equal(elements.missingids.textContent, "");
+await elements.copypatches.onclick();
+assert.match(copied, /2 CVEs · All/);
+assert.doesNotMatch(copied, /pasted report/);
+
 const { patchMarkdown } = ctx.BriefCopy;
 const unsafe = patchMarkdown({ query: "[x](bad)\n# heading", rows: [{ id: "CVE-2026-9999", state: "na", exploited: "true", stories: [{
   title: "[Click](https://evil.example)\n<img src=x>", source: "# Header", published: "2026-10-28",

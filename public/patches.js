@@ -102,6 +102,17 @@ window.Patches = (() => {
       [s.title, s.summary, s.source].some(value => String(value || "").toUpperCase().includes(q))));
   }
 
+  // Compare identifiers only. A sibling CVE in the same story is a different row.
+  function compareReport(rows, text) {
+    if (text.length > 200000) return { rows: [], missing: [], error: "Use a report excerpt of 200,000 characters or fewer." };
+    if (!text.trim()) return null;
+    const wanted = new Set(text.toUpperCase().match(CVE) || []);
+    if (!wanted.size) return { rows: [], missing: [], error: "No complete CVE IDs found. Paste IDs such as CVE-2026-1234." };
+    const total = wanted.size;
+    const matched = rows.filter(row => wanted.delete(row.id));
+    return { rows: matched, missing: [...wanted], total };
+  }
+
   // Storage is passed in so tests can hand it a broken one. Anything unrecognised in it is
   // ignored rather than trusted: this value is readable and writable by the reader.
   function open(storage) {
@@ -232,5 +243,5 @@ window.Patches = (() => {
   // becomes a URL; anything else gets no link.
   const recordUrl = id => IS_CVE.test(id) ? `https://www.cve.org/CVERecord?id=${id}` : null;
 
-  return { collect, search, open, recordUrl, kevText };
+  return { collect, search, compareReport, open, recordUrl, kevText };
 })();

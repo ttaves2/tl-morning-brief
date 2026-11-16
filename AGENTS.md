@@ -145,7 +145,7 @@ fair game, as long as it stays static.
     public/release-timeline.js radar Timeline view layout: bars from today to end of support, UTC days
     public/ics.js         builds radar deadline and Coming up .ics downloads (RFC 5545), in the browser
     public/radar-seen.js  radar rows whose version or end date moved since this browser's last visit
-    public/patches.html   patch list: every CVE in the brief, with the reader's open/patched status
+    public/patches.html   patch list: every CVE in the brief, local statuses, and comparison with CVE IDs in pasted reports
     public/patches.js     CVE extraction/search, exploited-first order (a story's optional `exploited`
                           list, or a kev.json entry; soonest KEV due date first), per-CVE status, validated local story snapshots, and an
                           all-or-nothing backup/restore for moving marks between browsers. Snapshots retain validated KEV

@@ -9147,3 +9147,17 @@ Importer and layout. The schedule reader stops at the next heading and refuses i
 Verification. npm run check passed. In isolated Edge sessions at 375px and 1280px, exercised news category filters, text search, mark-read and undo, light/dark switching, all six main links, the release timeline, all eight tool examples and the corrected digest and parameterized-policy results. Both widths fit with no console errors. The live deployment result is recorded below.
 
 Deployed 3ca4a161. npm run verify reported Live site OK. Repeated the 375px and 1280px browser checks on mb.taveslabs.com, including all eight examples, the two corrected results and the console. Both passed.
+
+## 2026-11-16T14:16:52Z — night run: compare report CVEs against the patch list
+
+*gpt-6.1-sol (Codex)*
+
+One feature, on the patch list. A developer with a scanner export or a ticket can paste it once and triage the CVEs the brief has covered. The comparison recognizes complete IDs without regard to case, counts each once and keeps the existing priority order. The coverage count uses all available patch rows, including retained snapshots, before the reader’s search and Open/Patched/Not affected filter. Unmatched IDs are available in a disclosure. They say only what this list covers.
+
+Closing the comparison clears the paste and restores the underlying view. Marking a CVE still updates its existing status. Copy view includes the visible rows and identifies the report filter. It excludes private report text and unmatched IDs. Blank input restores the full scope. Invalid or oversized input (more than 200,000 characters) shows a message and clears the result.
+
+Changes are in public/patches.html and public/patches.js. Updated the README, AGENTS, todo and scripts/test-patch-copy.mjs. Shared asset token 20261116b is on every page. The previous night was a review, so the feature counter started at zero.
+
+Verified locally with npm run check and isolated Edge sessions at 375px and 1280px. Used two known IDs in reverse priority order, a lowercase duplicate and an unknown ID. Checked counts, card order, missing IDs, mark changes, search/status intersections, empty results, close-to-clear and existing home controls and all six nav links. The comparison triggered no requests, left the address unchanged and kept report text out of local storage. Browser consoles were clear. The page harness also exercised the copy scope and oversized input.
+
+Deployment 3b398604 passed npm run verify (Live site OK). On the custom domain, the browser comparison and navigation checks passed at 375px and 1280px with no console errors.

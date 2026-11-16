@@ -891,6 +891,10 @@ thought of itself. This list is a floor, not a ceiling.
 
 ### Follow-ups to the patch list
 
+- Report comparison shipped 2026-11-16. Pasted scanner or ticket text filters the available patch cards by exact CVE ID,
+  with unknown IDs listed separately. Closing the comparison clears the paste and restores the underlying search and status.
+  The brief only covers its stories and local snapshots. A full vulnerability catalog lookup would need a different data source.
+
 - Copy view now makes a markdown work note of the current search/status intersection,
   including local statuses, exploitation flags, source links and feed-failure notices.
   It is a snapshot, not an importable backup. Clipboard denial offers selected text;
