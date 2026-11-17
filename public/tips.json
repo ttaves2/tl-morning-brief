@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16T13:35:49Z",
+  "updated": "2026-11-17T07:10:33Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -119,6 +119,15 @@
       "body": "An HTTP MCP server should accept access tokens issued for that server, not tokens meant for a different API. Validate the expected audience as well as the issuer, and obtain a separate token when calling an upstream API. The official PHP SDK guide explicitly rejects token passthrough; do not treat a correctly signed token for another resource as permission to invoke your tools.",
       "url": "https://php.sdk.modelcontextprotocol.io/run/authorization/",
       "source": "Official MCP PHP SDK documentation"
+    },
+    {
+      "date": "2026-11-17",
+      "category": "angular",
+      "title": "Count duplicate HTTP requests before flushing them in an Angular test",
+      "body": "Use HttpTestingController.match() when two calls to the same URL are expected. Assert how many requests matched before flushing each one. Matching removes them from the pending list, so verify() alone can miss an unexpected third call to that URL.",
+      "code": "const requests = httpTesting.match({method: 'GET', url: '/api/config'});\nexpect(requests.length).toBe(2);\nfor (const request of requests) {\n  request.flush({enabled: true});\n}",
+      "url": "https://angular.dev/guide/http/testing",
+      "source": "Angular documentation"
     }
   ]
 }

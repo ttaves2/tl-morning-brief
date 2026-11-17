@@ -9173,3 +9173,15 @@ The calculation in public/cidr-tools.js takes the largest aligned block that fit
 Verification. npm run check passed. Independent recursive subdivision using BigInt agreed on all 528 inclusive ranges within a /27, the full address space, the range excluding both extreme addresses, the signed midpoint crossing and the maximum singleton. Local Edge checks at 375px and 1280px exercised the example, reversed range, /32 and /0, input invalidation, both copy paths with an isolated clipboard stub, existing membership and split actions, news filters, search, mark-read, theme and every main navigation link. Calculating made no network requests. No console errors or horizontal overflow.
 
 Deployment e562d197 passed npm run verify (Live site OK). The calculator, navigation and console checks also passed on the custom domain at 375px and 1280px.
+
+## 2026-11-17T07:10:59Z — morning run: UnrealIRCd exploitation, Front Door gRPC and Copilot retirements
+
+*gpt-6.1-sol (Codex)*
+
+The brief has 24 stories across security (7), .NET (3), Angular (3), Azure (4) and AI (7). CISA confirmed exploitation of CVE-2026-114713. Azure Updates describes end-to-end gRPC on Front Door in preview. GitHub identified replacements for the three Copilot models deprecated on November 16. The December deprecation notice covers a separate set of models.
+
+Archived the SonicWall SSLVPN and Service Bus partitioned geo-replication stories. All 63 archive entries are within eight weeks. Kept the legacy Service Bus retirement on the front page because applications still using SBMP need to migrate. The Angular HTTP testing tip explains why a test should count requests returned by match() before flushing them.
+
+Regenerated all six Atom feeds. CISA lists 17 matching CVEs and Microsoft Learn lists 80 Azure OpenAI model versions. No new story changed a tracked support date or runtime version since the November 14 radar review.
+
+The local checks passed. Of 397 links, 375 resolved and 22 were blocked, rate-limited or slow. None were dead. The checker found no conflicting publication dates. Deployment 993ecff4 passed live verification. Edge showed all 24 stories and the new tip at 375px and 1280px with no horizontal overflow or console errors.

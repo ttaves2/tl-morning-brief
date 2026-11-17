@@ -5,8 +5,17 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-11-16T13:35:49Z</updated>
+  <updated>2026-11-17T07:10:33Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://content.govdelivery.com/accounts/USDHSCISA/bulletins/432b09e</id>
+    <title>CISA confirms exploitation of the UnrealIRCd command injection flaw</title>
+    <link rel="alternate" type="text/html" href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/432b09e"/>
+    <updated>2026-11-13T00:00:00Z</updated>
+    <author><name>CISA bulletin and UnrealIRCd release notes</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CVE-2026-114713 lets an ordinary IRC user issue commands with server or operator privileges. Upgrade to UnrealIRCd 6.2.7.1 or apply the vendor hot-patch on eligible UnrealIRCd 6 networks.</summary>
+  </entry>
   <entry>
     <id>https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/</id>
     <title>Check Point confirms PHP2Shell attacks chained with CVE-2026-123039 to gain root</title>
@@ -60,14 +69,5 @@
     <author><name>Synology security advisory</name></author>
     <category term="security" label="Security"/>
     <summary type="text">The flaws let remote attackers read or write files and cause denial of service; the Auth API SQL injection is rated 9.8 and the rsync authentication bypass 8.6. Update to DSM 7.4.1-90080-1, 7.3.2-86009-5, 7.2.2-72806-10 or 7.2.1-69057-13 (or later on your branch); the vendor lists no mitigation.</summary>
-  </entry>
-  <entry>
-    <id>https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014</id>
-    <title>SonicWall SSLVPN flaw CVE-2026-19868 bypasses SAML MFA and is exploited; update SonicOS</title>
-    <link rel="alternate" type="text/html" href="https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014"/>
-    <updated>2026-11-06T00:00:00Z</updated>
-    <author><name>SonicWall PSIRT (SNWLID-2026-0014); CISA KEV catalog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Where SAML is enabled for SSLVPN logins, a user with valid credentials for another sign-in method can skip SAML and the MFA it enforces. CISA listed it on 6 November (federal deadline 20 November); fixed in SonicOS 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8), with six more SonicOS flaws in the same advisory.</summary>
   </entry>
 </feed>

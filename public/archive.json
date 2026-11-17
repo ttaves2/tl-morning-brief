@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16T13:35:49Z",
+  "updated": "2026-11-17T07:10:33Z",
   "stories": [
     {
       "category": "security",
@@ -581,6 +581,27 @@
         "CVE-2026-123158"
       ],
       "retired": "2026-11-16"
+    },
+    {
+      "category": "security",
+      "title": "SonicWall SSLVPN flaw CVE-2026-19868 bypasses SAML MFA and is exploited; update SonicOS",
+      "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014",
+      "source": "SonicWall PSIRT (SNWLID-2026-0014); CISA KEV catalog",
+      "summary": "Where SAML is enabled for SSLVPN logins, a user with valid credentials for another sign-in method can skip SAML and the MFA it enforces. CISA listed it on 6 November (federal deadline 20 November); fixed in SonicOS 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8), with six more SonicOS flaws in the same advisory.",
+      "published": "2026-11-06",
+      "exploited": [
+        "CVE-2026-19868"
+      ],
+      "retired": "2026-11-17"
+    },
+    {
+      "category": "azure",
+      "title": "Service Bus Premium geo-replication now works on partitioned namespaces (GA)",
+      "url": "https://azure.microsoft.com/en-us/updates?id=579021",
+      "source": "Azure Updates",
+      "summary": "You no longer choose between partitioning for throughput and replicating messages and metadata to a secondary region. It can be enabled on an existing partitioned Premium namespace or set up with partitioning on a new one.",
+      "published": "2026-11-02",
+      "retired": "2026-11-17"
     }
   ]
 }

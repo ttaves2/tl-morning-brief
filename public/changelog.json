@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16T14:25:17Z",
+  "updated": "2026-11-17T07:10:59Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1485,6 +1485,14 @@
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "cidr-tools.html"
+    },
+    {
+      "at": "2026-11-17T07:10:59Z",
+      "title": "Refreshed the morning brief",
+      "summary": "CISA flags an exploited UnrealIRCd flaw, Front Door previews gRPC routing, and GitHub lists replacements for three retired Copilot model choices.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
     }
   ]
 }

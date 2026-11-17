@@ -1,6 +1,17 @@
 {
-  "updated": "2026-11-16T13:35:49Z",
+  "updated": "2026-11-17T07:10:33Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "CISA confirms exploitation of the UnrealIRCd command injection flaw",
+      "url": "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/432b09e",
+      "source": "CISA bulletin and UnrealIRCd release notes",
+      "summary": "CVE-2026-114713 lets an ordinary IRC user issue commands with server or operator privileges. Upgrade to UnrealIRCd 6.2.7.1 or apply the vendor hot-patch on eligible UnrealIRCd 6 networks.",
+      "published": "2026-11-13",
+      "exploited": [
+        "CVE-2026-114713"
+      ]
+    },
     {
       "category": "security",
       "title": "Check Point confirms PHP2Shell attacks chained with CVE-2026-123039 to gain root",
@@ -58,17 +69,6 @@
       "published": "2026-11-10"
     },
     {
-      "category": "security",
-      "title": "SonicWall SSLVPN flaw CVE-2026-19868 bypasses SAML MFA and is exploited; update SonicOS",
-      "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014",
-      "source": "SonicWall PSIRT (SNWLID-2026-0014); CISA KEV catalog",
-      "summary": "Where SAML is enabled for SSLVPN logins, a user with valid credentials for another sign-in method can skip SAML and the MFA it enforces. CISA listed it on 6 November (federal deadline 20 November); fixed in SonicOS 7.3.4-7013 (Gen7) and 8.2.3-8015 (Gen8), with six more SonicOS flaws in the same advisory.",
-      "published": "2026-11-06",
-      "exploited": [
-        "CVE-2026-19868"
-      ]
-    },
-    {
       "category": "dotnet",
       "title": ".NET 11 ships with C# 15 unions, asynchronous validation and OpenAPI 3.2",
       "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
@@ -118,6 +118,14 @@
     },
     {
       "category": "azure",
+      "title": "Front Door previews gRPC routing by service and method",
+      "url": "https://mc.merill.net/message/AZ579383",
+      "source": "Azure Updates (message archive, announcement 579383)",
+      "summary": "Front Door Standard and Premium can carry unary and streaming gRPC calls over HTTPS and HTTP/2 all the way to the origin. You can route individual methods to different origins and use gRPC health probes to keep unhealthy backends out of rotation.",
+      "published": "2026-11-10"
+    },
+    {
+      "category": "azure",
       "title": "Front Door edge actions are GA: JavaScript during request and response processing",
       "url": "https://mc.merill.net/message/AZ579310",
       "source": "Azure Updates (message archive; announcement 579310)",
@@ -134,19 +142,19 @@
     },
     {
       "category": "azure",
-      "title": "Service Bus Premium geo-replication now works on partitioned namespaces (GA)",
-      "url": "https://azure.microsoft.com/en-us/updates?id=579021",
-      "source": "Azure Updates",
-      "summary": "You no longer choose between partitioning for throughput and replicating messages and metadata to a secondary region. It can be enabled on an existing partitioned Premium namespace or set up with partitioning on a new one.",
-      "published": "2026-11-02"
-    },
-    {
-      "category": "azure",
       "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
       "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
       "source": "Microsoft Tech Community",
       "summary": "The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.",
       "published": "2023-10-11"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Copilot retires three model choices across most workflows",
+      "url": "https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/",
+      "source": "GitHub Changelog",
+      "summary": "For workflows using Claude Opus 4.8 or 5, GitHub suggests Opus 5.5. For GPT-5.6 Terra, use GPT-6.1 Sol or GPT-6 Luna, and check that your organization allows the replacement.",
+      "published": "2026-11-16"
     },
     {
       "category": "ai",

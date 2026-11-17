@@ -5,8 +5,17 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-16T13:35:49Z</updated>
+  <updated>2026-11-17T07:10:33Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/</id>
+    <title>GitHub Copilot retires three model choices across most workflows</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/"/>
+    <updated>2026-11-16T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">For workflows using Claude Opus 4.8 or 5, GitHub suggests Opus 5.5. For GPT-5.6 Terra, use GPT-6.1 Sol or GPT-6 Luna, and check that your organization allows the replacement.</summary>
+  </entry>
   <entry>
     <id>https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/</id>
     <title>Copilot retires selected models on 14 December; check workflows and model policies</title>
