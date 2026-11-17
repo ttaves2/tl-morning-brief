@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261116c">
-<script src="theme.js?v=20261116c"></script>
-<script src="deadlines.js?v=20261116c"></script>
-<script src="patch-tuesday.js?v=20261116c"></script>
-<script src="events.js?v=20261116c"></script>
-<script src="patches.js?v=20261116c"></script>
-<script src="brief-copy.js?v=20261116c"></script>
-<script src="week.js?v=20261116c"></script>
+<link rel="stylesheet" href="style.css?v=20261117a">
+<script src="theme.js?v=20261117a"></script>
+<script src="deadlines.js?v=20261117a"></script>
+<script src="patch-tuesday.js?v=20261117a"></script>
+<script src="events.js?v=20261117a"></script>
+<script src="patches.js?v=20261117a"></script>
+<script src="brief-copy.js?v=20261117a"></script>
+<script src="week.js?v=20261117a"></script>
 <style>
 .week h2{margin:22px 0 8px;font-size:1rem}
 .week ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
@@ -85,9 +85,10 @@ function el(tag, props, text) { const n = Object.assign(document.createElement(t
 const out = (url, text) => /^https:\/\//.test(url || "") ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : el("span", {}, text);
 const show = (box, list, items) => { $(list).replaceChildren(...items); $(box).hidden = !items.length; };
 
-Promise.all(["news.json", "archive.json", "releases.json", "events.json", "kev.json"].map(json)).then(([news, archive, rel, ev, kev]) => {
+// models.json only adds Azure OpenAI retirements to the dates, so it is not listed as missing.
+Promise.all(["news.json", "archive.json", "releases.json", "events.json", "kev.json", "models.json"].map(json)).then(([news, archive, rel, ev, kev, mod]) => {
   week = Week.pick({ news: news && news.stories, archive: archive && archive.stories,
-                     runtimes: rel && rel.runtimes, events: ev && ev.events, kev });
+                     runtimes: rel && rel.runtimes, events: ev && ev.events, models: mod && mod.models, kev });
   const missing = [[news, "news"], [archive, "archive"], [rel, "release radar"], [ev, "events"]].filter(([d]) => !d).map(([, n]) => n);
   $("notice").textContent = missing.length ? `Could not load the ${missing.join(", ")}; those parts are missing below.` : "";
   $("stamp").textContent = `${week.from} to ${week.to} · ${week.stories.length} ${week.stories.length === 1 ? "story" : "stories"}`;

@@ -11,25 +11,25 @@
 <link rel="search" type="application/opensearchdescription+xml" title="Morning Brief" href="opensearch.xml">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261116c">
+<link rel="stylesheet" href="style.css?v=20261117a">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief" href="feed.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Security" href="feed-security.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: .NET" href="feed-dotnet.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Angular" href="feed-angular.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: Azure" href="feed-azure.xml">
 <link rel="alternate" type="application/atom+xml" title="Morning Brief: AI" href="feed-ai.xml">
-<script src="stack.js?v=20261116c"></script>
-<script src="saved.js?v=20261116c"></script>
-<script src="read-history.js?v=20261116c"></script>
-<script src="deadlines.js?v=20261116c"></script>
-<script src="patch-tuesday.js?v=20261116c"></script>
-<script src="events.js?v=20261116c"></script>
-<script src="theme.js?v=20261116c"></script>
-<script src="story-groups.js?v=20261116c"></script>
-<script src="freshness.js?v=20261116c"></script>
-<script src="brief-copy.js?v=20261116c"></script>
-<script src="tips.js?v=20261116c"></script>
-<script src="story-tools.js?v=20261116c"></script>
+<script src="stack.js?v=20261117a"></script>
+<script src="saved.js?v=20261117a"></script>
+<script src="read-history.js?v=20261117a"></script>
+<script src="deadlines.js?v=20261117a"></script>
+<script src="patch-tuesday.js?v=20261117a"></script>
+<script src="events.js?v=20261117a"></script>
+<script src="theme.js?v=20261117a"></script>
+<script src="story-groups.js?v=20261117a"></script>
+<script src="freshness.js?v=20261117a"></script>
+<script src="brief-copy.js?v=20261117a"></script>
+<script src="tips.js?v=20261117a"></script>
+<script src="story-tools.js?v=20261117a"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -514,8 +514,10 @@ if (window.Deadlines) Promise.all([Stack.load().catch(() => null), Deadlines.loa
 }).catch(() => {});   // No radar data is not a reason to fail the news page.
 
 // The next few dated events. Patch Tuesday is computed, so this shows even without events.json.
-if (window.Events) fetch("events.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
-  const rows = Events.agenda(d && d.events).slice(0, 3);
+// Model retirements come from models.json; either file missing still leaves the other's dates.
+const optional = f => fetch(f + "?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+if (window.Events) Promise.all([optional("events.json"), optional("models.json")]).then(([d, m]) => {
+  const rows = Events.agenda(d && d.events, Date.now(), undefined, m && m.models).slice(0, 3);
   if (!rows.length) return;
   document.getElementById("cominglist").replaceChildren(...rows.map(e => Events.line(e)));
   document.getElementById("comingbox").hidden = false;

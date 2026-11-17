@@ -166,7 +166,7 @@ fair game, as long as it stays static.
     public/news.json      home page content, rewritten by the morning run
     public/feed.xml       Atom feed rendered from news.json by scripts/feed.mjs; check.mjs fails if stale
     public/kev.json       CISA KEV entries (added, due, ransomware) for CVEs the stories name; scripts/kev.mjs writes it
-    public/models.json    Azure OpenAI table of Learn's model retirement schedule; scripts/models.mjs writes it, aoai-tools reads it
+    public/models.json    Azure OpenAI table of Learn's model retirement schedule; scripts/models.mjs writes it, aoai-tools and Coming up read it
     public/feed-<category>.xml one Atom feed per category (security, dotnet, angular, azure, ai), same script and gate
     public/releases.json  radar content: per row a support-date source `url` and an optional migration `guide`
     public/stack.json     catalog of technologies that can be ticked as "mine"
@@ -176,8 +176,8 @@ fair game, as long as it stays static.
     public/tips.html      "One thing a day": every tip, newest first; linked from under the news
     public/tips.js        renders one tip card with a Copy code button (DOM methods only), and tips.html's literal search/category filter
     public/tips.json      tips content; the morning run appends one a day
-    public/events.html    "Coming up": conferences and launches plus the next Patch Tuesday; linked from under the news
-    public/events.js      upcoming list (past events hidden, Patch Tuesday computed) and its cards; index + events pages
+    public/events.html    "Coming up": conferences and launches, Azure OpenAI retirements (models.json, next 30 days) and the next Patch Tuesday; linked from under the news
+    public/events.js      upcoming list (past events hidden, Patch Tuesday computed, model retirements grouped by day) and its cards; index, events, week and search
     public/events.json    dated events; the morning run adds them as they are announced
     public/search.html    search everything: tools (read from tools.html's cards), reference page sections (dotnet-upgrade .change[id],
                           about h2[id], read from the pages), news, archive, CVEs, radar,

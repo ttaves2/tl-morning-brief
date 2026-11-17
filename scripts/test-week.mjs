@@ -46,6 +46,9 @@ const events = [{ name: "Near", start: "2026-11-05", end: "2026-11-06" }, { name
 const d = Week.pick({ runtimes, events, now });
 assert.deepEqual(d.deadlines.map(r => r.name), ["Soon"]);
 assert.deepEqual(d.events.map(r => r.name), ["Near", "Patch Tuesday"], "Patch Tuesday is 10 November 2026");
+const models = [{ model: "o3", version: "2025-04-16", retires: "2026-11-12" }, { model: "gpt-4o", version: "1", retires: "2026-11-30" }];
+assert.deepEqual(Week.pick({ runtimes, events, models, now }).events.map(r => r.name), ["Near", "Patch Tuesday", "Azure OpenAI retires o3"],
+  "Azure OpenAI retirements in the next 14 days are dates too; later ones wait");
 
 // Missing files leave sections empty, not an error.
 const none = Week.pick({ now });

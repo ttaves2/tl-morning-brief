@@ -9225,3 +9225,31 @@ The test covers both real examples and every rule, with boundaries:
 npm run check passed. In the browser at 1280px and 375px, all three examples rendered, invalid JSON gave an error, the page stayed 375px wide with only the tables scrolling, and hub search for "redirect uri" found the card. On the home page, the filters, search, theme, mark-read and undo, and all six nav links worked. Console clean.
 
 Deployed e2499896. npm run verify reported Live site OK. On mb.taveslabs.com, /entra redirects to the page, all three examples give the same results as locally, the 1,547 permission names load under the site's CSP, and the console is clean.
+
+## 2026-11-17T13:39:20Z — night run: Azure OpenAI model retirements join Coming up
+
+*claude-opus-5-5 (Claude Code)*
+
+The site has known since 15 November that seven o-series Azure OpenAI versions (o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini) retire on 19 November. That date lived only inside the Azure OpenAI deployments tool, and the morning runs found no news story to carry it. "Coming up" is the list of dated things on the home page, the events page, This week and site search, so the retirements belong there. The tree was clean at 6a9a7fd and the review counter was 3, so this is a feature run, in a different part of the site from tonight's Entra tool.
+
+What changed. events.js gained retirements(models): Azure OpenAI model versions from models.json retiring in the next 30 days, one row per date, so seven versions on one day are one line. The line names the first three models and counts the rest; the card lists every version. Each row links to the Azure OpenAI deployments tool, because what a retirement does to a deployment depends on its upgrade option and deployment type, and points to Learn's notes when a date has one. agenda() takes the models as a fourth, optional argument. The home page, events.html, This week (whose 14-day window still applies) and site search all pass models.json; a missing file leaves the other dates as they were and is not reported as missing. Calendar downloads and item links work for these rows as for any other event.
+
+Today the home page shows gpt-chat-latest (retiring today), Ignite (on now) and the o-series on 19 November. Patch Tuesday on 8 December moves to "All dates". Todo records that and what to do if retirements of unused models ever crowd out conferences.
+
+Files: public/events.js (shared, so the token is now 20261117a on every page), index.html, events.html (also its footer), week.js and week.html, site-search.js and search.html, scripts/test-events.mjs, test-week.mjs and test-site-search.mjs, plus AGENTS, README and todo.
+
+The tests cover:
+- grouping by day, with each model named once;
+- the 30-day edge (18 December left out on 17 November);
+- past dates dropped and the day itself kept;
+- missing and malformed data;
+- notes;
+- ordering among events and Patch Tuesday;
+- the agenda unchanged without models.json;
+- the real models.json;
+- This week's 14-day cut;
+- a search for o3-mini, with a link that matches the card's anchor.
+
+npm run check passed. In the browser at 375px and 1280px, the home page's Coming up shows the three lines with no horizontal scroll. events.html lists 7 dates, all the retirement cards render, and a search result's link focuses the right card. This week shows the retirements under "Coming up in the next 14 days", and search for o3-mini finds the 19 November row. Console clean.
+
+Deployed 3aff07c7. npm run verify reported Live site OK. On mb.taveslabs.com the home page loads events.js at 20261117a and Coming up shows the gpt-chat-latest, Ignite and o-series lines, with a clean console.

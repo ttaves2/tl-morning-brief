@@ -10,12 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261116c">
-<script src="theme.js?v=20261116c"></script>
-<script src="item-links.js?v=20261116c"></script>
-<script src="patch-tuesday.js?v=20261116c"></script>
-<script src="events.js?v=20261116c"></script>
-<script src="ics.js?v=20261116c"></script>
+<link rel="stylesheet" href="style.css?v=20261117a">
+<script src="theme.js?v=20261117a"></script>
+<script src="item-links.js?v=20261117a"></script>
+<script src="patch-tuesday.js?v=20261117a"></script>
+<script src="events.js?v=20261117a"></script>
+<script src="ics.js?v=20261117a"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
     <div class="tip-list" id="eventlist"></div>
   </main>
 
-  <footer>Conferences and launches for this stack, plus the next Patch Tuesday. End-of-support dates are on the <a href="releases.html">release radar</a>.</footer>
+  <footer>Conferences and launches for this stack, Azure OpenAI model retirements in the next 30 days, and the next Patch Tuesday. End-of-support dates are on the <a href="releases.html">release radar</a>.</footer>
 </div>
 <script>
 const stamp = document.getElementById("stamp"), list = document.getElementById("eventlist");
@@ -56,9 +56,10 @@ function downloadEvent(e) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   document.getElementById("calendarstatus").textContent = `Calendar file downloaded for ${e.name}. Open it in your calendar to add it.`;
 }
-// The radar only adds a line to the Patch Tuesday row, so the page does not wait on it failing.
-Promise.all([json("events.json"), json("releases.json")]).then(([ev, rel]) => {
-  const rows = Events.agenda(ev && ev.events, Date.now(), rel && rel.runtimes);
+// The radar only adds a line to the Patch Tuesday row and models.json only adds retirements, so the page does not wait on
+// either failing.
+Promise.all([json("events.json"), json("releases.json"), json("models.json")]).then(([ev, rel, mod]) => {
+  const rows = Events.agenda(ev && ev.events, Date.now(), rel && rel.runtimes, mod && mod.models);
   stamp.textContent = ev ? `${rows.length} date${rows.length === 1 ? "" : "s"} · soonest first`
                          : "Could not load the events; showing the next Patch Tuesday only.";
   list.replaceChildren(...rows.map(e => ItemLinks.attach(Events.card(e, Date.now(), downloadEvent), "event", e)));

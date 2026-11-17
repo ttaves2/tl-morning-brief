@@ -1,5 +1,5 @@
-// "Coming up": dated events from public/events.json (conferences, launches) plus the next
-// Patch Tuesday, which is worked out by patch-tuesday.js rather than stored. The home page
+// "Coming up": dated events from public/events.json (conferences, launches), Azure OpenAI model retirements from
+// public/models.json, plus the next Patch Tuesday, which is worked out by patch-tuesday.js rather than stored. The home page
 // shows the first few; events.html shows them all. Dates are whole days in the reader's own
 // calendar: an event stays listed until its last day is over, and is "on now" from its first
 // day to its last. Built with DOM methods and textContent like tips.js, so nothing in the file
@@ -13,11 +13,28 @@ window.Events = (() => {
   const localDay = now => { const d = new Date(now); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const names = list => list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
 
+  // Azure OpenAI model versions retiring in the next `within` days (models.json, copied each morning from Microsoft
+  // Learn's retirement schedule): one row per date, so seven versions going on one day are one line, not seven.
+  function retirements(models, now = Date.now(), within = 30) {
+    const today = localDay(now), last = localDay(now + within * DAY), byDay = new Map();
+    for (const m of Array.isArray(models) ? models : [])
+      if (m && typeof m.retires === "string" && m.retires >= today && m.retires <= last)
+        byDay.set(m.retires, [...(byDay.get(m.retires) || []), m]);
+    return [...byDay].map(([day, list]) => {
+      const models = [...new Set(list.map(m => m.model))], shown = models.slice(0, 3), more = models.length - shown.length;
+      return { name: `Azure OpenAI retires ${more ? `${shown.join(", ")} and ${more} more` : names(shown)}`, start: day, end: day, category: "ai",
+        where: "Azure OpenAI in Microsoft Foundry, per Microsoft Learn's model retirement schedule",
+        about: `Retiring: ${list.map(m => `${m.model} ${m.version}`).join(", ")}. What happens to a deployment then depends on its upgrade option and deployment type: paste your Bicep, ARM or Terraform into the Azure OpenAI deployments tool to see.` +
+               (list.some(m => m.note) ? " Learn qualifies some of these dates in its notes." : ""),
+        url: "aoai-tools.html", source: "Azure OpenAI deployments" };
+    });
+  }
+
   // → upcoming rows, soonest first. `runtimes` (the radar's rows) is optional: with it, the
-  // Patch Tuesday row names what gets its last update that day.
-  function agenda(events, now = Date.now(), runtimes) {
+  // Patch Tuesday row names what gets its last update that day. `models` (models.json's rows) adds retirements.
+  function agenda(events, now = Date.now(), runtimes, models) {
     const today = localDay(now);
-    const rows = (Array.isArray(events) ? events : []).filter(e => e && e.end >= today);
+    const rows = [...(Array.isArray(events) ? events : []).filter(e => e && e.end >= today), ...retirements(models, now)];
     if (window.PatchTuesday) {
       try {
         const { next } = PatchTuesday.around(now);
@@ -80,5 +97,5 @@ window.Events = (() => {
     return a;
   }
 
-  return { agenda, until, dates, line, card };
+  return { agenda, retirements, until, dates, line, card };
 })();

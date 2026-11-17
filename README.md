@@ -39,7 +39,9 @@ preserving exact number/string tokens and refusing ambiguous duplicate target ke
 `public/cron-tools.html` explains an Azure Functions timer schedule and lists its next runs.
 `public/retry-tools.html` (`/retry`) compares fixed/exponential delays, caps, full-jitter bounds and per-attempt timeouts with a total budget. It is a local arithmetic model, not an SDK simulation.
 `public/tips.html` lists the daily "one thing" tips, with category filters and literal search across titles, explanations, code and sources; the newest also shows under the news. Filters last only for the current visit.
-`public/events.html` lists conferences and launches from `public/events.json` plus the next Patch Tuesday; the next three also show under the news. Each event offers an all-day `.ics` download covering all its dates.
+`public/events.html` lists conferences and launches from `public/events.json`, Azure OpenAI model versions retiring in the next 30
+days (from `public/models.json`, one row per date) and the next Patch Tuesday; the next three also show under the news, and the
+same rows feed This week and site search. Each event offers an all-day `.ics` download covering all its dates.
 `public/search.html` searches every page at once (tools, the upgrade guide's changes and the About page's sections, news, archive, CVEs, support dates, hardening, tips,
 events and the changelog), and `public/opensearch.xml` lets a browser add it as a search engine.
 Radar, checklist, tip and event results jump to a focused, outlined item after its page loads;

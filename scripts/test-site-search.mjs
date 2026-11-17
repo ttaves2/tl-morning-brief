@@ -17,6 +17,7 @@ const docs = SiteSearch.index({
   tips: [{ date: "2026-10-26", title: "First tip", body: "token", source: "x" }, { date: "2026-10-28", title: "Second tip", body: "token", source: "x" }],
   events: [{ name: ".NET Conf", start: "2026-11-10", end: "2026-11-12", where: "Online", about: "Launch", source: "MS" },
            { name: "Old .NET summit", start: "2026-10-01", end: "2026-10-02", where: "Online", about: "Over", source: "MS" }],
+  models: [{ model: "o3-mini", version: "2025-01-31", retires: "2026-11-19" }, { model: "gone", version: "1", retires: "2026-10-01" }],
   now: Date.parse("2026-10-30T12:00:00Z"),
   changelog: [{ at: "2026-10-25T01:00:00Z", title: "JWT decoder", summary: "token tool", model: "m", link: "jwt-tools.html" },
               { at: "2026-10-26T01:00:00Z", title: "Fix", summary: "token", model: "m", link: "javascript:x" }]
@@ -36,6 +37,9 @@ assert.match(cve.meta, /^Exploited · /);
 // Radar, events and links: every result points at an https page or a page on this site.
 assert.deepEqual(find(".net"), [["Release radar", [".NET 8"]], ["Hardening checklist", ["Require HTTPS metadata"]], ["Coming up", [".NET Conf", "Patch Tuesday"]]],
   "the checklist item matches through its area, ASP.NET Core; a finished event is left out, as on the Coming up page; Patch Tuesday is in, as there");
+assert.deepEqual(find("o3-mini"), [["Coming up", ["Azure OpenAI retires o3-mini"]]], "a model retirement is found as on the Coming up page");
+assert.equal(docs.find(d => d.title === "Azure OpenAI retires o3-mini").url, ItemLinks.href("event", { start: "2026-11-19", name: "Azure OpenAI retires o3-mini" }), "links to its card on the Coming up page");
+assert.ok(!docs.some(d => /retires gone/.test(d.title)), "a past retirement is not listed");
 assert.ok(docs.every(d => /^https:\/\//.test(d.url) || /^[a-z0-9-]+\.html([?#]|$)/.test(d.url)), "no javascript: or other links");
 assert.equal(docs.find(d => d.title === "Fix").url, "changelog.html", "an unsafe changelog link falls back to the changelog page");
 assert.ok(!docs.some(d => d.title === "Bad"));

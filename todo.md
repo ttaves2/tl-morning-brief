@@ -855,6 +855,11 @@ thought of itself. This list is a floor, not a ceiling.
 - Not done: support deadlines on the same list. The radar owns them: a separate calendar page of
   deadlines was rejected when the radar gained its Deadline grouping, as a copy of its data.
 - Under the news, not above it: the controls are already the biggest cost on a phone.
+- 2026-11-17: Azure OpenAI retirements from `models.json` joined the list (next 30 days, one row per date, linked to the
+  Azure OpenAI deployments tool), on the home page, `events.html`, This week (14 days) and site search. On the first day the
+  home page's three lines were gpt-chat-latest (today), Ignite and the seven o-series versions on 19 November, which pushed
+  Patch Tuesday (8 December) to "All dates". If retirements of models nobody here uses start crowding out conferences, cap
+  them at one home line or filter by the reader's stack (the stack catalog has no model entries yet); not done until it happens.
 
 ### Follow-ups to the deadline banner
 

@@ -10,7 +10,7 @@ window.Week = (() => {
   // `kev` is kev.json (CISA KEV entries), which marks a CVE exploited as it does on the patch list.
   // → { from, to, stories, exploited: [{ ids, story, due }], deadlines, events }. Every input may be missing: a file that
   // did not load leaves its section empty rather than the page blank.
-  function pick({ news, archive, runtimes, events, kev, now = Date.now() } = {}) {
+  function pick({ news, archive, runtimes, events, models, kev, now = Date.now() } = {}) {
     const from = day(now - 6 * DAY), to = day(now);
     const seen = new Set();
     // The front page first, so a story that is on both keeps its live copy.
@@ -31,7 +31,7 @@ window.Week = (() => {
     exploited.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
     const deadlines = window.Deadlines ? window.Deadlines.pressing(runtimes, { within: 30, expiredWithin: 0, now }) : [];
     const soon = day(now + 14 * DAY);
-    const dates = window.Events ? window.Events.agenda(events, now, runtimes).filter(e => e.start <= soon) : [];
+    const dates = window.Events ? window.Events.agenda(events, now, runtimes, models).filter(e => e.start <= soon) : [];
     return { from, to, stories, exploited, deadlines, events: dates };
   }
 
