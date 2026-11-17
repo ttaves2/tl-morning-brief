@@ -9185,3 +9185,43 @@ Archived the SonicWall SSLVPN and Service Bus partitioned geo-replication storie
 Regenerated all six Atom feeds. CISA lists 17 matching CVEs and Microsoft Learn lists 80 Azure OpenAI model versions. No new story changed a tracked support date or runtime version since the November 14 radar review.
 
 The local checks passed. Of 397 links, 375 resolved and 22 were blocked, rate-limited or slow. None were dead. The checker found no conflicting publication dates. Deployment 993ecff4 passed live verification. Edge showed all 24 stories and the new tip at 375px and 1280px with no horizontal overflow or console errors.
+
+## 2026-11-17T13:33:19Z — night run: Entra app registrations — redirect URIs, implicit grant, expiring secrets and Graph permissions
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, on a part of the reader's stack the site had not touched: Microsoft Entra ID. Every Azure or Angular app that signs users in has an app registration, and its manifest is where the classic mistakes live: wildcard and http redirect URIs, the implicit grant left on, secrets nobody rotates, and Graph application permissions far wider than the app needs. The tree was clean at b557438 and the review counter was 2, so this is a feature run. The last two runs worked on the patch list and the CIDR calculator, so this is a different area.
+
+What it reads: a manifest in either format (Microsoft Graph, or the older Azure AD Graph one that Teams Toolkit's aad.manifest.json still uses), az ad app show / list output, or a Graph response. Any object with app registration properties counts as an app. Rules come from four Learn pages read today: "Security best practices for application properties" (updated 2 October), the redirect URI restrictions page, the Graph app manifest reference and the Graph permissions reference (7 November), plus the Azure AD Graph retirement timeline.
+
+What it reports:
+
+| Area | Risk | Check | Note |
+|---|---|---|---|
+| Redirect URIs | wildcard; http outside localhost | URN; tunnel hosts (ngrok, devtunnels) | shared hosting domains; localhost URIs; localhost URIs that differ only by port |
+| Flows | | implicit access tokens; public client flows with credentials | implicit ID tokens; public client flows |
+| Credentials | a secret's value in the paste (never shown) | expires within 30 days | expired; any client secret (Learn's order: managed identity, federated credential, certificate) |
+| Identifier URIs | wildcard | trailing slash; http; custom URI with v1.0 tokens | |
+| Permissions | application permissions that let the app grant itself more (10, each with the reason from its own description) | other tenant-wide ReadWrite / FullControl / Mail.Send application permissions; Azure AD Graph (retired 31 August 2025) | routine application permissions; delegated escalation permissions; unknown Graph IDs |
+
+Multitenant apps get a note pointing to app instance lock. Every Graph permission is named, by ID or by the friendly name Teams Toolkit allows: public/graph-permissions.js maps 1,547 IDs and is built by the new scripts/graph-permissions.mjs from Learn's reference. IDs never change, so that file is not a morning step or a status row; todo says when to rerun it. Placeholders (`${{…}}`, `${…}`, `{auto}`, `<your-app>`, ARM expressions) and values masked with `***` are not judged.
+
+Files: public/entra-tools.html, public/entra-tools.js, public/graph-permissions.js, scripts/graph-permissions.mjs, scripts/test-entra-tools.mjs, scripts/fixtures/entra/ (two MIT manifests from OfficeDev repositories, a written az ad app show output, SOURCES.md, examples.json); wired into tools.html (card and description), _redirects (/entra), package.json, check-links, test-tool-search (54 cards), AGENTS, README and todo. No shared asset changed, so the token stays 20261116c.
+
+Verification. Real data: 600 JSON files from four GitHub code searches; 587 hold 696 apps, and the other 13 are schemas, test data and one broken file. The survey changed the code three times:
+- masked IDs such as `api://db185b06-****` were read as wildcards;
+- a sample script's `{auto}` and a template's `${appSecret}` were read as leaked secrets;
+- five files with a byte order mark were refused.
+
+Across the 696 apps it found 152 issuing access tokens by the implicit flow, 181 multitenant, 95 requesting application permissions and 21 requests for escalation permissions. It also caught 12 unnamed Graph IDs, among them a Calendars.Read ID with one digit run wrong, in four separate repositories.
+
+The test covers both real examples and every rule, with boundaries:
+- expiry by the instant and days by UTC calendar day;
+- 30 days flagged, 31 not;
+- 127.0.0.1.nip.io is not loopback;
+- the default identifier URI formats stay quiet on v1.0 tokens;
+- the secret's value never reaches the output.
+
+npm run check passed. In the browser at 1280px and 375px, all three examples rendered, invalid JSON gave an error, the page stayed 375px wide with only the tables scrolling, and hub search for "redirect uri" found the card. On the home page, the filters, search, theme, mark-read and undo, and all six nav links worked. Console clean.
+
+Deployed e2499896. npm run verify reported Live site OK. On mb.taveslabs.com, /entra redirects to the page, all three examples give the same results as locally, the 1,547 permission names load under the site's CSP, and the console is clean.

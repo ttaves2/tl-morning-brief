@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entra app registrations — Morning Brief</title>
+<meta name="description" content="Paste a Microsoft Entra app registration manifest or az ad app show output to check redirect URIs, implicit grant, public client flows, client secrets and certificates near expiry, and Microsoft Graph application permissions that can make an app an administrator. Checked against Microsoft Learn, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261116c">
+<script src="theme.js?v=20261116c"></script>
+<script src="jsonc.js?v=20261116c"></script>
+<script src="deadlines.js?v=20261116c"></script>
+<script src="graph-permissions.js?v=20261116c"></script>
+<script src="entra-tools.js?v=20261116c"></script>
+<style>
+.editor textarea{min-height:260px}
+.findings a,.tool-note a{color:var(--accent)}
+.scroll{overflow-x:auto}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%;min-width:36rem}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Entra app registrations</h1><div class="sub">Where sign-ins go, which flows are on, which credentials are expiring and what the app can do without a user.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste an app's manifest (App registrations → Manifest, in either format, or Teams Toolkit's
+    <code>aad.manifest.json</code>), the output of <code>az ad app show</code> or <code>az ad app list</code>, or a Microsoft
+    Graph response. You get Microsoft Learn's app registration guidance checked against it: wildcard, http, URN and tunnel
+    redirect URIs, the implicit grant, public client flows, secrets and certificates that have expired or expire within 30 days, a
+    secret's value in the paste, identifier URIs, and Microsoft Graph application permissions, named, with the ones that let an
+    app make itself an administrator called out. Nothing is sent or saved.</p>
+    <div class="editor"><label for="eninput">Manifest or az output (JSON)</label><textarea id="eninput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;displayName&quot;: &quot;…&quot;, &quot;web&quot;: { &quot;redirectUris&quot;: [ … ] }, &quot;requiredResourceAccess&quot;: [ … ] }"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="teams">Teams app (older format)</button>
+      <button class="pill" type="button" data-example="connector">Copilot connector</button>
+      <button class="pill" type="button" data-example="show">az ad app show</button>
+      <button class="pill" type="button" id="enclear">Clear</button>
+    </div>
+    <p class="tool-status" id="enresult" role="status">Paste a manifest or az output, or try an example.</p>
+    <ul class="findings" id="enfindings"></ul>
+    <div class="scroll" id="entable"></div>
+    <div class="scroll" id="engrants"></div>
+    <p class="tool-note">Rules from Microsoft Learn, read on 17 November 2026:
+    <a href="https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration" target="_blank" rel="noopener noreferrer">Security best practices for application properties</a>,
+    <a href="https://learn.microsoft.com/en-us/entra/identity-platform/reply-url" target="_blank" rel="noopener noreferrer">redirect URI restrictions</a>, the
+    <a href="https://learn.microsoft.com/en-us/entra/identity-platform/reference-microsoft-graph-app-manifest" target="_blank" rel="noopener noreferrer">app manifest reference</a> and the
+    <a href="https://learn.microsoft.com/en-us/graph/permissions-reference" target="_blank" rel="noopener noreferrer">Microsoft Graph permissions reference</a>
+    (permission names as of its 7 November 2026 update). Teams Toolkit placeholders (<code>${{…}}</code>) and ARM expressions are
+    filled in at deployment and are not judged. Owners, federated credentials and admin consent are not in the manifest, so
+    they are not checked here. The first two examples are real MIT manifests; the az output is written for the page. Also:
+    <a href="jwt-tools.html">JWT decoder</a>, <a href="funcsec-tools.html">Function app security settings</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("eninput"), result = document.getElementById("enresult");
+const findings = document.getElementById("enfindings"), table = document.getElementById("entable"), grants = document.getElementById("engrants");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Two MIT manifests and an az ad app show output written for the page (scripts/fixtures/entra/SOURCES.md).
+const EXAMPLES = {
+  teams: "{\n    \"id\": \"${{AAD_APP_OBJECT_ID}}\",\n    \"appId\": \"${{AAD_APP_CLIENT_ID}}\",\n    \"name\": \"graph-change-notification-team-channel-aad\",\n    \"accessTokenAcceptedVersion\": 2,\n    \"signInAudience\": \"AzureADMultipleOrgs\",\n    \"optionalClaims\": {\n        \"idToken\": [],\n        \"accessToken\": [\n            {\n                \"name\": \"idtyp\",\n                \"source\": null,\n                \"essential\": false,\n                \"additionalProperties\": []\n            }\n        ],\n        \"saml2Token\": []\n    },\n    \"requiredResourceAccess\": [\n        {\n            \"resourceAppId\": \"Microsoft Graph\",\n            \"resourceAccess\": [\n                {\n                    \"id\": \"User.Read\",\n                    \"type\": \"Scope\"\n                },\n                {\n                    \"id\": \"Channel.ReadBasic.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"ChannelSettings.Read.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"Directory.ReadWrite.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"Group.ReadWrite.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"Team.ReadBasic.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"TeamSettings.Read.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"TeamSettings.ReadWrite.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"ChannelMember.Read.All\",\n                    \"type\": \"Role\"\n                }\n            ]\n        }\n    ],\n    \"oauth2Permissions\": [\n        {\n            \"adminConsentDescription\": \"Allows Teams to call the app's web APIs as the current user.\",\n            \"adminConsentDisplayName\": \"Teams can access app's web APIs\",\n            \"id\": \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\",\n            \"isEnabled\": true,\n            \"type\": \"User\",\n            \"userConsentDescription\": \"Enable Teams to call this app's web APIs with the same rights that you have\",\n            \"userConsentDisplayName\": \"Teams can access app's web APIs and make requests on your behalf\",\n            \"value\": \"access_as_user\"\n        }\n    ],\n    \"preAuthorizedApplications\": [\n        {\n            \"appId\": \"1fec8e78-bce4-4aaf-ab1b-5451cc387264\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"5e3ce6c0-2b1f-4285-8d4b-75ee78787346\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"d3590ed6-52b3-4102-aeff-aad2292ab01c\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"00000002-0000-0ff1-ce00-000000000000\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"bc59ab01-8403-45c6-8796-ac3ef710b3e3\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"0ec893e0-5785-4de6-99da-4ed124e5296c\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"4765445b-32c6-49b0-83e6-1d93765276ca\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        },\n        {\n            \"appId\": \"4345a7b9-9a63-4910-a426-35363201d503\",\n            \"permissionIds\": [\n                \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n            ]\n        }\n    ],\n    \"identifierUris\": [\n        \"api://${{TAB_DOMAIN}}/${{AAD_APP_CLIENT_ID}}\"\n    ],\n    \"replyUrlsWithType\": [\n        {\n            \"url\": \"${{TAB_ENDPOINT}}/auth-end.html\",\n            \"type\": \"Web\"\n        },\n        {\n            \"url\": \"${{TAB_ENDPOINT}}/auth-end.html?clientId=${{AAD_APP_CLIENT_ID}}\",\n            \"type\": \"Spa\"\n        },\n        {\n            \"url\": \"${{TAB_ENDPOINT}}/blank-auth-end.html\",\n            \"type\": \"Spa\"\n        },\n        {\n            \"url\": \"${{TAB_ENDPOINT}}/auth-end\",\n            \"type\": \"Spa\"\n        },\n        {\n            \"url\": \"${{TAB_ENDPOINT}}/Home/BrowserRedirect\",\n            \"type\": \"Spa\"\n        }\n    ]\n}",
+  connector: "{\n    \"id\": \"${{AAD_APP_OBJECT_ID}}\",\n    \"appId\": \"${{AAD_APP_CLIENT_ID}}\",\n    \"displayName\": \"graph-connector-app-aad\",\n    \"identifierUris\": [\n        \"api://${{TAB_DOMAIN}}/${{AAD_APP_CLIENT_ID}}\"\n    ],\n    \"signInAudience\": \"AzureADMyOrg\",\n    \"api\": {\n        \"requestedAccessTokenVersion\": 2,\n        \"oauth2PermissionScopes\": [\n            {\n                \"adminConsentDescription\": \"Allows Teams to call the app's web APIs as the current user.\",\n                \"adminConsentDisplayName\": \"Teams can access app's web APIs\",\n                \"id\": \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\",\n                \"isEnabled\": true,\n                \"type\": \"User\",\n                \"userConsentDescription\": \"Enable Teams to call this app's web APIs with the same rights that you have\",\n                \"userConsentDisplayName\": \"Teams can access app's web APIs and make requests on your behalf\",\n                \"value\": \"access_as_user\"\n            }\n        ],\n        \"preAuthorizedApplications\": [\n            {\n                \"appId\": \"1fec8e78-bce4-4aaf-ab1b-5451cc387264\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"5e3ce6c0-2b1f-4285-8d4b-75ee78787346\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"d3590ed6-52b3-4102-aeff-aad2292ab01c\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"00000002-0000-0ff1-ce00-000000000000\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"bc59ab01-8403-45c6-8796-ac3ef710b3e3\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"0ec893e0-5785-4de6-99da-4ed124e5296c\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"4765445b-32c6-49b0-83e6-1d93765276ca\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            },\n            {\n                \"appId\": \"4345a7b9-9a63-4910-a426-35363201d503\",\n                \"delegatedPermissionIds\": [\n                    \"${{AAD_APP_ACCESS_AS_USER_PERMISSION_ID}}\"\n                ]\n            }\n        ]\n    },\n    \"info\": {},\n    \"optionalClaims\": {\n        \"idToken\": [],\n        \"accessToken\": [\n            {\n                \"name\": \"idtyp\",\n                \"source\": null,\n                \"essential\": false,\n                \"additionalProperties\": []\n            }\n        ],\n        \"saml2Token\": []\n    },\n    \"publicClient\": {\n        \"redirectUris\": []\n    },\n    \"requiredResourceAccess\": [\n        {\n            \"resourceAppId\": \"Microsoft Graph\",\n            \"resourceAccess\": [\n                {\n                    \"id\": \"ExternalConnection.ReadWrite.OwnedBy\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"ExternalItem.ReadWrite.All\",\n                    \"type\": \"Role\"\n                },\n                {\n                    \"id\": \"User.Read\",\n                    \"type\": \"Scope\"\n                },\n                {\n                    \"id\": \"ExternalItem.Read.All\",\n                    \"type\": \"Scope\"\n                }\n            ]\n        }\n    ],\n    \"web\": {\n        \"redirectUris\": [\n            \"${{TAB_ENDPOINT}}/auth-end.html\"\n        ],\n        \"implicitGrantSettings\": {}\n    },\n    \"spa\": {\n        \"redirectUris\": [\n            \"${{TAB_ENDPOINT}}/auth-end.html?clientId=${{AAD_APP_CLIENT_ID}}\",\n            \"${{TAB_ENDPOINT}}/blank-auth-end.html\"\n        ]\n    }\n}\n",
+  show: "{\n  \"addIns\": [],\n  \"api\": {\n    \"acceptMappedClaims\": null,\n    \"knownClientApplications\": [],\n    \"oauth2PermissionScopes\": [],\n    \"preAuthorizedApplications\": [],\n    \"requestedAccessTokenVersion\": null\n  },\n  \"appId\": \"5f0c7a3e-2b1d-4c8e-9a7f-1d2e3c4b5a69\",\n  \"appRoles\": [],\n  \"createdDateTime\": \"2024-03-11T09:42:17Z\",\n  \"displayName\": \"orders-automation\",\n  \"id\": \"b2a4c6e8-1f3d-4a5b-8c7d-9e0f1a2b3c4d\",\n  \"identifierUris\": [\n    \"api://orders.contoso.com/automation\"\n  ],\n  \"isFallbackPublicClient\": true,\n  \"keyCredentials\": [],\n  \"passwordCredentials\": [\n    {\n      \"customKeyIdentifier\": null,\n      \"displayName\": \"release pipeline\",\n      \"endDateTime\": \"2026-12-01T00:00:00Z\",\n      \"hint\": \"Qx8\",\n      \"keyId\": \"0c1d2e3f-4a5b-4c6d-8e7f-901a2b3c4d5e\",\n      \"secretText\": null,\n      \"startDateTime\": \"2025-12-01T00:00:00Z\"\n    },\n    {\n      \"customKeyIdentifier\": null,\n      \"displayName\": \"old laptop\",\n      \"endDateTime\": \"2026-06-30T00:00:00Z\",\n      \"hint\": \"7Zk\",\n      \"keyId\": \"1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6\",\n      \"secretText\": null,\n      \"startDateTime\": \"2025-06-30T00:00:00Z\"\n    }\n  ],\n  \"publicClient\": {\n    \"redirectUris\": []\n  },\n  \"publisherDomain\": \"contoso.com\",\n  \"requiredResourceAccess\": [\n    {\n      \"resourceAccess\": [\n        { \"id\": \"9e3f62cf-ca93-4989-b6ce-bf83c28f9fe8\", \"type\": \"Role\" },\n        { \"id\": \"62a82d76-70ea-41e2-9197-370581804d09\", \"type\": \"Role\" },\n        { \"id\": \"df021288-bdef-4463-88db-98f22de89214\", \"type\": \"Role\" },\n        { \"id\": \"e1fe6dd8-ba31-4d61-89e7-88639da4683d\", \"type\": \"Scope\" }\n      ],\n      \"resourceAppId\": \"00000003-0000-0000-c000-000000000000\"\n    },\n    {\n      \"resourceAccess\": [\n        { \"id\": \"311a71cc-e848-46a1-bdf8-97ff7156d8e6\", \"type\": \"Scope\" }\n      ],\n      \"resourceAppId\": \"00000002-0000-0000-c000-000000000000\"\n    }\n  ],\n  \"signInAudience\": \"AzureADMultipleOrgs\",\n  \"spa\": {\n    \"redirectUris\": [\n      \"http://localhost:4200/\",\n      \"http://localhost:4300/\"\n    ]\n  },\n  \"tags\": [],\n  \"web\": {\n    \"homePageUrl\": null,\n    \"implicitGrantSettings\": {\n      \"enableAccessTokenIssuance\": true,\n      \"enableIdTokenIssuance\": true\n    },\n    \"logoutUrl\": null,\n    \"redirectUris\": [\n      \"https://orders-staging.azurewebsites.net/signin-oidc\",\n      \"http://orders.contoso.com/signin-oidc\",\n      \"https://*.orders.contoso.com/signin-oidc\"\n    ]\n  }\n}\n"
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+function grid(headings, rows) {
+  const t = el("table", null, "projects"), head = el("tr");
+  for (const h of headings) head.append(el("th", h));
+  t.append(head);
+  for (const r of rows) { const tr = el("tr"); r.forEach((v, i) => { const td = el("td"); if (i === 0) td.append(el("code", v)); else td.textContent = v; tr.append(td); }); t.append(tr); }
+  return t;
+}
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren(); grants.replaceChildren();
+  if (!input.value.trim()) { report("Paste a manifest or az output, or try an example."); return; }
+  let out;
+  try { out = EntraApps.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  table.append(grid(["App", "Who can sign in", "Redirect URIs", "Credentials", "Permissions"], out.rows.map(r => [r.app, r.audience, r.redirects, r.credentials, r.permissions])));
+  if (out.grants.length) grants.append(grid(["App", "API", "Permission", "Type"], out.grants.map(g => [g.app, g.api, g.permission, g.type])));
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.rows.length, "app")} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("enclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

@@ -223,6 +223,25 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Entra app registrations
+
+- Shipped 2026-11-17: `entra-tools.html` (`/entra`). Reads either manifest format (Microsoft Graph, or the older Azure AD Graph one
+  that Teams Toolkit's `aad.manifest.json` still uses), `az ad app show`/`list` output and Graph responses; any object with app
+  registration properties counts as an app. Teams Toolkit `${{…}}`, `${…}`, the sample scripts' `{auto}`, `<your-app>`, ARM
+  expressions and values masked with `***` are not judged (masked IDs were read as wildcards until that rule).
+- Graph permission names come from `public/graph-permissions.js` (1,547 IDs), built by `scripts/graph-permissions.mjs` from Learn's
+  permissions reference. IDs never change, so it is not a morning step and has no status row; rerun it when a real manifest shows
+  an unnamed Graph permission. Today's unnamed ones in the survey are mistyped IDs (465a38f9-…-9f6f-…, one digit run off
+  Calendars.Read's delegated ID) and invented ones.
+- Real data: 600 JSON files from four GitHub code searches; 587 hold 696 apps (the rest are schemas, test data and one broken
+  file). 152 apps issue access tokens by the implicit flow, 181 are multitenant, 95 request application permissions, and 21
+  requests are permissions that let the app grant itself more (RoleManagement.ReadWrite.Directory, Application.ReadWrite.All…).
+- The escalation list (10 permissions) is my reading of each permission's own description, not a Microsoft classification. If
+  Learn ever publishes a list of privileged Graph permissions, use it.
+- Not done: owners, federated identity credentials and admin consent grants (not in the manifest; would need
+  `az ad app owner list`, `federated-credential list` and the service principal's grants), app roles and exposed scopes,
+  optionalClaims, SAML settings, Terraform `azuread_application` (HCL), service principal objects (`az ad sp show`).
+
 ### Follow-ups to Azure OpenAI deployments
 
 - Shipped 2026-11-15: `aoai-tools.html` (`/aoai`) and a new content file, `public/models.json`: the Azure OpenAI table of Learn's

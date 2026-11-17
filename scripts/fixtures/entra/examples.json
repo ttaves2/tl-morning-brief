@@ -1,0 +1,5 @@
+{
+  "teams": { "label": "Teams app (older format)", "file": "teams-membership-notification.aad.manifest.json" },
+  "connector": { "label": "Copilot connector", "file": "copilot-connector.aad.manifest.json" },
+  "show": { "label": "az ad app show", "file": "az-ad-app-show.json" }
+}

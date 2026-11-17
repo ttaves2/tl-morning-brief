@@ -176,6 +176,15 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/entra-tools.html` (`/entra`) reads Microsoft Entra app registrations: a manifest in the Microsoft Graph format or the
+older Azure AD Graph one (Teams Toolkit's `aad.manifest.json`), `az ad app show` / `list` output or a Graph response. It applies
+Microsoft Learn's app registration security practices and redirect URI rules: wildcard, http, URN, tunnel and shared-hosting
+redirect URIs, localhost URIs that differ only by port, the implicit grant, public client flows, secrets and certificates expired
+or within 30 days of expiry, a secret's value in the paste, identifier URIs and the access token version, Azure AD Graph
+permissions, and Microsoft Graph application permissions, with those that let the app grant itself more called out. Permission
+IDs are named from `public/graph-permissions.js`, which `scripts/graph-permissions.mjs` builds from Learn's permissions reference.
+Placeholders and masked values are not judged. Tested on 587 real manifests (fixtures in `scripts/fixtures/entra/`).
+
 `public/aoai-tools.html` (`/aoai`) reads Azure OpenAI (Foundry) accounts and model deployments from Bicep, ARM templates,
 Terraform or `az cognitiveservices` output, and checks each deployment's model and version against the Azure OpenAI table of
 Microsoft Learn's model retirement schedule, which `scripts/models.mjs` copies into `public/models.json` each morning. The
