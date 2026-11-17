@@ -75,7 +75,7 @@ window.Ics = (() => {
         `DTEND;VALUE=DATE:${compact(dayAfter(e.end))}`,
         `SUMMARY:${esc(e.name)}`,
         `LOCATION:${esc(e.where)}`,
-        `DESCRIPTION:${esc([e.about, "Dates only; check the source for session times and registration.", url].join("\n"))}`,
+        `DESCRIPTION:${esc([e.about, "Dates only; check the source for times and details.", url].join("\n"))}`,
         `URL:${url}`, "TRANSP:TRANSPARENT", "END:VEVENT");
     }
     lines.push("END:VCALENDAR");

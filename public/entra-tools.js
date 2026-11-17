@@ -100,7 +100,8 @@ window.EntraApps = (() => {
     list.forEach((app, i) => {
       let name = [get(app, "displayName"), get(app, "name"), get(app, "x-ms-name"), get(app, "uniqueName"), get(app, "appId")].find(v => typeof v === "string" && v && !unresolved(v)) || `app ${i + 1}`;
       if (names.has(name)) name = `${name} (${names.set(name, names.get(name) + 1).get(name)})`; else names.set(name, 1);
-      const appId = lc(get(app, "appId") ?? get(app, "id"));
+      // appId, never id: in both manifest formats "id" is the directory object ID, which no default identifier URI uses.
+      const appId = lc(get(app, "appId"));
       const at = path => `${name} · ${path}`;
 
       // Redirect URIs, by platform. Microsoft Graph format, then the Azure AD Graph format's replyUrlsWithType / replyUrls.

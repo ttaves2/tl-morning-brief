@@ -7,7 +7,14 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-16, Codex): Node image digests and global ARG scope, UTC retirement days, conditional Azure OpenAI upgrade guidance and Regional Standard footnotes, account settings versus tags, schedule import boundaries, and the deployment table on phones. Regression cases live with the Node, AOAI and deadlines tests.
+- Latest code review (2026-11-17, Claude): covered Codex's patch-list report compare and exact CIDR ranges, and this session's Entra
+  app registrations tool and Coming up retirements. The compare matched IDs correctly across case, duplicates, longer IDs and
+  suffixes; the CIDR cover is the standard aligned-block greedy (Codex's BigInt oracle stands); test-patch-copy passed 8 of 8.
+  Two defects, fixed: the Entra tool fell back to the object id when appId was absent, so a default api://<appId> URI was called
+  custom (no real file affected: all 587 carry appId); every calendar export said "check the source for session times and
+  registration", wrong for Patch Tuesday and model retirements. Coverage, live headers and redirects, escaping and docs held;
+  the morning prompt now says models.json also feeds Coming up.
+- Earlier code review (2026-11-16, Codex): Node image digests and global ARG scope, UTC retirement days, conditional Azure OpenAI upgrade guidance and Regional Standard footnotes, account settings versus tags, schedule import boundaries, and the deployment table on phones. Regression cases live with the Node, AOAI and deadlines tests.
 - Earlier code review (2026-11-14, Claude): covered Angular SSR security, the ASP.NET Core Program.cs review, Function app security
   settings and the Actions pull_request_target note. Each source scanner was checked against the real compiler. ngssr's
   comment stripper against the TypeScript 6.0.3 parser: regex literals were not recognised, so a quote in /["']/ threw later strings
@@ -43,7 +50,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - 16 November: Azure Updates returns its empty client-rendered index to direct fetches even for valid IDs. JWT Auth Policy (AZ577673, 12 November) and edge actions GA (AZ579310, 10 November) were verified against indexed primary announcement text and the message archive; use article-level archive links.
 
-- 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates.
+- 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates, and since 17 November Coming up lists them on the home page by itself.
 
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
 
@@ -55,7 +62,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.
 
-- GitHub Actions pull_request_target brownout: 16 November, 16:00–18:00 UTC (the 9 November one has passed), before the 2 December default block.
+- GitHub Actions pull_request_target: both brownouts (9 and 16 November) have passed; the default block starts 2 December.
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
 - **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.

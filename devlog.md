@@ -9253,3 +9253,47 @@ The tests cover:
 npm run check passed. In the browser at 375px and 1280px, the home page's Coming up shows the three lines with no horizontal scroll. events.html lists 7 dates, all the retirement cards render, and a search result's link focuses the right card. This week shows the retirements under "Coming up in the next 14 days", and search for o3-mini finds the 19 November row. Console clean.
 
 Deployed 3aff07c7. npm run verify reported Live site OK. On mb.taveslabs.com the home page loads events.js at 20261117a and Coming up shows the gpt-chat-latest, Ignite and o-series lines, with a clean console.
+
+## 2026-11-17T13:44:11Z — code review: Entra appId fallback, calendar export wording, morning prompt for models.json
+
+*claude-opus-5-5 (Claude Code)*
+
+Four night runs since the last review (24da8b2): Codex's patch-list report compare (401eeae) and exact CIDR ranges (87c0fc9), and this session's Entra app registrations tool (6a9a7fd) and Coming up retirements (41665e8). Half of that is my own code, so I re-read it as I would someone else's. The tree was clean at 41665e8.
+
+Coverage drift. The new page, its two scripts and the alias are covered:
+- the asset-token check and the live verifier discover files themselves;
+- the link collector got entra-tools.js;
+- _redirects has /entra;
+- the hub, site search (through the hub's cards) and tool-search test include the card.
+
+models.json now also feeds Coming up, and the morning prompt said it fed only the Azure OpenAI page; it now says both. The other agent's two features added no files or content.
+
+Live behaviour. curl -sI against mb.taveslabs.com:
+- entra-tools.js, graph-permissions.js and events.js: application/javascript, no-cache, the site CSP;
+- /entra: 302 to /entra-tools;
+- models.json: application/json;
+- an unknown and a nested unknown URL: 404, no-store.
+
+Escaping. No new innerHTML, insertAdjacentHTML or document.write in any changed file. The Entra page, the compare panel, the CIDR list and the new Coming up rows build with textContent and DOM methods. The retirement rows' commas reach .ics exports escaped (RFC 5545 TEXT), and their UIDs differ by date.
+
+The other agent's features:
+- Report compare matched correctly on lowercase, repeated, longer (CVE-2026-123456), suffixed (CVE-2026-12345-01) and embedded (xCVE…y) IDs. Closing the panel clears the text and the filter.
+- The CIDR cover is the standard largest-aligned-block greedy, and Codex's BigInt oracle stands. The page's example gives 60/30, 64/26, 128/31 and 130/32 for 71 addresses, which I checked by hand.
+- test-patch-copy, the known flake, passed 8 of 8.
+
+Two defects, fixed:
+1. Entra app registrations used the object id when appId was absent. The id is the directory object ID, which no default identifier URI uses. Pasting `az ad app list --query "[].{id:id,identifierUris:identifierUris}"` output would have called a default api://<appId> URI custom and warned about the token version. Now only appId counts. A regression case covers it. Comparing the committed and fixed versions over all 587 surveyed real files changed no result, since they all carry appId.
+2. Every calendar export ended "Dates only; check the source for session times and registration". That was wrong for Patch Tuesday and now for model retirements, which have neither. It now says "times and details", in ics.js and on the events page. ics.js is shared, so the token is 20261117b on every page.
+
+Docs and todo. AGENTS, README and both prompts match the code apart from the morning-prompt line above. The todo's morning notes had two stale items: the 16 November Actions brownout (passed) and the o-series note (Coming up now shows it). Both are updated, and the review is recorded at the top of todo.
+
+Deletion: nothing found. The gitignored logs in the repository root belong to another agent's runs, are not deployed, and the todo asks for deploy output to be kept, so they stay.
+
+Verification. npm run check passed. In the browser:
+- the patch compare (one known ID, one unknown, close-to-clear);
+- the CIDR range example;
+- events.html with the new note;
+- the home page's Coming up at 375px, no horizontal scroll;
+- consoles clean.
+
+Deployed 5103565c. npm run verify reported Live site OK. On mb.taveslabs.com, events.html loads ics.js at 20261117b, shows the new note and 7 dates, the live export says "times and details", and the console is clean.

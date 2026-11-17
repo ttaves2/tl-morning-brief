@@ -104,6 +104,8 @@ assert.ok(has(ids(["https://contoso.com/orders"], null), "warn", /custom identif
 assert.equal(ids(["https://contoso.com/orders"], 2).findings.length, 0);
 assert.ok(has(ids(["api://contoso.com/orders/"], 2), "warn", /ends with "\/"/));
 assert.ok(has(ids(["api://*.contoso.com"], 2), "high", /^Wildcard identifier URI/));
+assert.equal(run({ displayName: "a", id: "99999999-8888-7777-6666-555555555555", identifierUris: ["api://11111111-2222-3333-4444-555555555555"] }).findings.length, 0,
+  "the object id is not the app ID: without appId a URI is not called custom");
 assert.ok(has(run({ displayName: "a", appId: "x", identifierUris: ["https://contoso.com/a"], accessTokenAcceptedVersion: 1 }), "warn", /custom identifier URI with v1\.0/));
 
 // Permissions.
