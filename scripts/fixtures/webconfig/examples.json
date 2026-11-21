@@ -1,0 +1,5 @@
+{
+  "webapi": { "label": "Web API on .NET Framework", "file": "easyhttpclient.web.config" },
+  "core": { "label": "ASP.NET Core on IIS", "file": "ifs.web.config" },
+  "webforms": { "label": "Web Forms app", "file": "webforms.web.config" }
+}

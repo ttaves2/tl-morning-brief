@@ -40,6 +40,16 @@
       ]
     },
     {
+      "id": "netfx",
+      "label": ".NET Framework",
+      "group": ".NET",
+      "match": [
+        ".net framework",
+        "asp.net web forms",
+        "web forms"
+      ]
+    },
+    {
       "id": "aspnet",
       "label": "ASP.NET Core",
       "group": ".NET",

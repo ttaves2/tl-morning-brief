@@ -40,6 +40,16 @@
       "note": "Support ended 10 November 2026. Install the final servicing patch while migrating to .NET 10 or 11."
     },
     {
+      "stack": "dotnet",
+      "name": ".NET Framework 4.6.2",
+      "track": "Windows component",
+      "version": "4.6.2",
+      "eol": "2027-01-12",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework",
+      "guide": "https://learn.microsoft.com/en-us/dotnet/framework/migration-guide/",
+      "note": "The last 4.6.x. 4.7 to 4.8.1 follow the lifecycle of the Windows version they run on. They are in-place updates: apps built for 4.6.2 or earlier keep running without recompiling."
+    },
+    {
       "stack": "angular",
       "name": "Angular 22",
       "track": "Active",

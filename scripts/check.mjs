@@ -67,7 +67,8 @@ for (const [i, r] of (rel.runtimes ?? []).entries()) {
   if (!isDate(r.eol)) errs.push(`${at}: eol must be a real YYYY-MM-DD`);
   // The project checker finds rows by major version in the name. ".NET 10 LTS" would make it tell
   // a net10.0 project it is on a preview.
-  if (r.stack === "dotnet" && !/^\.NET \d+$/.test(r.name)) errs.push(`${at}: .NET rows must be named ".NET <major>" — the project checker matches on it`);
+  // .NET Framework rows are named by full version; the project and runtime checkers only match ".NET <major>".
+  if (r.stack === "dotnet" && !/^\.NET \d+$/.test(r.name) && !/^\.NET Framework \d+(\.\d+){1,2}$/.test(r.name)) errs.push(`${at}: .NET rows must be named ".NET <major>" (the project checker matches on it) or ".NET Framework <version>"`);
   if (r.stack === "angular" && !/^Angular \d+$/.test(r.name)) errs.push(`${at}: Angular rows must be named "Angular <major>" — the project checker matches on it`);
 }
 for (const s of STACKS)

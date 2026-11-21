@@ -230,6 +230,26 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the web.config checker
+
+- Shipped 2026-11-20: `webconfig-tools.html` (`/webconfig`), plus a release radar row for .NET Framework 4.6.2 (support ends
+  12 January 2027 per Microsoft's lifecycle listing) and a `.NET Framework` stack entry. `check.mjs` now accepts
+  `.NET Framework <version>` names besides `.NET <major>`; the project, runtime and SDK checkers match only `^.NET (\d+)$`, so
+  they ignore the row. Remove the row once it is six months past (check.mjs will insist).
+- The target-framework finding talks about the servers' runtime, not the target: Microsoft's lifecycle FAQ says 4.6.2+ are
+  in-place updates that run apps built for earlier 4.x without recompiling. Retired versions (4.0 to 4.6.1) are hard-coded with
+  their lifecycle dates because check.mjs keeps rows more than six months past off the radar.
+- Real data: 835 files from eight GitHub code searches; 809 parse. 82 have fixed machine keys (71 distinct validation keys; 4
+  of them appear in two different repositories), 60 set ASPNETCORE_ENVIRONMENT=Development, 336 compile with debug="true",
+  11 set enableViewStateMac="false", 109 connection strings carry a password. The survey caught one false positive before
+  shipping: an app setting named ApiKeyHeader holding a header name.
+- The first example's machine keys were replaced in the fixture (SOURCES.md says so): republishing real keys copied from a
+  public repository is exactly how they spread.
+- Not done: machine.config and applicationHost.config (what a site inherits), URL rewrite rules (open redirects, http to
+  https), requestFiltering limits, HSTS and other response headers set in customHeaders (the security headers tool checks
+  responses), WCF bindings (OWASP's legacy section mentions them), and a list of publicly disclosed keys (Microsoft publishes
+  hashes on GitHub; comparing would mean hashing the pasted key, which the page could do locally).
+
 ### Follow-ups to Entra app registrations
 
 - Shipped 2026-11-17: `entra-tools.html` (`/entra`). Reads either manifest format (Microsoft Graph, or the older Azure AD Graph one

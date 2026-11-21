@@ -9297,3 +9297,74 @@ Verification. npm run check passed. In the browser:
 - consoles clean.
 
 Deployed 5103565c. npm run verify reported Live site OK. On mb.taveslabs.com, events.html loads ics.js at 20261117b, shows the new note and 7 dates, the live export says "times and details", and the console is clean.
+
+## 2026-11-21T05:04:46Z — night run: web.config checker, and .NET Framework 4.6.2 on the release radar
+
+*claude-opus-5-5 (Claude Code)*
+
+Two items, both on .NET Framework, which the site had not covered.
+
+The tree was clean at 4e2adfd and the review counter was 0. The brief itself is three days old: no morning run since 17 November. That belongs to the morning run, and the site's stale-brief note already says so to readers.
+
+**1. web.config checker (`/webconfig`).** ASP.NET apps on .NET Framework, ASP.NET Core apps on IIS and App Service, and plain IIS sites all keep their exposure settings in one file. Nothing on the site read it. Microsoft's February 2025 warning makes it urgent: attackers ran code on IIS servers using machine keys copied from public repositories and documentation, from a pool of over 3,000 disclosed keys.
+
+Paste a web.config, or one section such as `<system.web>`. It reports:
+
+| Area | Risk | Check | Note |
+|---|---|---|---|
+| Keys and ViewState | fixed `machineKey` values (never shown); `enableViewStateMac="false"` | | |
+| Debugging and errors | tracing with `localOnly="false"` | debug compilation; customErrors Off; local tracing; IIS `errorMode="Detailed"`; `ASPNETCORE_DETAILEDERRORS` | |
+| Cookies | Forms credentials in clear text | Forms authentication without requireSSL or with URL tickets; cookieless session state; `httpOnlyCookies="false"` | cookieless left at its default |
+| ASP.NET Core Module | `ASPNETCORE_ENVIRONMENT` / `DOTNET_ENVIRONMENT` = Development | stdout logging | |
+| IIS | | directory browsing | X-Powered-By and X-AspNet-Version headers |
+| Secrets (named, not shown) | | passwords and keys in connection strings and app settings | |
+| Target framework | | 4.6.2, within 90 days of its end | 4.6.2 further out; a retired target |
+
+Two details on the rows above:
+- When the project's own web.config (`%LAUNCHER_PATH%`) sets Development, the finding adds Learn's point that publishing fills in processPath and arguments and copies the rest of the file.
+- The target-framework findings speak about the servers' runtime, not the target: Microsoft's FAQ says 4.6.2+ are in-place updates that run older 4.x apps without recompiling.
+
+Deployment placeholders (`#{…}#`, `$(…)`, `__x__`, `${…}`) are not judged. Config transforms are checked for what they set, and elements they remove are skipped.
+
+Sources, read today:
+- OWASP's .NET, HTTP Headers and Session Management cheat sheets;
+- the Microsoft Threat Intelligence post;
+- the ASP.NET team's "Farewell, EnableViewStateMac!";
+- the trace element reference;
+- IIS's directoryBrowse and httpErrors references;
+- Learn's ASP.NET Core web.config, troubleshooting and web host pages;
+- the .NET Framework lifecycle listing and FAQ.
+
+XML goes through apim-tools.js's parser, as the NuGet tools already do.
+
+**2. .NET Framework 4.6.2 on the release radar.** Microsoft's lifecycle listing ends 4.6.2 on 12 January 2027, which is also that month's Patch Tuesday, so the Patch Tuesday line will mention it. It is the first .NET Framework row. check.mjs now accepts `.NET Framework <version>` names alongside `.NET <major>`, and the project, runtime and SDK checkers still match only `.NET <n>`. A `.NET Framework` stack entry lets readers mark it as theirs. The web.config checker reads the date from the radar, so the morning run's refresh carries over.
+
+Verification. Real data: 835 files from eight GitHub code searches; 809 parse. The rest are Markdown documents, broken XML and fragments. Of the 809:
+- 82 have fixed machine keys, 71 distinct validation keys between them, 4 of which appear in two different repositories;
+- 60 set Development;
+- 336 compile with debug on;
+- 11 disable the ViewState MAC;
+- 109 connection strings carry a password.
+
+The survey caught a false positive before shipping: ApiKeyHeader="X-Api-Key" is a header name. Settings named about a secret (…Header, …Url, …Timeout) are now skipped, and a secret must have a digit or 16+ characters. It also added bare `<machineKey>` and `<aspNetCore>` pastes to the accepted roots.
+
+The first example's machine keys are replaced in the fixture with a 0123456789ABCDEF pattern. Republishing keys found in a public repository is how they spread, and SOURCES.md says so. The written Web Forms example uses an obviously fake key.
+
+scripts/test-webconfig-tools.mjs covers:
+- the three examples;
+- every rule, with placeholders, AutoGenerate and the deployment token forms;
+- system.diagnostics/trace (not ASP.NET's);
+- the radar date at 53 days, at 225 days, more than a year out, and with no radar;
+- transforms, location, a byte order mark, fragments and refusals;
+- secret values never in the output;
+- the hub, the alias and the embedded examples.
+
+npm run check passed. In the browser at 1280px and 375px:
+- all three examples rendered, with the radar date fetched;
+- unclosed XML gave a line-numbered error;
+- no horizontal scroll;
+- the radar shows the 4.6.2 card, "52 days left" in local time;
+- on the home page, the filters, search, mark-read and undo, the theme and the deadline banner worked;
+- console clean.
+
+Deployed ac2065ca. npm run verify reported Live site OK. On mb.taveslabs.com /webconfig redirects to the page, the three examples give the same results as locally (the web forms one with the radar's 4.6.2 date), and the console is clean.

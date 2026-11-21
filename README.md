@@ -178,6 +178,15 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/webconfig-tools.html` (`/webconfig`) reads a `web.config` (or one pasted section) for ASP.NET on .NET Framework, the
+ASP.NET Core Module and IIS: debug compilation, custom errors off, tracing, fixed `machineKey` values (Microsoft's 2025 warning
+about ViewState code injection with publicly disclosed keys), `enableViewStateMac="false"`, Forms authentication and session
+cookies, `ASPNETCORE_ENVIRONMENT=Development`, stdout logging, directory browsing, IIS detailed errors, the X-Powered-By and
+X-AspNet-Version headers, and passwords or keys in connection strings and app settings (named, never shown). The target .NET
+Framework is checked against the lifecycle: retired versions by date, and 4.6.2 by the release radar's row. Deployment
+placeholders are not judged; config transforms are checked for what they set. XML is read by `apim-tools.js`'s parser. Tested
+on 809 real files (fixtures in `scripts/fixtures/webconfig/`).
+
 `public/entra-tools.html` (`/entra`) reads Microsoft Entra app registrations: a manifest in the Microsoft Graph format or the
 older Azure AD Graph one (Teams Toolkit's `aad.manifest.json`), `az ad app show` / `list` output or a Graph response. It applies
 Microsoft Learn's app registration security practices and redirect URI rules: wildcard, http, URN, tunnel and shared-hosting
