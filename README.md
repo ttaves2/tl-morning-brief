@@ -178,6 +178,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/saml-tools.html` (`/saml`) decodes a SAML message pasted as the browser shows it: a base64 `SAMLResponse`, a form
+body, a Redirect-binding URL (base64 of raw DEFLATE, inflated with the browser's `DecompressionStream`) or XML. It shows the
+issuer (naming an Entra ID tenant), status, subject, audience, validity, sign-in method, claims, signatures and their
+certificates (read by `cert-tools.js`), and reports what a service provider must refuse: no signature, SHA-1 or MD5, a
+signature that covers a different element (signature wrapping), extra assertions, a DOCTYPE (XXE), a recipient that is not the
+destination, no audience, and long validity. It decodes and never verifies. Tested on 542 real messages (fixtures in
+`scripts/fixtures/saml/`).
+
 `public/pipelines-tools.html` (`/pipelines`) reads an Azure Pipelines YAML file or template: Microsoft-hosted images that are
 retired or scheduled for removal (dates from Learn's deprecation schedule), secrets written into the YAML, secret variables and
 `System.AccessToken` pasted into a script by a `$(…)` macro instead of mapped through `env:`, push-controlled values (branch

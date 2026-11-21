@@ -9426,3 +9426,59 @@ todo has a morning-run note on the macOS 14 removal.
 npm run check passed. In the browser at 1280px and 375px: all three examples rendered, a tab-indented paste gave a line-numbered error, and there was no horizontal scroll. The Actions, Dependabot and OpenAPI pages ran all their examples, and the home page's filters, search and nav worked. Consoles clean.
 
 Deployed d5d54de7. npm run verify reported Live site OK. On mb.taveslabs.com /pipelines redirects to the page, the three examples give the same results as locally, and the console is clean.
+
+## 2026-11-21T05:31:00Z — night run: SAML decoder
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, for identity: a SAML decoder next to the JWT decoder. Developers debugging Entra ID (or AD FS, Okta) SAML single sign-on copy a SAMLResponse out of the browser's network tab and have to decode it somewhere. Pasting a response, which names a real person, into a random website is the wrong answer. This page decodes it in the tab, explains it, and says what a service provider must refuse. The tree was clean at 09811e3 and the counter was 2. The last two runs were .NET and CI, so this one is identity.
+
+**SAML decoder (`/saml`).** It accepts a base64 SAMLResponse, a form body (`SAMLResponse=…&RelayState=…`), a Redirect-binding URL (base64 of raw DEFLATE, inflated with the browser's own DecompressionStream) or XML, including a bare `<Assertion>`.
+
+It shows:
+- issuer, naming an Entra ID tenant;
+- status, destination and InResponseTo;
+- subject and NameID format, audience, validity window, sign-in time and method;
+- every claim, short name and full URI;
+- each signature's algorithms, and the certificate it carries (read by cert-tools.js).
+
+It reports what an SP must refuse:
+
+| Level | Finding |
+|---|---|
+| Risk | no signature; MD5; a signature whose Reference covers a different element (the signature-wrapping shape); a DOCTYPE, where XXE arrives |
+| Check | SHA-1 (Entra signs with SHA-256 by default and calls SHA-1 "less secure"); more than one assertion; a recipient that differs from the destination; no audience restriction; an expired signing certificate; an RSA key under 2048 bits; an error status, quoting the AADSTS message |
+| Note | unsolicited (IdP-initiated) responses; expired, not-yet-valid or over-a-day windows; encrypted assertions; that the certificate in KeyInfo must never be what an SP verifies with |
+
+Sources, read today:
+- OWASP's SAML Security and XXE Prevention cheat sheets;
+- Microsoft Learn's "Single sign-on SAML protocol" and "Certificate signing options in a SAML token".
+
+It decodes and never verifies, and the page says why.
+
+Verification:
+- **XML parser.** Against Python's xml.etree on 558 real files (SAML library fixtures, mostly via ory/saml20's corpus with its provenance manifest), 495 trees are identical and 50 both refuse. The 7 that differ do so only in attribute-value whitespace normalisation, or in attributes sharing a local name across two namespaces; the tool reads exact names, so it takes the unprefixed ID and Destination SAML defines.
+- **Fixes the comparison forced.** CRLF is now normalised before parsing. A DOCTYPE with an internal subset used to make the parse fail; it is now reported as a risk and blanked. That came from a real XXE fixture with `<!ENTITY xxe SYSTEM "file:///etc/passwd">`.
+- **Survey.** 542 files decode: 349 responses, 115 AuthnRequests, 5 bare assertions. They contain 104 SHA-1 signatures, 59 RSA-1024 keys, 51 unsigned and 36 DOCTYPEs. Every "signature covers another element" hit was a deliberate wrapping test, so there were no false positives.
+- **Display fixes.** URN values show their last segment ("Success", "transient"), and long-expired responses read in days, not minutes.
+- **Examples.** An Entra IdP-initiated response (Versent/saml2aws, MIT); python3-saml's wrapping attack, kept as the base64 it is stored in upstream; and Learn's AADSTS75006 error sample.
+
+scripts/test-saml-tools.mjs covers:
+- all three examples;
+- form-body, URL-encoded, Redirect-binding (zlib round trip), wrapped and BOM inputs;
+- every rule switched on and off;
+- the xpointer and empty-URI reference forms;
+- the expiry instant;
+- bare assertions, an AuthnRequest and refusals.
+
+npm run check passed. In the browser:
+- all three examples rendered, with claims and certificate tables;
+- a Redirect-binding URL deflated in the page itself decoded through the real DecompressionStream;
+- bad input gave an error;
+- 375px had no horizontal scroll;
+- hub search for "saml" found the card;
+- console clean.
+
+No shared file changed, so the token stays 20261120a.
+
+Deployed 899574d4. npm run verify reported Live site OK. On mb.taveslabs.com /saml redirects to the page, the three examples give the same results as locally, and the console is clean.

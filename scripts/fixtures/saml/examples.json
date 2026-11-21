@@ -1,0 +1,5 @@
+{
+  "entra": { "label": "Entra ID sign-in", "file": "saml2aws.entra-idp-initiated.xml" },
+  "wrapping": { "label": "Signature wrapping (base64)", "file": "python3-saml.signature-wrapping.base64" },
+  "error": { "label": "Entra error response", "file": "learn.entra-error-response.xml" }
+}

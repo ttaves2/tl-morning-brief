@@ -235,6 +235,23 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the SAML decoder
+
+- Shipped 2026-11-20: `saml-tools.html` (`/saml`), next to the JWT decoder. Decodes POST (base64), Redirect (base64 of raw
+  DEFLATE via the browser's DecompressionStream; Node has it too, so the test round-trips with zlib) and XML; a bare
+  `<Assertion>` is read as a response's assertion. It decodes and never verifies a signature, and says why.
+- XML goes through ApimPolicy.parse, after CRLF normalisation and with any DOCTYPE reported and blanked. Against Python's
+  xml.etree on 558 real files (SAML library fixtures, mostly via ory/saml20's corpus): 495 identical trees, 50 both refuse,
+  7 differ only in attribute-value whitespace normalisation or attributes with one local name in two namespaces (the tool
+  reads exact names, so the unprefixed ID/Destination SAML defines). Not normalising whitespace in attribute values is a
+  known gap with no effect on findings.
+- Real data: 542 of the files decode: 349 responses, 115 AuthnRequests, 5 bare assertions. Of the responses, 104 SHA-1
+  signatures, 59 RSA-1024 signing keys, 51 unsigned and 36 with a DOCTYPE (mostly libraries' attack fixtures, which is why
+  they are on GitHub); every "signature covers another element" hit was a deliberate wrapping test.
+- Not done: SAML 1.1 and WS-Federation (RequestSecurityTokenResponse) tokens, LogoutRequest/Response details, attribute-value
+  whitespace normalisation, decrypting EncryptedAssertion (needs the SP's private key; never ask for it), verifying
+  signatures (needs canonicalisation and the IdP certificate from the SP's configuration).
+
 ### Follow-ups to Azure Pipelines YAML
 
 - Shipped 2026-11-20: `pipelines-tools.html` (`/pipelines`). Image dates are hard-coded from Learn's hosted agents page and
