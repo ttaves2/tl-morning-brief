@@ -9368,3 +9368,61 @@ npm run check passed. In the browser at 1280px and 375px:
 - console clean.
 
 Deployed ac2065ca. npm run verify reported Live site OK. On mb.taveslabs.com /webconfig redirects to the page, the three examples give the same results as locally (the web forms one with the radar's 4.6.2 date), and the console is clean.
+
+## 2026-11-21T05:20:21Z — night run: Azure Pipelines YAML, and five fixes to the shared YAML parser
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, for Azure DevOps. The site had a GitHub Actions checker, and its todo deferred Azure Pipelines twice, but this audience runs Azure Pipelines too. The trigger was timely: Learn's deprecation schedule removes the macOS 14 hosted image on 23 November 2026, in three days, and Ubuntu 22.04 on 17 April 2027. The tree was clean at ceb1ce8 and the counter was 1. The last run was .NET, so this one is CI/CD.
+
+**Azure Pipelines YAML (`/pipelines`).** Paste an azure-pipelines.yml or a template. It reports:
+
+| Area | Risk | Check | Note |
+|---|---|---|---|
+| Microsoft-hosted images | retired images (windows-2019, macos-13, ubuntu-20.04, plus labels Learn no longer lists); removal within 90 days (macos-14 today) | ubuntu-22.04 further out, with its brownouts | |
+| Secrets in the YAML (never shown) | values in variables (map and list forms), env and task inputs; secret-setting logging commands with the value in the file | | |
+| Scripts | | secret variables and System.AccessToken pasted in by `$(…)` (Learn: map secrets through env, never the command line); branch names, commit messages and authors pasted in the same way (Learn's injection example) | |
+| Other | | `persistCredentials: true` | `addSpnToEnvironment` on AzureCLI tasks |
+
+Each finding links to its Learn page:
+- Microsoft-hosted agents (updated today);
+- the hosted image deprecation schedule;
+- Protect secrets;
+- Securely use variables and parameters;
+- Set secret variables;
+- the checkout schema and the AzureCLI@2 reference.
+
+Run-time values (`$(…)`, `${{ }}`, `$[ ]`, `variables[…]`) are never called secrets. Values mapped through `env:` get nothing.
+
+**The shared YAML parser.** The tool reuses actions-tools.js's parser, which the Dependabot and OpenAPI tools also use. I compared it with js-yaml 4.1.0 on 796 real Azure Pipelines files: at first only 315 parsed identically. Five defects, all fixed and each with a regression case in test-actions-tools.mjs:
+1. `${{ if … }}:` template-expression keys were refused; Azure Pipelines uses them everywhere.
+2. In a folded block (`>`), a blank line gave two newlines instead of one.
+3. Double-quoted values joined an escaped line break with a space, and dropped blank lines.
+4. Spaces beyond a literal block's indentation on an otherwise blank line were lost.
+5. A tab inside block text was refused as indentation; it is now refused only where the line is structure.
+
+Now 783 of the 796 files parse identically. The remaining differences are whitespace edge cases and my own normalisation; none changes a finding. The Actions, Dependabot and OpenAPI tests pass, and their fixtures and saved corpora still match js-yaml. Because actions-tools.js is shared, the token is 20261120a on every page.
+
+Survey: 789 files from eight code searches parse. They contain:
+- 301 persistCredentials;
+- 245 addSpnToEnvironment;
+- 119 windows-2019 jobs;
+- 65 pushed values in scripts;
+- 144 secrets pasted into scripts.
+
+The survey removed three false positives before shipping: bash's own `$(pwd)` (64 hits), the Key Vault task's SecretsFilter (a list of secret names), and service connection names in *Credentials inputs. Connection strings now count as secrets only when they carry a password or key part.
+
+The examples are two real MIT pipelines (HomecareHomebase/azure-bake, vector-of-bool/pmm) and a written release pipeline. scripts/test-pipelines-tools.mjs covers:
+- every rule, and the removal day by the UTC calendar day;
+- the 90-day line;
+- current and variable images;
+- task inputs, `env:` mappings and bash's `$(pwd)`;
+- literal and computed logging commands;
+- names about secrets;
+- template-expression keys and refusals.
+
+todo has a morning-run note on the macOS 14 removal.
+
+npm run check passed. In the browser at 1280px and 375px: all three examples rendered, a tab-indented paste gave a line-numbered error, and there was no horizontal scroll. The Actions, Dependabot and OpenAPI pages ran all their examples, and the home page's filters, search and nav worked. Consoles clean.
+
+Deployed d5d54de7. npm run verify reported Live site OK. On mb.taveslabs.com /pipelines redirects to the page, the three examples give the same results as locally, and the console is clean.

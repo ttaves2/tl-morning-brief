@@ -23,6 +23,11 @@ assert.deepEqual(plain(parse(y(["on:", "  push:", "    branches: [", "      main
 assert.deepEqual(plain(parse(y(["x: &base", "  runs-on: ubuntu-latest", "y: *base", "z:", "  - - nested", "    - list", "  -", "    k: v", "c: |+", "  keep", "", "d: end"]))),
   { x: { "runs-on": "ubuntu-latest" }, y: { "runs-on": "ubuntu-latest" }, z: [["nested", "list"], { k: "v" }], c: "keep\n\n", d: "end" }, "anchors, aliases, nested sequences, keep chomping");
 assert.equal(parse(y(["a:", "  b: c", "d: e"]))[LINE].d, 3, "line numbers are kept");
+// Found against js-yaml 4.1.0 on 789 real Azure Pipelines files (2026-11-20): folded blank lines, escaped line breaks in
+// double quotes, spaces beyond a block's indentation, a tab inside block text, and ${{ }} template expressions as keys.
+assert.deepEqual(plain(parse(y(["a: >-", "  one", "", "  two", "  three", "b: \"x \\", "   y\"", "c: \"p", "", "  q\"", "d: |", "  l1", "    ", "  l2", "e: |", "  \tindented by a tab"]))),
+  { a: "one\ntwo three", b: "x y", c: "p\nq", d: "l1\n  \nl2\n", e: "\tindented by a tab\n" });
+assert.deepEqual(plain(parse(y(["steps:", "- ${{ if eq(parameters.os, 'Linux') }}:", "  - bash: echo"]))), { steps: [{ "${{ if eq(parameters.os, 'Linux') }}": [{ bash: "echo" }] }] });
 // Review fix (2026-11-01): an anchored or flow item in a list is a value, even with a colon inside; a quoted key is still a key.
 assert.deepEqual(plain(parse(y(["a:", "  - &x {b: 1}", "  - *x", "  - \"name\": x", "  - \"q: v\"", "  - [1, 2]"]))),
   { a: [{ b: "1" }, { b: "1" }, { name: "x" }, "q: v", ["1", "2"]] });

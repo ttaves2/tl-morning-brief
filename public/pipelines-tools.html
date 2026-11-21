@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure Pipelines YAML — Morning Brief</title>
+<meta name="description" content="Paste an azure-pipelines.yml to find retired or soon-removed Microsoft-hosted images (macOS 14 goes on 23 November 2026), secrets written into the YAML, secrets and branch names pasted into scripts by $(…) macros, persisted Git credentials and service principal details handed to scripts. Checked against Microsoft Learn, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261120a">
+<script src="theme.js?v=20261120a"></script>
+<script src="deadlines.js?v=20261120a"></script>
+<script src="actions-tools.js?v=20261120a"></script>
+<script src="pipelines-tools.js?v=20261120a"></script>
+<style>
+.editor textarea{min-height:260px}
+.findings a,.tool-note a{color:var(--accent)}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Azure Pipelines YAML</h1><div class="sub">Hosted images about to stop working, and secrets where the YAML or a script can leak them.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste an <code>azure-pipelines.yml</code> or a template. You get: Microsoft-hosted images that are retired
+    or scheduled for removal (<code>macos-14</code> is removed on 23 November 2026, <code>ubuntu-22.04</code> on 17 April 2027),
+    secrets written into the YAML, secret variables and <code>System.AccessToken</code> pasted into a script's text by a
+    <code>$(…)</code> macro instead of mapped through <code>env:</code>, branch names and commit messages pasted the same way,
+    secret-setting logging commands with the value in the file, <code>persistCredentials: true</code>, and
+    <code>addSpnToEnvironment</code> on Azure CLI tasks. Secret values are never shown. Nothing is sent or saved.</p>
+    <div class="editor"><label for="apinput">Pipeline YAML</label><textarea id="apinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="trigger:&#10;- main&#10;pool:&#10;  vmImage: ubuntu-latest&#10;steps:&#10;- script: …"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="bake">Node build (real)</button>
+      <button class="pill" type="button" data-example="matrix">Old images (real)</button>
+      <button class="pill" type="button" data-example="release">Release pipeline</button>
+      <button class="pill" type="button" id="apclear">Clear</button>
+    </div>
+    <p class="tool-status" id="apresult" role="status">Paste a pipeline, or try an example.</p>
+    <ul class="findings" id="apfindings"></ul>
+    <div id="apfacts"></div>
+    <p class="tool-note">Rules from Microsoft Learn, read on 20 November 2026:
+    <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted" target="_blank" rel="noopener noreferrer">Microsoft-hosted agents</a> and the
+    <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted-deprecation-schedule" target="_blank" rel="noopener noreferrer">hosted image deprecation schedule</a>,
+    <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/security/secrets" target="_blank" rel="noopener noreferrer">Protect secrets in Azure Pipelines</a>,
+    <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/security/inputs" target="_blank" rel="noopener noreferrer">Securely use pipeline variables and parameters</a>,
+    and the checkout and AzureCLI@2 references. Each finding links to its source. Values filled in when the pipeline runs
+    (<code>$(…)</code>, <code>${{ … }}</code>, <code>$[ … ]</code>) are not judged as secrets. Templates referenced with
+    <code>template:</code> are not fetched, and settings outside the file (fork builds, pipeline permissions, the
+    <em>Limit variables that can be set at queue time</em> and <em>shell tasks arguments validation</em> switches) are not
+    visible here. Also: <a href="actions-tools.html">GitHub Actions workflows</a>, <a href="node-tools.html">Node.js versions</a>
+    (reads NodeTool and UseNode tasks).</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("apinput"), result = document.getElementById("apresult");
+const findings = document.getElementById("apfindings"), facts = document.getElementById("apfacts");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Two MIT pipelines and one written for the page (scripts/fixtures/pipelines/SOURCES.md).
+const EXAMPLES = {
+  bake: "# Starter pipeline\n# Start with a minimal pipeline that you can customize to build and deploy your code.\n# Add steps that build, run tests, deploy, and more:\n# https://aka.ms/yaml\n\ntrigger:\n  branches:\n    include:\n    - master\n    - release/*    \n  paths:\n    include:\n    - arm-helper/*\n    - core/*\n    - ingredient/*\n    - system/*    \n    - lerna.json\n    - package.json\n    - gulpfile.js\n    - build/parameters.js\n    - azure-pipelines.yml\n\npr:\n  branches:\n    include:\n    - master\n    - release/*    \n  paths:\n    include:\n    - arm-helper/*\n    - core/*\n    - ingredient/*\n    - system/*    \n    - lerna.json\n    - package.json\n    - gulpfile.js\n    - build/parameters.js\n    - azure-pipelines.yml\n\npool:\n  vmImage: 'Ubuntu-22.04'\n\nsteps:\n- checkout: self\n  persistCredentials: true\n  clean: true\n\n- task: Docker@2\n  displayName: Login to DockerHub\n  inputs:\n    command: Login\n    containerRegistry: HCHBDockerHub\n\n- task: NodeTool@0\n  inputs:\n    versionSpec: '16.x'\n\n- task: Npm@1\n  displayName: NPM Install\n  inputs:    \n    command: 'install'\n    workingDir: '$(System.DefaultWorkingDirectory)'\n    verbose: true\n\n- task: npmAuthenticate@0\n  inputs:\n    workingFile: '.npmrc'\n    customEndpoint: 'hchb-npm-public-registry'\n\n# - bash: echo //registry.npmjs.org/:_authToken=$NPM_AUTH_TOKEN > .npmrc\n#   displayName: \"NPM Token Export\"\n#   workingDirectory: '$(System.DefaultWorkingDirectory)'\n#   env:\n#     NPM_AUTH_TOKEN: $(Npm_Auth_Token)\n\n- task: gulp@1\n  displayName: GULP List Environment\n  inputs:\n    gulpFile: 'gulpfile.js'\n    targets: 'listenvironment'\n    workingDirectory: '$(System.DefaultWorkingDirectory)'\n\n- task: gulp@1\n  displayName: GULP Build and Release\n  inputs:\n    gulpFile: 'gulpfile.js'\n    targets: 'build'\n    workingDirectory: '$(System.DefaultWorkingDirectory)'\n    arguments: --sonarToken '$(SonarQubeToken)'\n  condition: not(contains(variables['Build.SourceVersionMessage'], '[skip ci]'))\n\n- task: Docker@2\n  displayName: Logout from DockerHub\n  inputs:\n    command: Logout\n    containerRegistry: HCHBDockerHub\n",
+  matrix: "# Starter pipeline\n# Start with a minimal pipeline that you can customize to build and deploy your code.\n# Add steps that build, run tests, deploy, and more:\n# https://aka.ms/yaml\n\njobs:\n  - job: MSVC\n    displayName: MSVC on Windows 2019\n    pool:\n      vmImage: windows-2019\n    steps:\n      - script: choco install ninja\n        displayName: Install Ninja\n      - script: >\n          call \"C:\\\\Program Files (x86)\\\\Microsoft Visual Studio\\\\2019\\\\Enterprise\\\\Common7\\\\Tools\\\\vsdevcmd\" -arch=x64 &&\n          pwsh ./ci.ps1 -ForceMSVC\n        displayName: Run tests\n\n  - job: MinGW\n    displayName: MinGW on Windows 2019\n    pool:\n      vmImage: windows-2019\n    steps:\n      - script: choco install ninja\n        displayName: Install Ninja\n      - script: >\n          call \"C:\\\\Program Files (x86)\\\\Microsoft Visual Studio\\\\2019\\\\Enterprise\\\\Common7\\\\Tools\\\\vsdevcmd\" -arch=x64 &&\n          pwsh ./ci.ps1\n        displayName: Run tests\n\n  - job: LinuxDocker\n    displayName: Linux w/ Docker\n    pool:\n      vmImage: ubuntu-20.04\n    steps:\n      - script: |\n          wget https://github.com/Kitware/CMake/releases/download/v3.16.1/cmake-3.16.1-Linux-x86_64.sh -nv -O /tmp/cmake.sh\n          sudo sh /tmp/cmake.sh --exclude-subdir --prefix=/usr/local\n          sudo apt-get install -y python3-venv ninja-build\n        displayName: Prepare System\n      - script: pwsh ./ci.ps1 -RunDockerTests\n        displayName: Run tests\n\n  - job: macOS_10\n    displayName: macOS 10.15\n    pool:\n      vmImage: macos-10.15\n    steps:\n      - script: |\n          curl -Ls https://github.com/ninja-build/ninja/releases/download/v1.8.2/ninja-mac.zip -o ninja-mac.zip\n          unzip ninja-mac.zip\n          sudo cp -v ninja /usr/local/bin/\n        displayName: Prepare System\n      - script: env CXX=g++-9 CC=gcc-9 pwsh ./ci.ps1\n        displayName: Run tests\n\n  - job: macOS_11\n    displayName: macOS 11\n    pool:\n      vmImage: macos-11\n    steps:\n      - script: |\n          curl -Ls https://github.com/ninja-build/ninja/releases/download/v1.8.2/ninja-mac.zip -o ninja-mac.zip\n          unzip ninja-mac.zip\n          sudo cp -v ninja /usr/local/bin/\n        displayName: Prepare System\n      - script: env CXX=g++-9 CC=gcc-9 pwsh ./ci.ps1\n        displayName: Run tests",
+  release: "trigger:\n  branches:\n    include:\n    - main\n    - release/*\n\nvariables:\n- name: buildConfiguration\n  value: Release\n- name: sqlAdminPassword\n  value: 'Contoso-Release-2026!'\n- group: release-secrets\n\nstages:\n- stage: build\n  jobs:\n  - job: mac\n    pool:\n      vmImage: macOS-14\n    steps:\n    - checkout: self\n      persistCredentials: true\n    - script: |\n        echo \"Building $(Build.SourceBranchName): $(Build.SourceVersionMessage)\"\n        ./build.sh --configuration $(buildConfiguration)\n      displayName: Build\n    - bash: |\n        echo \"##vso[task.setvariable variable=signingKey;issecret=true]k3y-2c9f81e0d7a4b5\"\n        git tag \"v$(Build.BuildNumber)\" && git push origin --tags\n      displayName: Tag the release\n\n- stage: deploy\n  dependsOn: build\n  jobs:\n  - job: azure\n    pool:\n      vmImage: ubuntu-24.04\n    steps:\n    - task: AzureCLI@2\n      inputs:\n        azureSubscription: prod-service-connection\n        scriptType: bash\n        scriptLocation: inlineScript\n        addSpnToEnvironment: true\n        inlineScript: |\n          az login --service-principal -u $servicePrincipalId --federated-token $(ARM_ID_TOKEN) --tenant $tenantId\n          az webapp deploy --name orders --src-path app.zip\n    - script: ./notify.sh\n      env:\n        API_TOKEN: $(notifyToken)\n"
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); facts.replaceChildren();
+  if (!input.value.trim()) { report("Paste a pipeline, or try an example."); return; }
+  let out;
+  try { out = AzurePipelines.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", `line ${f.line} · ${f.where}`), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const t = el("table", null, "projects");
+  for (const [k, v] of out.facts) { const tr = el("tr"); tr.append(el("th", k), el("td", v)); t.append(tr); }
+  facts.append(t);
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(out.findings.length ? `${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}` : "Nothing to report in this pipeline.");
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("apclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

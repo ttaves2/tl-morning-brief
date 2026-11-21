@@ -31,10 +31,10 @@ window.ActionsWorkflow = (() => {
     raw.forEach((s, k) => {
       if (/^(?:---|\.\.\.)(?:\s|$)/.test(s)) { if (s.startsWith("---") && ++docs > 1) fail(k + 1, "more than one YAML document; paste one workflow at a time"); return; }
       const indent = s.match(/^ */)[0].length;
-      if (s[indent] === "\t") fail(k + 1, "a tab in the indentation; YAML indents with spaces only");
+      // A tab after the indentation is only an error where the line is structure; inside a block scalar it is text.
       const content = s.slice(indent);
       if (!content.trim() || content.startsWith("#")) return;
-      lines.push({ indent, content, n: k + 1 });
+      lines.push({ indent, content, n: k + 1, tab: content[0] === "\t" });
     });
     const anchors = new Map();
     let i = 0;
@@ -45,17 +45,19 @@ window.ActionsWorkflow = (() => {
 
     function fail(n, msg) { throw new Error(`Line ${n}: ${msg}.`); }
     function isSeq(c) { return /^-(?:\s|$)/.test(c); }
-    // A key: quoted, or plain text without quotes or flow characters, ending at ": " or ":" at the end.
+    // A key: quoted, or plain text without quotes or flow characters, ending at ": " or ":" at the end. Azure Pipelines
+    // (pipelines-tools.js reuses this parser) also writes template expressions as keys: ${{ if eq(a, 'b') }}:
     function keyOf(c) {
-      const m = c.match(/^(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|([^\s#'"[\]{},:][^#'"]*?))\s*:(?:\s+|$)/);
+      const m = c.match(/^(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)'|(\$\{\{.*?\}\})|([^\s#'"[\]{},:][^#'"]*?))\s*:(?:\s+|$)/);
       if (!m) return null;
-      const key = m[1] != null ? unescape(m[1]) : m[2] != null ? m[2].replace(/''/g, "'") : m[3];
+      const key = m[1] != null ? unescape(m[1]) : m[2] != null ? m[2].replace(/''/g, "'") : m[3] != null ? m[3] : m[4];
       return { key, rest: c.slice(m[0].length) };
     }
 
     // The node whose lines are indented more than `parent`.
     function node(parent) {
       if (i >= lines.length || lines[i].indent <= parent) return null;
+      if (lines[i].tab) fail(lines[i].n, "a tab in the indentation; YAML indents with spaces only");
       const { indent, content } = lines[i];
       if (/^\?(?:\s|$)/.test(content)) fail(lines[i].n, "an explicit key (?); workflows do not use them");
       if (isSeq(content)) return seq(indent);
@@ -68,6 +70,7 @@ window.ActionsWorkflow = (() => {
       const out = {}; out[LINE] = {};
       while (i < lines.length && lines[i].indent === indent && !isSeq(lines[i].content)) {
         const { content, n } = lines[i];
+        if (lines[i].tab) fail(n, "a tab in the indentation; YAML indents with spaces only");
         const kv = keyOf(content);
         if (!kv) fail(n, `expected "key: value" here, found "${cut(content)}"`);
         if (kv.key === "<<") fail(n, "a YAML merge key (<<); GitHub Actions supports anchors and aliases but not merge keys");
@@ -124,12 +127,13 @@ window.ActionsWorkflow = (() => {
       if (/^[|>]/.test(rest)) return block(rest, parent, n);
       if (rest[0] === "[" || rest[0] === "{" || rest[0] === '"' || rest[0] === "'") {
         // Flow collections and quoted scalars may run over several lines: gather until they close.
-        let src = rest;
+        let src = rest, last = n;
         for (;;) {
           const r = flow(src, 0, n);
           if (r) { const after = src.slice(r.end); if (after.trim() && !/^\s+#/.test(after)) fail(n, `unexpected text after the value: "${cut(after.trim())}"`); return r.value; }
           if (i >= lines.length) fail(n, "this quoted value or [ ] / { } list is never closed");
-          src += "\n" + lines[i].content; i++;
+          // Blank lines were left out of `lines`; inside a quoted value each one is a line break.
+          src += "\n".repeat(lines[i].n - last) + lines[i].content; last = lines[i].n; i++;
         }
       }
       // A plain scalar; more-indented lines continue it, folded with spaces.
@@ -150,15 +154,31 @@ window.ActionsWorkflow = (() => {
       let k = n, indent = explicit ? parent + explicit : 0;
       for (; k < raw.length; k++) {
         const s = raw[k], ind = s.match(/^ */)[0].length;
-        if (!s.trim()) { body.push(""); continue; }
+        // A blank line; spaces beyond the block's indentation are content (YAML 1.2 §8.1.1.2).
+        if (!s.trim()) { body.push(indent && s.length > indent ? s.slice(indent) : ""); continue; }
         if (!indent) indent = ind;
         if (ind < indent || ind <= parent) break;
         body.push(s.slice(indent));
       }
       while (i < lines.length && lines[i].n <= k) i++;
       let trail = 0;
-      while (body.length && body[body.length - 1] === "") { body.pop(); trail++; }
-      let s = folded ? body.reduce((acc, l, j) => !j ? l : (l === "" || /^\s/.test(l) || body[j - 1] === "" || /^\s/.test(body[j - 1]) ? acc + "\n" + l : acc + " " + l), "") : body.join("\n");
+      while (body.length && !body[body.length - 1].trim()) { body.pop(); trail++; }
+      // Folding (§8.1.3): a line break between two text lines becomes a space; before a run of empty lines it is dropped and
+      // each empty line gives one "\n"; around a more-indented line (or whitespace-only content) breaks are kept.
+      const more = l => /^\s/.test(l);
+      let s = body.join("\n");
+      if (folded) {
+        s = body[0] === "" ? "\n" : body[0] ?? "";
+        let last = body[0] === "" ? -1 : 0;
+        for (let j = 1; j < body.length; j++) {
+          const l = body[j];
+          if (l === "") { s += "\n"; continue; }
+          if (last < 0) s += l;
+          else if (body[j - 1] === "") s += (more(body[last]) || more(l) ? "\n" : "") + l;
+          else s += (more(body[j - 1]) || more(l) ? "\n" : " ") + l;
+          last = j;
+        }
+      }
       if (chomp === "+") s += "\n".repeat(trail + (body.length ? 1 : 0));
       else if (chomp !== "-" && body.length) s += "\n";
       return s;
@@ -169,9 +189,15 @@ window.ActionsWorkflow = (() => {
       const c = src[at];
       if (c === '"') {
         let j = at + 1, out = "";
-        while (j < src.length && src[j] !== '"') { if (src[j] === "\\") { out += src.slice(j, j + 2); j += 2; } else out += src[j++]; }
+        while (j < src.length && src[j] !== '"') {
+          // An escaped line break joins the lines with nothing between them (§7.3.1).
+          if (src[j] === "\\" && src[j + 1] === "\n") { j += 2; while (src[j] === " " || src[j] === "\t") j++; out += "\u0000"; }
+          else if (src[j] === "\\") { out += src.slice(j, j + 2); j += 2; } else out += src[j++];
+        }
         if (j >= src.length) return null;
-        return { value: unescape(out.replace(/[ \t]*\n[ \t]*/g, " ")), end: j + 1 };
+        // Line folding: one break is a space, n breaks are n - 1 newlines; spaces around them go.
+        const folded = out.replace(/[ \t]*((?:\n[ \t]*)+)/g, (m, b) => { const k = b.split("\n").length - 1; return k === 1 ? " " : "\n".repeat(k - 1); });
+        return { value: unescape(folded).split("\u0000").join(""), end: j + 1 };
       }
       if (c === "'") {
         let j = at + 1, out = "";

@@ -178,6 +178,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/pipelines-tools.html` (`/pipelines`) reads an Azure Pipelines YAML file or template: Microsoft-hosted images that are
+retired or scheduled for removal (dates from Learn's deprecation schedule), secrets written into the YAML, secret variables and
+`System.AccessToken` pasted into a script by a `$(…)` macro instead of mapped through `env:`, push-controlled values (branch
+names, commit messages) pasted the same way, secret-setting logging commands with a literal value, `persistCredentials: true`
+and `addSpnToEnvironment` on Azure CLI tasks. YAML is read by `actions-tools.js`'s parser, which now also takes `${{ }}`
+template expressions as keys; checked against js-yaml 4.1.0 on 796 real pipelines. Tested on 789 real files (fixtures in
+`scripts/fixtures/pipelines/`).
+
 `public/webconfig-tools.html` (`/webconfig`) reads a `web.config` (or one pasted section) for ASP.NET on .NET Framework, the
 ASP.NET Core Module and IIS: debug compilation, custom errors off, tracing, fixed `machineKey` values (Microsoft's 2025 warning
 about ViewState code injection with publicly disclosed keys), `enableViewStateMac="false"`, Forms authentication and session

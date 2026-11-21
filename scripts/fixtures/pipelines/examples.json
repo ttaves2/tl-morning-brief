@@ -1,0 +1,5 @@
+{
+  "bake": { "label": "Node build (real)", "file": "azure-bake.azure-pipelines.yml" },
+  "matrix": { "label": "Old images (real)", "file": "pmm.azure-pipelines.yml" },
+  "release": { "label": "Release pipeline", "file": "release.azure-pipelines.yml" }
+}

@@ -48,6 +48,11 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 20 November: Learn's hosted image deprecation schedule removes the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
+  23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
+  announcement says more than the schedule page. Ubuntu 22.04 follows on 17 April 2027 (brownouts from 23 March). The new
+  Azure Pipelines YAML tool already reports both.
+
 - 16 November: Azure Updates returns its empty client-rendered index to direct fetches even for valid IDs. JWT Auth Policy (AZ577673, 12 November) and edge actions GA (AZ579310, 10 November) were verified against indexed primary announcement text and the message archive; use article-level archive links.
 
 - 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates, and since 17 November Coming up lists them on the home page by itself.
@@ -229,6 +234,24 @@ thought of itself. This list is a floor, not a ceiling.
 - Not done: Azure DevOps PATs and Azure's newer identifiable keys by shape alone. Their formats are not documented
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
+
+### Follow-ups to Azure Pipelines YAML
+
+- Shipped 2026-11-20: `pipelines-tools.html` (`/pipelines`). Image dates are hard-coded from Learn's hosted agents page and
+  deprecation schedule (read 20 November 2026): refresh `IMAGES` in `pipelines-tools.js` when Learn announces the next
+  deprecation; there is no feed to copy from. Labels Learn no longer lists (ubuntu-16.04/18.04, vs2017-win2016, macOS 10.x-12)
+  are reported as gone without a date.
+- The YAML parser is the GitHub Actions checker's, now with `${{ }}` keys. Comparing it with js-yaml 4.1.0 on 796 real
+  pipelines found five defects in it (template-expression keys, folded blank lines, escaped and blank line breaks in double
+  quotes, spaces beyond a block's indentation, tabs inside block text), all fixed with regression cases in
+  test-actions-tools.mjs; 783 files now parse identically. Left: a `|+` block's trailing whitespace-only line, spaces before
+  an escaped line break, and comment-looking lines inside multi-line quoted values; none changes a finding.
+- Real data: 796 files from eight code searches, 789 parse. 301 persistCredentials, 245 addSpnToEnvironment, 119 windows-2019,
+  65 pushed values ($(Build.SourceBranch…)) and 144 secrets pasted into scripts by macros. The survey removed three false positives before shipping: bash's own
+  $(pwd), the Key Vault task's SecretsFilter (secret names) and service connection names in *Credentials inputs.
+- Not done: templates are not fetched (`template:` / `extends:`), so their steps are unchecked; fork-build, queue-time and
+  argument-validation settings live outside the file; task major versions that are deprecated (Learn has no single list);
+  `resources.repositories` without a pinned `ref`.
 
 ### Follow-ups to the web.config checker
 
