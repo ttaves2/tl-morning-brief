@@ -1,0 +1,5 @@
+{
+  "crash": { "label": "Crash analyzer (real)", "file": "roaddanger.crash_analyzer.json" },
+  "prices": { "label": "Price list (real, clean)", "file": "chronominer.price_list_entries.json" },
+  "tools": { "label": "Chat request with tools", "file": "tool-request.json" }
+}

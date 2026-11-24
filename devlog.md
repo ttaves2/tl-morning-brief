@@ -9482,3 +9482,50 @@ npm run check passed. In the browser:
 No shared file changed, so the token stays 20261120a.
 
 Deployed 899574d4. npm run verify reported Live site OK. On mb.taveslabs.com /saml redirects to the page, the three examples give the same results as locally, and the console is clean.
+
+## 2026-11-24T01:09:30Z — night run: structured outputs schemas for Azure OpenAI
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, for the AI part of the stack. Structured outputs only make Azure OpenAI follow a JSON Schema when the schema stays inside a documented subset. A schema outside it is rejected at request time, often with an error that names one keyword at a time.
+
+The tree was clean at 181c896 and the counter was 3, so this is the last feature run before a review. The three runs before it were .NET, CI and identity.
+
+The brief is six days old: no morning run since 17 November. The stale note on the home page says so (checked). Refreshing it is the morning run's job.
+
+**Structured outputs schemas (`/schema`).** It accepts any of these:
+- a bare JSON Schema;
+- a `json_schema` block;
+- the Responses API's `text.format`;
+- a function definition with `strict: true`;
+- a whole Chat Completions or Responses request, with every strict tool and the response format.
+
+It checks each schema against Learn's "JSON Schema support and limitations" (How to use structured outputs, updated 24 August 2026, read today):
+- an object at the root, and not an `anyOf`;
+- every property in `required` (it suggests a nullable type instead of an optional);
+- `additionalProperties: false` on every object, including inside `anyOf` and `$defs`;
+- none of Learn's unsupported keywords for strings, numbers, objects and arrays, judged by type, or by the keyword itself when a property has no type;
+- no combinator but `anyOf`, no tuples, real types only;
+- only internal `$ref`s, pointing to definitions that exist (recursion is allowed);
+- at most five object levels (the root is level one) and 100 properties;
+- with strict functions, `parallel_tool_calls` set to false, as Learn's note requires.
+
+The page labels these findings "Not supported", not "Risk": they are compatibility problems, not security ones.
+
+Verification:
+- **Learn's own examples.** Every JSON Schema example on Learn's page (seven, kept as `learn-examples.json`) passes with nothing to report. The test enforces this.
+- **Real data.** 1,026 JSON files from four code searches; 318 contain a schema the page recognises (809 schemas). Most are general JSON Schemas never meant for structured outputs, so their findings are expected. Of the 51 that declare `strict: true`, 40 pass, and 11 use pattern, minLength, minItems or minimum, or leave a property out of required.
+- **Examples.** roaddanger.org's crash analyzer (MIT; two patterns), a clean ChronoMiner schema (MIT), and a written Chat Completions request with two strict tools that break most rules.
+
+scripts/test-schema-tools.mjs covers:
+- every rule, switched on and off;
+- nullable instead of optional;
+- typeless properties judged by their keywords;
+- `anyOf` inside properties;
+- `$defs`, `definitions` and `#` recursion;
+- exactly five levels and exactly 100 properties, against six and 101;
+- every request shape and JSONC.
+
+npm run check passed. In the browser at 1280px and 375px: all three examples rendered, invalid JSON gave an error, and there was no horizontal scroll. On the home page, the filters, search, Coming up and the stale-brief note worked. Console clean. No shared file changed, so the token stays 20261120a.
+
+Deployed f1bed55c. npm run verify reported Live site OK. On mb.taveslabs.com /schema redirects to the page, the three examples give the same results as locally, and the console is clean.

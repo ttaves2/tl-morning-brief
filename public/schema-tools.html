@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structured outputs schemas — Morning Brief</title>
+<meta name="description" content="Paste a JSON Schema, a response_format block, a strict function definition or a whole request to check it against the JSON Schema subset Azure OpenAI structured outputs accept: every property required, additionalProperties false, no pattern or minLength, five levels and 100 properties at most. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261120a">
+<script src="theme.js?v=20261120a"></script>
+<script src="jsonc.js?v=20261120a"></script>
+<script src="schema-tools.js?v=20261120a"></script>
+<style>
+.editor textarea{min-height:260px}
+.findings a,.tool-note a{color:var(--accent)}
+.scroll{overflow-x:auto}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%;min-width:32rem}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Structured outputs schemas</h1><div class="sub">Will Azure OpenAI take this JSON Schema, and will the model have to follow it?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a JSON Schema, a <code>response_format</code> / <code>json_schema</code> block, the Responses API's
+    <code>text.format</code>, a function definition with <code>"strict": true</code>, or a whole Chat Completions or Responses
+    request. Each schema is checked against the subset Microsoft Learn documents for Azure OpenAI structured outputs: an object
+    at the root (not <code>anyOf</code>), every property in <code>required</code> (optional ones made nullable),
+    <code>"additionalProperties": false</code> on every object, none of the unsupported keywords (<code>pattern</code>,
+    <code>format</code>, <code>minLength</code>, <code>minimum</code>, <code>minItems</code> and the rest), only internal
+    <code>$ref</code>s, at most five levels of objects and 100 properties, and no parallel tool calls with strict functions.
+    Nothing is sent or saved.</p>
+    <div class="editor"><label for="soinput">Schema or request (JSON)</label><textarea id="soinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="{ &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: { … }, &quot;required&quot;: [ … ], &quot;additionalProperties&quot;: false }"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="crash">Crash analyzer (real)</button>
+      <button class="pill" type="button" data-example="prices">Price list (real, clean)</button>
+      <button class="pill" type="button" data-example="tools">Chat request with tools</button>
+      <button class="pill" type="button" id="soclear">Clear</button>
+    </div>
+    <p class="tool-status" id="soresult" role="status">Paste a schema or a request, or try an example.</p>
+    <ul class="findings" id="sofindings"></ul>
+    <div class="scroll" id="sotable"></div>
+    <p class="tool-note">Rules from Microsoft Learn's <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs" target="_blank" rel="noopener noreferrer">How to use structured outputs</a>
+    (section "JSON Schema support and limitations", updated 24 August 2026, read 23 November 2026). Learn says the subset applies
+    to both the Chat Completions and Responses APIs, from API version 2024-08-01-preview and in v1. Nesting is counted in
+    objects, with the root object as level one. Models without structured outputs support, and the "Bring your own data" and
+    Agents scenarios Learn excludes, are not checked here. Also: <a href="aoai-tools.html">Azure OpenAI deployments</a>,
+    <a href="tooldefs-tools.html">MCP tool definitions review</a>, <a href="json-tools.html">JSON tools</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("soinput"), result = document.getElementById("soresult");
+const findings = document.getElementById("sofindings"), table = document.getElementById("sotable");
+const LEVEL = { high: "Not supported", warn: "Check", info: "Note" };
+// Two MIT schemas and one request written for the page (scripts/fixtures/schema/SOURCES.md).
+const EXAMPLES = {
+  crash: "{\n  \"type\": \"json_schema\",\n  \"json_schema\": {\n    \"name\": \"crash_data\",\n    \"strict\": true,\n    \"schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"language\": {\n          \"type\": \"string\",\n          \"pattern\": \"^[a-z]{2}$\",\n          \"description\": \"Language code using ISO 639-1 alpha-2 format (two lowercase letters)\"\n        },\n        \"single_party_incident\": {\n          \"type\": \"boolean\",\n          \"description\": \"True if the incident involved only one party (vehicle, cyclist, pedestrian, train, etc.) without collision with or involvement of any other parties\"\n        },\n        \"animals_mentioned\": {\n          \"type\": \"boolean\",\n          \"description\": \"True if animals of any kind (pets, wildlife, livestock) were mentioned in relation to the crash, regardless of their role\"\n        },\n        \"traffic_congestion\": {\n          \"type\": \"boolean\",\n          \"description\": \"Indicates whether the incident caused traffic congestion, road closures, or significant delays\"\n        },\n        \"location\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"description\": {\n              \"type\": \"string\",\n              \"description\": \"Specific location of the incident, formatted as street address, intersection, or landmark with sufficient detail to pinpoint on a map. Add city and country.\"\n            },\n            \"geocoder_prompt\": {\n              \"type\": \"string\",\n              \"description\": \"Create a prompt for geocoders: Specific location of the incident, formatted for geocoding. Add street, city and country. If the location is an intersection, provide the street names in the format 'street name 1 & street name 2'\"\n            },\n            \"coordinates\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"latitude\": {\n                  \"type\": \"number\"\n                },\n                \"longitude\": {\n                  \"type\": \"number\"\n                }\n              },\n              \"required\": [\"latitude\", \"longitude\"],\n              \"additionalProperties\": false\n            },\n            \"country_code\": {\n              \"type\": \"string\",\n              \"pattern\": \"^[A-Z]{2}$\",\n              \"description\": \"Country code using ISO 3166-1 alpha-2 format (two uppercase letters)\"\n            }\n          },\n          \"required\": [\"description\", \"geocoder_prompt\", \"coordinates\", \"country_code\"],\n          \"additionalProperties\": false\n        },\n        \"transportation_modes\" : {\n          \"type\": \"array\",\n          \"description\": \"List all transportation modes involved in the crash separately. For example, instead of grouping similar modes (e.g., '2 cars'), each instance should be listed individually (e.g., 'car 1', 'car 2', 'bike', etc.).\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"transportation_mode\": {\n                \"type\": \"string\",\n                \"enum\": [\"unknown\", \"pedestrian\", \"bicycle\", \"motorScooter\", \"motorcycle\", \"car\", \"taxi\", \"emergencyVehicle\",\n                  \"deliveryVan\", \"tractor\", \"bus\", \"tram\", \"truck\", \"train\", \"wheelchair\", \"mopedCar\", \"scooter\"]\n              },\n              \"description\": {\n                \"type\": \"string\"\n              },\n              \"humans\" : {\n                \"type\": \"array\",\n                \"description\": \"List all humans in a transportation mode separately. Instead of grouping humans (e.g. 2 persons) list them als human 1 and human 2. For transportation modes that require human operation (cars, bicycles, motorcycles, etc.) but don't explicitly mention humans, assume 1 human operator and add them to the list.\",\n                \"items\": {\n                  \"type\": \"object\",\n                  \"properties\": {\n                    \"description\": {\n                      \"type\": \"string\"\n                    },\n                    \"health\": {\n                      \"type\": \"string\",\n                      \"enum\": [\"dead\", \"injured\", \"uninjured\",\"unknown\"]\n                    },\n                    \"intoxicated\": {\n                      \"type\": \"boolean\"\n                    },\n                    \"child\": {\n                      \"type\": \"boolean\"\n                    },\n                    \"fled_scene\": {\n                      \"type\": \"boolean\"\n                    }\n                  },\n                  \"required\": [\"description\", \"health\", \"intoxicated\", \"child\", \"fled_scene\"],\n                  \"additionalProperties\": false\n                }\n              }\n            },\n            \"required\": [\"transportation_mode\", \"description\",\"humans\"],\n            \"additionalProperties\": false\n          }\n        }\n      },\n      \"required\": [\n        \"language\",\n        \"single_party_incident\",\n        \"animals_mentioned\",\n        \"traffic_congestion\",\n        \"location\",\n        \"transportation_modes\"\n      ],\n      \"additionalProperties\": false\n    }\n  }\n}",
+  prices: "{\n  \"name\": \"PriceListEntries\",\n  \"schema_version\": \"1.0\",\n  \"type\": \"json_schema\",\n  \"strict\": true,\n  \"description\": \"Printed or handwritten price lists, price currents and market tariffs that give a price for each listed item.\",\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"contains_no_content_of_requested_type\": {\n        \"type\": \"boolean\",\n        \"description\": \"Set to true if the input text contains no price list entries. Otherwise, set to false.\"\n      },\n      \"entries\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"item\": {\n              \"type\": \"string\",\n              \"description\": \"The item or commodity as named in the source. Example: 'Wheat, best quality'.\"\n            },\n            \"quantity\": {\n              \"anyOf\": [\n                { \"type\": \"number\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The quantity to which the price refers. Example: 1 for 'per pound'. Use null if not stated.\"\n            },\n            \"unit\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The unit of measure as written. Example: 'lb', 'bushel' or 'dozen'. Use null if not stated.\"\n            },\n            \"price\": {\n              \"anyOf\": [\n                { \"type\": \"number\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The price as a decimal number in the currency named below. Use null if the price is illegible or missing.\"\n            },\n            \"currency\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The currency or monetary unit as written. Example: 'shillings' or 'guilders'. Use null if not stated.\"\n            },\n            \"date\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The date of the price quotation as written in the source. Use null if the source gives no date.\"\n            },\n            \"place\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The market or town to which the price refers. Use null if not stated.\"\n            },\n            \"source_page\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"The page or folio on which the entry appears. Use null if not identifiable.\"\n            },\n            \"notes\": {\n              \"anyOf\": [\n                { \"type\": \"string\" },\n                { \"type\": \"null\" }\n              ],\n              \"description\": \"Remarks about the entry, such as the quality grade or an uncertain reading. Use null if there are none.\"\n            }\n          },\n          \"required\": [\n            \"item\",\n            \"quantity\",\n            \"unit\",\n            \"price\",\n            \"currency\",\n            \"date\",\n            \"place\",\n            \"source_page\",\n            \"notes\"\n          ],\n          \"additionalProperties\": false\n        }\n      }\n    },\n    \"required\": [\"contains_no_content_of_requested_type\", \"entries\"],\n    \"additionalProperties\": false\n  }\n}\n",
+  tools: "{\n  \"model\": \"orders-gpt-5-mini\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Refund order 4512 and tell the customer.\" }\n  ],\n  \"tools\": [\n    {\n      \"type\": \"function\",\n      \"function\": {\n        \"name\": \"refund_order\",\n        \"description\": \"Refunds an order, in full or in part.\",\n        \"strict\": true,\n        \"parameters\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"order_id\": { \"type\": \"string\", \"pattern\": \"^[0-9]+$\" },\n            \"amount\": { \"type\": \"number\", \"minimum\": 0 },\n            \"reason\": { \"type\": \"string\", \"enum\": [\"damaged\", \"late\", \"other\"] },\n            \"note\": { \"type\": \"string\" }\n          },\n          \"required\": [\"order_id\", \"reason\"],\n          \"additionalProperties\": false\n        }\n      }\n    },\n    {\n      \"type\": \"function\",\n      \"function\": {\n        \"name\": \"notify_customer\",\n        \"strict\": true,\n        \"parameters\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"channel\": { \"oneOf\": [{ \"const\": \"email\" }, { \"const\": \"sms\" }] },\n            \"lines\": { \"type\": \"array\", \"items\": { \"type\": \"string\" }, \"minItems\": 1 },\n            \"customer\": { \"$ref\": \"https://schemas.example.com/customer.json\" }\n          },\n          \"required\": [\"channel\", \"lines\", \"customer\"]\n        }\n      }\n    }\n  ]\n}\n"
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste a schema or a request, or try an example."); return; }
+  let out;
+  try { out = StructuredOutputs.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", f.where), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const t = el("table", null, "projects"), head = el("tr");
+  for (const h of ["Schema", "strict", "Properties", "Object levels", "Definitions"]) head.append(el("th", h));
+  t.append(head);
+  for (const r of out.rows) { const tr = el("tr"), c = el("td"); c.append(el("code", r.label)); tr.append(c, el("td", r.strict), el("td", String(r.properties)), el("td", String(r.depth)), el("td", String(r.definitions))); t.append(tr); }
+  table.append(t);
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(out.findings.length ? `${plural(out.rows.length, "schema")} · ${n("high")} not supported · ${n("warn")} to check · ${plural(n("info"), "note")}` : `${plural(out.rows.length, "schema")} · inside the supported subset`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("soclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

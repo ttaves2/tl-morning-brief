@@ -235,6 +235,20 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to structured outputs schemas
+
+- Shipped 2026-11-23: `schema-tools.html` (`/schema`). The subset is Learn's Azure OpenAI one (read 23 November 2026), which
+  lists `pattern`, `format`, `minLength`, `minimum`, `minItems` and others as unsupported. OpenAI's own API has since accepted
+  some of these; this page does not claim anything about it, and says it checks Azure's subset. When Learn's list changes,
+  update `UNSUPPORTED` in `schema-tools.js` and rerun the Learn examples test (`learn-examples.json`, refreshed from the page).
+- Nesting is counted in objects (root = level 1) and `$ref`s are not followed for depth (Learn supports recursion). If a
+  real request is rejected for depth where this says it is fine, the counting rule is the place to look.
+- Real data: 1,026 JSON files from four code searches; 318 contain a schema the page recognises (809 schemas), most of them
+  general JSON Schemas never meant for structured outputs. Of the 51 that declare strict: true, 40 pass and 11 use pattern,
+  minLength, minItems or minimum, or leave a property out of required.
+- Not done: Pydantic or Zod source (paste the generated JSON), enum and string-length limits (Learn gives none for Azure),
+  the supported-models list (the radar and Azure OpenAI deployments page cover model dates), and `const`.
+
 ### Follow-ups to the SAML decoder
 
 - Shipped 2026-11-20: `saml-tools.html` (`/saml`), next to the JWT decoder. Decodes POST (base64), Redirect (base64 of raw

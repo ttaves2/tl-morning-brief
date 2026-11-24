@@ -72,6 +72,8 @@ fair game, as long as it stays static.
     public/mcpauth-tools.js MCP 2026-07-28 authorization pages and RFC 9728 §3.3; nothing fetched; live documents from three services in scripts/fixtures/mcpauth/
     public/funcsec-tools.html Function App / App Service settings (ARM template, az show, config show, app settings list): HTTPS, TLS, FTP, basic auth, CORS, admin, secrets
     public/funcsec-tools.js Learn's Functions security concepts and App Service TLS/FTP/basic-auth pages; secret values never shown; real templates in scripts/fixtures/funcsec/
+    public/schema-tools.html Azure OpenAI structured outputs: JSON Schema subset (root object, all required, additionalProperties false, unsupported keywords, $ref, 5 levels, 100 properties), request shapes
+    public/schema-tools.js Learn's structured outputs limitations; Learn's own examples must pass (scripts/fixtures/schema/learn-examples.json)
     public/saml-tools.html SAML decoder: SAMLResponse/AuthnRequest from POST body, Redirect URL (DEFLATE) or XML; issuer, subject, audience, validity, claims, signatures, certificates
     public/saml-tools.js OWASP SAML and XXE cheat sheets, Learn's SAML protocol and signing options; XML via ApimPolicy.parse, certificates via CertTools.read; decodes, never verifies; fixtures in scripts/fixtures/saml/
     public/pipelines-tools.html Azure Pipelines YAML: hosted images retired or being removed, secrets in the YAML or in $(…) script macros, untrusted macros, logging commands, persistCredentials, addSpnToEnvironment
@@ -222,7 +224,7 @@ fair game, as long as it stays static.
     scripts/verify-live.mjs `npm run verify`: proves a deploy landed by comparing the live
                           site, byte for byte, with the local files
     scripts/check-links.mjs `npm run links`: does every published URL resolve (content files,
-                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js, aspnet-tools.js, funcsec-tools.js, node-tools.js, aoai-tools.js, entra-tools.js, webconfig-tools.js, pipelines-tools.js and saml-tools.js build), and does each story's date match
+                          links written into pages, and the pages apim-tools.js, waf-tools.js, actions-tools.js, appsettings-tools.js, mcp-tools.js, docker-tools.js, angular-tools.js, sdk-tools.js, hostjson-tools.js, audit-tools.js, tooldefs-tools.js, ngjson-tools.js, servicebus-tools.js, agent-tools.js, runtime-tools.js, ngversion-tools.js, dependabot-tools.js, nuget-tools.js, openapi-tools.js, tsconfig-tools.js, sshd-tools.js, lockfile-tools.js, restore-tools.js, isolated-tools.js, mcpauth-tools.js, ngssr-tools.js, aspnet-tools.js, funcsec-tools.js, node-tools.js, aoai-tools.js, entra-tools.js, webconfig-tools.js, pipelines-tools.js, saml-tools.js and schema-tools.js build), and does each story's date match
                           the page's? Not a gate (other people's servers); its classifier
                           self-test is
     public/404.html       real 404 page — also what stops Pages serving the home page

@@ -178,6 +178,13 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/schema-tools.html` (`/schema`) checks JSON Schemas for Azure OpenAI structured outputs against the subset Microsoft
+Learn documents: an object at the root, every property required, `additionalProperties: false` on every object, no unsupported
+type-specific keywords (`pattern`, `format`, `minLength`, `minimum`, `minItems`…), no combinators but `anyOf`, internal
+`$ref`s only, five object levels and 100 properties at most, and no parallel tool calls with strict functions. It reads a bare
+schema, a `json_schema` block, `text.format`, a function definition or a whole Chat Completions or Responses request. Every
+example schema on Learn's page passes, which the test enforces. Tested on 318 real files (fixtures in `scripts/fixtures/schema/`).
+
 `public/saml-tools.html` (`/saml`) decodes a SAML message pasted as the browser shows it: a base64 `SAMLResponse`, a form
 body, a Redirect-binding URL (base64 of raw DEFLATE, inflated with the browser's `DecompressionStream`) or XML. It shows the
 issuer (naming an Entra ID tenant), status, subject, audience, validity, sign-in method, claims, signatures and their

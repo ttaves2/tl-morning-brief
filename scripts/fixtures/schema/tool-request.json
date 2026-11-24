@@ -1,0 +1,43 @@
+{
+  "model": "orders-gpt-5-mini",
+  "messages": [
+    { "role": "user", "content": "Refund order 4512 and tell the customer." }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "refund_order",
+        "description": "Refunds an order, in full or in part.",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": { "type": "string", "pattern": "^[0-9]+$" },
+            "amount": { "type": "number", "minimum": 0 },
+            "reason": { "type": "string", "enum": ["damaged", "late", "other"] },
+            "note": { "type": "string" }
+          },
+          "required": ["order_id", "reason"],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "notify_customer",
+        "strict": true,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "channel": { "oneOf": [{ "const": "email" }, { "const": "sms" }] },
+            "lines": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "customer": { "$ref": "https://schemas.example.com/customer.json" }
+          },
+          "required": ["channel", "lines", "customer"]
+        }
+      }
+    }
+  ]
+}

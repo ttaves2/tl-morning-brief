@@ -1,0 +1,274 @@
+[
+  {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string"
+      },
+      "participants": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "name",
+      "date",
+      "participants"
+    ],
+    "additionalProperties": false
+  },
+  {
+    "name": "get_weather",
+    "description": "Fetches the weather in the given location",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "The location to get the weather for"
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit to return the temperature in",
+          "enum": [
+            "F",
+            "C"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "location",
+        "unit"
+      ]
+    }
+  },
+  {
+    "name": "get_weather",
+    "description": "Fetches the weather in the given location",
+    "strict": true,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "The location to get the weather for"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The unit to return the temperature in",
+          "enum": [
+            "F",
+            "C"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "location",
+        "unit"
+      ]
+    }
+  },
+  {
+    "type": "object",
+    "properties": {
+      "item": {
+        "anyOf": [
+          {
+            "type": "object",
+            "description": "The user object to insert into the database",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the user"
+              },
+              "age": {
+                "type": "number",
+                "description": "The age of the user"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "age"
+            ]
+          },
+          {
+            "type": "object",
+            "description": "The address object to insert into the database",
+            "properties": {
+              "number": {
+                "type": "string",
+                "description": "The number of the address. Eg. for 123 main st, this would be 123"
+              },
+              "street": {
+                "type": "string",
+                "description": "The street name. Eg. for 123 main st, this would be main st"
+              },
+              "city": {
+                "type": "string",
+                "description": "The city of the address"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "street",
+              "city"
+            ]
+          }
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "item"
+    ]
+  },
+  {
+    "type": "object",
+    "properties": {
+      "steps": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/step"
+        }
+      },
+      "final_answer": {
+        "type": "string"
+      }
+    },
+    "$defs": {
+      "step": {
+        "type": "object",
+        "properties": {
+          "explanation": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "explanation",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "steps",
+      "final_answer"
+    ],
+    "additionalProperties": false
+  },
+  {
+    "name": "ui",
+    "description": "Dynamically generated UI",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "The type of the UI component",
+          "enum": [
+            "div",
+            "button",
+            "header",
+            "section",
+            "field",
+            "form"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "The label of the UI component, used for buttons or form fields"
+        },
+        "children": {
+          "type": "array",
+          "description": "Nested UI components",
+          "items": {
+            "$ref": "#"
+          }
+        },
+        "attributes": {
+          "type": "array",
+          "description": "Arbitrary attributes for the UI component, suitable for any element",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the attribute, for example onClick or className"
+              },
+              "value": {
+                "type": "string",
+                "description": "The value of the attribute"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ]
+          }
+        }
+      },
+      "required": [
+        "type",
+        "label",
+        "children",
+        "attributes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "type": "object",
+    "properties": {
+      "linked_list": {
+        "$ref": "#/$defs/linked_list_node"
+      }
+    },
+    "$defs": {
+      "linked_list_node": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/linked_list_node"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "next",
+          "value"
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "linked_list"
+    ]
+  }
+]
