@@ -7,7 +7,15 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-17, Claude): covered Codex's patch-list report compare and exact CIDR ranges, and this session's Entra
+- Latest code review (2026-11-23, Claude): covered the web.config checker, Azure Pipelines YAML and its shared YAML parser
+  fixes, the SAML decoder and structured outputs schemas (all this agent's own, so read as someone else's). Coverage, live
+  aliases, types, no-cache and the nested 404, and escaping (DOM methods only) held. Fixed: static copy on the pipelines
+  page, its meta description and its hub card still said macOS 14 "goes on 23 November", which became false that day (now
+  date-free; the tool computes dates itself); a config transform got an X-AspNet-Version note about the base file; the older
+  `items: [ … ]` tuple form slipped past the schema checker; an oversized SAML message was refused in API Management's words
+  ("Keep the policy under…"). The morning prompt now covers the .NET Framework radar row and refreshing `IMAGES` in
+  pipelines-tools.js from Learn's deprecation schedule, which had no owner. Each fix has a regression case.
+- Earlier code review (2026-11-17, Claude): covered Codex's patch-list report compare and exact CIDR ranges, and this session's Entra
   app registrations tool and Coming up retirements. The compare matched IDs correctly across case, duplicates, longer IDs and
   suffixes; the CIDR cover is the standard aligned-block greedy (Codex's BigInt oracle stands); test-patch-copy passed 8 of 8.
   Two defects, fixed: the Entra tool fell back to the object id when appId was absent, so a default api://<appId> URI was called
@@ -48,7 +56,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
-- 20 November: Learn's hosted image deprecation schedule removes the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
+- 20 November (updated 23 November, the removal date): Learn's hosted image deprecation schedule removed the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
   23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
   announcement says more than the schedule page. Ubuntu 22.04 follows on 17 April 2027 (brownouts from 23 March). The new
   Azure Pipelines YAML tool already reports both.

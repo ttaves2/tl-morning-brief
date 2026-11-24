@@ -80,7 +80,8 @@ window.SamlTools = (() => {
     }
     let root;
     try { ({ root } = window.ApimPolicy.parse(source)); }
-    catch (e) { throw new Error(`The decoded XML does not parse: ${e.message.replace(/ Paste a policy.*$/, "").replace("; a policy has one.", ".")}`); }
+    // The parser speaks of an API Management policy; here it is a SAML message.
+    catch (e) { throw new Error(`The decoded XML does not parse: ${e.message.replace(/ Paste a policy.*$/, "").replace("; a policy has one.", ".").replace("the policy", "the decoded message")}`); }
     // A pasted assertion on its own is read as the assertion of a response with no outer layer.
     const bare = local(root.name) === "Assertion";
     if (bare) root = { name: "Response", attrs: new Map(), children: [root], line: root.line, text: "" };

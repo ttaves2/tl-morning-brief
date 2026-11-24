@@ -106,7 +106,8 @@ window.StructuredOutputs = (() => {
           for (const p of props) walk(s.properties[p], [...parts, "properties", p], level);
         }
         if (s.items !== undefined) walk(Array.isArray(s.items) ? null : s.items, [...parts, "items"], depth);
-        if (Array.isArray(s.prefixItems)) add("high", at(parts), `prefixItems (tuples) is outside the supported subset. Use an object with named properties.`, SRC.types);
+        // Tuples, in the 2020-12 form (prefixItems) or the older one (items as an array).
+        if (Array.isArray(s.prefixItems) || Array.isArray(s.items)) add("high", at(parts), `${Array.isArray(s.items) ? "items as an array" : "prefixItems"} (a tuple) is outside the supported subset. Use an object with named properties.`, SRC.types);
         if (Array.isArray(s.anyOf)) s.anyOf.forEach((x, i) => walk(x, [...parts, "anyOf", i], depth));
         if (s.enum !== undefined && !Array.isArray(s.enum)) add("high", at(parts), `enum must be an array of values.`, SRC.types);
       };

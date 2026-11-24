@@ -305,6 +305,8 @@ the file alone and say so in the devlog.
 When you do refresh it, check each runtime against its **vendor schedule**, not a blog:
 
 - .NET — https://endoflife.date/dotnet or https://dotnet.microsoft.com/platform/support/policy
+- .NET Framework — https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (4.6.2 ends 12 January 2027;
+  later 4.x versions follow Windows, so they get no row)
 - Angular — https://angular.dev/reference/releases
 - Node.js — https://nodejs.org/en/about/previous-releases
 - Azure service retirements — the per-service "breaking changes" pages on Microsoft Learn
@@ -328,7 +330,13 @@ current release usually has none. `npm run check` requires https and a page othe
 
 **Keep row names in their current shape.** The project checker (`project-tools.html`) finds
 rows by name: `.NET 10`, `Angular 22`, and the words `in-process`, `Service Bus legacy` and
-`Front Door (classic)`. Renaming one to `.NET 10 LTS` silently stops it matching.
+`Front Door (classic)`. Renaming one to `.NET 10 LTS` silently stops it matching. A .NET Framework row is named
+`.NET Framework 4.6.2` (check.mjs accepts that shape too); the web.config checker reads its date by that name.
+
+**Azure Pipelines hosted images are not in this file.** Their retirement dates live in `IMAGES` in
+`public/pipelines-tools.js`. On the weekly radar check, also open Learn's hosted image deprecation schedule
+(https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted-deprecation-schedule) and, if it names an image or a
+date that `IMAGES` lacks, add it there (with a test case in `scripts/test-pipelines-tools.mjs`) and say so in the devlog.
 
 ## Rules
 

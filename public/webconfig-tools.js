@@ -103,7 +103,8 @@ window.WebConfig = (() => {
       add("warn", e.node, e.path, `httpOnlyCookies="false": page scripts can read the cookies, so an XSS bug can steal sessions.`, SRC.session);
     if (web) {
       const runtime = find("httpRuntime");
-      if (!runtime.some(e => isFalse(attr(e.node, "enableVersionHeader"))))
+      // A transform only changes the base file, which may already turn the header off (as for X-Powered-By below).
+      if (!transform && !runtime.some(e => isFalse(attr(e.node, "enableVersionHeader"))))
         add("info", (runtime[0] || find("system.web")[0]).node, (runtime[0] || find("system.web")[0]).path, `ASP.NET sends X-AspNet-Version with its version. OWASP: add <httpRuntime enableVersionHeader="false" />.`, SRC.versionHeader);
       const target = [...find("httpRuntime"), ...find("compilation")].map(e => ({ e, v: attr(e.node, "targetFramework") })).find(t => t.v && /^\d+(\.\d+){0,2}$/.test(t.v.trim()));
       if (target) {

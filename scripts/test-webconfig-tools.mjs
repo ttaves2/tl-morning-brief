@@ -107,9 +107,10 @@ assert.equal(cs("Server=x;Password=;").findings.length + cs("Server=x;Password=#
 const xdt = run(`<configuration xmlns:xdt="http://schemas.microsoft.com/XML-Document-Transform"><system.web>
   <compilation xdt:Transform="RemoveAttributes(debug)" /><customErrors mode="Off" xdt:Transform="Replace" /></system.web>
   <system.webServer><directoryBrowse enabled="true" xdt:Transform="Remove" /></system.webServer></configuration>`);
-assert.deepEqual(levels(xdt), ["warn system.web/customErrors", "info system.web"]);
+assert.deepEqual(levels(xdt), ["warn system.web/customErrors"]);
 assert.equal(xdt.facts[0][1], "ASP.NET on .NET Framework");
 assert.ok(xdt.facts.some(([k, v]) => k === "File" && /transform/.test(v)));
+assert.ok(!xdt.findings.some(f => /X-AspNet-Version/.test(f.text)), "review 2026-11-23: a transform says nothing about headers the base file sets");
 
 // Input shapes and refusals.
 assert.ok(has(run('<system.web><customErrors mode="Off" /></system.web>'), "warn", /mode="Off"/), "a pasted section");

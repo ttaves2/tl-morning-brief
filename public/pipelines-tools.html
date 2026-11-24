@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Azure Pipelines YAML — Morning Brief</title>
-<meta name="description" content="Paste an azure-pipelines.yml to find retired or soon-removed Microsoft-hosted images (macOS 14 goes on 23 November 2026), secrets written into the YAML, secrets and branch names pasted into scripts by $(…) macros, persisted Git credentials and service principal details handed to scripts. Checked against Microsoft Learn, locally in the browser.">
+<meta name="description" content="Paste an azure-pipelines.yml to find Microsoft-hosted images that are retired or scheduled for removal (with Learn's dates), secrets written into the YAML, secrets and branch names pasted into scripts by $(…) macros, persisted Git credentials and service principal details handed to scripts. Checked against Microsoft Learn, locally in the browser.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@ table.projects td{overflow-wrap:anywhere}
   <main id="main" tabindex="-1">
     <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
     <p class="tool-note">Paste an <code>azure-pipelines.yml</code> or a template. You get: Microsoft-hosted images that are retired
-    or scheduled for removal (<code>macos-14</code> is removed on 23 November 2026, <code>ubuntu-22.04</code> on 17 April 2027),
+    or scheduled for removal, each judged against today's date from Learn's deprecation schedule,
     secrets written into the YAML, secret variables and <code>System.AccessToken</code> pasted into a script's text by a
     <code>$(…)</code> macro instead of mapped through <code>env:</code>, branch names and commit messages pasted the same way,
     secret-setting logging commands with the value in the file, <code>persistCredentials: true</code>, and

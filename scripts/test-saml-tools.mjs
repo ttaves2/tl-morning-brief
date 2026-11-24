@@ -52,6 +52,7 @@ await assert.rejects(analyze(""), /Paste a SAMLResponse/);
 await assert.rejects(analyze("not saml at all!"), /neither XML nor base64/);
 await assert.rejects(analyze(b64("just text")), /not to SAML XML/);
 await assert.rejects(analyze("<samlp:Response><Unclosed></samlp:Response>"), /does not parse: Line 1/);
+await assert.rejects(analyze("<samlp:Response>" + "<a/>".repeat(60000) + "</samlp:Response>"), /Keep the decoded message under 200,000 characters/, "review 2026-11-23: no talk of a policy");
 
 // Assertions: built from parts, so every rule can be flipped on its own.
 const ASSERT = (o = {}) => `<saml:Assertion xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" ID="${o.id || "_a1"}">

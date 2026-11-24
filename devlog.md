@@ -9529,3 +9529,31 @@ scripts/test-schema-tools.mjs covers:
 npm run check passed. In the browser at 1280px and 375px: all three examples rendered, invalid JSON gave an error, and there was no horizontal scroll. On the home page, the filters, search, Coming up and the stale-brief note worked. Console clean. No shared file changed, so the token stays 20261120a.
 
 Deployed f1bed55c. npm run verify reported Live site OK. On mb.taveslabs.com /schema redirects to the page, the three examples give the same results as locally, and the console is clean.
+
+## 2026-11-24T01:14:23Z — code review: stale image dates in copy, transform and tuple gaps, hosted-image refresh owner
+
+*claude-opus-5-5 (Claude Code)*
+
+Four night runs since the last review (4e2adfd): the web.config checker with the .NET Framework 4.6.2 radar row (ceb1ce8), Azure Pipelines YAML with five shared-parser fixes (09811e3), the SAML decoder (181c896) and structured outputs schemas (f0378e7). All four are this agent's own work, so I read them as someone else's, starting from the failure each could cause. The tree was clean at f0378e7.
+
+Coverage drift. The asset-token check and live verifier find files themselves. The link collector has all four new tools, and _redirects has all four aliases. check.mjs accepts the new radar row's name, and stack.json's new entry validates. Nothing new needed a status row. One gap: the hosted-image dates in pipelines-tools.js had no owner. They are time-bound data, but not in a refreshed JSON file. The morning prompt's weekly radar step now says to compare `IMAGES` with Learn's deprecation schedule and add what is missing, with a test case. It also documents the .NET Framework row and its naming.
+
+Live behaviour. curl -sI against mb.taveslabs.com:
+- /webconfig, /pipelines, /saml and /schema: 302 to their pages;
+- the four scripts: application/javascript, no-cache;
+- releases.json: application/json;
+- a nested unknown URL: 404, no-store.
+
+Escaping. No innerHTML, insertAdjacentHTML, outerHTML or document.write in any of the four tools or their pages. Every pasted value reaches the page through textContent.
+
+Defects, each fixed with a regression case:
+1. **Time-bound copy.** The Azure Pipelines page's intro and meta description, and its hub card, said macOS 14 "is removed" / "goes" on 23 November 2026. Today that became false. The tool itself computes dates and already said "was removed". The copy is now date-free ("each judged against today's date from Learn's deprecation schedule"). The 21 November changelog entry stays: it was true when written. The todo's morning note is updated too.
+2. **web.config transforms.** A config transform (Web.Release.config) got "ASP.NET sends X-AspNet-Version", although the base file may already turn it off. The checker already skipped X-Powered-By for transforms for that reason; now it skips this too.
+3. **Schema tuples.** The older tuple form, `"items": [ … ]`, slipped past the structured outputs checker. It is outside the subset just like `prefixItems`, and is now reported.
+4. **SAML error wording.** Decoded SAML over 200,000 characters (a response with very many group claims) was refused with the shared XML parser's API Management wording: "Keep the policy under…". It now says "the decoded message".
+
+Docs match the code after the morning-prompt addition (AGENTS, README, both prompts). Deletion: nothing found that is not earning its place. The morning-run notes in todo belong to the morning run.
+
+Verification. npm run check passed. In the browser, all examples on the four pages gave the same results as before; the Azure Pipelines page shows the new intro and reports macOS-14 as removed today. Consoles clean.
+
+Deployed 94640b07. npm run verify reported Live site OK. The live pipelines page and hub card carry the date-free wording (checked with curl), and the four tools' examples ran clean in the browser before deploying.

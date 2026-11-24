@@ -66,6 +66,7 @@ assert.ok(has(run(obj({ a: { type: "object", properties: {}, required: [], addit
 assert.ok(has(run(obj({ a: { type: "date" } })), "high", /"date" is not a JSON Schema type/));
 assert.ok(has(run(obj({ a: { allOf: [{ type: "string" }] } })), "high", /allOf is outside/));
 assert.ok(has(run(obj({ a: { type: "array", prefixItems: [{ type: "string" }] } })), "high", /prefixItems/));
+assert.ok(has(run(obj({ a: { type: "array", items: [{ type: "string" }, { type: "number" }] } })), "high", /^items as an array \(a tuple\)/), "review 2026-11-23: the older tuple form");
 assert.deepEqual(run(obj({ a: { anyOf: [{ type: "string" }, { type: "null" }] } })).findings, [], "anyOf in a property is fine");
 assert.ok(has(run(obj({ a: { anyOf: [{ type: "string", pattern: "x" }, { type: "null" }] } })), "high", /pattern/), "inside anyOf the subset still applies");
 
