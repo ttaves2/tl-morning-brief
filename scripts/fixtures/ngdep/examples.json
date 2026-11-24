@@ -1,0 +1,5 @@
+{
+  "main": { "label": "main.ts (real)", "file": "tecnoal.main.ts" },
+  "busy": { "label": "Animated component (real)", "file": "angular2-busy.busy.component.ts" },
+  "feature": { "label": "Routes, service, test, template", "file": "orders-feature.ts" }
+}

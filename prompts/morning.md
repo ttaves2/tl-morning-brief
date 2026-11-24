@@ -338,6 +338,10 @@ rows by name: `.NET 10`, `Angular 22`, and the words `in-process`, `Service Bus 
 (https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted-deprecation-schedule) and, if it names an image or a
 date that `IMAGES` lacks, add it there (with a test case in `scripts/test-pipelines-tools.mjs`) and say so in the devlog.
 
+**When the radar's Angular version moves to a new minor or major,** also regenerate `public/ng-deprecations.js` (the Angular
+deprecated APIs page's data) with `scripts/ng-deprecations.cjs`; its header lists the `npm pack` and TypeScript steps. Then run
+`node scripts/test-ngdep-tools.mjs`, which pins the version: update it there, and fix any rule the test says no longer exists.
+
 ## Rules
 
 - Do not change site code during the morning run. Content only. Code belongs to the

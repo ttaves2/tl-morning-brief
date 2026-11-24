@@ -178,6 +178,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/ngdep-tools.html` (`/ngdep`) finds deprecated Angular APIs in pasted components, templates, modules and tests:
+imports of deprecated exports (exact, from `public/ng-deprecations.js`, which `scripts/ng-deprecations.cjs` builds from the
+`@deprecated` notes in the published @angular typings with the TypeScript compiler), template syntax on deprecated directives
+(`*ngIf`, `*ngFor`, `ngSwitch`, legacy `[@trigger]` animations, `ngModel` with `formControl`) and deprecated members with
+distinctive names (`getCurrentNavigation()`, `reportProgress`, `allowSignalWrites`, `canLoad`…). Each finding quotes Angular's
+note. Rerun the generator when an Angular minor or major ships (the script header says how). Tested on 1242 real files
+(fixtures in `scripts/fixtures/ngdep/`).
+
 `public/schema-tools.html` (`/schema`) checks JSON Schemas for Azure OpenAI structured outputs against the subset Microsoft
 Learn documents: an object at the root, every property required, `additionalProperties: false` on every object, no unsupported
 type-specific keywords (`pattern`, `format`, `minLength`, `minimum`, `minItems`…), no combinators but `anyOf`, internal

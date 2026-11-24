@@ -243,6 +243,19 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to Angular deprecated APIs
+
+- Shipped 2026-11-23: `ngdep-tools.html` (`/ngdep`). Data: 115 deprecated exports and 23 members from Angular 22.3.0's published
+  typings, resolved with the TypeScript 5.9.3 checker by `scripts/ng-deprecations.cjs` (rerun per Angular release; the morning
+  prompt's radar step says when). An export counts only when every declaration is deprecated (one deprecated overload does not
+  deprecate the export); ɵ names are skipped.
+- Real data: 1,243 Angular files from eight code searches. The survey found two bugs before shipping: the import regex ran on
+  from a non-Angular import into the next @angular one (fixed with [^{}]), and a trailing comma produced an empty-named
+  finding. Legacy animation detection gained the bare `@trigger` attribute and lost prose like "(@Input)".
+- Not done: deprecated members found by type rather than spelling (needs a compiler, which the page does not have), deprecated
+  overloads (e.g. a deprecated signature of a non-deprecated function), @angular/material and @angular/cdk (their own
+  typings could be added to the generator), and `angular.json` options (the angular.json checker covers the builder).
+
 ### Follow-ups to structured outputs schemas
 
 - Shipped 2026-11-23: `schema-tools.html` (`/schema`). The subset is Learn's Azure OpenAI one (read 23 November 2026), which

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angular deprecated APIs — Morning Brief</title>
+<meta name="description" content="Paste Angular components, templates, modules, main.ts or tests to find deprecated APIs before the next major: deprecated imports (read from Angular's own typings), *ngIf, *ngFor and ngSwitch, legacy animations, ngModel on reactive controls, and deprecated members such as getCurrentNavigation and reportProgress. Locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261120a">
+<script src="theme.js?v=20261120a"></script>
+<script src="ng-deprecations.js?v=20261120a"></script>
+<script src="ngdep-tools.js?v=20261120a"></script>
+<style>
+.editor textarea{min-height:260px}
+.findings a,.tool-note a{color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Angular deprecated APIs</h1><div class="sub">What your code uses that Angular has marked for removal, in Angular's own words.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a component, its template, a module, <code>main.ts</code>, a route file or a test, or several at
+    once. You get every import of a deprecated Angular export (the list is read from the <code>@deprecated</code> notes in
+    Angular <span id="ngversion">22</span>'s published type definitions, so it is Angular's own), template syntax built on deprecated
+    directives (<code>*ngIf</code>, <code>*ngFor</code>, <code>ngSwitch</code>, legacy <code>[@trigger]</code> animations,
+    <code>ngModel</code> next to <code>formControl</code>), and deprecated members with names distinctive enough to find
+    by text (<code>getCurrentNavigation()</code>, <code>reportProgress</code>, <code>allowSignalWrites</code>,
+    <code>canLoad</code> and others). Each finding quotes Angular's note and says when it was deprecated. "Check" means
+    Angular has stated an intent to remove it. Nothing is sent or saved.</p>
+    <div class="editor"><label for="ndinput">Angular code or template</label><textarea id="ndinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="import { NgModule } from '@angular/core';&#10;import { HttpClientModule } from '@angular/common/http';&#10;…"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="main">main.ts (real)</button>
+      <button class="pill" type="button" data-example="busy">Animated component (real)</button>
+      <button class="pill" type="button" data-example="feature">Routes, service, test, template</button>
+      <button class="pill" type="button" id="ndclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ndresult" role="status">Paste Angular code, or try an example.</p>
+    <ul class="findings" id="ndfindings"></ul>
+    <p class="tool-note">Sources: the <code>@deprecated</code> notes in the published typings of @angular/core, common, router,
+    forms, platform-browser, platform-browser-dynamic, animations and platform-server, read by
+    <code>scripts/ng-deprecations.cjs</code> with the TypeScript compiler; Angular's
+    <a href="https://angular.dev/reference/releases#deprecation-policy" target="_blank" rel="noopener noreferrer">deprecation policy</a>
+    (at least one major version between deprecation and removal) and the
+    <a href="https://angular.dev/reference/migrations/control-flow" target="_blank" rel="noopener noreferrer">control flow migration</a>.
+    This reads text, not a compiled project: a deprecated member is found only by the spellings listed in the tool, and an
+    API you reach through your own wrapper is not seen. <code>ng update</code> and your editor's strikethrough see more.
+    Also: <a href="ngversion-tools.html">ng version checker</a>, <a href="angular-tools.html">Angular security scan</a>,
+    <a href="releases.html">release radar</a> (Angular support dates).</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("ndinput"), result = document.getElementById("ndresult"), findings = document.getElementById("ndfindings");
+const LEVEL = { warn: "Check", info: "Note" };
+// Two MIT files and one written for the page (scripts/fixtures/ngdep/SOURCES.md).
+const EXAMPLES = {
+  main: "import { enableProdMode, importProvidersFrom } from '@angular/core';\nimport { platformBrowserDynamic } from '@angular/platform-browser-dynamic';\n\nimport { environment } from './environments/environment';\nimport { AppComponent } from './app/app.component';\nimport { AppRoutingModule } from './app/app-routing.module';\nimport { BrowserModule, bootstrapApplication } from '@angular/platform-browser';\nimport { provideAnimations } from '@angular/platform-browser/animations';\nimport { HttpClientModule } from '@angular/common/http';\nimport { provideAnimationsAsync } from '@angular/platform-browser/animations/async';\n\n\nif (environment.production) {\n  enableProdMode();\n  //show this warning only on prod mode\n  if (window) {\n    selfXSSWarning();\n  }\n}\n\nbootstrapApplication(AppComponent, {\n  providers: [\n    importProvidersFrom(BrowserModule, AppRoutingModule),\n    provideAnimations(),\n    importProvidersFrom(HttpClientModule), provideAnimationsAsync(), provideAnimationsAsync(), provideAnimationsAsync(),\n  ],\n}).catch((err) => console.error(err));\n\nfunction selfXSSWarning() {\n  setTimeout(() => {\n    console.log(\n      '%c** STOP **',\n      'font-weight:bold; font: 2.5em Arial; color: white; background-color: #e11d48; padding-left: 15px; padding-right: 15px; border-radius: 25px; padding-top: 5px; padding-bottom: 5px;',\n    );\n    console.log(\n      `\\n%cThis is a browser feature intended for developers. Using this console may allow attackers to impersonate you and steal your information sing an attack called Self-XSS. Do not enter or paste code that you do not understand.`,\n      'font-weight:bold; font: 2em Arial; color: #e11d48;',\n    );\n  });\n}\n",
+  busy: "/**\n * @file Component: Busy\n * @author yumao<yuzhang.lille@gmail.com>\n */\n\nimport {\n    Component,\n    Compiler,\n    NgModule,\n    NgModuleFactory,\n    Injectable,\n    DoCheck,\n    OnDestroy\n} from '@angular/core';\nimport {trigger, state, style, transition, animate} from '@angular/animations';\n\nimport {PromiseTrackerService} from './promise-tracker.service';\n\n\nconst inactiveStyle = style({\n    opacity: 0,\n    transform: 'translateY(-40px)'\n});\nconst timing = '.3s ease';\n\nexport interface IBusyContext {\n    message: string;\n};\n\n@Component({\n    selector: 'ng-busy',\n    template: `\n        <div [class]=\"wrapperClass\" *ngIf=\"isActive()\" @flyInOut>\n            <ng-container *ngComponentOutlet=\"TemplateComponent; ngModuleFactory: nmf;\"><\/ng-container>\n        <\/div>\n    `,\n    animations: [\n        trigger('flyInOut', [\n            transition('void => *', [\n                inactiveStyle,\n                animate(timing)\n            ]),\n            transition('* => void', [\n                animate(timing, inactiveStyle)\n            ])\n        ])\n    ]\n})\nexport class BusyComponent implements DoCheck, OnDestroy {\n    TemplateComponent;\n    private nmf: NgModuleFactory<any>;\n    wrapperClass: string;\n    template: string;\n    message: string;\n    private lastMessage: string;\n\n    constructor(\n        private tracker: PromiseTrackerService,\n        private compiler: Compiler\n    ) {}\n\n    ngDoCheck() {\n        if (this.message === this.lastMessage) {\n            return;\n        }\n        this.lastMessage = this.message;\n        this.clearDynamicTemplateCache();\n        this.createDynamicTemplate();\n    }\n\n    ngOnDestroy(): void {\n        this.clearDynamicTemplateCache();\n    }\n\n    createDynamicTemplate() {\n        const {template, message} = this;\n\n        @Component({template})\n        class TemplateComponent {\n            message: string = message;\n        }\n\n        @NgModule({\n            declarations: [TemplateComponent],\n            entryComponents: [TemplateComponent]\n        })\n        class TemplateModule {}\n\n        this.TemplateComponent = TemplateComponent;\n        this.nmf = this.compiler.compileModuleSync(TemplateModule);\n    }\n\n    clearDynamicTemplateCache() {\n        if (!this.nmf) {\n            return;\n        }\n\n        this.compiler.clearCacheFor(this.nmf.moduleType);\n        this.nmf = null;\n    }\n\n    isActive() {\n        return this.tracker.isActive();\n    }\n}\n",
+  feature: "// orders.routes.ts\nimport { Routes } from '@angular/router';\nimport { authGuard } from './auth.guard';\n\nexport const ORDERS_ROUTES: Routes = [\n  { path: 'admin', canLoad: [authGuard], loadChildren: () => import('./admin/admin.routes') },\n];\n\n// orders.service.ts\nimport { Injectable, effect, inject, signal } from '@angular/core';\nimport { HttpClient, HttpErrorResponse } from '@angular/common/http';\nimport { Router } from '@angular/router';\n\n@Injectable({ providedIn: 'root' })\nexport class OrdersService {\n  private http = inject(HttpClient);\n  private router = inject(Router);\n  readonly lastError = signal('');\n\n  constructor() {\n    effect(() => this.lastError.set(''), { allowSignalWrites: true });\n  }\n\n  upload(file: File) {\n    const from = this.router.getCurrentNavigation()?.previousNavigation;\n    return this.http.post('/api/orders/import', file, { reportProgress: true, observe: 'events' });\n  }\n\n  explain(error: HttpErrorResponse) {\n    return `${error.status} ${error.statusText}`;\n  }\n}\n\n// orders.service.spec.ts\nimport { TestBed } from '@angular/core/testing';\nimport { HttpClientTestingModule } from '@angular/common/http/testing';\n\ndescribe('OrdersService', () => {\n  beforeEach(() => TestBed.configureTestingModule({ imports: [HttpClientTestingModule] }));\n  it('clears the error', () => {\n    TestBed.flushEffects();\n  });\n});\n\n// order-form.component.html\n// <form [formGroup]=\"form\">\n//   <input formControlName=\"reference\" [(ngModel)]=\"reference\">\n//   <div [ngSwitch]=\"form.value.status\">\n//     <span *ngSwitchCase=\"'open'\">Open<\/span>\n//     <span *ngSwitchDefault>Closed<\/span>\n//   <\/div>\n// <\/form>\n"
+};
+if (window.NG_DEPRECATIONS) document.getElementById("ngversion").textContent = NG_DEPRECATIONS.version;
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Angular docs"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+
+function run() {
+  findings.replaceChildren();
+  if (!input.value.trim()) { report("Paste Angular code, or try an example."); return; }
+  let out;
+  try { out = NgDeprecations.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", `line ${f.line} · ${f.where}`), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(out.findings.length ? `${n("warn")} with removal announced · ${n("info")} other deprecated · checked against Angular ${out.version}` : `Nothing deprecated found · checked against Angular ${out.version}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("ndclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

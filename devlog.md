@@ -9557,3 +9557,41 @@ Docs match the code after the morning-prompt addition (AGENTS, README, both prom
 Verification. npm run check passed. In the browser, all examples on the four pages gave the same results as before; the Azure Pipelines page shows the new intro and reports macOS-14 as removed today. Consoles clean.
 
 Deployed 94640b07. npm run verify reported Live site OK. The live pipelines page and hub card carry the date-free wording (checked with curl), and the four tools' examples ran clean in the browser before deploying.
+
+## 2026-11-24T01:34:20Z — night run: Angular deprecated APIs, from Angular's own typings
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool for Angular, which had not had one since the tsconfig and SSR tools. Angular 22.3 is out, Angular 20's support ends on 28 November, and every major removes something the one before deprecated. Developers need to see what in their code is on that list before running `ng update`. The tree was clean at 0fe0491 and the counter was 0, after this batch's review.
+
+**Angular deprecated APIs (`/ngdep`).** Paste a component, template, module, main.ts, route file or test, or several at once. It finds:
+- every import of a deprecated export, exact per package, grouped when the names share a note;
+- template syntax built on deprecated directives: `*ngIf`, `*ngFor`, `ngSwitch`, legacy animation bindings (`[@trigger]=`, `(@trigger.done)=` and a bare `@trigger` attribute), and `ngModel` on an element with `formControl`;
+- deprecated members with distinctive spellings: `getCurrentNavigation()`, `reportProgress`, `allowSignalWrites`, `canLoad`, `TestBed.flushEffects()`, `HttpClient.jsonp`, `statusText`, bootstrap `ngZone` options, the boolean `isActive` overload and others.
+
+Each finding quotes Angular's own `@deprecated` note and its version. It is a Check when Angular states an intent to remove the API, a Note otherwise. The control-flow findings name the official `ng generate @angular/core:control-flow` schematic.
+
+**Where the list comes from.** Angular has no consolidated deprecation page: its docs defer to the API reference, which is built from the typings. The new `scripts/ng-deprecations.cjs` reads the published typings of eight @angular packages (22.3.0, from the npm registry) with the TypeScript 5.9.3 checker. It resolves every public export through the bundles' re-exports, and writes `public/ng-deprecations.js`: 115 deprecated exports and 23 deprecated members.
+- An export counts only when every declaration is deprecated; ɵ private names are skipped.
+- `{@link}` markup is reduced to text.
+- The script header gives the `npm pack` and TypeScript steps. The morning prompt's radar step now says to rerun it when Angular moves to a new minor or major.
+- The test pins the version and checks that every rule in the tool names a real entry.
+
+Verification. Real data: 1,243 Angular files from eight code searches. The survey found two bugs before shipping:
+- the import regex could run from a non-Angular import into the next @angular one, attributing the wrong names (now `[^{}]*`);
+- a trailing comma produced a finding with no name.
+
+It also extended legacy-animation detection to the bare attribute form, then tightened it after "(@Input)" and "(@if)" in prose matched. Spot checks of `ngModel` with `formControl`, the `ngZone` options and `statusText` were all genuine. Examples are two real MIT files (a main.ts with four deprecated imports; an animated component with `*ngIf`, a bare trigger and old core symbols) and a written multi-file paste.
+
+scripts/test-ngdep-tools.mjs covers:
+- the data;
+- imports with aliases, `import type`, default-plus-named, multi-line and trailing commas;
+- per-package matching and no run-on matches;
+- control flow versus `*ngIf`;
+- every animation form and the prose that must not match;
+- `ngModel` versus `ngModelChange`;
+- the conditional member rules (ngZone only near bootstrapModule; statusText only in HTTP code; reading versus setting).
+
+npm run check passed. In the browser at 1280px and 375px: all three examples rendered, a clean file said "Nothing deprecated found", and there was no horizontal scroll. Console clean. No shared file changed, so the token stays 20261120a.
+
+Deployed b6b825f7. npm run verify reported Live site OK. On mb.taveslabs.com /ngdep redirects to the page, the three examples give the same results as locally, and the console is clean.

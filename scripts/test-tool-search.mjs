@@ -17,7 +17,7 @@ const sections=[...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)].map(
 vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{getElementById:id=>elements[id],
   querySelectorAll:sel=>sel==='#toolcards section'?sections:cards}});
 const search=q=>{elements.toolquery.value=q;elements.toolquery.input();return cards.filter(c=>!c.hidden).map(c=>c.href);};
-assert.equal(cards.length,58);
+assert.equal(cards.length,59);
 // Every card is in exactly one group, and a search hides groups left empty.
 assert.deepEqual(sections.map(g=>g.heading),['Review for security','Azure and .NET','Everyday formats']);
 assert.equal(sections.reduce((n,g)=>n+g.querySelectorAll().length,0),cards.length);
@@ -35,13 +35,13 @@ assert.deepEqual(search('global.json'),['sdk-tools.html','project-tools.html']);
 assert.deepEqual(search('security'),['ngssr-tools.html','dependabot-tools.html','node-tools.html','angular-tools.html','hardening.html','header-tools.html','funcsec-tools.html','openapi-tools.html']);
 assert.deepEqual(search('<img>.*'),[],'query text is literal, never interpreted as regex or markup');
 assert.equal(elements.toolnone.hidden,false);
-assert.equal(elements.toolcount.textContent,'0 of 58 tools');
+assert.equal(elements.toolcount.textContent,'0 of 59 tools');
 elements.toolreset.onclick();
 assert.deepEqual(sections.map(g=>g.hidden),[false,false,false]);
-assert.equal(cards.filter(c=>!c.hidden).length,58);
+assert.equal(cards.filter(c=>!c.hidden).length,59);
 assert.equal(elements.toolnone.hidden,true);
 assert.equal(elements.toolquery.focused,true);
-assert.equal(search(' \t ').length,58);
+assert.equal(search(' \t ').length,59);
 assert.deepEqual(search('typescript dto'),['type-tools.html']);
 assert.deepEqual(search('guid'),['uuid-tools.html']);
 assert.deepEqual(search('semver caret'),['version-tools.html']);
@@ -88,6 +88,8 @@ assert.deepEqual(search('samlresponse'),['saml-tools.html']);
 assert.deepEqual(search('saml'),['saml-tools.html']);
 assert.deepEqual(search('structured outputs'),['schema-tools.html']);
 assert.deepEqual(search('additionalproperties'),['schema-tools.html']);
+assert.deepEqual(search('ngif'),['ngdep-tools.html']);
+assert.deepEqual(search('getcurrentnavigation'),['ngdep-tools.html']);
 assert.deepEqual(search('azure devops'),['pipelines-tools.html']);
 assert.deepEqual(search('customerrors'),['webconfig-tools.html']);
 assert.deepEqual(search('graph permission'),['entra-tools.html']);
