@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-17T07:10:44Z",
-  "catalogVersion": "2026.11.13",
-  "catalogReleased": "2026-11-13T20:24:18.3008Z",
+  "updated": "2026-11-24T02:10:42Z",
+  "catalogVersion": "2026.11.23",
+  "catalogReleased": "2026-11-23T19:43:55.7979Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -10,6 +10,13 @@
       "due": "2026-11-18",
       "ransomware": false,
       "product": "Apple Multiple Products"
+    },
+    {
+      "cve": "CVE-2025-42884",
+      "added": "2026-11-20",
+      "due": "2026-11-23",
+      "ransomware": false,
+      "product": "SAP NetWeaver"
     },
     {
       "cve": "CVE-2026-19868",
@@ -24,6 +31,13 @@
       "due": "2026-11-01",
       "ransomware": false,
       "product": "Cisco Secure Firewall ASA Software and Cisco Secure FTD Software"
+    },
+    {
+      "cve": "CVE-2026-76466",
+      "added": "2026-11-20",
+      "due": "2026-11-23",
+      "ransomware": false,
+      "product": "Cisco Expressway Series"
     },
     {
       "cve": "CVE-2026-76519",
@@ -117,11 +131,25 @@
       "product": "OpenBSD OpenSSH"
     },
     {
+      "cve": "CVE-2026-123890",
+      "added": "2026-11-20",
+      "due": "2026-11-23",
+      "ransomware": false,
+      "product": "Broadcom VMware vCenter"
+    },
+    {
       "cve": "CVE-2026-124194",
       "added": "2026-11-10",
       "due": "2026-11-24",
       "ransomware": false,
       "product": "Microsoft Office"
+    },
+    {
+      "cve": "CVE-2026-129448",
+      "added": "2026-11-20",
+      "due": "2026-11-23",
+      "ransomware": false,
+      "product": "Apache Roller"
     }
   ]
 }

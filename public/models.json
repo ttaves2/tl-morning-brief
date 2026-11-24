@@ -1,13 +1,13 @@
 {
-  "updated": "2026-11-17T07:10:44Z",
+  "updated": "2026-11-24T02:10:41Z",
   "source": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
-  "pageUpdated": "2026-09-23T17:11:00Z",
+  "pageUpdated": "2026-11-18T23:15:00Z",
   "models": [
     {
       "model": "codex-mini",
       "version": "2025-05-16",
       "lifecycle": "Deprecated",
-      "retires": "2026-11-15",
+      "retires": "2026-11-17",
       "replacement": "",
       "note": ""
     },
@@ -71,7 +71,7 @@
       "model": "gpt-4o-mini-transcribe",
       "version": "2025-03-20",
       "lifecycle": "GA",
-      "retires": "2026-10-15",
+      "retires": "2027-01-20",
       "replacement": "",
       "note": ""
     },
@@ -87,7 +87,7 @@
       "model": "gpt-4o-mini-tts",
       "version": "2025-03-20",
       "lifecycle": "Preview",
-      "retires": "2026-10-15",
+      "retires": "2027-01-20",
       "replacement": "",
       "note": ""
     },
@@ -103,7 +103,7 @@
       "model": "gpt-4o-transcribe",
       "version": "2025-03-20",
       "lifecycle": "GA",
-      "retires": "2026-10-15",
+      "retires": "2027-02-26",
       "replacement": "",
       "note": ""
     },
@@ -121,22 +121,6 @@
       "lifecycle": "GA",
       "retires": "2027-02-09",
       "replacement": "",
-      "note": ""
-    },
-    {
-      "model": "gpt-5-chat",
-      "version": "2025-08-07",
-      "lifecycle": "Retired",
-      "retires": "2026-06-29",
-      "replacement": "gpt-chat-latest",
-      "note": ""
-    },
-    {
-      "model": "gpt-5-chat",
-      "version": "2025-10-03",
-      "lifecycle": "Retired",
-      "retires": "2026-05-13",
-      "replacement": "gpt-chat-latest",
       "note": ""
     },
     {
@@ -180,14 +164,6 @@
       "note": ""
     },
     {
-      "model": "gpt-5.1-chat",
-      "version": "2025-11-13",
-      "lifecycle": "Retired",
-      "retires": "2026-06-29",
-      "replacement": "gpt-chat-latest",
-      "note": ""
-    },
-    {
       "model": "gpt-5.1-codex",
       "version": "2025-11-13",
       "lifecycle": "GA",
@@ -220,35 +196,11 @@
       "note": ""
     },
     {
-      "model": "gpt-5.2-chat",
-      "version": "2025-12-11",
-      "lifecycle": "Retired",
-      "retires": "2026-05-13",
-      "replacement": "gpt-chat-latest",
-      "note": ""
-    },
-    {
-      "model": "gpt-5.2-chat",
-      "version": "2026-02-10",
-      "lifecycle": "Retired",
-      "retires": "2026-06-29",
-      "replacement": "gpt-chat-latest",
-      "note": ""
-    },
-    {
       "model": "gpt-5.2-codex",
       "version": "2026-01-14",
       "lifecycle": "GA",
       "retires": "2027-07-13",
       "replacement": "",
-      "note": ""
-    },
-    {
-      "model": "gpt-5.3-chat",
-      "version": "2026-03-03",
-      "lifecycle": "Retired",
-      "retires": "2026-06-29",
-      "replacement": "gpt-chat-latest",
       "note": ""
     },
     {
@@ -324,6 +276,46 @@
       "note": ""
     },
     {
+      "model": "gpt-6-astra",
+      "version": "2026-09-03",
+      "lifecycle": "GA",
+      "retires": "2028-01-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-6-luna",
+      "version": "2026-09-22",
+      "lifecycle": "GA",
+      "retires": "2028-03-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-6-sol",
+      "version": "2026-09-22",
+      "lifecycle": "GA",
+      "retires": "2028-03-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "version": "2026-09-29",
+      "lifecycle": "GA",
+      "retires": "2028-03-11",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "version": "2026-10-26",
+      "lifecycle": "GA",
+      "retires": "2027-10-26",
+      "replacement": "",
+      "note": ""
+    },
+    {
       "model": "gpt-audio",
       "version": "2025-08-28",
       "lifecycle": "GA",
@@ -391,7 +383,7 @@
       "model": "gpt-chat-latest",
       "version": "2026-10-07",
       "lifecycle": "Preview",
-      "retires": "2027-05-18",
+      "retires": "2027-02-02",
       "replacement": "",
       "note": ""
     },
@@ -399,7 +391,7 @@
       "model": "gpt-image-1",
       "version": "2025-04-15",
       "lifecycle": "Preview",
-      "retires": "2026-10-23",
+      "retires": "2026-10-28",
       "replacement": "",
       "note": ""
     },
@@ -415,7 +407,7 @@
       "model": "gpt-image-1.5",
       "version": "2025-12-16",
       "lifecycle": "GA",
-      "retires": "2026-12-16",
+      "retires": "2027-06-16",
       "replacement": "",
       "note": ""
     },
@@ -440,6 +432,22 @@
       "version": "2026-09-09",
       "lifecycle": "GA",
       "retires": "2027-09-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-live-1",
+      "version": "2026-09-10",
+      "lifecycle": "GA",
+      "retires": "2027-09-10",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-live-transcribe",
+      "version": "2026-07-28",
+      "lifecycle": "GA",
+      "retires": "2028-02-01",
       "replacement": "",
       "note": ""
     },
@@ -471,7 +479,7 @@
       "model": "gpt-realtime-2.1",
       "version": "2026-07-07",
       "lifecycle": "GA",
-      "retires": "2027-06-25",
+      "retires": "2027-07-31",
       "replacement": "",
       "note": ""
     },
@@ -479,7 +487,7 @@
       "model": "gpt-realtime-2.1-mini",
       "version": "2026-07-07",
       "lifecycle": "GA",
-      "retires": "2027-06-25",
+      "retires": "2027-07-31",
       "replacement": "",
       "note": ""
     },
@@ -500,18 +508,26 @@
       "note": ""
     },
     {
-      "model": "gpt-realtime-mini",
-      "version": "2025-10-06",
+      "model": "gpt-realtime-translate",
+      "version": "2026-05-06",
       "lifecycle": "GA",
-      "retires": "2026-09-21",
+      "retires": "2027-11-09",
       "replacement": "",
       "note": ""
     },
     {
-      "model": "gpt-realtime-mini",
-      "version": "2025-12-15",
+      "model": "gpt-realtime-whisper",
+      "version": "2026-05-06",
       "lifecycle": "GA",
-      "retires": "2026-12-15",
+      "retires": "2027-11-09",
+      "replacement": "",
+      "note": ""
+    },
+    {
+      "model": "gpt-transcribe",
+      "version": "2026-07-28",
+      "lifecycle": "GA",
+      "retires": "2028-02-01",
       "replacement": "",
       "note": ""
     },
@@ -569,22 +585,6 @@
       "lifecycle": "Deprecated",
       "retires": "2026-11-19",
       "replacement": "gpt-5.6-terra",
-      "note": ""
-    },
-    {
-      "model": "sora-2",
-      "version": "2025-10-06",
-      "lifecycle": "Preview",
-      "retires": "2026-07-15",
-      "replacement": "sora-2 (2025-12-08)",
-      "note": ""
-    },
-    {
-      "model": "sora-2",
-      "version": "2025-12-08",
-      "lifecycle": "Preview",
-      "retires": "2026-10-15",
-      "replacement": "",
       "note": ""
     },
     {

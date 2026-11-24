@@ -1,15 +1,4 @@
 {
-  "updated": "2026-11-14T20:24:53Z",
-  "events": [
-    {
-      "name": "Microsoft Ignite 2026",
-      "start": "2026-11-17",
-      "end": "2026-11-20",
-      "category": "azure",
-      "where": "San Francisco (Moscone Center) and online",
-      "about": "Microsoft's flagship technical conference for developers and IT professionals, in person or through its digital attendance option.",
-      "url": "https://ignite.microsoft.com/",
-      "source": "Microsoft"
-    }
-  ]
+  "updated": "2026-11-24T02:10:16Z",
+  "events": []
 }

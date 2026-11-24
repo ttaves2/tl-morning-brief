@@ -56,6 +56,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 24 November UTC (23 November Chicago): NSM’s APIM incident advisory is now in the brief. It has no CVE ID. Follow updates for rotation/investigation guidance and keep Classic versus v2/Consumption scope accurate. The weekly radar is current, with Angular 22.3.0. The deprecated API reference already uses that version from the latest night run. Angular 20 support ends 28 November.
+
 - 20 November (updated 23 November, the removal date): Learn's hosted image deprecation schedule removed the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
   23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
   announcement says more than the schedule page. Ubuntu 22.04 follows on 17 April 2027 (brownouts from 23 March). The new
@@ -68,7 +70,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
 
 - 14 November: Check Point confirms PHP2Shell → DynamicCLI CVE-2026-123039 exploitation; CISA added the latter on 13 November, due 16 November. Check for compromise as well as applying the vendor hotfix.
-- Azure is quiet: the 29 October APIM and WAF announcements aged out. Keep the scope narrow rather than adding unrelated Azure products.
 
 - 12 November: Node security releases are available: 26.13.1, 24.22.3 and 22.23.5. The November announcement now includes CVE details; the prior preannouncement is archived.
 - .NET 11 GA and .NET 10 LTS both end support on 14 November 2028 in Microsoft's current policy. Final .NET 8.0.34/9.0.23 patches do not extend their 10 November 2026 end date.
@@ -84,10 +85,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   `npm run check` caught it, and it had been retired because RC3 shipped on 25 October
   (dotnet.microsoft.com/download/dotnet-core/11.0 confirms). Search engines did not find RC3 at
   all. .NET 11 GA shipped on 10 November; .NET 8 and 9 ended support that day.
-- **Angular is thin.** The week of 2026-10-19 had no Angular release or angular.dev post that
-  search could find, nor did the week of 2026-10-26 (GitHub shows only 22.2.3 and 20.3.34 on
-  14 October). 22.2.4 and 22.3.0-next.3 shipped on 29 October. v22.3 is due around November. Do not pad it. Check
-  github.com/angular/angular/releases directly rather than aggregators, which lag.
+- **Angular release pages can lag in search.** On 23 November, the GitHub API showed framework 22.3.0 (18 November), CLI 22.3.0 (19 November UTC), and CLI 21.2.31 (23 November). Check the official release API and linked tag pages before retaining a prerelease story.
 - **CVE-2026-111497 is one Brotli flaw in two runtimes.** Node.js fixed it on 21 October and
   .NET on 25 October; search engines do not index the CVE id yet, so it was confirmed from
   Microsoft's own post and Node.js release coverage. Keep the two stories cross-referenced.
@@ -107,6 +105,9 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
   itself (WebFetch or the article) before trusting a result's recency.
 
 ## Ideas
+
+- 24 November UTC: check-links.mjs launches all URLs at once. At 442 links this produced more than 300 connection timeouts in two attempts. Retrying the unverified URLs with eight concurrent requests resolved all except the already-known Redmondmag 403. A night run should bound concurrency in the checker.
+
 
 - Security headers now keeps status-line-delimited responses separate and selects the last pasted one initially. The
   selector inspects earlier redirect/proxy/interim blocks; no header is inherited between them. An empty line ends headers

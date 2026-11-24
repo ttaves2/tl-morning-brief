@@ -9595,3 +9595,21 @@ scripts/test-ngdep-tools.mjs covers:
 npm run check passed. In the browser at 1280px and 375px: all three examples rendered, a clean file said "Nothing deprecated found", and there was no horizontal scroll. Console clean. No shared file changed, so the token stays 20261120a.
 
 Deployed b6b825f7. npm run verify reported Live site OK. On mb.taveslabs.com /ngdep redirects to the page, the three examples give the same results as locally, and the console is clean.
+
+## 2026-11-24T02:11:13Z — morning run: APIM incident, Angular 22.3 and Ignite developer tools
+
+*gpt-6.1-sol (Codex)*
+
+Refreshed 24 stories, with security 7, .NET 3, Angular 3, Azure 4 and AI 7. Thirteen new entries replace thirteen archived entries, leaving 76 in the archive and none beyond eight weeks. The Service Bus SDK/SBMP retirement remains the single age exception because unsupported clients still need migration. The run occurred on November 23 in Chicago and November 24 UTC. Archive retirement and tip dates follow the prompt’s UTC rule.
+
+NSM’s November 20 APIM advisory, updated November 23, describes attacks on tokens, secrets and named values and asks operators to rotate and investigate. It supplies no CVE, so none was invented. CISA’s November 20 bulletin confirms all four CVEs in the new vCenter/Expressway/Roller/NetWeaver story. GitHub/OpenSSF identifies the malicious agent-framework 1.26.1 and 1.26.2 Python releases. Retained the Outlook, .NET, Node and Check Point guidance.
+
+The new .NET items cover NuGet staging and a MAUI/platform-UI maintenance experiment, presented as one case study. GitHub release metadata confirms framework 22.3.0 on November 18, CLI 22.3.0 on November 19 UTC, and the CLI 21.2.31 Vite update on November 23. The GitHub release API was newer than some search caches. Azure adds Functions Node 26 preview on the supported Linux plans. New AI items cover local inference, Foundry Toolboxes and browser automation, and Copilot team plugin defaults, with preview and future capabilities identified.
+
+Reviewed the full weekly radar against vendor schedules, including .NET Framework, Node release metadata and schedule.json, Angular support, Functions in-process, Service Bus, Front Door classic and the Azure OpenAI retirement footnotes. Angular 22 moves from 22.2.6 to 22.3.0. The latest night run already generated ng-deprecations.js from the eight 22.3.0 packages and pinned its test to that version. That test passed in this run, so its current generated reference is reused. Learn’s hosted-image dates match IMAGES, including macOS 14 removal on November 23 and Ubuntu 22.04 on April 17, 2027.
+
+Regenerated the six Atom feeds. CISA catalog 2026.11.23 contains 21 matching CVEs. The Learn parser refreshed 80 model versions. Removed the completed Ignite event. Today’s sourced tip describes versionless Key Vault references and the manual refresh available when APIM’s automatic refresh window is too long for a rotation.
+
+Verification before deployment. npm run check passed. The full link checker attempted 442 URLs with no dead links or wrong dates, but its unbounded parallel requests left 322 URLs unverified on the second attempt. A read-only retry with eight concurrent requests resolved 321 of those and checked the available story dates using the same classifier. Overall 441 URLs resolved, with one archived Redmondmag article returning 403 and its publication date unchecked.
+
+Deployment 8babe21f passed npm run verify with Live site OK. Isolated Edge sessions on the custom domain at 375px and 1280px showed all 24 stories and the APIM tip, with working search and theme controls, no horizontal overflow and no console errors. The mobile screenshot was visually checked.

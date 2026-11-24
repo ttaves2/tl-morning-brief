@@ -5,8 +5,44 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-17T07:10:33Z</updated>
+  <updated>2026-11-24T02:10:16Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/</id>
+    <title>.NET walkthrough connects local applications to Llama on Windows</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/"/>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/</id>
+    <title>Foundry Toolboxes share versioned tools and authentication across agents</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Toolboxes expose curated tools, skills and agents through an MCP endpoint with central downstream authentication and on-demand tool discovery. Ignite additions include Copilot setup and monitoring, while tool policy is in preview and some skills and hosted-agent endpoint capabilities are still forthcoming.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/</id>
+    <title>Foundry browser automation reaches GA with action batching and human takeover</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Isolated browser sessions, batched MCP actions, live takeover, traces and recordings are generally available through Azure Playwright Workspaces. Private-network access, browser proxies and secret management remain in preview, so check availability before designing an internal-portal workflow around them.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal</id>
+    <title>Copilot team maintainers can set shared plugin defaults</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.</summary>
+  </entry>
   <entry>
     <id>https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/</id>
     <title>GitHub Copilot retires three model choices across most workflows</title>
@@ -33,41 +69,5 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md</id>
-    <title>Foundry Toolkit 1.6.20 surfaces agent deployment policy restrictions</title>
-    <link rel="alternate" type="text/html" href="https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md"/>
-    <updated>2026-11-11T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Toolkit changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Agent Builder and hosted-agent creation now show applicable Azure Policy restrictions, including container image and registry checks. The release also restores model-policy notifications and improves recovery when the initial model deployment type is unavailable.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
-    <title>Enterprise GitHub Apps can now manage Copilot seats through the API</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/"/>
-    <updated>2026-11-10T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Enterprise Apps can assign Copilot seats to users and enterprise teams through the enterprise-level seat management APIs. Grant the new Enterprise Copilot license management fine-grained App permission when automating licence provisioning.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/</id>
-    <title>Content Understanding previews agentic extraction for documents needing multiple passes</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/"/>
-    <updated>2026-11-09T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The preview can revisit tables and visual evidence, calculate and validate schema fields rather than extracting everything in one pass. Start with standard mode, then compare representative documents: agentic mode uses more tokens and typically takes longer, so measure whether accuracy warrants the cost.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0</id>
-    <title>MCP C# SDK 2.4.0 hardens OAuth and adds experimental Skills</title>
-    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0"/>
-    <updated>2026-11-07T00:00:00Z</updated>
-    <author><name>MCP C# SDK GitHub</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.</summary>
   </entry>
 </feed>

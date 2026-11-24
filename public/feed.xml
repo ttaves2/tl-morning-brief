@@ -5,16 +5,34 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-11-17T07:10:33Z</updated>
+  <updated>2026-11-24T02:10:16Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://content.govdelivery.com/accounts/USDHSCISA/bulletins/432b09e</id>
-    <title>CISA confirms exploitation of the UnrealIRCd command injection flaw</title>
-    <link rel="alternate" type="text/html" href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/432b09e"/>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <author><name>CISA bulletin and UnrealIRCd release notes</name></author>
+    <id>https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management</id>
+    <title>Azure API Management incident prompts urgent token and secret rotation</title>
+    <link rel="alternate" type="text/html" href="https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management"/>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <author><name>Norway NSM / NCSC</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">CVE-2026-114713 lets an ordinary IRC user issue commands with server or operator privileges. Upgrade to UnrealIRCd 6.2.7.1 or apply the vendor hot-patch on eligible UnrealIRCd 6 networks.</summary>
+    <summary type="text">Norway’s NSM says attackers targeted access tokens, secrets and named values through a now-closed APIM vulnerability. Follow its rotation and investigation guidance and verify the gateway runtime is patched, with v2 and Consumption tiers excluded from the affected version thresholds.</summary>
+  </entry>
+  <entry>
+    <id>https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db</id>
+    <title>CISA lists exploited flaws in vCenter, Cisco Expressway, Apache Roller and SAP NetWeaver</title>
+    <link rel="alternate" type="text/html" href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db"/>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <author><name>CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CISA confirmed active exploitation of VMware vCenter CVE-2026-123890, Cisco Expressway CVE-2026-76466, Apache Roller CVE-2026-129448 and SAP NetWeaver CVE-2025-42884. Prioritize affected exposed systems and follow each vendor’s remediation guidance.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/advisories/GHSA-764m-3ppc-5m73</id>
+    <title>Malicious agent-framework Python releases steal credentials at interpreter startup</title>
+    <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-764m-3ppc-5m73"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>GitHub Advisory Database / OpenSSF</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials.</summary>
   </entry>
   <entry>
     <id>https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/</id>
@@ -24,15 +42,6 @@
     <author><name>Check Point Research; Check Point security advisory; CISA KEV</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Attackers used PHP2Shell (CVE-2026-109618 and CVE-2026-109619) against unpatched Mobile Access portals, then DynamicCLI privilege escalation CVE-2026-123039; one investigated intrusion reached ESXi and deployed a wiper. Apply the vendor hotfixes and investigate affected gateways for compromise; CISA added CVE-2026-123039 on 13 November with a 16 November federal deadline.</summary>
-  </entry>
-  <entry>
-    <id>https://mc.merill.net/message/AZ577673</id>
-    <title>Front Door Premium previews Entra bearer-token validation at the edge</title>
-    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ577673"/>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <author><name>Azure Updates (message archive; announcement 577673)</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Auth Policy can validate issuer and audience on a profile, domain or route, with Block mode returning 401 for missing or invalid JWTs and Log mode for evaluation. This is a public preview: applications still enforce their own authorization, and origins must be restricted so clients cannot bypass Front Door.</summary>
   </entry>
   <entry>
     <id>https://nodejs.org/en/blog/release/v26.13.1/</id>
@@ -62,13 +71,22 @@
     <summary type="text">The advisory list includes ASP.NET Core privilege escalation CVE-2026-114146, .NET denial of service CVE-2026-109475 and ASP.NET Core denial of service CVE-2026-114147 affecting .NET 8, 9, 10 and 11. Update SDKs, runtimes and container images; the final 8.0.34 and 9.0.23 patches do not extend support, so migrate to a supported target.</summary>
   </entry>
   <entry>
-    <id>https://www.synology.com/en-us/security/advisory/Synology_SA_26_19</id>
-    <title>Synology DSM fixes critical Auth API SQL injection CVE-2026-76954 and rsync bypass CVE-2026-85101</title>
-    <link rel="alternate" type="text/html" href="https://www.synology.com/en-us/security/advisory/Synology_SA_26_19"/>
-    <updated>2026-11-10T00:00:00Z</updated>
-    <author><name>Synology security advisory</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The flaws let remote attackers read or write files and cause denial of service; the Auth API SQL injection is rated 9.8 and the rsync authentication bypass 8.6. Update to DSM 7.4.1-90080-1, 7.3.2-86009-5, 7.2.2-72806-10 or 7.2.1-69057-13 (or later on your branch); the vendor lists no mitigation.</summary>
+    <id>https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/</id>
+    <title>.NET MAUI experiment measures the cost of maintaining separate platform UIs</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/"/>
+    <updated>2026-11-20T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">A Microsoft product manager used coding agents to rebuild a MAUI app with shared C# logic and separate UIKit and Android Views screens, then compared the cost of adding a feature. The rewrite took under four hours of his time, but maintaining two UIs required more worker-model time, making this a case study to test against your own app.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/</id>
+    <title>NuGet.org adds private staging with explicit release approval</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/"/>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">Publishers can upload packages for validation and organize release groups before an authorized maintainer promotes them through NuGet.org. Staged packages cannot be restored even by their owner, so test artifacts on a local or private feed before staging them.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/</id>
@@ -80,49 +98,40 @@
     <summary type="text">The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support on 10 November, so choose a supported target and test the migration.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/</id>
-    <title>Copilot&apos;s upgrade agent can now move .NET apps from Windows x64 to Arm64</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/modernize-dotnet-apps-for-windows-arm64/"/>
-    <updated>2026-11-05T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="dotnet" label=".NET"/>
-    <summary type="text">It looks for architecture-specific build settings and native dependencies with no Arm64 binary, writes a migration plan, then updates code, packages and project settings and runs tests where Arm64 hardware or runners exist. Worth a look before committing to Arm64 VMs or Copilot+ PCs.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/dotnet/delivering-skills-in-nuget-packages/</id>
-    <title>NuGet packages can ship agent skills next to their binaries</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/delivering-skills-in-nuget-packages/"/>
-    <updated>2026-11-03T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="dotnet" label=".NET"/>
-    <summary type="text">A package can carry SKILL.md files so an agent&apos;s guidance matches the API version you restored; dotnet-inspect lists them and dotnet-package-skills copies them into .agents/skills. The post calls package markdown read by agents a new threat vector: use packages only from maintainers you trust.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.2.6</id>
-    <title>Angular 22.2.6 fixes renderer memory leaks, hydration cleanup and Signal Forms updates</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.2.6"/>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <author><name>Angular GitHub</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">The stable patch fixes an animation-renderer memory leak, releases a pending task on hydration errors and avoids retaining controls in Signal Forms. It also prevents duplicate valueChanges events when parseErrors changes and fixes navigation cancellation before the first successful navigation.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.3.0-rc.0</id>
-    <title>Angular 22.3 reaches rc.0 with HTTP QUERY and route error boundaries</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.0-rc.0"/>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <author><name>Angular GitHub</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">The release candidate adds HttpClient.query() for HTTP QUERY requests and route error boundaries with redirect handling; it also cancels obsolete resource loads when parameters become unavailable. Test on a separate branch: 22.3 is still a prerelease, while 22.2.6 is the stable framework patch.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular-cli/releases/tag/v22.2.7</id>
-    <title>Angular CLI 22.2.7 fixes pnpm patches, Vitest imports and service-worker manifest links</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.2.7"/>
-    <updated>2026-11-12T00:00:00Z</updated>
+    <id>https://github.com/angular/angular-cli/releases/tag/v21.2.31</id>
+    <title>Angular CLI 21.2.31 updates its Vite dependency to 7.3.8</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v21.2.31"/>
+    <updated>2026-11-23T00:00:00Z</updated>
     <author><name>Angular CLI GitHub</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">The stable patch fixes pnpm-workspace.yaml sanitization when pnpm patches are used and adds a missing vi import in the Jasmine-to-Vitest migration. It also restores the PWA manifest link when the index option is an object and includes template paths in schematic errors.</summary>
+    <summary type="text">The maintenance release updates Vite in @angular/build. Teams staying on Angular 21 can take the CLI patch within their existing major and rerun build and development-server checks.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/angular/angular-cli/releases/tag/v22.3.0</id>
+    <title>Angular CLI 22.3 adds a library builder and an ng-packagr migration</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.3.0"/>
+    <updated>2026-11-19T00:00:00Z</updated>
+    <author><name>Angular CLI GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/angular/angular/releases/tag/v22.3.0</id>
+    <title>Angular 22.3 ships route error boundaries and HTTP QUERY support</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.0"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Angular GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">The stable minor adds HttpClient.query(), route error boundaries with redirect handling, reactive route resources and stable view transitions. Template checks also report unknown bindings on explicit ng-template elements and non-iterable @for expressions, so run the compiler over existing templates when upgrading.</summary>
+  </entry>
+  <entry>
+    <id>https://mc.merill.net/message/AZ578807</id>
+    <title>Azure Functions previews Node.js 26 on selected Linux hosting plans</title>
+    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ578807"/>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <author><name>Azure Updates (message archive, announcement 578807)</name></author>
+    <category term="azure" label="Azure"/>
+    <summary type="text">The preview supports Linux Flex Consumption, Elastic Premium and Dedicated plans. Linux Consumption is excluded and Windows support is planned for later, so check the app’s hosting plan before evaluating the new runtime.</summary>
   </entry>
   <entry>
     <id>https://mc.merill.net/message/AZ579383</id>
@@ -143,15 +152,6 @@
     <summary type="text">Run lightweight JavaScript at the edge for header changes, request filtering, A/B tests or dynamic origin selection, integrated with routing, caching and WAF. The service uses Hyperlight micro-VM isolation for customer code; evaluate it where rules-engine configuration no longer covers the request logic you need.</summary>
   </entry>
   <entry>
-    <id>https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081</id>
-    <title>Front Door negotiates post-quantum hybrid TLS 1.3 key exchange by default</title>
-    <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/post-quantum-crypto-tech-blog/azure-front-door-now-supports-post-quantum-resilient-hybrid-tls-1-3/4571081"/>
-    <updated>2026-11-06T00:00:00Z</updated>
-    <author><name>Microsoft Tech Community; Azure Updates 577668 (key exchange policy GA, 5 November)</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">Client connections on TLS 1.3 can use ML-KEM hybrid groups under the Standard key exchange policy, the default for new and existing Standard and Premium profiles; no action needed. Enhanced and Custom policies narrow the groups. The Front Door-to-origin connection is not covered yet.</summary>
-  </entry>
-  <entry>
     <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>
     <title>Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026</title>
     <link rel="alternate" type="text/html" href="https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853"/>
@@ -159,6 +159,42 @@
     <author><name>Microsoft Tech Community</name></author>
     <category term="azure" label="Azure"/>
     <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/</id>
+    <title>.NET walkthrough connects local applications to Llama on Windows</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/"/>
+    <updated>2026-11-23T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/</id>
+    <title>Foundry Toolboxes share versioned tools and authentication across agents</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Toolboxes expose curated tools, skills and agents through an MCP endpoint with central downstream authentication and on-demand tool discovery. Ignite additions include Copilot setup and monitoring, while tool policy is in preview and some skills and hosted-agent endpoint capabilities are still forthcoming.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/</id>
+    <title>Foundry browser automation reaches GA with action batching and human takeover</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Isolated browser sessions, batched MCP actions, live takeover, traces and recordings are generally available through Azure Playwright Workspaces. Private-network access, browser proxies and secret management remain in preview, so check availability before designing an internal-portal workflow around them.</summary>
+  </entry>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal</id>
+    <title>Copilot team maintainers can set shared plugin defaults</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.</summary>
   </entry>
   <entry>
     <id>https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/</id>
@@ -186,41 +222,5 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md</id>
-    <title>Foundry Toolkit 1.6.20 surfaces agent deployment policy restrictions</title>
-    <link rel="alternate" type="text/html" href="https://github.com/microsoft/foundry-dev-tools/blob/main/WHATS_NEW.md"/>
-    <updated>2026-11-11T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Toolkit changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Agent Builder and hosted-agent creation now show applicable Azure Policy restrictions, including container image and registry checks. The release also restores model-policy notifications and improves recovery when the initial model deployment type is unavailable.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/</id>
-    <title>Enterprise GitHub Apps can now manage Copilot seats through the API</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-10-github-app-support-for-enterprise-copilot-seat-management/"/>
-    <updated>2026-11-10T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Enterprise Apps can assign Copilot seats to users and enterprise teams through the enterprise-level seat management APIs. Grant the new Enterprise Copilot license management fine-grained App permission when automating licence provisioning.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/</id>
-    <title>Content Understanding previews agentic extraction for documents needing multiple passes</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/when-one-pass-isnt-enough-agentic-mode-in-azure-content-understanding/"/>
-    <updated>2026-11-09T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The preview can revisit tables and visual evidence, calculate and validate schema fields rather than extracting everything in one pass. Start with standard mode, then compare representative documents: agentic mode uses more tokens and typically takes longer, so measure whether accuracy warrants the cost.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0</id>
-    <title>MCP C# SDK 2.4.0 hardens OAuth and adds experimental Skills</title>
-    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/csharp-sdk/releases/tag/v2.4.0"/>
-    <updated>2026-11-07T00:00:00Z</updated>
-    <author><name>MCP C# SDK GitHub</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The legacy OAuth metadata fallback now needs an explicit opt-in, so a client relying on it stops discovering auth until you enable it; refresh tokens and resource identifiers survive refreshes. Also an experimental ModelContextProtocol.Extensions.Skills package and case-sensitive MCP Apps property matching.</summary>
   </entry>
 </feed>
