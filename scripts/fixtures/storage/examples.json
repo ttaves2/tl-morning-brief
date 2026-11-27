@@ -1,0 +1,5 @@
+{
+  "show": { "label": "az storage account show", "file": "az-storage-account-show.json" },
+  "logicapps": { "label": "Logic Apps template (real)", "file": "logicapps.connectors-template.json" },
+  "flex": { "label": "Flex Consumption template (real)", "file": "flex-consumption.azuredeploy.json" }
+}

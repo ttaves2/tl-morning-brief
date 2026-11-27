@@ -1,0 +1,32 @@
+{
+  "accessTier": "Hot",
+  "allowBlobPublicAccess": true,
+  "allowCrossTenantReplication": true,
+  "allowSharedKeyAccess": null,
+  "creationTime": "2023-04-12T09:14:31.118220+00:00",
+  "enableHttpsTrafficOnly": false,
+  "encryption": {
+    "keySource": "Microsoft.Storage",
+    "services": { "blob": { "enabled": true }, "file": { "enabled": true } }
+  },
+  "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/orders-rg/providers/Microsoft.Storage/storageAccounts/ordersexports",
+  "kind": "StorageV2",
+  "location": "westeurope",
+  "minimumTlsVersion": "TLS1_0",
+  "name": "ordersexports",
+  "networkRuleSet": {
+    "bypass": "AzureServices",
+    "defaultAction": "Allow",
+    "ipRules": [],
+    "virtualNetworkRules": []
+  },
+  "primaryEndpoints": {
+    "blob": "https://ordersexports.blob.core.windows.net/",
+    "web": "https://ordersexports.z6.web.core.windows.net/"
+  },
+  "provisioningState": "Succeeded",
+  "publicNetworkAccess": "Enabled",
+  "resourceGroup": "orders-rg",
+  "sku": { "name": "Standard_LRS", "tier": "Standard" },
+  "type": "Microsoft.Storage/storageAccounts"
+}

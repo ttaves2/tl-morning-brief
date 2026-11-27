@@ -9669,3 +9669,36 @@ Verification:
 npm run check passed. In the browser at 1280px and 375px: all three examples rendered, the results never contained the example's password, and there was no horizontal scroll. Console clean. No shared file changed, so the token stays 20261127a.
 
 Deployed 296d1665. npm run verify reported Live site OK. On mb.taveslabs.com /pip redirects to the page, the three examples give the same results as locally, and the console is clean.
+
+## 2026-11-27T22:55:59Z — night run: Azure Storage account security settings
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, in the Azure group. The site checks Function App settings, SAS tokens and Azure OpenAI accounts, but not the storage accounts behind them. Every Functions app has one, and anonymous containers and Shared Key are the usual way blob data leaks. The tree held only this run's untracked files at 8a05b34, and the counter was 3.
+
+**Storage account security (`/storage`).** Paste an ARM template (Bicep after `az bicep build`), a storage account resource, or `az storage account show` / `list` output. Template children (blob service, containers) are attached to their account: with one account in the file they all belong to it, otherwise by the literal name prefix. A container whose name is an expression gets the last string literal that is not a `parameters()` or `variables()` argument.
+
+It reports, from Microsoft Learn (read 27 November 2026):
+
+| Level | Finding |
+|---|---|
+| Risk | `allowBlobPublicAccess` true |
+| Risk / Note | a container set to Blob or Container: a risk when the account allows anonymous access, a note when the account forbids it (no effect until that changes) |
+| Risk | secure transfer off (`supportsHttpsTrafficOnly` in templates, `enableHttpsTrafficOnly` in az output; findings use the name in the paste) |
+| Check | `minimumTlsVersion` TLS1_0 or TLS1_1 (Learn: the service now supports TLS 1.2 and 1.3 only) |
+| Check | Shared Key allowed, including not set, which Azure treats as allowed |
+| Note | no `sasPolicy` while Shared Key is on |
+| Check | cross-tenant object replication allowed |
+| Note | network open to everyone (public network access not disabled and the default action Allow) |
+| Note | blob or container soft delete off or absent, only where the blob service is in the paste |
+
+Values written as ARM expressions are not judged, and missing settings are judged by their documented defaults.
+
+Verification:
+- **Survey.** GitHub code search for storage account properties: about 117 real templates parsed, with 134 accounts.
+- **What it found.** Container names written as `[concat(parameters('a'), '/default/logs')]` came out as the parameter name, because a regex lookbehind broke the pairing of quotes. Quotes are now paired first, then argument literals are dropped. Parameterised network settings were reported as open; they are now not judged. After the fixes, no false positives were left in the files I read.
+- **Examples.** Azure-Samples' Flex Consumption template (MIT: Shared Key off, three notes), Azure/logicapps' connectors template (MIT: Shared Key not set, a container asking for anonymous access while the account forbids it), and a written az show output that trips every account-level rule.
+
+npm run check passed. In the browser at 1280px and 375px all three examples rendered with no horizontal scroll, and every page asset loaded. No shared file changed, so the token stays 20261127a.
+
+Deployed 9ebb5b2c. npm run verify reported Live site OK. On mb.taveslabs.com /storage redirects to the page, the az show example gives 2 risks, 3 to check and 2 notes as it does locally, every Learn source link returns 200, and the console is clean.

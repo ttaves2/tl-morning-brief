@@ -17,7 +17,7 @@ const sections=[...html.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)].map(
 vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document:{getElementById:id=>elements[id],
   querySelectorAll:sel=>sel==='#toolcards section'?sections:cards}});
 const search=q=>{elements.toolquery.value=q;elements.toolquery.input();return cards.filter(c=>!c.hidden).map(c=>c.href);};
-assert.equal(cards.length,60);
+assert.equal(cards.length,61);
 // Every card is in exactly one group, and a search hides groups left empty.
 assert.deepEqual(sections.map(g=>g.heading),['Review for security','Azure and .NET','Everyday formats']);
 assert.equal(sections.reduce((n,g)=>n+g.querySelectorAll().length,0),cards.length);
@@ -32,16 +32,16 @@ assert.deepEqual(sections.map(g=>g.hidden),[true,false,true],'only the Azure and
 assert.deepEqual(search('azure pem'),['cert-tools.html'],'all search words must match the same card');
 assert.deepEqual(search('azure certificate'),['cert-tools.html','sql-tools.html']);
 assert.deepEqual(search('global.json'),['sdk-tools.html','project-tools.html']);
-assert.deepEqual(search('security'),['ngssr-tools.html','dependabot-tools.html','node-tools.html','angular-tools.html','hardening.html','header-tools.html','funcsec-tools.html','openapi-tools.html']);
+assert.deepEqual(search('security'),['ngssr-tools.html','dependabot-tools.html','node-tools.html','angular-tools.html','hardening.html','header-tools.html','funcsec-tools.html','openapi-tools.html','storage-tools.html']);
 assert.deepEqual(search('<img>.*'),[],'query text is literal, never interpreted as regex or markup');
 assert.equal(elements.toolnone.hidden,false);
-assert.equal(elements.toolcount.textContent,'0 of 60 tools');
+assert.equal(elements.toolcount.textContent,'0 of 61 tools');
 elements.toolreset.onclick();
 assert.deepEqual(sections.map(g=>g.hidden),[false,false,false]);
-assert.equal(cards.filter(c=>!c.hidden).length,60);
+assert.equal(cards.filter(c=>!c.hidden).length,61);
 assert.equal(elements.toolnone.hidden,true);
 assert.equal(elements.toolquery.focused,true);
-assert.equal(search(' \t ').length,60);
+assert.equal(search(' \t ').length,61);
 assert.deepEqual(search('typescript dto'),['type-tools.html']);
 assert.deepEqual(search('guid'),['uuid-tools.html']);
 assert.deepEqual(search('semver caret'),['version-tools.html']);
@@ -92,6 +92,8 @@ assert.deepEqual(search('ngif'),['ngdep-tools.html']);
 assert.deepEqual(search('getcurrentnavigation'),['ngdep-tools.html']);
 assert.deepEqual(search('requirements.txt'),['pip-tools.html']);
 assert.deepEqual(search('extra-index-url'),['pip-tools.html']);
+assert.deepEqual(search('allowsharedkeyaccess'),['storage-tools.html']);
+assert.deepEqual(search('allowblobpublicaccess'),['storage-tools.html']);
 assert.deepEqual(search('azure devops'),['pipelines-tools.html']);
 assert.deepEqual(search('customerrors'),['webconfig-tools.html']);
 assert.deepEqual(search('graph permission'),['entra-tools.html']);

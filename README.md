@@ -178,6 +178,13 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/storage-tools.html` (`/storage`) reads Azure Storage account settings from an ARM template (Bicep after `az bicep build`),
+a storage account resource, or `az storage account show` / `list` output, and checks them against Microsoft Learn: anonymous
+read access on the account and on each container (a container asking for it while the account forbids it is a note, not a risk),
+secure transfer, a minimum TLS below 1.2, Shared Key authorization (not set means allowed) and a missing SAS expiration policy,
+cross-tenant object replication, networks left open to everyone, and blob and container soft delete where the blob service is in
+the paste. Values written as ARM expressions are not judged. Tested on about 120 real templates (fixtures in `scripts/fixtures/storage/`).
+
 `public/pip-tools.html` (`/pip`) reads a pip `requirements.txt` (or `pip freeze` output) the way pip does: continuation lines,
 comments, options after a requirement, quoted `-e` values, paths. It applies pip's own documentation: `--extra-index-url` (no
 priority between indexes, so dependency confusion), plain-HTTP indexes, links and VCS URLs, `--trusted-host`, credentials in

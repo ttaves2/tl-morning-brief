@@ -242,6 +242,18 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the storage account checker
+
+- Shipped 2026-11-27: `storage-tools.html` (`/storage`). Rules from Learn (read 27 November 2026): Blob security
+  recommendations, anonymous read access, Shared Key, minimum TLS, secure transfer, SAS expiration policy.
+- Survey: about 117 real ARM templates from GitHub code search (134 accounts) parse; reviewing them removed false positives on
+  container names written as expressions and on parameterised network settings.
+- Not done: Bicep source. It needs a Bicep parser; `az bicep build` output is accepted instead.
+- Not done: queue, table and file service settings (SMB versions, Kerberos), encryption scopes and customer-managed keys,
+  immutability policies, private endpoint resources elsewhere in the template. Add when someone pastes one and asks.
+- Not done: Terraform `azurerm_storage_account`. Its attribute names differ (`allow_nested_items_to_be_public`,
+  `shared_access_key_enabled`, `min_tls_version`); a mapping would be small if asked for.
+
 ### Follow-ups to the pip requirements checker
 
 - Shipped 2026-11-27: `pip-tools.html` (`/pip`). Rules from pip's docs (read 27 November 2026). Line handling follows pip's
