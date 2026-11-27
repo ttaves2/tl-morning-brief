@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pip requirements checker — Morning Brief</title>
+<meta name="description" content="Paste a requirements.txt or pip freeze output to check it against pip's own documentation: extra indexes (dependency confusion), plain-HTTP indexes and trusted hosts, credentials in URLs, hash-checking mode that pip will refuse, weak hashes, unpinned versions and Git requirements that follow a branch. Read the way pip reads it, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261127a">
+<script src="theme.js?v=20261127a"></script>
+<script src="pip-tools.js?v=20261127a"></script>
+<style>
+.editor textarea{min-height:240px}
+.findings a,.tool-note a{color:var(--accent)}
+.scroll{overflow-x:auto}
+table.projects{border-collapse:collapse;font-size:.84rem;margin:10px 0;width:100%;min-width:30rem}
+table.projects th,table.projects td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.projects td{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>pip requirements checker</h1><div class="sub">Where each Python package comes from, whether it is pinned, and whether pip can prove it is the one you meant.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a <code>requirements.txt</code>, a constraints file or <code>pip freeze</code> output. It is read
+    the way pip reads it (joined lines, comments, options after a requirement) and checked against pip's documentation:
+    <code>--extra-index-url</code> (pip has no index priority, so a public package with your internal package's name can win),
+    plain-HTTP indexes and links, <code>--trusted-host</code>, passwords or tokens written into URLs instead of
+    <code>${VARIABLE}</code>, hash-checking mode that pip would refuse (some requirements hashed, others not, or hashed but
+    not pinned), md5 and sha1 hashes, unpinned versions, and Git requirements on a branch, a tag or the Git protocol.
+    Secrets are never shown. Nothing is sent or saved.</p>
+    <div class="editor"><label for="ppinput">requirements.txt</label><textarea id="ppinput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="--index-url https://pypi.org/simple&#10;openai==2.3.0 \&#10;    --hash=sha256:…&#10;azure-identity>=1.19"></textarea></div>
+    <div class="bar">
+      <button class="pill" type="button" data-example="agent">AI app with a private feed</button>
+      <button class="pill" type="button" data-example="torch">PyTorch extra index (real)</button>
+      <button class="pill" type="button" data-example="hashed">Fully hashed (real)</button>
+      <button class="pill" type="button" id="ppclear">Clear</button>
+    </div>
+    <p class="tool-status" id="ppresult" role="status">Paste a requirements file, or try an example.</p>
+    <ul class="findings" id="ppfindings"></ul>
+    <div class="scroll" id="pptable"></div>
+    <p class="tool-note">Rules from pip's documentation (pip.pypa.io, read 27 November 2026):
+    <a href="https://pip.pypa.io/en/stable/topics/secure-installs/" target="_blank" rel="noopener noreferrer">Secure installs</a>,
+    <a href="https://pip.pypa.io/en/stable/topics/repeatable-installs/" target="_blank" rel="noopener noreferrer">Repeatable installs</a>,
+    <a href="https://pip.pypa.io/en/stable/reference/requirements-file-format/" target="_blank" rel="noopener noreferrer">Requirements File Format</a>,
+    <a href="https://pip.pypa.io/en/stable/cli/pip_install/" target="_blank" rel="noopener noreferrer">pip install</a> and
+    <a href="https://pip.pypa.io/en/stable/topics/vcs-support/" target="_blank" rel="noopener noreferrer">VCS support</a>.
+    Files named with <code>-r</code> or <code>-c</code> are not fetched: paste them too. pip configuration outside the file
+    (<code>pip.conf</code>, <code>PIP_INDEX_URL</code>, <code>PIP_EXTRA_INDEX_URL</code>) can add indexes this page cannot see.
+    It does not know which releases are malicious; the <a href="patches.html">patch list</a> and the news do.
+    Also: <a href="lockfile-tools.html">package-lock.json for npm 12</a>, <a href="nuget-tools.html">nuget.config checker</a>,
+    <a href="dependabot-tools.html">dependabot.yml checker</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const input = document.getElementById("ppinput"), result = document.getElementById("ppresult");
+const findings = document.getElementById("ppfindings"), table = document.getElementById("pptable");
+const LEVEL = { high: "Risk", warn: "Check", info: "Note" };
+// Two MIT files and one written for the page (scripts/fixtures/pip/SOURCES.md).
+const EXAMPLES = {
+  agent: "# Orders agent: Azure OpenAI + an internal tools package from the team feed.\n--index-url https://pypi.org/simple\n--extra-index-url https://orders-build:x7Kp2mQ9vR4tL8wN@pkgs.contoso.example/orders/pypi/simple/\n--trusted-host pkgs.contoso.example\n\nopenai==2.3.0 \\\n    --hash=sha256:4c6f1e9a2b7d8c3e5f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a\nazure-identity>=1.19\nazure-ai-projects==1.1.0 --hash=md5:9e107d9d372bb6826bd81d3542a419d6\ncontoso-orders-tools==0.9.4\norders-prompts @ git+https://github.com/contoso/orders-prompts.git@main\npydantic~=2.11\n",
+  torch: "dgl==2.1.0\nnetworkx==3.1\nnumpy==1.24.3\n# ray==2.56.0 requires packaging>=24.2; the original pin (23.1) conflicts with it.\npackaging==24.2\npandas==2.0.2\n# ray.tune's OptunaSearch and checkpointing require optuna/pyarrow/pydantic,\n# but they were never declared here; without them `import main` fails.\noptuna==3.6.1\n# ray==2.56.0's ray.data module requires pyarrow>=17.0.0.\npyarrow==23.0.1\npydantic==2.9.2\n# dgl==2.1.0 needs the legacy torchdata.datapipes module, removed in\n# torchdata>=0.9; pin to the last release that still ships it.\ntorchdata==0.7.1\nray==2.56.0\nscipy==1.10.1\ntabulate==0.9.0\ntqdm==4.66.3\ngdown==5.2.2\n# Original pins (torch==2.13.0, cu116) referenced a non-existent torch release\n# and are no longer installable. torch 2.2.1+cu121 is the newest version for\n# which dgl==2.1.0 ships a prebuilt graphbolt binary.\n--extra-index-url https://download.pytorch.org/whl/cu121\ntorch==2.13.0\ntorchvision==0.17.1+cu121\ntorchaudio==2.2.1+cu121\n-f https://data.pyg.org/whl/torch-2.2.1+cu121.html\ntorch_geometric\ntorch_scatter \ntorch_sparse \ntorch_cluster \ntorch_spline_conv\n",
+  hashed: "# Exact pins for what the standard agent container installs (and a verifier, if it installs anything): the closure of\n# `pip install requests numpy pillow scipy`, the unpinned line of every standard task at 9eb18edf, resolved on\n# 2026-10-01 in CLIENT_IMAGE (client.env: Python 3.12.14, pip 25.0.1). Each line carries the sha256 of the one file pip\n# selects for that image (CPython 3.12, linux x86_64), and the Dockerfiles install with `--no-deps --require-hashes`:\n# a build installs exactly these files or fails. A change here is a shared-files PR.\ncertifi==2026.7.22 \\\n    --hash=sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775\ncharset-normalizer==3.5.2 \\\n    --hash=sha256:3d31298449090ab8d47b7b1b2a555ff73cac7ed438a08b7ac160980c7ebed649\nidna==3.20 \\\n    --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c\nnumpy==2.5.3 \\\n    --hash=sha256:b7e18c623bb5c95acb3b3328861272816ba199fb531921c5d6d0b675f1fde9e3\npillow==12.3.0 \\\n    --hash=sha256:78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91\nrequests==2.34.2 \\\n    --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0\nscipy==1.18.1 \\\n    --hash=sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218\nurllib3==2.8.0 \\\n    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3\n"
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function link(url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function run() {
+  findings.replaceChildren(); table.replaceChildren();
+  if (!input.value.trim()) { report("Paste a requirements file, or try an example."); return; }
+  let out;
+  try { out = PipRequirements.analyze(input.value); }
+  catch (error) { report(error.message, true); return; }
+  for (const f of out.findings) {
+    const li = el("li"); li.dataset.level = f.level;
+    li.append(el("b", LEVEL[f.level]), el("code", `line ${f.line} · ${f.where}`), ` ${f.text} `, link(f.url));
+    findings.append(li);
+  }
+  if (out.rows.length) {
+    const t = el("table", null, "projects"), head = el("tr");
+    for (const h of ["Package", "Version", "From", "Hashes"]) head.append(el("th", h));
+    t.append(head);
+    for (const r of out.rows) { const tr = el("tr"), c = el("td"); c.append(el("code", r.name)); tr.append(c, el("td", r.pin), el("td", r.source), el("td", r.hashes.length ? [...new Set(r.hashes)].join(", ") + ` (${r.hashes.length})` : "none")); t.append(tr); }
+    table.append(t);
+  }
+  const n = level => out.findings.filter(f => f.level === level).length;
+  report(`${plural(out.rows.length, "requirement")} · ${plural(n("high"), "risk")} · ${n("warn")} to check · ${plural(n("info"), "note")}`);
+}
+
+input.addEventListener("input", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+document.getElementById("ppclear").onclick = () => { input.value = ""; run(); input.focus(); };
+run();
+</script>
+</body>
+</html>

@@ -178,6 +178,14 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/pip-tools.html` (`/pip`) reads a pip `requirements.txt` (or `pip freeze` output) the way pip does: continuation lines,
+comments, options after a requirement, quoted `-e` values, paths. It applies pip's own documentation: `--extra-index-url` (no
+priority between indexes, so dependency confusion), plain-HTTP indexes, links and VCS URLs, `--trusted-host`, credentials in
+URLs instead of `${VAR}` (never shown), hash-checking mode pip would refuse (partly hashed, or hashed but unpinned),
+md5/sha1/sha224 hashes, unpinned versions, Git requirements on a branch, a tag or the Git protocol, and lines pip cannot read.
+Its parsing agrees with pip's own `parse_requirements` on 699 of 706 real files that pip parses (the rest are lines pip's parser
+passes and its installer refuses). Tested on 734 real files (fixtures in `scripts/fixtures/pip/`).
+
 `public/ngdep-tools.html` (`/ngdep`) finds deprecated Angular APIs in pasted components, templates, modules and tests:
 imports of deprecated exports (exact, from `public/ng-deprecations.js`, which `scripts/ng-deprecations.cjs` builds from the
 `@deprecated` notes in the published @angular typings with the TypeScript compiler), template syntax on deprecated directives

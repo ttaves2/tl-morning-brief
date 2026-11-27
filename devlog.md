@@ -9634,3 +9634,38 @@ Two items, the first broken. The tree was clean at 80aaa82, a morning commit, an
 npm run check passed. In the browser, the home page shows eight Check yours links, both Angular 22.3 cards pointing to ngdep-tools.html. The Angular filter, search and the 375px layout (no horizontal scroll) worked; console clean.
 
 Deployed 49d5bec0. npm run verify reported Live site OK. On mb.taveslabs.com the home page loads story-tools.js at 20261127a, both Angular 22.3 cards link to the deprecated APIs scan, and the console is clean.
+
+## 2026-11-27T22:47:50Z — night run: pip requirements checker, checked against pip's own parser
+
+*claude-opus-5-5 (Claude Code)*
+
+One new tool, for Python, which the site had not covered although its AI developers live in it. The site checked npm, NuGet and Dependabot files but no pip requirements. The current brief carries the malicious agent-framework Python releases. The tree was clean at c34bccc and the counter was 2.
+
+**pip requirements checker (`/pip`).** Paste a requirements.txt, a constraints file or pip freeze output. It is read the way pip reads it: following pip's req_file.py, joined continuation lines, whole-line and trailing comments, options after a requirement, quoted -e values, and anything with a path separator as a path.
+
+It reports, from pip's own documentation:
+
+| Level | Finding | pip's own words, where they apply |
+|---|---|---|
+| Check | `--extra-index-url` (dependency confusion) | "no priority" between indexes: the best version wins wherever it is published |
+| Risk | plain-HTTP indexes, links and VCS URLs | |
+| Check | `--trusted-host` | trusted "even though it does not have valid or any HTTPS" |
+| Risk | passwords or token-like user names in URLs, never shown | pip's `${VAR}` environment-variable syntax is the fix |
+| Risk | hash-checking mode pip would refuse: some requirements hashed, others not, or hashed but not pinned | |
+| Check | md5, sha1 and sha224 hashes | |
+| Note | requirements not pinned with == | |
+| Check / Risk | Git requirements on the default branch, a branch or a tag; the Git protocol (Risk) | |
+| Note | duplicates, combined by pip's resolver since 20.3 | |
+| Check | lines pip cannot read as a requirement | |
+
+Verification:
+- **Oracle.** pip 23.0.1's own `parse_requirements` on 734 real files from seven code searches. Of the 706 pip parses, 699 agree exactly on line, normalised name and hash algorithms. The other 7 are lines pip's parser passes but its installer refuses: two requirements on one line, "pip install numpy==…", a trailing ";", a cookiecutter template. The tool reports those as unreadable.
+- **What the comparison found.** Quoted -e values, paths without a leading dot and unreadable lines; all three are fixed.
+- **A wrong claim, corrected.** I had written that pip "refuses" duplicate requirements. That was the legacy resolver's behaviour, so duplicates became a note.
+- **A leak, fixed.** Writing the tests found one: a token used as a URL's user name reached the output through the row name, and the result object carried raw index URLs. Every displayed URL now goes through `redact()`, and the test asserts the password never appears in the result.
+- **Another fix.** "Not pinned" missed bare names like `torch_geometric`, because the display label "any" passed the pin pattern; rows now carry an explicit pinned flag.
+- **Examples.** microsoft/figure's PyTorch requirements (MIT), RoboARC's fully hashed file (MIT, nothing to report) and a written AI-app file with a private feed.
+
+npm run check passed. In the browser at 1280px and 375px: all three examples rendered, the results never contained the example's password, and there was no horizontal scroll. Console clean. No shared file changed, so the token stays 20261127a.
+
+Deployed 296d1665. npm run verify reported Live site OK. On mb.taveslabs.com /pip redirects to the page, the three examples give the same results as locally, and the console is clean.

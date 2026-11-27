@@ -1,0 +1,12 @@
+# Orders agent: Azure OpenAI + an internal tools package from the team feed.
+--index-url https://pypi.org/simple
+--extra-index-url https://orders-build:x7Kp2mQ9vR4tL8wN@pkgs.contoso.example/orders/pypi/simple/
+--trusted-host pkgs.contoso.example
+
+openai==2.3.0 \
+    --hash=sha256:4c6f1e9a2b7d8c3e5f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6a
+azure-identity>=1.19
+azure-ai-projects==1.1.0 --hash=md5:9e107d9d372bb6826bd81d3542a419d6
+contoso-orders-tools==0.9.4
+orders-prompts @ git+https://github.com/contoso/orders-prompts.git@main
+pydantic~=2.11

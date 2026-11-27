@@ -242,6 +242,21 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the pip requirements checker
+
+- Shipped 2026-11-27: `pip-tools.html` (`/pip`). Rules from pip's docs (read 27 November 2026). Line handling follows pip's
+  req_file.py (join_lines, COMMENT_RE anchored for whole-line comments, strip of backslashes, shell-style quotes on -e).
+- Oracle: pip 23.0.1's own `parse_requirements` (installed with Python here) on 734 real files from seven code searches:
+  699 of 706 parsed identically (line, normalised name, hash algorithms). The 7 others are lines pip's parser passes and
+  its installer refuses (two requirements on one line, "pip install x", a trailing ";", a cookiecutter template), which
+  the tool reports as unreadable. The comparison found: quoted -e values, paths without a leading dot, and unreadable lines.
+- Writing the tests found a leak: a VCS URL with a token as the user name reached the output through the row name and
+  `where`, and the result object carried raw index URLs. Every shown URL now goes through `redact()`; a test asserts the
+  password never appears in the result.
+- Survey: 734 files, 16,210 requirements: 203 extra indexes, 528 files with no hashes, 31 Git requirements on a branch or tag.
+- Not done: pyproject.toml / uv.lock / poetry.lock (other formats), pip.conf and PIP_* environment variables (outside the
+  file), known-malicious releases (no maintained list here; the news and patch list cover incidents), and following -r/-c.
+
 ### Follow-ups to Angular deprecated APIs
 
 - Shipped 2026-11-23: `ngdep-tools.html` (`/ngdep`). Data: 115 deprecated exports and 23 members from Angular 22.3.0's published

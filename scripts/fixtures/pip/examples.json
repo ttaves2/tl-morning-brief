@@ -1,0 +1,5 @@
+{
+  "agent": { "label": "AI app with a private feed", "file": "orders-agent.requirements.txt" },
+  "torch": { "label": "PyTorch extra index (real)", "file": "figure.windows_requirements.txt" },
+  "hashed": { "label": "Fully hashed (real)", "file": "roboarc.client-requirements.txt" }
+}
