@@ -21,6 +21,12 @@ const CASES = [
   ["@angular/upgrade XSS through downgradeComponent() in hybrid apps, fixed in 22.2.4, 21.2.26 and 20.3.35", "ngversion-tools.html"],
   ["Seven Angular CVEs fixed since September, and Angular 19 or older gets no community patch", "ngversion-tools.html"],
   ["Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026", "servicebus-tools.html"],
+  // news.json on 27 November 2026: Angular minor releases point to the deprecated APIs scan.
+  ["Angular 22.3 ships route error boundaries and HTTP QUERY support", "ngdep-tools.html"],
+  ["Angular CLI 22.3 adds a library builder and an ng-packagr migration", "ngdep-tools.html"],
+  ["Angular 23 is out with zoneless by default", "ngdep-tools.html"],
+  ["Angular 23.0.0-next.4 adds selectorless components", "ngversion-tools.html"],
+  ["Angular 23 RC.1 adds selectorless components", null],
   ["Front Door Premium WAF can match custom rules on Azure service tags (GA)", "waf-tools.html"],
   ["API Management October release: backend secrets leave GET responses, WebSocket routing and certificate pinning arrive", "apim-tools.html"],
   [".NET November servicing fixes ASP.NET Core privilege escalation and denial of service", "runtime-tools.html"],

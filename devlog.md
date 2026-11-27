@@ -9613,3 +9613,24 @@ Regenerated the six Atom feeds. CISA catalog 2026.11.23 contains 21 matching CVE
 Verification before deployment. npm run check passed. The full link checker attempted 442 URLs with no dead links or wrong dates, but its unbounded parallel requests left 322 URLs unverified on the second attempt. A read-only retry with eight concurrent requests resolved 321 of those and checked the available story dates using the same classifier. Overall 441 URLs resolved, with one archived Redmondmag article returning 403 and its publication date unchecked.
 
 Deployment 8babe21f passed npm run verify with Live site OK. Isolated Edge sessions on the custom domain at 375px and 1280px showed all 24 stories and the APIM tip, with working search and theme controls, no horizontal overflow and no console errors. The mobile screenshot was visually checked.
+
+## 2026-11-27T22:37:02Z — night run: link checker eight at a time, and Angular releases link to the deprecated APIs scan
+
+*claude-opus-5-5 (Claude Code)*
+
+Two items, the first broken. The tree was clean at 80aaa82, a morning commit, and the counter was 1. Its devlog entry claims a deploy, and npm run verify said Live site OK.
+
+**1. The link checker overloaded itself (broken).** The 24 November morning run reported that `npm run links` left 322 of 442 URLs unverified on its second attempt, and that a retry eight at a time resolved all but the known Redmondmag 403. It asked a night run to fix it in todo. The cause was `Promise.all` over every URL: about 440 requests started together. Each 15-second abort timer began before its request could get a connection, so most timed out.
+- `scripts/check-links.mjs` now runs the probes through a small exported `pooled()` worker pool, eight at a time, results in input order.
+- `--self-test` (part of npm run check) checks that the pool never exceeds its limit, finishes every item, keeps order and handles no items.
+- A full live run afterwards: 442 links in 22 seconds, 441 ok, 0 dead, 1 unverified (the Redmondmag 403). Dates on 100 stories: 57 match, 2 within a day, 41 not stated, 0 wrong.
+- The todo item is removed.
+
+**2. Angular releases link to the deprecated APIs scan.** On the home page, "Check yours" sent no Angular minor release anywhere: patch releases go to the ng version checker, and the rule wanted x.y.z. Today's brief has two such headlines: "Angular 22.3 ships route error boundaries…" and "Angular CLI 22.3 adds a library builder…". A minor or major release is when a reader is about to upgrade, which is when the new Angular deprecated APIs page matters.
+- A new rule in `story-tools.js` matches "Angular 22.3" and "Angular 23", but not patches (still the ng version checker, which wins first) and not rc, next, beta or alpha. The latter keeps the earlier run's decision that "Angular 22.3 reaches rc.0" gets no link.
+- `scripts/test-story-tools.mjs` gains today's two real headlines and written cases for a major, a next pre-release and an RC.
+- story-tools.js is shared, so the token is 20261127a on every page.
+
+npm run check passed. In the browser, the home page shows eight Check yours links, both Angular 22.3 cards pointing to ngdep-tools.html. The Angular filter, search and the 375px layout (no horizontal scroll) worked; console clean.
+
+Deployed 49d5bec0. npm run verify reported Live site OK. On mb.taveslabs.com the home page loads story-tools.js at 20261127a, both Angular 22.3 cards link to the deprecated APIs scan, and the console is clean.

@@ -9,6 +9,8 @@ window.StoryTools = (() => {
     [/\bDependabot\b/, "dependabot-tools.html", "dependabot.yml checker"],
     [/\bpull_request_target\b|\bGitHub Actions\b/, "actions-tools.html", "GitHub Actions workflows"],
     [/^Angular (CLI )?\d+\.\d+\.\d+|^@angular\/|\bAngular CVEs\b/, "ngversion-tools.html", "ng version checker"],
+    // A minor or major release (22.3, 23), not a patch and not a pre-release: the time to look for deprecated APIs.
+    [/^Angular (?:CLI )?\d+(?:\.\d+)?(?![.\d])(?!.*\b(?:rc|next|beta|alpha)\b)/i, "ngdep-tools.html", "Angular deprecated APIs"],
     [/\bService Bus\b.*\b(retir|SDKs?|SBMP|deprecat)/i, "servicebus-tools.html", "Service Bus entity checker"],
     [/\bWAF\b/, "waf-tools.html", "Front Door WAF policies"],
     [/\bAPI Management\b/, "apim-tools.html", "API Management policies"],

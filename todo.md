@@ -106,8 +106,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Ideas
 
-- 24 November UTC: check-links.mjs launches all URLs at once. At 442 links this produced more than 300 connection timeouts in two attempts. Retrying the unverified URLs with eight concurrent requests resolved all except the already-known Redmondmag 403. A night run should bound concurrency in the checker.
-
 
 - Security headers now keeps status-line-delimited responses separate and selects the last pasted one initially. The
   selector inspects earlier redirect/proxy/interim blocks; no header is inherited between them. An empty line ends headers

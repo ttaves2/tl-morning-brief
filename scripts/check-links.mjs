@@ -100,6 +100,18 @@ export function compareDate(claimed, found) {
   return "wrong";
 }
 
+// Runs fn over items with at most `limit` in flight, results in input order. On 2026-11-24 every link was requested at
+// once (Promise.all over 442 URLs); each 15-second timeout started before the request could get a connection, and 322
+// came back unverified. A retry eight at a time resolved 321 of them, so eight is the default.
+export async function pooled(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  return out;
+}
+export const CONCURRENCY = 8;
+
 // Only act when run as a script. Importing this file for `classify` must not fire off
 // thirty network requests and then exit the importing process.
 const runDirectly = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -155,9 +167,20 @@ async function main() {
       if (got !== want) { bad.push(claimed); console.error(`FAIL compareDate(${claimed}, ${found}) = ${got}, want ${want}`); }
     }
 
+    // The pool: never more than the limit in flight, every item done once, results in input order.
+    let inFlight = 0, most = 0;
+    const order = await pooled([5, 1, 4, 2, 3, 0, 6, 2, 1, 3], 3, async (ms, i) => {
+      most = Math.max(most, ++inFlight);
+      await new Promise(r => setTimeout(r, ms));
+      inFlight--;
+      return i;
+    });
+    if (most !== 3 || order.join() !== "0,1,2,3,4,5,6,7,8,9") { bad.push("pooled"); console.error(`FAIL pooled: most in flight ${most}, order ${order}`); }
+    if ((await pooled([], 8, async () => 1)).length !== 0) { bad.push("pooled empty"); console.error("FAIL pooled on no items"); }
+
     if (bad.length) process.exit(1);
     console.log(`link and date classifiers OK — ${cases.length + pages.length + dates.length} cases, ` +
-                `blocked is never dead and a timezone day is never wrong`);
+                `blocked is never dead and a timezone day is never wrong; requests go ${CONCURRENCY} at a time`);
     process.exit(0);
   }
 
@@ -314,12 +337,12 @@ async function main() {
     }
   }
 
-  const results = await Promise.all([...links].map(async ([url, { where, claimed }]) => {
+  const results = await pooled([...links], CONCURRENCY, async ([url, { where, claimed }]) => {
     const { outcome, html } = await probe(url, Boolean(claimed));
     const found = html ? publishedOn(html, url) : null;
     return { url, where, outcome, verdict: classify(outcome), claimed, found,
              date: claimed ? compareDate(claimed, found) : null };
-  }));
+  });
 
   const dead = results.filter(r => r.verdict === "dead");
   const unverified = results.filter(r => r.verdict === "unverified");
