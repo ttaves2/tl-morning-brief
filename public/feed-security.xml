@@ -5,8 +5,26 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-11-24T02:10:16Z</updated>
+  <updated>2026-11-30T14:24:00Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207</id>
+    <title>GeoServer flaws CVE-2026-120705 and CVE-2026-129243 are being exploited</title>
+    <link rel="alternate" type="text/html" href="https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207"/>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <author><name>Canadian Centre for Cyber Security / CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Canada’s Cyber Centre confirms exploitation of both flaws, with CISA confirmation added on 27 November. Upgrade affected GeoServer installations to 2.27.7, 2.28.6 or 3.0.2 as appropriate for the branch and investigate exposed systems for compromise.</summary>
+  </entry>
+  <entry>
+    <id>https://www.drupal.org/sa-core-2026-019</id>
+    <title>Drupal installer flaw CVE-2026-136716 is actively exploited</title>
+    <link rel="alternate" type="text/html" href="https://www.drupal.org/sa-core-2026-019"/>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <author><name>Drupal Security Team</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Unusual or incomplete production installation states can leave the installer exposed despite an earlier fix. Upgrade to Drupal 11.4.14, 11.3.23 or 10.6.23, run update.php to secure existing installations, and check for unexpected administrator-account changes.</summary>
+  </entry>
   <entry>
     <id>https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management</id>
     <title>Azure API Management incident prompts urgent token and secret rotation</title>
@@ -26,6 +44,15 @@
     <summary type="text">CISA confirmed active exploitation of VMware vCenter CVE-2026-123890, Cisco Expressway CVE-2026-76466, Apache Roller CVE-2026-129448 and SAP NetWeaver CVE-2025-42884. Prioritize affected exposed systems and follow each vendor’s remediation guidance.</summary>
   </entry>
   <entry>
+    <id>https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md</id>
+    <title>Legacy ASP.NET AntiCsrf library exposes exploited deserialization flaw CVE-2026-131914</title>
+    <link rel="alternate" type="text/html" href="https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md"/>
+    <updated>2026-11-18T00:00:00Z</updated>
+    <author><name>Mandiant vulnerability disclosure</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Mandiant observed attacks against Idunno.AntiCsrf: a reachable WebForms page can expose a code-execution path before application-level session checks run. The upstream project is defunct with no maintainer patch; inventory affected apps, replace the library’s CSRF protection and investigate for compromise.</summary>
+  </entry>
+  <entry>
     <id>https://github.com/advisories/GHSA-764m-3ppc-5m73</id>
     <title>Malicious agent-framework Python releases steal credentials at interpreter startup</title>
     <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-764m-3ppc-5m73"/>
@@ -33,41 +60,5 @@
     <author><name>GitHub Advisory Database / OpenSSF</name></author>
     <category term="security" label="Security"/>
     <summary type="text">The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials.</summary>
-  </entry>
-  <entry>
-    <id>https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/</id>
-    <title>Check Point confirms PHP2Shell attacks chained with CVE-2026-123039 to gain root</title>
-    <link rel="alternate" type="text/html" href="https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/"/>
-    <updated>2026-11-12T00:00:00Z</updated>
-    <author><name>Check Point Research; Check Point security advisory; CISA KEV</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Attackers used PHP2Shell (CVE-2026-109618 and CVE-2026-109619) against unpatched Mobile Access portals, then DynamicCLI privilege escalation CVE-2026-123039; one investigated intrusion reached ESXi and deployed a wiper. Apply the vendor hotfixes and investigate affected gateways for compromise; CISA added CVE-2026-123039 on 13 November with a 16 November federal deadline.</summary>
-  </entry>
-  <entry>
-    <id>https://nodejs.org/en/blog/release/v26.13.1/</id>
-    <title>Node 26.13.1, 24.22.3 and 22.23.5 fix HTTPS memory disclosure and TLS/HTTP2 flaws</title>
-    <link rel="alternate" type="text/html" href="https://nodejs.org/en/blog/release/v26.13.1/"/>
-    <updated>2026-11-11T00:00:00Z</updated>
-    <author><name>Node.js release notes and November security announcement</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The fixes include HTTPS cross-connection memory disclosure CVE-2026-123864, TLS client-certificate policy bypass CVE-2026-123872 and HTTP/2 server abort CVE-2026-123863, with affected branches and application prerequisites varying by flaw. Update runtimes and container images to the patched release for your line; the announcement does not report exploitation.</summary>
-  </entry>
-  <entry>
-    <id>https://www.bleepingcomputer.com/news/microsoft/microsoft-november-2026-patch-tuesday-fixes-1-235-flaws-outlook-zero-day/</id>
-    <title>November patches fix exploited Outlook credential-disclosure flaw CVE-2026-124194</title>
-    <link rel="alternate" type="text/html" href="https://www.bleepingcomputer.com/news/microsoft/microsoft-november-2026-patch-tuesday-fixes-1-235-flaws-outlook-zero-day/"/>
-    <updated>2026-11-10T00:00:00Z</updated>
-    <author><name>BleepingComputer; Microsoft MSRC; CISA KEV catalog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Opening a crafted message file in affected Outlook can disclose NTLM authentication information to an attacker-controlled location. Install the November Office updates; CISA added the exploited flaw on 10 November with a 24 November federal deadline.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-november-2026-servicing-updates/</id>
-    <title>.NET November servicing fixes ASP.NET Core privilege escalation and denial of service</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-november-2026-servicing-updates/"/>
-    <updated>2026-11-10T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The advisory list includes ASP.NET Core privilege escalation CVE-2026-114146, .NET denial of service CVE-2026-109475 and ASP.NET Core denial of service CVE-2026-114147 affecting .NET 8, 9, 10 and 11. Update SDKs, runtimes and container images; the final 8.0.34 and 9.0.23 patches do not extend support, so migrate to a supported target.</summary>
   </entry>
 </feed>

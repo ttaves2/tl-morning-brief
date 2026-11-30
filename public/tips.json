@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24T02:10:16Z",
+  "updated": "2026-11-30T14:24:00Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -135,6 +135,14 @@
       "title": "Refresh APIM named values after rotating a Key Vault secret",
       "body": "Use a Key Vault secret identifier without a version so API Management can pick up rotations. Automatic refresh can take up to four hours. For an urgent rotation, refresh the named value through the Azure portal or management REST API and verify that requests use the new credential.",
       "url": "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-properties",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-11-30",
+      "category": "dotnet",
+      "title": "Reject unexpected JSON properties with UnmappedMemberHandling",
+      "body": "Deserialization normally ignores JSON properties that have no matching member in the target type. In .NET 8 and later, set JsonSerializerOptions.UnmappedMemberHandling to JsonUnmappedMemberHandling.Disallow to throw JsonException instead. Use this where an unexpected field should fail validation; accepting additional fields can still be useful for evolving external contracts.",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/missing-members",
       "source": "Microsoft Learn"
     }
   ]

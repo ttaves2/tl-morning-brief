@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24T02:10:16Z",
+  "updated": "2026-11-30T14:24:00Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -53,7 +53,7 @@
       "stack": "angular",
       "name": "Angular 22",
       "track": "Active",
-      "version": "22.3.0",
+      "version": "22.3.1",
       "eol": "2028-06-30",
       "url": "https://angular.dev/reference/releases",
       "note": "First release on the 24-month cycle. Angular publishes month only; day approximate."
@@ -71,12 +71,12 @@
     {
       "stack": "angular",
       "name": "Angular 20",
-      "track": "LTS",
+      "track": "Retired",
       "version": "20.3.35",
       "eol": "2026-11-28",
       "url": "https://angular.dev/reference/releases",
       "guide": "https://angular.dev/update-guide",
-      "note": "Hard date from Angular. Two majors to climb if you are still here."
+      "note": "Support ended 28 November 2026. Upgrade one major at a time to a supported Angular release."
     },
     {
       "stack": "node",

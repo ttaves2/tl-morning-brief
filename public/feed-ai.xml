@@ -5,8 +5,17 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-24T02:10:16Z</updated>
+  <updated>2026-11-30T14:24:00Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/</id>
+    <title>Copilot code review billing defaults change on 30 December</title>
+    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/"/>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Eligible Copilot Business and Enterprise accounts with AI Credits paid usage and no saved billing choice will charge licensed members’ reviews to the repository’s organization from 30 December. Select Member explicitly to retain member billing; existing choices and accounts without billable paid usage keep their current treatment.</summary>
+  </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/</id>
     <title>.NET walkthrough connects local applications to Llama on Windows</title>
@@ -15,6 +24,15 @@
     <author><name>.NET Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/</id>
+    <title>Foundry explains private-network agent timeouts and Entra TLS inspection failures</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/"/>
+    <updated>2026-11-21T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft’s troubleshooting guide traces hosted-agent listing failures to private-endpoint DNS and blocked platform sign-in traffic. Link private DNS zones to the agent VNet and check the documented Entra firewall exclusions: registering a private CA does not make platform identity traffic compatible with TLS inspection.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/</id>
@@ -42,32 +60,5 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/</id>
-    <title>GitHub Copilot retires three model choices across most workflows</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/"/>
-    <updated>2026-11-16T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">For workflows using Claude Opus 4.8 or 5, GitHub suggests Opus 5.5. For GPT-5.6 Terra, use GPT-6.1 Sol or GPT-6 Luna, and check that your organization allows the replacement.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/</id>
-    <title>Copilot retires selected models on 14 December; check workflows and model policies</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/"/>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Claude Fable 5, Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3 are scheduled for deprecation across Copilot experiences; Haiku 4.5 remains for individual annual subscribers. Update integrations and check replacement-model policies, especially where administrators disabled default model enablement.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/</id>
-    <title>Copilot app 1.2 adds generally available GitHub Enterprise Server support</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/"/>
-    <updated>2026-11-13T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.</summary>
   </entry>
 </feed>

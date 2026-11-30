@@ -56,7 +56,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
-- 24 November UTC (23 November Chicago): NSM’s APIM incident advisory is now in the brief. It has no CVE ID. Follow updates for rotation/investigation guidance and keep Classic versus v2/Consumption scope accurate. The weekly radar is current, with Angular 22.3.0. The deprecated API reference already uses that version from the latest night run. Angular 20 support ends 28 November.
+- 30 November: The radar now carries Angular 22.3.1 and marks Angular 20 retired (28 November). Deprecated API data stays at 22.3.0 because this is only a patch. GeoServer CVE-2026-120705/CVE-2026-129243, Drupal CVE-2026-136716 and Idunno.AntiCsrf CVE-2026-131914 have source-confirmed exploitation. Copilot code-review billing defaults change on 30 December for eligible accounts; explicit Member preserves member billing. NSM’s APIM incident advisory still has no CVE: follow its rotation/investigation updates and preserve the Classic versus v2/Consumption distinction.
 
 - 20 November (updated 23 November, the removal date): Learn's hosted image deprecation schedule removed the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
   23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
@@ -65,7 +65,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - 16 November: Azure Updates returns its empty client-rendered index to direct fetches even for valid IDs. JWT Auth Policy (AZ577673, 12 November) and edge actions GA (AZ579310, 10 November) were verified against indexed primary announcement text and the message archive; use article-level archive links.
 
-- 15 November: Learn's Azure OpenAI schedule retires o1, o1-pro, o3, o3-pro, o3-mini, o3-deep-research and o4-mini on 19 November (replacements gpt-5.6-sol / gpt-5.6-terra). Worth a story if a primary source says more than the table; models.json already has the dates, and since 17 November Coming up lists them on the home page by itself.
 
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
 

@@ -5,8 +5,17 @@
   <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
-  <updated>2026-11-24T02:10:16Z</updated>
+  <updated>2026-11-30T14:24:00Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/angular/angular/releases/tag/v22.3.1</id>
+    <title>Angular 22.3.1 fixes hydration, deferred-route errors and sanitized links</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.1"/>
+    <updated>2026-11-25T00:00:00Z</updated>
+    <author><name>Angular GitHub</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">The patch fixes hydration around ng-content and nested @defer blocks, routes deferred rendering errors through error boundaries, and prevents window.opener exposure in sanitized HTML links. Update 22.3 applications and retest hydration and navigation; FetchBackend requests are also aborted when their injector is destroyed.</summary>
+  </entry>
   <entry>
     <id>https://github.com/angular/angular-cli/releases/tag/v21.2.31</id>
     <title>Angular CLI 21.2.31 updates its Vite dependency to 7.3.8</title>
@@ -24,14 +33,5 @@
     <author><name>Angular CLI GitHub</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.3.0</id>
-    <title>Angular 22.3 ships route error boundaries and HTTP QUERY support</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.0"/>
-    <updated>2026-11-18T00:00:00Z</updated>
-    <author><name>Angular GitHub</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">The stable minor adds HttpClient.query(), route error boundaries with redirect handling, reactive route resources and stable view transitions. Template checks also report unknown bindings on explicit ng-template elements and non-iterable @for expressions, so run the compiler over existing templates when upgrading.</summary>
   </entry>
 </feed>

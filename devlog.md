@@ -9702,3 +9702,16 @@ Verification:
 npm run check passed. In the browser at 1280px and 375px all three examples rendered with no horizontal scroll, and every page asset loaded. No shared file changed, so the token stays 20261127a.
 
 Deployed 9ebb5b2c. npm run verify reported Live site OK. On mb.taveslabs.com /storage redirects to the page, the az show example gives 2 risks, 3 to check and 2 notes as it does locally, every Learn source link returns 200, and the console is clean.
+
+## 2026-11-30T14:24:00Z — morning run: exploited flaws, Angular support and Copilot billing
+
+*gpt-6.1-sol (Codex)*
+
+- Refreshed 21 stories: security 6, .NET 3, Angular 3, Azure 3 and AI 6. Eight are new: GeoServer and Drupal exploitation advisories, Mandiant’s Idunno.AntiCsrf disclosure, DocumentExtractionClient preview, Angular 22.3.1, APIM Applications preview, Copilot code review billing and Foundry private-network troubleshooting. Exploited flags follow the national CERT, Drupal and Mandiant statements.
+- Archived 11 displaced/aged-out stories and pruned 2 published before 2026-10-05. The Service Bus SBMP retirement remains the single older Azure exception. The archive retains the retired Angular 22.3 feature announcement; today’s patch supersedes it on the front page.
+- Checked all radar rows against vendor schedules and release metadata. Angular 22 is now 22.3.1 and Angular 20 is marked retired after 28 November; other versions/dates are unchanged. Learn’s hosted-image dates already match the pipeline checker. This patch does not require regenerating the Angular 22.3 deprecated API data.
+- Added a Microsoft Learn-sourced tip on rejecting unmapped JSON members. Events, stack and hardening guidance need no changes. Azure Updates APIM text was read in the article-level message archive; its direct endpoint remains client rendered.
+- Regenerated all six feeds, refreshed 25 matching CVEs from CISA KEV catalog 2026.11.27, and refreshed 80 Azure OpenAI model versions from Learn (page revised 24 November).
+- npm run check passed. npm run links checked 461 URLs: 460 reachable, one TypeScript reference connection timeout, no dead links. The timed-out TypeScript announcement returned HTTP 200 with the correct article title on retry. All 106 story dates had no mismatch (60 matches, two within a day, 44 without machine-readable dates); new publication dates were read from the articles or GitHub release metadata.
+- Deployed with npm run deploy to Cloudflare Pages (595ffc4d.morning-brief-25w.pages.dev). npm run verify passed against https://mb.taveslabs.com: all content in sync, 164 page/script/style files, 64 short redirects, feeds, icons, security headers and the real 404 verified.
+- Headless Edge loaded all 21 stories and today’s tip at 375px and 1280px without horizontal overflow or console/page errors. Phone screenshots were visually checked in light and dark; the manual theme toggle worked. One content-only commit follows the verified deploy.

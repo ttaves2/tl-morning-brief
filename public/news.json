@@ -1,6 +1,29 @@
 {
-  "updated": "2026-11-24T02:10:16Z",
+  "updated": "2026-11-30T14:24:00Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "GeoServer flaws CVE-2026-120705 and CVE-2026-129243 are being exploited",
+      "url": "https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207",
+      "source": "Canadian Centre for Cyber Security / CISA",
+      "published": "2026-11-25",
+      "summary": "Canada’s Cyber Centre confirms exploitation of both flaws, with CISA confirmation added on 27 November. Upgrade affected GeoServer installations to 2.27.7, 2.28.6 or 3.0.2 as appropriate for the branch and investigate exposed systems for compromise.",
+      "exploited": [
+        "CVE-2026-120705",
+        "CVE-2026-129243"
+      ]
+    },
+    {
+      "category": "security",
+      "title": "Drupal installer flaw CVE-2026-136716 is actively exploited",
+      "url": "https://www.drupal.org/sa-core-2026-019",
+      "source": "Drupal Security Team",
+      "published": "2026-11-25",
+      "summary": "Unusual or incomplete production installation states can leave the installer exposed despite an earlier fix. Upgrade to Drupal 11.4.14, 11.3.23 or 10.6.23, run update.php to secure existing installations, and check for unexpected administrator-account changes.",
+      "exploited": [
+        "CVE-2026-136716"
+      ]
+    },
     {
       "category": "security",
       "title": "Azure API Management incident prompts urgent token and secret rotation",
@@ -25,6 +48,17 @@
     },
     {
       "category": "security",
+      "title": "Legacy ASP.NET AntiCsrf library exposes exploited deserialization flaw CVE-2026-131914",
+      "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md",
+      "source": "Mandiant vulnerability disclosure",
+      "published": "2026-11-18",
+      "summary": "Mandiant observed attacks against Idunno.AntiCsrf: a reachable WebForms page can expose a code-execution path before application-level session checks run. The upstream project is defunct with no maintainer patch; inventory affected apps, replace the library’s CSRF protection and investigate for compromise.",
+      "exploited": [
+        "CVE-2026-131914"
+      ]
+    },
+    {
+      "category": "security",
       "title": "Malicious agent-framework Python releases steal credentials at interpreter startup",
       "url": "https://github.com/advisories/GHSA-764m-3ppc-5m73",
       "source": "GitHub Advisory Database / OpenSSF",
@@ -32,44 +66,12 @@
       "summary": "The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials."
     },
     {
-      "category": "security",
-      "title": "Check Point confirms PHP2Shell attacks chained with CVE-2026-123039 to gain root",
-      "url": "https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/",
-      "source": "Check Point Research; Check Point security advisory; CISA KEV",
-      "summary": "Attackers used PHP2Shell (CVE-2026-109618 and CVE-2026-109619) against unpatched Mobile Access portals, then DynamicCLI privilege escalation CVE-2026-123039; one investigated intrusion reached ESXi and deployed a wiper. Apply the vendor hotfixes and investigate affected gateways for compromise; CISA added CVE-2026-123039 on 13 November with a 16 November federal deadline.",
-      "published": "2026-11-12",
-      "exploited": [
-        "CVE-2026-109618",
-        "CVE-2026-109619",
-        "CVE-2026-123039"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "Node 26.13.1, 24.22.3 and 22.23.5 fix HTTPS memory disclosure and TLS/HTTP2 flaws",
-      "url": "https://nodejs.org/en/blog/release/v26.13.1/",
-      "source": "Node.js release notes and November security announcement",
-      "summary": "The fixes include HTTPS cross-connection memory disclosure CVE-2026-123864, TLS client-certificate policy bypass CVE-2026-123872 and HTTP/2 server abort CVE-2026-123863, with affected branches and application prerequisites varying by flaw. Update runtimes and container images to the patched release for your line; the announcement does not report exploitation.",
-      "published": "2026-11-11"
-    },
-    {
-      "category": "security",
-      "title": "November patches fix exploited Outlook credential-disclosure flaw CVE-2026-124194",
-      "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-november-2026-patch-tuesday-fixes-1-235-flaws-outlook-zero-day/",
-      "source": "BleepingComputer; Microsoft MSRC; CISA KEV catalog",
-      "summary": "Opening a crafted message file in affected Outlook can disclose NTLM authentication information to an attacker-controlled location. Install the November Office updates; CISA added the exploited flaw on 10 November with a 24 November federal deadline.",
-      "published": "2026-11-10",
-      "exploited": [
-        "CVE-2026-124194"
-      ]
-    },
-    {
-      "category": "security",
-      "title": ".NET November servicing fixes ASP.NET Core privilege escalation and denial of service",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-november-2026-servicing-updates/",
+      "category": "dotnet",
+      "title": "DocumentExtractionClient preview gives .NET a common document-reading API",
+      "url": "https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/",
       "source": ".NET Blog",
-      "summary": "The advisory list includes ASP.NET Core privilege escalation CVE-2026-114146, .NET denial of service CVE-2026-109475 and ASP.NET Core denial of service CVE-2026-114147 affecting .NET 8, 9, 10 and 11. Update SDKs, runtimes and container images; the final 8.0.34 and 9.0.23 patches do not extend support, so migrate to a supported target.",
-      "published": "2026-11-10"
+      "published": "2026-11-24",
+      "summary": "Microsoft.Extensions.DocumentExtraction returns a common tree of text, tables, images and source locations from interchangeable providers, including an in-process PDF parser and hosted services. Evaluate the preview where provider-specific document parsing currently spreads through application code."
     },
     {
       "category": "dotnet",
@@ -88,12 +90,12 @@
       "summary": "Publishers can upload packages for validation and organize release groups before an authorized maintainer promotes them through NuGet.org. Staged packages cannot be restored even by their owner, so test artifacts on a local or private feed before staging them."
     },
     {
-      "category": "dotnet",
-      "title": ".NET 11 ships with C# 15 unions, asynchronous validation and OpenAPI 3.2",
-      "url": "https://devblogs.microsoft.com/dotnet/announcing-dotnet-11/",
-      "source": ".NET Blog; Microsoft .NET support policy",
-      "summary": "The STS release adds compiler-checked union types and closed hierarchies, a faster CLI and ASP.NET Core improvements. Both .NET 11 and .NET 10 LTS are supported through 14 November 2028; .NET 8 and 9 ended support on 10 November, so choose a supported target and test the migration.",
-      "published": "2026-11-10"
+      "category": "angular",
+      "title": "Angular 22.3.1 fixes hydration, deferred-route errors and sanitized links",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.1",
+      "source": "Angular GitHub",
+      "published": "2026-11-25",
+      "summary": "The patch fixes hydration around ng-content and nested @defer blocks, routes deferred rendering errors through error boundaries, and prevents window.opener exposure in sanitized HTML links. Update 22.3 applications and retest hydration and navigation; FetchBackend requests are also aborted when their injector is destroyed."
     },
     {
       "category": "angular",
@@ -112,12 +114,12 @@
       "summary": "The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade."
     },
     {
-      "category": "angular",
-      "title": "Angular 22.3 ships route error boundaries and HTTP QUERY support",
-      "url": "https://github.com/angular/angular/releases/tag/v22.3.0",
-      "source": "Angular GitHub",
-      "published": "2026-11-18",
-      "summary": "The stable minor adds HttpClient.query(), route error boundaries with redirect handling, reactive route resources and stable view transitions. Template checks also report unknown bindings on explicit ng-template elements and non-iterable @for expressions, so run the compiler over existing templates when upgrading."
+      "category": "azure",
+      "title": "API Management previews application registration and product-level access",
+      "url": "https://mc.merill.net/message/AZ581277",
+      "source": "Azure Updates (message archive, announcement 581277)",
+      "published": "2026-11-17",
+      "summary": "The Applications preview lets API providers register consuming applications, associate them with products and authenticate them through Microsoft Entra ID OAuth 2.0 client credentials. It is open to all customers without registration; evaluate the application-level access model before changing existing onboarding."
     },
     {
       "category": "azure",
@@ -129,22 +131,6 @@
     },
     {
       "category": "azure",
-      "title": "Front Door previews gRPC routing by service and method",
-      "url": "https://mc.merill.net/message/AZ579383",
-      "source": "Azure Updates (message archive, announcement 579383)",
-      "summary": "Front Door Standard and Premium can carry unary and streaming gRPC calls over HTTPS and HTTP/2 all the way to the origin. You can route individual methods to different origins and use gRPC health probes to keep unhealthy backends out of rotation.",
-      "published": "2026-11-10"
-    },
-    {
-      "category": "azure",
-      "title": "Front Door edge actions are GA: JavaScript during request and response processing",
-      "url": "https://mc.merill.net/message/AZ579310",
-      "source": "Azure Updates (message archive; announcement 579310)",
-      "summary": "Run lightweight JavaScript at the edge for header changes, request filtering, A/B tests or dynamic origin selection, integrated with routing, caching and WAF. The service uses Hyperlight micro-VM isolation for customer code; evaluate it where rules-engine configuration no longer covers the request logic you need.",
-      "published": "2026-11-10"
-    },
-    {
-      "category": "azure",
       "title": "Azure Service Bus legacy SDKs and the SBMP protocol retired on 30 September 2026",
       "url": "https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853",
       "source": "Microsoft Tech Community",
@@ -153,11 +139,27 @@
     },
     {
       "category": "ai",
+      "title": "Copilot code review billing defaults change on 30 December",
+      "url": "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
+      "source": "GitHub Changelog",
+      "published": "2026-11-25",
+      "summary": "Eligible Copilot Business and Enterprise accounts with AI Credits paid usage and no saved billing choice will charge licensed members’ reviews to the repository’s organization from 30 December. Select Member explicitly to retain member billing; existing choices and accounts without billable paid usage keep their current treatment."
+    },
+    {
+      "category": "ai",
       "title": ".NET walkthrough connects local applications to Llama on Windows",
       "url": "https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/",
       "source": ".NET Blog",
       "published": "2026-11-23",
       "summary": "Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine."
+    },
+    {
+      "category": "ai",
+      "title": "Foundry explains private-network agent timeouts and Entra TLS inspection failures",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-11-21",
+      "summary": "Microsoft’s troubleshooting guide traces hosted-agent listing failures to private-endpoint DNS and blocked platform sign-in traffic. Link private DNS zones to the agent VNet and check the documented Entra firewall exclusions: registering a private CA does not make platform identity traffic compatible with TLS inspection."
     },
     {
       "category": "ai",
@@ -182,30 +184,6 @@
       "source": "GitHub Changelog",
       "published": "2026-11-18",
       "summary": "Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence."
-    },
-    {
-      "category": "ai",
-      "title": "GitHub Copilot retires three model choices across most workflows",
-      "url": "https://github.blog/changelog/2026-11-16-github-copilot-models-deprecated-on-november-16-2026/",
-      "source": "GitHub Changelog",
-      "summary": "For workflows using Claude Opus 4.8 or 5, GitHub suggests Opus 5.5. For GPT-5.6 Terra, use GPT-6.1 Sol or GPT-6 Luna, and check that your organization allows the replacement.",
-      "published": "2026-11-16"
-    },
-    {
-      "category": "ai",
-      "title": "Copilot retires selected models on 14 December; check workflows and model policies",
-      "url": "https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december/",
-      "source": "GitHub Changelog",
-      "summary": "Claude Fable 5, Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3 are scheduled for deprecation across Copilot experiences; Haiku 4.5 remains for individual annual subscribers. Update integrations and check replacement-model policies, especially where administrators disabled default model enablement.",
-      "published": "2026-11-13"
-    },
-    {
-      "category": "ai",
-      "title": "Copilot app 1.2 adds generally available GitHub Enterprise Server support",
-      "url": "https://github.blog/changelog/2026-11-13-github-enterprise-server-support-in-the-github-copilot-app/",
-      "source": "GitHub Changelog",
-      "summary": "Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.",
-      "published": "2026-11-13"
     }
   ]
 }
