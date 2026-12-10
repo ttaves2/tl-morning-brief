@@ -50,7 +50,7 @@ for (const c of CATS)
   if (!news.stories?.some(s => s.category === c)) errs.push(`news: no stories in category "${c}"`);
 
 // --- releases.json ---------------------------------------------------------
-const STACKS = ["dotnet", "azure", "ai", "angular", "node"];
+const STACKS = ["dotnet", "azure", "ai", "angular", "node", "sql"];
 const rel = load("releases.json");
 
 if (!Date.parse(rel.updated)) errs.push("releases.updated: not a parseable date");

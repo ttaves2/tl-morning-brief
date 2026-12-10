@@ -14,16 +14,17 @@ const rows = [
   {name:'Old',stack:'node',eol:'2026-11-01'},
   {name:'Today',stack:'angular',eol:'2026-12-30'},
   {name:'Same deadline',stack:'ai',eol:'2026-12-31'},
-  {name:'Leap day',stack:'dotnet',eol:'2028-02-29'}
+  {name:'Leap day',stack:'dotnet',eol:'2028-02-29'},
+  {name:'Database',stack:'sql',eol:'2030-01-08'}
 ];
 const before = JSON.stringify(rows);
 const deadline = group(rows,{mode:'deadline',now,locale:'en-US'});
-assert.deepEqual(Array.from(deadline,g=>g.key),['ended','today','2026-12','2027-01','2028-02']);
-assert.deepEqual(Array.from(deadline,g=>g.label),['Support ended','Ends today','December 2026','January 2027','February 2028']);
+assert.deepEqual(Array.from(deadline,g=>g.key),['ended','today','2026-12','2027-01','2028-02','2030-01']);
+assert.deepEqual(Array.from(deadline,g=>g.label),['Support ended','Ends today','December 2026','January 2027','February 2028','January 2030']);
 assert.deepEqual(Array.from(deadline[2].rows,r=>r.name),['Last day','Same deadline'], 'Tied dates keep feed order across stacks');
 assert.equal(deadline.flatMap(g=>g.rows).length,rows.length, 'No rows disappear or duplicate');
 const byTechnology = group(rows,{now});
-assert.deepEqual(Array.from(byTechnology,g=>g.key),['dotnet','azure','ai','angular','node']);
+assert.deepEqual(Array.from(byTechnology,g=>g.key),['dotnet','azure','ai','angular','node','sql']);
 assert.deepEqual(Array.from(byTechnology[0].rows,r=>r.name),['Last day','Leap day']);
 assert.equal(JSON.stringify(rows),before, 'Grouping never mutates the feed');
 assert.equal(group([],{mode:'deadline',now}).length,0);

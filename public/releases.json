@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:24:00Z",
+  "updated": "2026-12-10T01:05:11Z",
   "runtimes": [
     {
       "stack": "dotnet",
@@ -153,6 +153,44 @@
       "eol": "2027-04-14",
       "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
       "note": "Active Azure public-cloud base-model offers retire 14 Apr 2027; replacement gpt-5.1. Already-retired Regional Standard deployments stay retired; fine-tuning has separate dates."
+    },
+    {
+      "stack": "sql",
+      "name": "SQL Server 2025",
+      "track": "Mainstream",
+      "version": "CU11 + GDR (17.0.5075.4)",
+      "eol": "2036-01-06",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2025",
+      "note": "Current release. Mainstream support ends 6 January 2031; the date shown is the end of extended support."
+    },
+    {
+      "stack": "sql",
+      "name": "SQL Server 2022",
+      "track": "Mainstream",
+      "version": "CU28 + GDR (16.0.4335.5)",
+      "eol": "2033-01-11",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2022",
+      "note": "Mainstream support ends 11 January 2028; after that, security fixes only until the date shown."
+    },
+    {
+      "stack": "sql",
+      "name": "SQL Server 2019",
+      "track": "Extended",
+      "version": "CU32 + GDR (15.0.4520.7)",
+      "eol": "2030-01-08",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2019",
+      "guide": "https://learn.microsoft.com/en-us/sql/sql-server/end-of-support/sql-server-end-of-support-overview",
+      "note": "Mainstream support ended 28 February 2025, so CU32 is the last cumulative update. Security fixes (GDRs) continue until the date shown."
+    },
+    {
+      "stack": "sql",
+      "name": "SQL Server 2017",
+      "track": "Extended",
+      "version": "CU31 + GDR (14.0.3580.5)",
+      "eol": "2027-10-12",
+      "url": "https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2017",
+      "guide": "https://learn.microsoft.com/en-us/sql/sql-server/end-of-support/sql-server-end-of-support-overview",
+      "note": "Security fixes only, until the date shown; then only paid Extended Security Updates. SQL Server 2016 already ended on 14 July 2026."
     }
   ]
 }

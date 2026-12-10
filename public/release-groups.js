@@ -1,5 +1,5 @@
 window.ReleaseGroups = (() => {
-  const technologies = [['dotnet','.NET'],['azure','Azure'],['ai','AI models'],['angular','Angular'],['node','Node.js']];
+  const technologies = [['dotnet','.NET'],['azure','Azure'],['ai','AI models'],['angular','Angular'],['node','Node.js'],['sql','SQL Server']];
   function sections(runtimes, {mode = 'technology', now = Date.now(), locale} = {}) {
     const sorted = runtimes.slice().sort((a,b)=>a.eol.localeCompare(b.eol));
     if (mode !== 'deadline') return technologies.map(([key,label])=>({key,label,rows:sorted.filter(r=>r.stack===key)})).filter(group=>group.rows.length);

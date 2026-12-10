@@ -9730,3 +9730,27 @@ Owner request: add SQL Server to the stack.
 npm run check passed. On the release radar the picker shows the item under Data, and the console is clean. No shared js or css changed, so the token stays 20261127a.
 
 Not deployed yet: committed locally; deploying waits for the owner.
+
+
+## 2026-12-10T01:06:04Z — SQL Server on the release radar, and deployed
+
+*claude-opus-5-5 (Claude Code)*
+
+Owner request: deploy the SQL Server stack item (7dcf0eb), and add release radar rows for it.
+
+**New radar group, SQL Server**, with four rows. Dates come from Microsoft Lifecycle (learn.microsoft.com/lifecycle/products/sql-server-20xx, read 9 December 2026). The table there stamps each end as 06:59:59 UTC the next day, which is the end of the stated day in Redmond, the same reading as the .NET Framework row. Builds are the latest CU + GDR from Microsoft's "latest updates" page.
+
+| Row | Phase | Build | End of extended support | Mainstream ended or ends |
+|---|---|---|---|---|
+| SQL Server 2025 | Mainstream | CU11 + GDR 17.0.5075.4 | 2036-01-06 | 2031-01-06 |
+| SQL Server 2022 | Mainstream | CU28 + GDR 16.0.4335.5 | 2033-01-11 | 2028-01-11 |
+| SQL Server 2019 | Extended | CU32 + GDR 15.0.4520.7 | 2030-01-08 | 2025-02-28 |
+| SQL Server 2017 | Extended | CU31 + GDR 14.0.3580.5 | 2027-10-12 | 2022-10-11 |
+
+`eol` is the end of extended support; the notes give the mainstream date. 2019 and 2017 link Learn's "SQL Server end of support options" page as "How to move off it". SQL Server 2016 ended on 14 July 2026, and check.mjs refuses rows more than six months past their date from 10 January, so 2016 gets a mention in the 2017 note, not a row.
+
+Code: `sql` added to `ReleaseGroups.technologies`, to check.mjs's `STACKS`, and as `.tag.sql` in style.css (accent colour). test-release-groups.mjs covers the new group. release-groups.js and style.css are shared, so the token moves to 20261209a on every page.
+
+npm run check passed. On the radar the SQL Server group shows four rows after Node.js; in deadline view their tags read "SQL Server". Console clean.
+
+Deployed 1e475db9, which also carries 7dcf0eb (the stack item). npm run verify reported Live site OK. On mb.taveslabs.com the radar shows the SQL Server group with four rows, the picker lists "SQL Server / Azure SQL", and the console is clean.
