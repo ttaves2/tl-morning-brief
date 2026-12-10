@@ -15,6 +15,8 @@ const vars = block => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-
 const light = vars(css.match(/:root\{([^}]*)\}/)[1]);
 const autoDark = vars(css.match(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\)\{([^}]*)\}/)[1]);
 const manualDark = vars(css.match(/:root\[data-theme="dark"\]\{([^}]*)\}/)[1]);
+// The hidden terminal theme (theme.js) gets the same checks as the two real ones.
+const terminal = vars(css.match(/:root\[data-theme="terminal"\]\{([^}]*)\}/)[1]);
 
 // The dark palette is written twice: once for the OS setting, once for the manual toggle. If they
 // drift, the same reader sees different colours depending on how they chose dark mode.
@@ -31,7 +33,7 @@ const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x,
 // Every colour used for text, on both surfaces; then the badges that invert it (page-coloured
 // text on a filled pill: pressed pills, the "affects you" badge, checked stack choices).
 const TEXT = ["fg", "muted", "accent", "sec", "net", "ng", "az", "ai", "warn", "ok"];
-for (const [theme, t] of [["light", light], ["dark", manualDark]]) {
+for (const [theme, t] of [["light", light], ["dark", manualDark], ["terminal", terminal]]) {
   for (const name of [...TEXT, "bg", "card"]) if (!t[name]) fail(`${theme}: --${name} is not defined as a hex colour`);
   for (const fg of TEXT) for (const bg of ["bg", "card"]) {
     const r = ratio(t[fg], t[bg]);
@@ -44,4 +46,4 @@ for (const [theme, t] of [["light", light], ["dark", manualDark]]) {
 }
 
 if (failed) { console.error(`${failed} failure(s)`); process.exit(1); }
-console.log("contrast OK — every text colour on page and card at 4.5:1 or more, in both themes; dark palettes agree");
+console.log("contrast OK — every text colour on page and card at 4.5:1 or more, in all three themes; dark palettes agree");

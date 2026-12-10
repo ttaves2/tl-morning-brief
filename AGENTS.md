@@ -170,7 +170,7 @@ fair game, as long as it stays static.
     public/patch-tuesday.js next/previous Patch Tuesday (2nd Tuesday, 10:00 Pacific) for the patch list,
                           and which radar rows lose support that day
     public/freshness.js   decides when the news page warns that the daily refresh has stopped (30h)
-    public/theme.js       shared theme preference and toggle
+    public/theme.js       shared theme preference and toggle; hidden ↑↑↓↓←→←→ "terminal" theme (palette in style.css)
     public/story-groups.js groups the news feed into category sections, keeping feed order
     public/story-tools.js  "Check yours" on a news card: the one hub tool a headline calls for (title rules, first match; most match none)
     public/brief-copy.js  markdown notes (visible stories, CVEs, the week, the hardening task list) with the escaping they share, and the news view's link format

@@ -14,6 +14,21 @@
   --accent:#60a5fa; --sec:#f87171; --net:#c4b5fd; --ng:#f9a8d4; --az:#38bdf8; --ai:#2dd4bf;
   --warn:#fbbf24; --ok:#4ade80;
 }
+/* Hidden green-phosphor theme (theme.js: ↑ ↑ ↓ ↓ ← → ← →). Categories keep distinct phosphor
+   shades so colour still tells them apart; test-contrast.mjs checks them like the other themes. */
+:root[data-theme="terminal"]{
+  --bg:#070d08; --card:#0c160e; --fg:#7cff9b; --muted:#58c070; --line:#1d3a22;
+  --accent:#b4ffc5; --sec:#ffb070; --net:#8fe3ff; --ng:#e3ff7d; --az:#6effd2; --ai:#c6ff8f;
+  --warn:#ffd36e; --ok:#5cff7f;
+  color-scheme:dark;
+}
+:root[data-theme="terminal"] body{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  text-shadow:0 0 3px color-mix(in srgb,currentColor 45%,transparent)}
+:root[data-theme="terminal"] :is(button,input,textarea,select){font-family:inherit}
+/* Static scanlines, no flicker or animation, so nothing to switch off for reduced motion. */
+:root[data-theme="terminal"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483647;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,color-mix(in srgb,var(--bg) 35%,transparent) 2px 3px)}
+@media print{:root[data-theme="terminal"] body::after{display:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
   font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -82,10 +97,11 @@ article.read h2{font-weight:400}
 .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
 .tag.security{color:var(--sec)} .tag.dotnet{color:var(--net)} .tag.angular{color:var(--ng)}
 .tag.node{color:var(--ok)} .tag.azure{color:var(--az)} .tag.ai{color:var(--ai)} .tag.sql{color:var(--accent)}
-article h2{margin:0;font-size:1rem;line-height:1.35}
+/* Long API names (ServiceBusProcessorOptions.MaxAutoLockRenewalDuration) must break, not widen a phone's layout. */
+article h2{margin:0;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
 article h2 a{color:inherit;text-decoration:none}
 article h2 a:hover{color:var(--accent);text-decoration:underline}
-p.sum{margin:0;color:var(--muted);font-size:.88rem}
+p.sum{margin:0;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
 p.sum a{color:var(--accent)}
 /* "One thing today" (tips.js) reuses the story card; the code block is the only new piece. */
 .tip-today{margin-top:28px}

@@ -9780,3 +9780,21 @@ Owner request: the release radar opens in Timeline view.
 Checked in the browser: the radar opens in Timeline view with all 20 rows ("grouped by timeline"). Switching to Technology and back works. A deep link (`#item-radar-SQL_20_Server_20_2017`) lands on and focuses its timeline row. No horizontal scroll at 375px, and the console is clean. npm run check passed.
 
 Deployed 01125c88 on the owner's go-ahead. npm run verify reported Live site OK. On mb.taveslabs.com the radar opens in Timeline view ("grouped by timeline", Timeline pressed), and the console is clean.
+
+## 2026-12-10T02:12:52Z — Hidden terminal theme, and long words no longer widen phones
+
+*claude-opus-5-5 (Claude Code)*
+
+Owner request: a hidden retro theme, switched on by ↑ ↑ ↓ ↓ ← → ← →. It is built as a generic green-phosphor terminal look, with no game names, logos or fonts.
+
+**`public/theme.js`.** A keydown listener keeps the last eight keys; when they spell the code, the theme becomes `terminal`, and the same code, or the theme button, goes back to following the system. It uses `addEventListener`, so the home page's `document.onkeydown` shortcuts (j/k/o/r/c, /) still work. It never calls `preventDefault`, so the arrows still scroll. Keys in inputs, textareas, selects and editable regions never count, and they reset the sequence, so editing a pasted file in a tool cannot switch it. Modifier chords are ignored. The choice is saved like light/dark and survives blocked storage for the visit. Leaving the theme puts the theme-color tags back to the per-scheme colours the page shipped with; before this, a return to "follow the system" left the last manual colour.
+
+**`public/style.css`.** A `:root[data-theme="terminal"]` palette (green on near-black, with categories in distinct phosphor shades and amber for security and warnings), monospace text with a slight glow, and static scanlines (`body::after`, no animation, hidden when printing). Every colour on the site already goes through these variables (a sweep found no literal colours in page styles or scripts), so nothing needed per-page work.
+
+**Found while checking: a phone-layout bug in every theme.** On tips.html the single 52-character word `ServiceBusProcessorOptions.MaxAutoLockRenewalDuration` could not wrap, so phones laid the page out 402px wide (443px in monospace). Card titles and summaries (`article h2`, `p.sum`) now use `overflow-wrap:anywhere`.
+
+Tests: `test-theme.mjs` now covers the code on and off, a saved terminal theme, the button leaving it, an extra key before the code, a key in between, keys typed in a field, modifiers, and blocked storage; its fake document no longer fires every listener at once. `test-contrast.mjs` checks the terminal palette like the others: the lowest text contrast is 8.08:1. theme.js and style.css are shared, so the token moves to 20261210a on all pages. AGENTS.md describes the theme.
+
+npm run check passed. In the browser: the code switches the home page (address-bar colour included), arrows typed in the filter box do not, j/k still move between stories, and the theme button switches back. All 74 pages load in the terminal theme, and all fit 375px in both dark and terminal. Console clean.
+
+Not deployed yet: committed locally; deploying waits for the owner.
