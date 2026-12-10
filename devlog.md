@@ -9779,4 +9779,4 @@ Owner request: the release radar opens in Timeline view.
 
 Checked in the browser: the radar opens in Timeline view with all 20 rows ("grouped by timeline"). Switching to Technology and back works. A deep link (`#item-radar-SQL_20_Server_20_2017`) lands on and focuses its timeline row. No horizontal scroll at 375px, and the console is clean. npm run check passed.
 
-Not deployed yet: committed locally; deploying waits for the owner.
+Deployed 01125c88 on the owner's go-ahead. npm run verify reported Live site OK. On mb.taveslabs.com the radar opens in Timeline view ("grouped by timeline", Timeline pressed), and the console is clean.
