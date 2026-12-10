@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T01:00:56Z",
+  "updated": "2026-12-10T11:07:58Z",
   "items": [
     {
       "id": "net11",
@@ -314,6 +314,23 @@
         "azure sql",
         "mssql",
         "sqlclient"
+      ]
+    },
+    {
+      "id": "watchguard",
+      "label": "WatchGuard Firebox / Fireware",
+      "group": "Infra",
+      "match": [
+        "watchguard",
+        "fireware"
+      ]
+    },
+    {
+      "id": "grafana",
+      "label": "Grafana",
+      "group": "Infra",
+      "match": [
+        "grafana"
       ]
     }
   ]

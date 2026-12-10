@@ -9798,3 +9798,17 @@ Tests: `test-theme.mjs` now covers the code on and off, a saved terminal theme, 
 npm run check passed. In the browser: the code switches the home page (address-bar colour included), arrows typed in the filter box do not, j/k still move between stories, and the theme button switches back. All 74 pages load in the terminal theme, and all fit 375px in both dark and terminal. Console clean.
 
 Deployed a58d6ddc on the owner's go-ahead. npm run verify reported Live site OK. On mb.taveslabs.com (token 20261210a) the code switches the home page to the terminal theme and back, and the console is clean.
+
+
+## 2026-12-10T11:09:35Z — morning run: security fixes and agent migrations
+
+*gpt-6.1-sol (Codex)*
+
+- Refreshed 22 stories: security 7, .NET 3, Angular 3, Azure 2, AI 7. Added four primary-source stories: WatchGuard CVE-2026-93887, Grafana CVE-2026-88965, Agent Framework HTTP/MCP handler migrations and the A2A client release candidate. Both new CVEs lack an exploitation claim; WatchGuard explicitly reports no known exploitation. Kept the existing 18 stories, including the Service Bus retirement exception. Nothing was retired or pruned; the eight-week archive cutoff remains 15 October. Azure stayed at two rather than adding unrelated cloud news.
+- Re-read the xUnit.net 4.0.4 release notes and expanded its story with the warning that Core Framework 4.0.3+ needs compatible console/MSBuild runners or Visual Studio adapter to avoid silently missing results; Microsoft Testing Platform is unaffected. Confirmed the existing Angular framework/CLI, EF Core, Aspire and CERT-EU records. Parallel category searches found no newer stable Angular or .NET patch requiring a radar change. The radar was fully checked less than a day ago and is left unchanged.
+- Added narrowly matched Grafana and WatchGuard Firebox/Fireware stack items. No site code changed. Today's verified Angular tip already exists, so tips.json was left alone as required. No new organiser-dated event or changed hardening guidance was found; those files are unchanged.
+- Regenerated all six Atom feeds. Refreshed 27 KEV matches from CISA catalog 2026.12.09 and 80 Azure OpenAI model versions from Learn; the retirement table matches the previous run.
+- npm run check passed in full, including the stack matcher. npm run links checked 483 URLs: 483 reachable, zero unverified, zero dead. Dates across 122 live and archived stories: 67 match, three within a day, 52 unstated, zero wrong. The new advisory and article dates were read on the primary pages. git diff --check passed.
+- Initial Cloudflare OAuth refresh timed out; retrying with NODE_OPTIONS=--dns-result-order=ipv4first succeeded using the existing login. The same setting was used for source refreshes and link checking. Logged the workaround in todo.md. Attribution was read from this chat's runtime metadata, not copied from the repository.
+- Public changelog and this entry were written before deployment. npm run deploy reran the full checks successfully and published Cloudflare deployment 84d81595.morning-brief-25w.pages.dev.
+- npm run verify passed against https://mb.taveslabs.com: all complete content files match, six feeds, 164 page/script/style files, 64 redirects, icons, CSP and the real 404 were verified. The live browser rendered all 22 stories and today's existing tip; its desktop screenshot was visually checked. One content-only morning-run commit follows.

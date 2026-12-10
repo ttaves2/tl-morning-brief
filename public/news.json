@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T01:28:29Z",
+  "updated": "2026-12-10T11:07:58Z",
   "stories": [
     {
       "category": "security",
@@ -27,6 +27,22 @@
       "source": "GitHub Changelog",
       "published": "2026-12-08",
       "summary": "Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs."
+    },
+    {
+      "category": "security",
+      "title": "WatchGuard CVE-2026-93887 allows unauthenticated VPN code execution",
+      "url": "https://psirt.watchguard.com/CVE-2026-93887/",
+      "source": "WatchGuard PSIRT",
+      "summary": "A heap overflow affects Fireware appliances with Mobile VPN using IKEv2 EAP-MSCHAPv2 enabled; update to Fireware OS 2026.5, 12.12.5 or 12.5.23 for the applicable appliance line. WatchGuard says it is not aware of exploitation in the wild.",
+      "published": "2026-12-08"
+    },
+    {
+      "category": "security",
+      "title": "Grafana CVE-2026-88965 can turn pending invitations into admin access",
+      "url": "https://grafana.com/security/security-advisories/cve-2026-88965/",
+      "source": "Grafana Labs",
+      "summary": "With user signup enabled, an attacker can register an email address they do not control and inherit its pending organization invitation, including an administrator role. Default configurations with signup disabled are unaffected; upgrade affected installations to a fixed release for their branch, including 13.3.3 or 12.4.17.",
+      "published": "2026-12-08"
     },
     {
       "category": "security",
@@ -68,11 +84,11 @@
     },
     {
       "category": "dotnet",
-      "title": "xUnit.net 4.0.4 fixes report escaping and JSON test-list output",
+      "title": "xUnit.net 4.0.4 fixes reports; align runners to avoid missing test results",
       "url": "https://xunit.net/releases/v3/4.0.4",
       "source": "xUnit.net release notes",
       "published": "2026-12-04",
-      "summary": "The v3 framework patch removes inappropriate quote and backslash escaping from several report formats, including TRX and JUnit. It also stops console runners from inserting ANSI color codes into JSON test listings, so update runners if CI report ingestion or test discovery has been failing."
+      "summary": "The v3 framework patch fixes report escaping and ANSI codes in JSON test listings. Its release notes warn that Core Framework 4.0.3+ needs console/MSBuild runners 4.0.3+ or the Visual Studio adapter 4.0.2+ to avoid silently unreported results; Microsoft Testing Platform runners are unaffected."
     },
     {
       "category": "angular",
@@ -137,6 +153,22 @@
       "source": "Microsoft Foundry Blog",
       "published": "2026-12-08",
       "summary": "Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides."
+    },
+    {
+      "category": "ai",
+      "title": "Agent Framework changes outbound HTTP and MCP handler setup",
+      "url": "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
+      "source": "Microsoft Agent Framework Blog",
+      "summary": "The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.",
+      "published": "2026-12-08"
+    },
+    {
+      "category": "ai",
+      "title": "A2A Agent for .NET reaches RC with required destination allowlists",
+      "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+      "source": "Microsoft Agent Framework Blog",
+      "summary": "The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.",
+      "published": "2026-12-08"
     },
     {
       "category": "ai",

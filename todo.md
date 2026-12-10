@@ -56,6 +56,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 10 December scheduled run: the first Wrangler OAuth refresh timed out reaching Cloudflare. Retrying with `NODE_OPTIONS=--dns-result-order=ipv4first` succeeded with the existing login; prefer this setting if the same connection timeout recurs. No new login was needed.
+
 - 10 December UTC: GitHub now returns 404 for angular/angular/releases/tag/v22.3.1. The archived story was removed; do not restore it without a working primary release record. Current 22.3.3 and CLI releases resolve normally.
 
 - 10 December UTC: the live Learn model schedule moved tts/tts-hd retirement from 15 December to 20 January 2027 and whisper to 26 February 2027; models.json is refreshed. The pageUpdated metadata still says 24 November, so do not use that timestamp alone to decide that the table is unchanged.

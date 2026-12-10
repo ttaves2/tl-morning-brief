@@ -5,7 +5,7 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-12-10T01:28:29Z</updated>
+  <updated>2026-12-10T11:07:58Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://www.cert.europa.eu/publications/security-advisories/2026-024/</id>
@@ -33,6 +33,24 @@
     <author><name>GitHub Changelog</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs.</summary>
+  </entry>
+  <entry>
+    <id>https://psirt.watchguard.com/CVE-2026-93887/</id>
+    <title>WatchGuard CVE-2026-93887 allows unauthenticated VPN code execution</title>
+    <link rel="alternate" type="text/html" href="https://psirt.watchguard.com/CVE-2026-93887/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>WatchGuard PSIRT</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">A heap overflow affects Fireware appliances with Mobile VPN using IKEv2 EAP-MSCHAPv2 enabled; update to Fireware OS 2026.5, 12.12.5 or 12.5.23 for the applicable appliance line. WatchGuard says it is not aware of exploitation in the wild.</summary>
+  </entry>
+  <entry>
+    <id>https://grafana.com/security/security-advisories/cve-2026-88965/</id>
+    <title>Grafana CVE-2026-88965 can turn pending invitations into admin access</title>
+    <link rel="alternate" type="text/html" href="https://grafana.com/security/security-advisories/cve-2026-88965/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>Grafana Labs</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">With user signup enabled, an attacker can register an email address they do not control and inherit its pending organization invitation, including an administrator role. Default configurations with signup disabled are unaffected; upgrade affected installations to a fixed release for their branch, including 13.3.3 or 12.4.17.</summary>
   </entry>
   <entry>
     <id>https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693</id>
@@ -72,12 +90,12 @@
   </entry>
   <entry>
     <id>https://xunit.net/releases/v3/4.0.4</id>
-    <title>xUnit.net 4.0.4 fixes report escaping and JSON test-list output</title>
+    <title>xUnit.net 4.0.4 fixes reports; align runners to avoid missing test results</title>
     <link rel="alternate" type="text/html" href="https://xunit.net/releases/v3/4.0.4"/>
     <updated>2026-12-04T00:00:00Z</updated>
     <author><name>xUnit.net release notes</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">The v3 framework patch removes inappropriate quote and backslash escaping from several report formats, including TRX and JUnit. It also stops console runners from inserting ANSI color codes into JSON test listings, so update runners if CI report ingestion or test discovery has been failing.</summary>
+    <summary type="text">The v3 framework patch fixes report escaping and ANSI codes in JSON test listings. Its release notes warn that Core Framework 4.0.3+ needs console/MSBuild runners 4.0.3+ or the Visual Studio adapter 4.0.2+ to avoid silently unreported results; Microsoft Testing Platform runners are unaffected.</summary>
   </entry>
   <entry>
     <id>https://github.com/angular/angular/releases/tag/v22.3.3</id>
@@ -150,6 +168,24 @@
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/</id>
+    <title>Agent Framework changes outbound HTTP and MCP handler setup</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>Microsoft Agent Framework Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/</id>
+    <title>A2A Agent for .NET reaches RC with required destination allowlists</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>Microsoft Agent Framework Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/</id>
