@@ -444,3 +444,7 @@ Project context lives in [AGENTS.md](AGENTS.md) (`CLAUDE.md` and
 `.github/copilot-instructions.md` just point at it), including a capability table saying
 what each run needs and what to do when a tool is missing. Deploying uses an existing
 Wrangler login, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for token-based access.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Test fixtures under `scripts/fixtures/` are copied from other projects and keep their own licenses.
