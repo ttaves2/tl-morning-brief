@@ -24,10 +24,12 @@ SOFTWARE.
 
 Third-party material
 
-Files under scripts/fixtures/ are samples copied from other projects to test
-the tools against real input. They are not covered by the license above and
+Most files under scripts/fixtures/ are copied from other projects to test the
+tools against real input. Those files are not covered by the license above and
 remain under their original projects' licenses (mostly MIT; OpenSSH's
 sshd_config is under a BSD licence; Microsoft's model retirement page is
-CC BY 4.0). Each folder's SOURCES.md, where present, names the source.
+CC BY 4.0). Each folder's SOURCES.md says which files were copied, from where,
+and under which licence; files it describes as made for this site are covered
+by the license above.
 
 Linked articles, advisories and documentation belong to their publishers.

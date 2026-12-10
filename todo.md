@@ -130,13 +130,6 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 Not commitments. A night run picks one up, discards it, or does something better it
 thought of itself. This list is a floor, not a ceiling.
 
-### Fixture provenance
-
-- Added 2026-12-09 with the MIT LICENSE: eleven fixture folders have no SOURCES.md (agent, audit, dependabot, ngjson,
-  ngversion, nuget, restore, runtimes, servicebus, tooldefs, tsconfig). Most hold real files from other projects. Write one
-  per folder (repository, commit, path, licence) from the devlog entry that added it; drop any file whose licence does not
-  allow redistribution.
-
 ### Home page polish
 
 - Reading history backups now live in a disclosure below the stories. Export/import carries only read URLs, previews

@@ -447,4 +447,4 @@ Wrangler login, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for token-
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Test fixtures under `scripts/fixtures/` are copied from other projects and keep their own licenses.
+MIT, see [LICENSE](LICENSE). Test fixtures copied from other projects keep their own licenses; each folder in `scripts/fixtures/` has a `SOURCES.md` naming the source, commit and license.
