@@ -447,4 +447,7 @@ Wrangler login, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for token-
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Test fixtures copied from other projects keep their own licenses; each folder in `scripts/fixtures/` has a `SOURCES.md` naming the source, commit and license.
+MIT, see [LICENSE](LICENSE). Most files under `scripts/fixtures/` are copied from other projects to test the tools against real input. They are not
+covered by the MIT license and keep their original licenses (mostly MIT; OpenSSH's `sshd_config` is BSD; Microsoft's model
+retirement page is CC BY 4.0). Each folder's `SOURCES.md` says which files were copied, from where and under which license;
+files it describes as made for this site are MIT. Linked articles, advisories and documentation belong to their publishers.
