@@ -9797,4 +9797,4 @@ Tests: `test-theme.mjs` now covers the code on and off, a saved terminal theme, 
 
 npm run check passed. In the browser: the code switches the home page (address-bar colour included), arrows typed in the filter box do not, j/k still move between stories, and the theme button switches back. All 74 pages load in the terminal theme, and all fit 375px in both dark and terminal. Console clean.
 
-Not deployed yet: committed locally; deploying waits for the owner.
+Deployed a58d6ddc on the owner's go-ahead. npm run verify reported Live site OK. On mb.taveslabs.com (token 20261210a) the code switches the home page to the terminal theme and back, and the console is clean.
