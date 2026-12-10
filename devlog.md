@@ -9715,3 +9715,18 @@ Deployed 9ebb5b2c. npm run verify reported Live site OK. On mb.taveslabs.com /st
 - npm run check passed. npm run links checked 461 URLs: 460 reachable, one TypeScript reference connection timeout, no dead links. The timed-out TypeScript announcement returned HTTP 200 with the correct article title on retry. All 106 story dates had no mismatch (60 matches, two within a day, 44 without machine-readable dates); new publication dates were read from the articles or GitHub release metadata.
 - Deployed with npm run deploy to Cloudflare Pages (595ffc4d.morning-brief-25w.pages.dev). npm run verify passed against https://mb.taveslabs.com: all content in sync, 164 page/script/style files, 64 short redirects, feeds, icons, security headers and the real 404 verified.
 - Headless Edge loaded all 21 stories and today’s tip at 375px and 1280px without horizontal overflow or console/page errors. Phone screenshots were visually checked in light and dark; the manual theme toggle worked. One content-only commit follows the verified deploy.
+
+
+## 2026-12-10T01:02:04Z — SQL Server added to My stack
+
+*claude-opus-5-5 (Claude Code)*
+
+Owner request: add SQL Server to the stack.
+
+`public/stack.json` gains **SQL Server / Azure SQL** (id `sqlserver`), in a new **Data** group. Its keywords are `sql server`, `azure sql`, `mssql` and `sqlclient`. They are whole-word, so `sqlclient` catches Microsoft.Data.SqlClient, while "MySQL Server", "PostgreSQL server" and "NoSQL server" do not match. "SQL injection" stories, which are common, never match.
+
+`scripts/test-stack.mjs` gains four headlines that should match and three that must not. No current or archived story mentions SQL Server, so no badge appears today.
+
+npm run check passed. On the release radar the picker shows the item under Data, and the console is clean. No shared js or css changed, so the token stays 20261127a.
+
+Not deployed yet: committed locally; deploying waits for the owner.

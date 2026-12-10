@@ -15,7 +15,7 @@ globalThis.fetch = () => Promise.resolve({
 new Function(readFileSync(url("stack.js"), "utf8"))();
 const S = globalThis.window.Stack;
 await S.load();
-["func", "php", "mcp", "net8", "java", "apim", "asb", "gpt4o"].forEach(id => S.toggle(id, true));
+["func", "php", "mcp", "net8", "java", "apim", "asb", "gpt4o", "sqlserver"].forEach(id => S.toggle(id, true));
 
 const CASES = [
   [true,  "Azure Functions .NET in-process model retires 10 November 2026"],
@@ -31,6 +31,14 @@ const CASES = [
   [false, "JavaScript tooling roundup for the week"],
   [false, "Angular 22 release guide: Signal Forms go stable"],
   [false, "Node 24 drops out of Active LTS"],
+  [true,  "SQL Server 2025 cumulative update fixes an elevation of privilege flaw"],
+  [true,  "Azure SQL Database retires TLS 1.0 and 1.1"],
+  [true,  "Microsoft.Data.SqlClient 6.1 changes the Encrypt default"],
+  [true,  "node-mssql 12 drops tedious 16"],
+  // SQL injection stories are everywhere; other databases' servers are not SQL Server.
+  [false, "CISA confirms exploitation of the SQL injection flaw in VeloCloud"],
+  [false, "MySQL Server 9.5 and PostgreSQL server patches"],
+  [false, "NoSQL server misconfigurations leak data"],
 ];
 
 let failed = 0;
