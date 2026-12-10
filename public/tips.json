@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:24:00Z",
+  "updated": "2026-12-10T01:28:29Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -144,6 +144,14 @@
       "body": "Deserialization normally ignores JSON properties that have no matching member in the target type. In .NET 8 and later, set JsonSerializerOptions.UnmappedMemberHandling to JsonUnmappedMemberHandling.Disallow to throw JsonException instead. Use this where an unexpected field should fail validation; accepting additional fields can still be useful for evolving external contracts.",
       "url": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/missing-members",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-12-10",
+      "category": "angular",
+      "title": "Keep incidental signal reads out of an effect with untracked",
+      "body": "An effect tracks every signal it reads synchronously, including reads inside a logging helper. Wrap incidental reads in untracked so logging a counter does not make counter changes rerun an effect that should react only to the current user. Keep the signal that should trigger the effect outside untracked.",
+      "url": "https://angular.dev/guide/signals#reading-without-tracking-dependencies",
+      "source": "Angular documentation"
     }
   ]
 }

@@ -5,60 +5,51 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-11-30T14:24:00Z</updated>
+  <updated>2026-12-10T01:28:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/</id>
-    <title>Copilot code review billing defaults change on 30 December</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/"/>
-    <updated>2026-11-25T00:00:00Z</updated>
+    <id>https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/</id>
+    <title>Copilot code review adds repository-level severity filters</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/"/>
+    <updated>2026-12-09T00:00:00Z</updated>
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Eligible Copilot Business and Enterprise accounts with AI Credits paid usage and no saved billing choice will charge licensed members’ reviews to the repository’s organization from 30 December. Select Member explicitly to retain member billing; existing choices and accounts without billable paid usage keep their current treatment.</summary>
+    <summary type="text">Repository administrators can choose all comments, medium and high, or high only in Copilot code review settings. All comments remains the default; filtering changes which feedback is posted, so choose the setting deliberately before hiding lower-severity suggestions.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/</id>
-    <title>.NET walkthrough connects local applications to Llama on Windows</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/"/>
-    <updated>2026-11-23T00:00:00Z</updated>
+    <id>https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/</id>
+    <title>New Aspire vLLM integrations connect .NET apps to self-hosted models</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/"/>
+    <updated>2026-12-09T00:00:00Z</updated>
     <author><name>.NET Blog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine.</summary>
+    <summary type="text">Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/</id>
-    <title>Foundry explains private-network agent timeouts and Entra TLS inspection failures</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/"/>
-    <updated>2026-11-21T00:00:00Z</updated>
+    <id>https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/</id>
+    <title>Foundry demonstrates isolated hosted sessions for OpenCode and Pi</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Microsoft’s troubleshooting guide traces hosted-agent listing failures to private-endpoint DNS and blocked platform sign-in traffic. Link private DNS zones to the agent VNet and check the documented Entra firewall exclusions: registering a private CA does not make platform identity traffic compatible with TLS inspection.</summary>
+    <summary type="text">Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/</id>
-    <title>Foundry Toolboxes share versioned tools and authentication across agents</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/"/>
-    <updated>2026-11-18T00:00:00Z</updated>
+    <id>https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/</id>
+    <title>Foundry hosted agents on customer-managed AKS enter public preview</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/"/>
+    <updated>2026-12-07T00:00:00Z</updated>
     <author><name>Microsoft Foundry Blog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Toolboxes expose curated tools, skills and agents through an MCP endpoint with central downstream authentication and on-demand tool discovery. Ignite additions include Copilot setup and monitoring, while tool policy is in preview and some skills and hosted-agent endpoint capabilities are still forthcoming.</summary>
+    <summary type="text">Foundry keeps the agent APIs, deployment flow and authenticated routing while sessions run on an AKS cluster your team operates. The preview requires container images and does not support memory snapshots; account for cluster operations and infrastructure charges, with Foundry service billing planned during preview.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/</id>
-    <title>Foundry browser automation reaches GA with action batching and human takeover</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/"/>
-    <updated>2026-11-18T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
+    <id>https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/</id>
+    <title>.NET semantic-search example preserves permissions and document provenance</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/"/>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Isolated browser sessions, batched MCP actions, live takeover, traces and recordings are generally available through Azure Playwright Workspaces. Private-network access, browser proxies and secret management remain in preview, so check availability before designing an internal-portal workflow around them.</summary>
-  </entry>
-  <entry>
-    <id>https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal</id>
-    <title>Copilot team maintainers can set shared plugin defaults</title>
-    <link rel="alternate" type="text/html" href="https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal"/>
-    <updated>2026-11-18T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.</summary>
+    <summary type="text">A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results.</summary>
   </entry>
 </feed>

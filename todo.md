@@ -56,7 +56,13 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
-- 30 November: The radar now carries Angular 22.3.1 and marks Angular 20 retired (28 November). Deprecated API data stays at 22.3.0 because this is only a patch. GeoServer CVE-2026-120705/CVE-2026-129243, Drupal CVE-2026-136716 and Idunno.AntiCsrf CVE-2026-131914 have source-confirmed exploitation. Copilot code-review billing defaults change on 30 December for eligible accounts; explicit Member preserves member billing. NSM’s APIM incident advisory still has no CVE: follow its rotation/investigation updates and preserve the Classic versus v2/Consumption distinction.
+- 10 December UTC: GitHub now returns 404 for angular/angular/releases/tag/v22.3.1. The archived story was removed; do not restore it without a working primary release record. Current 22.3.3 and CLI releases resolve normally.
+
+- 10 December UTC: the live Learn model schedule moved tts/tts-hd retirement from 15 December to 20 January 2027 and whisper to 26 February 2027; models.json is refreshed. The pageUpdated metadata still says 24 November, so do not use that timestamp alone to decide that the table is unchanged.
+
+- Night-run documentation follow-up: the newly added SQL Server radar rows need an explicit weekly refresh source in prompts/morning.md (Microsoft’s latest updates/build-history page and Lifecycle pages). This run checked them anyway; the December CU + GDR builds were already current.
+
+- 10 December UTC (9 December Chicago): December .NET patches and Angular 22.3.3 are in the brief and radar. Angular 20.3.36 shipped after its 28 November EOL; the patch does not extend support. APIM now has CVE-2026-139934 (CISA KEV), replacing the older no-CVE news. Exchange CVE-2026-145693 still needs its emergency mitigation; watch for a permanent update. CERT-EU reports NemesIIS CVE-2026-142748 exploitation and calls for both .NET Framework and Windows updates for the separate HTTP.sys flaw.
 
 - 20 November (updated 23 November, the removal date): Learn's hosted image deprecation schedule removed the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
   23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
@@ -75,7 +81,7 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - 8 November: Apple CVE-2024-27834 was patched in 2024; its new news value is CISA’s 4 November exploitation listing (18 November federal deadline). The linked 5 November secondary report has a confused exploit-chain CVE reference, so the brief uses only the PAC-bypass facts checked in KEV and Apple’s Safari 17.5 advisory. Safari now has a narrowly matched stack entry.
 
-- GitHub Actions pull_request_target: both brownouts (9 and 16 November) have passed; the default block starts 2 December.
+- GitHub Actions pull_request_target: the announced default block began 2 December; the November brownouts are over.
 
 - **28 October source corrections:** Brotli CVE-2026-111497 entered CISA KEV on 27 October; do not restore the old no-exploitation status. MCP TypeScript 2.3.0 requires per-request/per-session server and transport instances, not just a package bump.
 - **Reference pages are not dated news.** Removed the .NET and Functions deadline stories whose 24 October publication dates were unsupported; the radar still carries the deadlines. Service Bus's notice was published 11 October 2023, not on its 2026 retirement date, and remains only under the retirement exception. Front Door service-tag GA is dated 20 October in Azure Updates message AZ577156; its Learn page was revised 8 October.

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:24:20Z",
+  "updated": "2026-12-10T01:28:45Z",
   "source": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
   "pageUpdated": "2026-11-24T15:07:00Z",
   "models": [
@@ -72,7 +72,7 @@
       "version": "2025-03-20",
       "lifecycle": "GA",
       "retires": "2027-01-20",
-      "replacement": "",
+      "replacement": "gpt-live-transcribe, gpt-transcribe, Azure Transcribe, Azure LLM Speech, MAI-Transcribe-2.5",
       "note": ""
     },
     {
@@ -80,7 +80,7 @@
       "version": "2025-12-15",
       "lifecycle": "GA",
       "retires": "2027-06-15",
-      "replacement": "",
+      "replacement": "gpt-transcribe, gpt-live-transcribe, Azure Transcribe, Azure LLM Speech, MAI-Transcribe-2.5",
       "note": ""
     },
     {
@@ -88,7 +88,7 @@
       "version": "2025-03-20",
       "lifecycle": "Preview",
       "retires": "2027-01-20",
-      "replacement": "",
+      "replacement": "Azure Text to speech, Azure Speech DragonHD, Azure Speech DragonHDOmni, MAI-Voice-2.1, MAI-Voice-2.1-Flash",
       "note": ""
     },
     {
@@ -96,7 +96,7 @@
       "version": "2025-12-15",
       "lifecycle": "GA",
       "retires": "2027-06-15",
-      "replacement": "",
+      "replacement": "Azure Text to speech, Azure Speech DragonHD, Azure Speech DragonHDOmni, MAI-Voice-2.1, MAI-Voice-2.1-Flash",
       "note": ""
     },
     {
@@ -104,7 +104,7 @@
       "version": "2025-03-20",
       "lifecycle": "GA",
       "retires": "2027-02-26",
-      "replacement": "",
+      "replacement": "gpt-transcribe, gpt-live-transcribe, Azure LLM Speech, MAI-Transcribe-2.5",
       "note": ""
     },
     {
@@ -112,7 +112,7 @@
       "version": "2025-10-15",
       "lifecycle": "GA",
       "retires": "2027-04-15",
-      "replacement": "",
+      "replacement": "Azure Transcribe, Azure LLM Speech, MAI-Transcribe-2.5 (with diarization enabled)",
       "note": ""
     },
     {
@@ -320,7 +320,7 @@
       "version": "2025-08-28",
       "lifecycle": "GA",
       "retires": "2027-03-02",
-      "replacement": "",
+      "replacement": "gpt-audio-1.5",
       "note": ""
     },
     {
@@ -336,7 +336,7 @@
       "version": "2025-10-06",
       "lifecycle": "GA",
       "retires": "2027-04-06",
-      "replacement": "",
+      "replacement": "gpt-audio-1.5",
       "note": ""
     },
     {
@@ -344,7 +344,7 @@
       "version": "2025-12-15",
       "lifecycle": "GA",
       "retires": "2027-06-15",
-      "replacement": "",
+      "replacement": "gpt-audio-1.5",
       "note": ""
     },
     {
@@ -440,7 +440,7 @@
       "version": "2026-09-10",
       "lifecycle": "GA",
       "retires": "2027-09-10",
-      "replacement": "",
+      "replacement": "gpt-live-1.1",
       "note": ""
     },
     {
@@ -456,7 +456,7 @@
       "version": "2025-08-28",
       "lifecycle": "GA",
       "retires": "2027-03-02",
-      "replacement": "",
+      "replacement": "gpt-realtime-2.1",
       "note": ""
     },
     {
@@ -464,7 +464,7 @@
       "version": "2026-02-23",
       "lifecycle": "GA",
       "retires": "2027-08-24",
-      "replacement": "",
+      "replacement": "gpt-realtime-2.1",
       "note": ""
     },
     {
@@ -496,7 +496,7 @@
       "version": "2025-10-06",
       "lifecycle": "GA",
       "retires": "2027-04-06",
-      "replacement": "",
+      "replacement": "gpt-realtime-2.1-mini",
       "note": ""
     },
     {
@@ -504,7 +504,7 @@
       "version": "2025-12-15",
       "lifecycle": "GA",
       "retires": "2027-06-15",
-      "replacement": "",
+      "replacement": "gpt-realtime-2.1-mini",
       "note": ""
     },
     {
@@ -623,24 +623,24 @@
       "model": "tts",
       "version": "001",
       "lifecycle": "Preview",
-      "retires": "2026-12-15",
-      "replacement": "",
+      "retires": "2027-01-20",
+      "replacement": "Azure Text to speech, Azure Speech DragonHD, Azure Speech DragonHDOmni, MAI-Voice-2.1, MAI-Voice-2.1-Flash",
       "note": ""
     },
     {
       "model": "tts-hd",
       "version": "001",
       "lifecycle": "GA",
-      "retires": "2026-12-15",
-      "replacement": "",
+      "retires": "2027-01-20",
+      "replacement": "Azure Text to speech, Azure Speech DragonHD, Azure Speech DragonHDOmni, MAI-Voice-2.1, MAI-Voice-2.1-Flash",
       "note": ""
     },
     {
       "model": "whisper",
       "version": "001",
       "lifecycle": "GA",
-      "retires": "2026-12-15",
-      "replacement": "",
+      "retires": "2027-02-26",
+      "replacement": "Transcription: gpt-transcribe, gpt-live-transcribe, Azure Transcribe, Azure LLM Speech, MAI-Transcribe-2.5 Translation: gpt-realtime-translate or Azure LLM Speech",
       "note": ""
     }
   ]

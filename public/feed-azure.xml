@@ -5,25 +5,16 @@
   <subtitle>Azure news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=azure"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-azure.xml"/>
-  <updated>2026-11-30T14:24:00Z</updated>
+  <updated>2026-12-10T01:28:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://mc.merill.net/message/AZ581277</id>
-    <title>API Management previews application registration and product-level access</title>
-    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ581277"/>
-    <updated>2026-11-17T00:00:00Z</updated>
-    <author><name>Azure Updates (message archive, announcement 581277)</name></author>
+    <id>https://mc.merill.net/message/AZ582748</id>
+    <title>Azure Functions rolls out hybrid post-quantum TLS key exchange</title>
+    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ582748"/>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <author><name>Azure Updates (message archive, announcement 582748)</name></author>
     <category term="azure" label="Azure"/>
-    <summary type="text">The Applications preview lets API providers register consuming applications, associate them with products and authenticate them through Microsoft Entra ID OAuth 2.0 client credentials. It is open to all customers without registration; evaluate the application-level access model before changing existing onboarding.</summary>
-  </entry>
-  <entry>
-    <id>https://mc.merill.net/message/AZ578807</id>
-    <title>Azure Functions previews Node.js 26 on selected Linux hosting plans</title>
-    <link rel="alternate" type="text/html" href="https://mc.merill.net/message/AZ578807"/>
-    <updated>2026-11-17T00:00:00Z</updated>
-    <author><name>Azure Updates (message archive, announcement 578807)</name></author>
-    <category term="azure" label="Azure"/>
-    <summary type="text">The preview supports Linux Flex Consumption, Elastic Premium and Dedicated plans. Linux Consumption is excluded and Windows support is planned for later, so check the app’s hosting plan before evaluating the new runtime.</summary>
+    <summary type="text">Compatible TLS 1.3 clients automatically negotiate X25519MLKEM768 on App Service infrastructure, while other clients retain classical key exchange without configuration or certificate changes. The regional rollout includes Azure Functions hosted there, but excludes Functions on Azure Container Apps.</summary>
   </entry>
   <entry>
     <id>https://techcommunity.microsoft.com/blog/messagingonazureblog/some-azure-service-bus-sdk-libraries-will-be-retired-on-30-september-2026%e2%80%94migrat/3917853</id>

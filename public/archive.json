@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T14:24:00Z",
+  "updated": "2026-12-10T01:28:29Z",
   "stories": [
     {
       "category": "security",
@@ -9,15 +9,6 @@
       "summary": "A malicious PyPI package shipped from a hijacked LiteLLM pipeline; artifacts pulled after ~2 hours. Roundup of the month's cloud and CA incidents.",
       "published": "2026-10-22",
       "retired": "2026-10-25"
-    },
-    {
-      "category": "dotnet",
-      "title": ".NET 11 RC2 ships with a go-live licence",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-11-rc-2/",
-      "source": ".NET Blog",
-      "published": "2026-10-13",
-      "summary": "The last release candidate before GA is supported in production. Notable additions: incremental CBOR reading, experimental ML-KEM and HPKE APIs, and HTTP/2 concurrency settings.",
-      "retired": "2026-10-26"
     },
     {
       "category": "security",
@@ -38,15 +29,6 @@
       "retired": "2026-10-28"
     },
     {
-      "category": "dotnet",
-      "title": ".NET and .NET Framework October 2026 servicing releases",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-october-2026-servicing-updates/",
-      "source": ".NET Blog",
-      "summary": "10.0.13, 9.0.21 and 8.0.32 are out, and the release metadata lists 44 CVEs. Worth a patch window this week, especially on anything internet-facing.",
-      "published": "2026-10-13",
-      "retired": "2026-10-28"
-    },
-    {
       "category": "security",
       "title": "CISA adds exploited Arista VeloCloud Orchestrator flaw to KEV",
       "url": "https://www.cisa.gov/news-events/alerts/2026/10/23/cisa-adds-one-known-exploited-vulnerability-catalog",
@@ -56,27 +38,6 @@
       "exploited": [
         "CVE-2026-114625"
       ],
-      "retired": "2026-10-30"
-    },
-    {
-      "category": "security",
-      "title": "Cisco Secure Email Gateway file-write flaw is exploited in the wild",
-      "url": "https://cyber.gc.ca/en/alerts-advisories/cisco-security-advisory-av26-1042",
-      "source": "Canadian Centre for Cyber Security",
-      "published": "2026-10-14",
-      "summary": "The Canadian Cyber Centre confirms active exploitation of CVE-2026-76519 and links Cisco's remediation advisory. Review the affected Secure Email Gateway and Email and Web Manager releases and apply the vendor updates.",
-      "exploited": [
-        "CVE-2026-76519"
-      ],
-      "retired": "2026-10-30"
-    },
-    {
-      "category": "angular",
-      "title": "Angular 22.2.3 hardens parameter encoding and JIT compilation",
-      "url": "https://github.com/angular/angular/releases/tag/v22.2.3",
-      "source": "Angular GitHub",
-      "summary": "The 14 October patch hardens parameter encoding and JIT compilation against prototype pollution, and fixes event replay when two apps share an APP_ID. It remains the latest stable release listed by the Angular repository.",
-      "published": "2026-10-14",
       "retired": "2026-10-30"
     },
     {
@@ -811,6 +772,193 @@
       "summary": "Add a GHES account to work with its remote repositories, issues and pull requests in Copilot app 1.2.0 or later. Sign in with a GitHub.com or GHE.com account first; cloud sessions remain unavailable for GHES.",
       "published": "2026-11-13",
       "retired": "2026-11-30"
+    },
+    {
+      "category": "security",
+      "title": "GeoServer flaws CVE-2026-120705 and CVE-2026-129243 are being exploited",
+      "url": "https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207",
+      "source": "Canadian Centre for Cyber Security / CISA",
+      "published": "2026-11-25",
+      "summary": "Canada’s Cyber Centre confirms exploitation of both flaws, with CISA confirmation added on 27 November. Upgrade affected GeoServer installations to 2.27.7, 2.28.6 or 3.0.2 as appropriate for the branch and investigate exposed systems for compromise.",
+      "exploited": [
+        "CVE-2026-120705",
+        "CVE-2026-129243"
+      ],
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "Drupal installer flaw CVE-2026-136716 is actively exploited",
+      "url": "https://www.drupal.org/sa-core-2026-019",
+      "source": "Drupal Security Team",
+      "published": "2026-11-25",
+      "summary": "Unusual or incomplete production installation states can leave the installer exposed despite an earlier fix. Upgrade to Drupal 11.4.14, 11.3.23 or 10.6.23, run update.php to secure existing installations, and check for unexpected administrator-account changes.",
+      "exploited": [
+        "CVE-2026-136716"
+      ],
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "Azure API Management incident prompts urgent token and secret rotation",
+      "url": "https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management",
+      "source": "Norway NSM / NCSC",
+      "published": "2026-11-20",
+      "summary": "Norway’s NSM says attackers targeted access tokens, secrets and named values through a now-closed APIM vulnerability. Follow its rotation and investigation guidance and verify the gateway runtime is patched, with v2 and Consumption tiers excluded from the affected version thresholds.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "CISA lists exploited flaws in vCenter, Cisco Expressway, Apache Roller and SAP NetWeaver",
+      "url": "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db",
+      "source": "CISA",
+      "published": "2026-11-20",
+      "summary": "CISA confirmed active exploitation of VMware vCenter CVE-2026-123890, Cisco Expressway CVE-2026-76466, Apache Roller CVE-2026-129448 and SAP NetWeaver CVE-2025-42884. Prioritize affected exposed systems and follow each vendor’s remediation guidance.",
+      "exploited": [
+        "CVE-2026-123890",
+        "CVE-2026-76466",
+        "CVE-2026-129448",
+        "CVE-2025-42884"
+      ],
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "Legacy ASP.NET AntiCsrf library exposes exploited deserialization flaw CVE-2026-131914",
+      "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md",
+      "source": "Mandiant vulnerability disclosure",
+      "published": "2026-11-18",
+      "summary": "Mandiant observed attacks against Idunno.AntiCsrf: a reachable WebForms page can expose a code-execution path before application-level session checks run. The upstream project is defunct with no maintainer patch; inventory affected apps, replace the library’s CSRF protection and investigate for compromise.",
+      "exploited": [
+        "CVE-2026-131914"
+      ],
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "Malicious agent-framework Python releases steal credentials at interpreter startup",
+      "url": "https://github.com/advisories/GHSA-764m-3ppc-5m73",
+      "source": "GitHub Advisory Database / OpenSSF",
+      "published": "2026-11-18",
+      "summary": "The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "dotnet",
+      "title": "DocumentExtractionClient preview gives .NET a common document-reading API",
+      "url": "https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/",
+      "source": ".NET Blog",
+      "published": "2026-11-24",
+      "summary": "Microsoft.Extensions.DocumentExtraction returns a common tree of text, tables, images and source locations from interchangeable providers, including an in-process PDF parser and hosted services. Evaluate the preview where provider-specific document parsing currently spreads through application code.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "dotnet",
+      "title": ".NET MAUI experiment measures the cost of maintaining separate platform UIs",
+      "url": "https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/",
+      "source": ".NET Blog",
+      "published": "2026-11-20",
+      "summary": "A Microsoft product manager used coding agents to rebuild a MAUI app with shared C# logic and separate UIKit and Android Views screens, then compared the cost of adding a feature. The rewrite took under four hours of his time, but maintaining two UIs required more worker-model time, making this a case study to test against your own app.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "dotnet",
+      "title": "NuGet.org adds private staging with explicit release approval",
+      "url": "https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/",
+      "source": ".NET Blog",
+      "published": "2026-11-17",
+      "summary": "Publishers can upload packages for validation and organize release groups before an authorized maintainer promotes them through NuGet.org. Staged packages cannot be restored even by their owner, so test artifacts on a local or private feed before staging them.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 21.2.31 updates its Vite dependency to 7.3.8",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v21.2.31",
+      "source": "Angular CLI GitHub",
+      "published": "2026-11-23",
+      "summary": "The maintenance release updates Vite in @angular/build. Teams staying on Angular 21 can take the CLI patch within their existing major and rerun build and development-server checks.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 22.3 adds a library builder and an ng-packagr migration",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.0",
+      "source": "Angular CLI GitHub",
+      "published": "2026-11-19",
+      "summary": "The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "azure",
+      "title": "API Management previews application registration and product-level access",
+      "url": "https://mc.merill.net/message/AZ581277",
+      "source": "Azure Updates (message archive, announcement 581277)",
+      "published": "2026-11-17",
+      "summary": "The Applications preview lets API providers register consuming applications, associate them with products and authenticate them through Microsoft Entra ID OAuth 2.0 client credentials. It is open to all customers without registration; evaluate the application-level access model before changing existing onboarding.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "azure",
+      "title": "Azure Functions previews Node.js 26 on selected Linux hosting plans",
+      "url": "https://mc.merill.net/message/AZ578807",
+      "source": "Azure Updates (message archive, announcement 578807)",
+      "published": "2026-11-17",
+      "summary": "The preview supports Linux Flex Consumption, Elastic Premium and Dedicated plans. Linux Consumption is excluded and Windows support is planned for later, so check the app’s hosting plan before evaluating the new runtime.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot code review billing defaults change on 30 December",
+      "url": "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
+      "source": "GitHub Changelog",
+      "published": "2026-11-25",
+      "summary": "Eligible Copilot Business and Enterprise accounts with AI Credits paid usage and no saved billing choice will charge licensed members’ reviews to the repository’s organization from 30 December. Select Member explicitly to retain member billing; existing choices and accounts without billable paid usage keep their current treatment.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": ".NET walkthrough connects local applications to Llama on Windows",
+      "url": "https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/",
+      "source": ".NET Blog",
+      "published": "2026-11-23",
+      "summary": "Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry explains private-network agent timeouts and Entra TLS inspection failures",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-11-21",
+      "summary": "Microsoft’s troubleshooting guide traces hosted-agent listing failures to private-endpoint DNS and blocked platform sign-in traffic. Link private DNS zones to the agent VNet and check the documented Entra firewall exclusions: registering a private CA does not make platform identity traffic compatible with TLS inspection.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry Toolboxes share versioned tools and authentication across agents",
+      "url": "https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-11-18",
+      "summary": "Toolboxes expose curated tools, skills and agents through an MCP endpoint with central downstream authentication and on-demand tool discovery. Ignite additions include Copilot setup and monitoring, while tool policy is in preview and some skills and hosted-agent endpoint capabilities are still forthcoming.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry browser automation reaches GA with action batching and human takeover",
+      "url": "https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-11-18",
+      "summary": "Isolated browser sessions, batched MCP actions, live takeover, traces and recordings are generally available through Azure Playwright Workspaces. Private-network access, browser proxies and secret management remain in preview, so check availability before designing an internal-portal workflow around them.",
+      "retired": "2026-12-10"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot team maintainers can set shared plugin defaults",
+      "url": "https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal",
+      "source": "GitHub Changelog",
+      "published": "2026-11-18",
+      "summary": "Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.",
+      "retired": "2026-12-10"
     }
   ]
 }

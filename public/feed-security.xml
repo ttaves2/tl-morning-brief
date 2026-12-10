@@ -5,60 +5,51 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-11-30T14:24:00Z</updated>
+  <updated>2026-12-10T01:28:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207</id>
-    <title>GeoServer flaws CVE-2026-120705 and CVE-2026-129243 are being exploited</title>
-    <link rel="alternate" type="text/html" href="https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207"/>
-    <updated>2026-11-25T00:00:00Z</updated>
-    <author><name>Canadian Centre for Cyber Security / CISA</name></author>
+    <id>https://www.cert.europa.eu/publications/security-advisories/2026-024/</id>
+    <title>IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure</title>
+    <link rel="alternate" type="text/html" href="https://www.cert.europa.eu/publications/security-advisories/2026-024/"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>CERT-EU</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">Canada’s Cyber Centre confirms exploitation of both flaws, with CISA confirmation added on 27 November. Upgrade affected GeoServer installations to 2.27.7, 2.28.6 or 3.0.2 as appropriate for the branch and investigate exposed systems for compromise.</summary>
+    <summary type="text">CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.</summary>
   </entry>
   <entry>
-    <id>https://www.drupal.org/sa-core-2026-019</id>
-    <title>Drupal installer flaw CVE-2026-136716 is actively exploited</title>
-    <link rel="alternate" type="text/html" href="https://www.drupal.org/sa-core-2026-019"/>
-    <updated>2026-11-25T00:00:00Z</updated>
-    <author><name>Drupal Security Team</name></author>
+    <id>https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/</id>
+    <title>.NET December fixes require updating standalone NuGet packages too</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">Unusual or incomplete production installation states can leave the installer exposed despite an earlier fix. Upgrade to Drupal 11.4.14, 11.3.23 or 10.6.23, run update.php to secure existing installations, and check for unexpected administrator-account changes.</summary>
+    <summary type="text">Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications.</summary>
   </entry>
   <entry>
-    <id>https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management</id>
-    <title>Azure API Management incident prompts urgent token and secret rotation</title>
-    <link rel="alternate" type="text/html" href="https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management"/>
-    <updated>2026-11-20T00:00:00Z</updated>
-    <author><name>Norway NSM / NCSC</name></author>
+    <id>https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/</id>
+    <title>GitHub Actions log secret scanning reaches general availability</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">Norway’s NSM says attackers targeted access tokens, secrets and named values through a now-closed APIM vulnerability. Follow its rotation and investigation guidance and verify the gateway runtime is patched, with v2 and Consumption tiers excluded from the affected version thresholds.</summary>
+    <summary type="text">Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs.</summary>
   </entry>
   <entry>
-    <id>https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db</id>
-    <title>CISA lists exploited flaws in vCenter, Cisco Expressway, Apache Roller and SAP NetWeaver</title>
-    <link rel="alternate" type="text/html" href="https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db"/>
-    <updated>2026-11-20T00:00:00Z</updated>
-    <author><name>CISA</name></author>
+    <id>https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693</id>
+    <title>Exchange CVE-2026-145693 is exploited; verify the emergency mitigation</title>
+    <link rel="alternate" type="text/html" href="https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693"/>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <author><name>Microsoft Security Response Center</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">CISA confirmed active exploitation of VMware vCenter CVE-2026-123890, Cisco Expressway CVE-2026-76466, Apache Roller CVE-2026-129448 and SAP NetWeaver CVE-2025-42884. Prioritize affected exposed systems and follow each vendor’s remediation guidance.</summary>
+    <summary type="text">A crafted email can run script when viewed in Outlook on the web, letting an attacker read or send mail as the user. Verify the Exchange Emergency Mitigation Service protection or apply Microsoft’s manual mitigation; this is temporary and does not protect Internet Explorer or Edge IE-mode sessions.</summary>
   </entry>
   <entry>
-    <id>https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md</id>
-    <title>Legacy ASP.NET AntiCsrf library exposes exploited deserialization flaw CVE-2026-131914</title>
-    <link rel="alternate" type="text/html" href="https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md"/>
-    <updated>2026-11-18T00:00:00Z</updated>
-    <author><name>Mandiant vulnerability disclosure</name></author>
+    <id>https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232</id>
+    <title>APIM incident gains exploited CVE-2026-139934; review credential exposure</title>
+    <link rel="alternate" type="text/html" href="https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232"/>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <author><name>Canadian Centre for Cyber Security / CISA; Microsoft remediation guidance</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">Mandiant observed attacks against Idunno.AntiCsrf: a reachable WebForms page can expose a code-execution path before application-level session checks run. The upstream project is defunct with no maintainer patch; inventory affected apps, replace the library’s CSRF protection and investigate for compromise.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/advisories/GHSA-764m-3ppc-5m73</id>
-    <title>Malicious agent-framework Python releases steal credentials at interpreter startup</title>
-    <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-764m-3ppc-5m73"/>
-    <updated>2026-11-18T00:00:00Z</updated>
-    <author><name>GitHub Advisory Database / OpenSSF</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials.</summary>
+    <summary type="text">CISA added the Azure API Management authorization flaw to KEV; affected Classic instances could expose administrative and secrets-management operations. Microsoft has remediated the platform issue, but affected customers still need to investigate and rotate potentially exposed credentials, revoking old secrets at their issuer.</summary>
   </entry>
 </feed>

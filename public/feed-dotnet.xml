@@ -5,33 +5,33 @@
   <subtitle>.NET news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=dotnet"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-dotnet.xml"/>
-  <updated>2026-11-30T14:24:00Z</updated>
+  <updated>2026-12-10T01:28:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/</id>
-    <title>DocumentExtractionClient preview gives .NET a common document-reading API</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/"/>
-    <updated>2026-11-24T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
+    <id>https://github.com/dotnet/efcore/releases/tag/v10.0.16</id>
+    <title>EF Core 10.0.16 fixes model races and JSON projections</title>
+    <link rel="alternate" type="text/html" href="https://github.com/dotnet/efcore/releases/tag/v10.0.16"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>dotnet/efcore GitHub releases</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">Microsoft.Extensions.DocumentExtraction returns a common tree of text, tables, images and source locations from interchangeable providers, including an in-process PDF parser and hosted services. Evaluate the preview where provider-specific document parsing currently spreads through application code.</summary>
+    <summary type="text">The servicing release fixes a GetRelationalModel race, Azure SQL JSON_VALUE RETURNING over nested OPENJSON projections, and JSON complex-property projections with identity resolution. Update EF Core packages together and rerun the affected query and concurrency tests.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/</id>
-    <title>.NET MAUI experiment measures the cost of maintaining separate platform UIs</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/"/>
-    <updated>2026-11-20T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
+    <id>https://github.com/microsoft/aspire/releases/tag/v17.0.1</id>
+    <title>Aspire 17.0.1 repairs AppHost updates and Functions debugging</title>
+    <link rel="alternate" type="text/html" href="https://github.com/microsoft/aspire/releases/tag/v17.0.1"/>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <author><name>Microsoft Aspire GitHub releases</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">A Microsoft product manager used coding agents to rebuild a MAUI app with shared C# logic and separate UIKit and Android Views screens, then compared the cost of adding a feature. The rewrite took under four hours of his time, but maintaining two UIs required more worker-model time, making this a case study to test against your own app.</summary>
+    <summary type="text">The patch makes aspire update honor configured channels for C# AppHosts and restores Azure Functions breakpoints in Visual Studio. It also fixes AppHost tests using Microsoft.Testing.Platform and improves dashboard behavior; review the release notes before updating existing 17.0 projects.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/</id>
-    <title>NuGet.org adds private staging with explicit release approval</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/"/>
-    <updated>2026-11-17T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
+    <id>https://xunit.net/releases/v3/4.0.4</id>
+    <title>xUnit.net 4.0.4 fixes report escaping and JSON test-list output</title>
+    <link rel="alternate" type="text/html" href="https://xunit.net/releases/v3/4.0.4"/>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <author><name>xUnit.net release notes</name></author>
     <category term="dotnet" label=".NET"/>
-    <summary type="text">Publishers can upload packages for validation and organize release groups before an authorized maintainer promotes them through NuGet.org. Staged packages cannot be restored even by their owner, so test artifacts on a local or private feed before staging them.</summary>
+    <summary type="text">The v3 framework patch removes inappropriate quote and backslash escaping from several report formats, including TRX and JUnit. It also stops console runners from inserting ANSI color codes into JSON test listings, so update runners if CI report ingestion or test discovery has been failing.</summary>
   </entry>
 </feed>

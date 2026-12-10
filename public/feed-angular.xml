@@ -5,33 +5,33 @@
   <subtitle>Angular news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=angular"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-angular.xml"/>
-  <updated>2026-11-30T14:24:00Z</updated>
+  <updated>2026-12-10T01:28:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://github.com/angular/angular/releases/tag/v22.3.1</id>
-    <title>Angular 22.3.1 fixes hydration, deferred-route errors and sanitized links</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.1"/>
-    <updated>2026-11-25T00:00:00Z</updated>
-    <author><name>Angular GitHub</name></author>
+    <id>https://github.com/angular/angular/releases/tag/v22.3.3</id>
+    <title>Angular 22.3.3 fixes resource reloads, forms and server rendering</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.3"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>Angular GitHub releases</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">The patch fixes hydration around ng-content and nested @defer blocks, routes deferred rendering errors through error boundaries, and prevents window.opener exposure in sanitized HTML links. Update 22.3 applications and retest hydration and navigation; FetchBackend requests are also aborted when their injector is destroyed.</summary>
+    <summary type="text">The patch fixes streaming resources stuck in reloading, reactive form reset synchronization and server allowedHosts entries with ports, and updates Domino to prevent CSS property injection. Update 22.3 applications and retest resource errors, forms and SSR host configuration.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular-cli/releases/tag/v21.2.31</id>
-    <title>Angular CLI 21.2.31 updates its Vite dependency to 7.3.8</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v21.2.31"/>
-    <updated>2026-11-23T00:00:00Z</updated>
-    <author><name>Angular CLI GitHub</name></author>
+    <id>https://github.com/angular/angular-cli/releases/tag/v22.3.1</id>
+    <title>Angular CLI 22.3.1 fixes SSR cancellation and update behavior</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.3.1"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>Angular CLI GitHub releases</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">The maintenance release updates Vite in @angular/build. Teams staying on Angular 21 can take the CLI patch within their existing major and rerun build and development-server checks.</summary>
+    <summary type="text">The CLI patch respects pnpm minimumReleaseAgeExclude, validates host-execution paths against MCP roots and preserves request cancellation through SSR rendering. It also fixes stale development-server updates and template diagnostics on Windows; rerun build, update and aborted-request checks.</summary>
   </entry>
   <entry>
-    <id>https://github.com/angular/angular-cli/releases/tag/v22.3.0</id>
-    <title>Angular CLI 22.3 adds a library builder and an ng-packagr migration</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v22.3.0"/>
-    <updated>2026-11-19T00:00:00Z</updated>
-    <author><name>Angular CLI GitHub</name></author>
+    <id>https://github.com/angular/angular-cli/releases/tag/v21.2.32</id>
+    <title>Angular CLI 21.2.32 handles non-Error SSR failures</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v21.2.32"/>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <author><name>Angular CLI GitHub releases</name></author>
     <category term="angular" label="Angular"/>
-    <summary type="text">The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade.</summary>
+    <summary type="text">The maintenance patch wraps non-Error values thrown during rendering, including in CommonEngine, and updates yargs to 18.2.0. Teams remaining on Angular 21 can take the patch and exercise SSR error handling without changing framework major.</summary>
   </entry>
 </feed>

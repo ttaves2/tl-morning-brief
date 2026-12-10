@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-10T01:05:11Z",
+  "updated": "2026-12-10T01:28:29Z",
   "runtimes": [
     {
       "stack": "dotnet",
       "name": ".NET 11",
       "track": "STS",
-      "version": "11.0.0",
+      "version": "11.0.1",
       "eol": "2028-11-14",
       "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
       "note": "Released 10 November 2026. Two-year STS support; the same end date as .NET 10 LTS."
@@ -14,7 +14,7 @@
       "stack": "dotnet",
       "name": ".NET 10",
       "track": "LTS",
-      "version": "10.0.15",
+      "version": "10.0.16",
       "eol": "2028-11-14",
       "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
       "note": "Current LTS. Where you want to be."
@@ -53,7 +53,7 @@
       "stack": "angular",
       "name": "Angular 22",
       "track": "Active",
-      "version": "22.3.1",
+      "version": "22.3.3",
       "eol": "2028-06-30",
       "url": "https://angular.dev/reference/releases",
       "note": "First release on the 24-month cycle. Angular publishes month only; day approximate."
@@ -62,7 +62,7 @@
       "stack": "angular",
       "name": "Angular 21",
       "track": "LTS",
-      "version": "21.2.26",
+      "version": "21.2.27",
       "eol": "2027-06-30",
       "url": "https://angular.dev/reference/releases",
       "guide": "https://angular.dev/update-guide",
@@ -72,17 +72,17 @@
       "stack": "angular",
       "name": "Angular 20",
       "track": "Retired",
-      "version": "20.3.35",
+      "version": "20.3.36",
       "eol": "2026-11-28",
       "url": "https://angular.dev/reference/releases",
       "guide": "https://angular.dev/update-guide",
-      "note": "Support ended 28 November 2026. Upgrade one major at a time to a supported Angular release."
+      "note": "Support ended 28 November 2026. The later 20.3.36 patch does not extend support; upgrade one major at a time to a supported release."
     },
     {
       "stack": "node",
       "name": "Node 26",
       "track": "LTS",
-      "version": "26.13.1",
+      "version": "26.15.0",
       "eol": "2029-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
       "note": "LTS ('Lithium') since 28 Oct 2026. Longest runway of the three."
@@ -91,7 +91,7 @@
       "stack": "node",
       "name": "Node 24",
       "track": "Maintenance",
-      "version": "24.22.3",
+      "version": "24.24.0",
       "eol": "2028-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
       "note": "Dropped out of Active LTS on 20 Oct 2026. Fine for now."
@@ -100,7 +100,7 @@
       "stack": "node",
       "name": "Node 22",
       "track": "Maintenance",
-      "version": "22.23.5",
+      "version": "22.24.0",
       "eol": "2027-04-30",
       "url": "https://nodejs.org/en/about/previous-releases",
       "guide": "https://nodejs.org/en/blog/migrations/v22-to-v24",
@@ -109,7 +109,7 @@
     {
       "stack": "azure",
       "name": "Functions .NET in-process",
-      "track": "Retiring",
+      "track": "Retired",
       "version": "in-process (.NET 8)",
       "eol": "2026-11-10",
       "url": "https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-in-process-differences",

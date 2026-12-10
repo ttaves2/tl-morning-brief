@@ -1,133 +1,110 @@
 {
-  "updated": "2026-11-30T14:24:00Z",
+  "updated": "2026-12-10T01:28:29Z",
   "stories": [
     {
       "category": "security",
-      "title": "GeoServer flaws CVE-2026-120705 and CVE-2026-129243 are being exploited",
-      "url": "https://www.cyber.gc.ca/en/alerts-advisories/geoserver-security-advisory-av26-1207",
-      "source": "Canadian Centre for Cyber Security / CISA",
-      "published": "2026-11-25",
-      "summary": "Canada’s Cyber Centre confirms exploitation of both flaws, with CISA confirmation added on 27 November. Upgrade affected GeoServer installations to 2.27.7, 2.28.6 or 3.0.2 as appropriate for the branch and investigate exposed systems for compromise.",
+      "title": "IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure",
+      "url": "https://www.cert.europa.eu/publications/security-advisories/2026-024/",
+      "source": "CERT-EU",
+      "published": "2026-12-09",
+      "summary": "CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.",
       "exploited": [
-        "CVE-2026-120705",
-        "CVE-2026-129243"
+        "CVE-2026-142748"
       ]
     },
     {
       "category": "security",
-      "title": "Drupal installer flaw CVE-2026-136716 is actively exploited",
-      "url": "https://www.drupal.org/sa-core-2026-019",
-      "source": "Drupal Security Team",
-      "published": "2026-11-25",
-      "summary": "Unusual or incomplete production installation states can leave the installer exposed despite an earlier fix. Upgrade to Drupal 11.4.14, 11.3.23 or 10.6.23, run update.php to secure existing installations, and check for unexpected administrator-account changes.",
+      "title": ".NET December fixes require updating standalone NuGet packages too",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/",
+      "source": ".NET Blog",
+      "published": "2026-12-08",
+      "summary": "Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications."
+    },
+    {
+      "category": "security",
+      "title": "GitHub Actions log secret scanning reaches general availability",
+      "url": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-08",
+      "summary": "Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs."
+    },
+    {
+      "category": "security",
+      "title": "Exchange CVE-2026-145693 is exploited; verify the emergency mitigation",
+      "url": "https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693",
+      "source": "Microsoft Security Response Center",
+      "published": "2026-12-06",
+      "summary": "A crafted email can run script when viewed in Outlook on the web, letting an attacker read or send mail as the user. Verify the Exchange Emergency Mitigation Service protection or apply Microsoft’s manual mitigation; this is temporary and does not protect Internet Explorer or Edge IE-mode sessions.",
       "exploited": [
-        "CVE-2026-136716"
+        "CVE-2026-145693"
       ]
     },
     {
       "category": "security",
-      "title": "Azure API Management incident prompts urgent token and secret rotation",
-      "url": "https://nsm.no/fagomrader/digital-sikkerhet/digital-hendelseshandtering/varsler-fra-nsm/nsm-deler-tiltak-mot-sarbarhet-i-azure-api-management",
-      "source": "Norway NSM / NCSC",
-      "published": "2026-11-20",
-      "summary": "Norway’s NSM says attackers targeted access tokens, secrets and named values through a now-closed APIM vulnerability. Follow its rotation and investigation guidance and verify the gateway runtime is patched, with v2 and Consumption tiers excluded from the affected version thresholds."
-    },
-    {
-      "category": "security",
-      "title": "CISA lists exploited flaws in vCenter, Cisco Expressway, Apache Roller and SAP NetWeaver",
-      "url": "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43398db",
-      "source": "CISA",
-      "published": "2026-11-20",
-      "summary": "CISA confirmed active exploitation of VMware vCenter CVE-2026-123890, Cisco Expressway CVE-2026-76466, Apache Roller CVE-2026-129448 and SAP NetWeaver CVE-2025-42884. Prioritize affected exposed systems and follow each vendor’s remediation guidance.",
+      "title": "APIM incident gains exploited CVE-2026-139934; review credential exposure",
+      "url": "https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232",
+      "source": "Canadian Centre for Cyber Security / CISA; Microsoft remediation guidance",
+      "published": "2026-12-04",
+      "summary": "CISA added the Azure API Management authorization flaw to KEV; affected Classic instances could expose administrative and secrets-management operations. Microsoft has remediated the platform issue, but affected customers still need to investigate and rotate potentially exposed credentials, revoking old secrets at their issuer.",
       "exploited": [
-        "CVE-2026-123890",
-        "CVE-2026-76466",
-        "CVE-2026-129448",
-        "CVE-2025-42884"
+        "CVE-2026-139934"
       ]
-    },
-    {
-      "category": "security",
-      "title": "Legacy ASP.NET AntiCsrf library exposes exploited deserialization flaw CVE-2026-131914",
-      "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0048.md",
-      "source": "Mandiant vulnerability disclosure",
-      "published": "2026-11-18",
-      "summary": "Mandiant observed attacks against Idunno.AntiCsrf: a reachable WebForms page can expose a code-execution path before application-level session checks run. The upstream project is defunct with no maintainer patch; inventory affected apps, replace the library’s CSRF protection and investigate for compromise.",
-      "exploited": [
-        "CVE-2026-131914"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "Malicious agent-framework Python releases steal credentials at interpreter startup",
-      "url": "https://github.com/advisories/GHSA-764m-3ppc-5m73",
-      "source": "GitHub Advisory Database / OpenSSF",
-      "published": "2026-11-18",
-      "summary": "The removed PyPI releases 1.26.1 and 1.26.2 contain a credential stealer launched by a .pth startup hook, even without importing agent_framework. Check installed packages and build caches, rebuild affected environments from trusted artifacts, and rotate exposed credentials."
     },
     {
       "category": "dotnet",
-      "title": "DocumentExtractionClient preview gives .NET a common document-reading API",
-      "url": "https://devblogs.microsoft.com/dotnet/document-extraction-dotnet-preview/",
-      "source": ".NET Blog",
-      "published": "2026-11-24",
-      "summary": "Microsoft.Extensions.DocumentExtraction returns a common tree of text, tables, images and source locations from interchangeable providers, including an in-process PDF parser and hosted services. Evaluate the preview where provider-specific document parsing currently spreads through application code."
+      "title": "EF Core 10.0.16 fixes model races and JSON projections",
+      "url": "https://github.com/dotnet/efcore/releases/tag/v10.0.16",
+      "source": "dotnet/efcore GitHub releases",
+      "published": "2026-12-08",
+      "summary": "The servicing release fixes a GetRelationalModel race, Azure SQL JSON_VALUE RETURNING over nested OPENJSON projections, and JSON complex-property projections with identity resolution. Update EF Core packages together and rerun the affected query and concurrency tests."
     },
     {
       "category": "dotnet",
-      "title": ".NET MAUI experiment measures the cost of maintaining separate platform UIs",
-      "url": "https://devblogs.microsoft.com/dotnet/ai-cross-platform-decision-matrix/",
-      "source": ".NET Blog",
-      "published": "2026-11-20",
-      "summary": "A Microsoft product manager used coding agents to rebuild a MAUI app with shared C# logic and separate UIKit and Android Views screens, then compared the cost of adding a feature. The rewrite took under four hours of his time, but maintaining two UIs required more worker-model time, making this a case study to test against your own app."
+      "title": "Aspire 17.0.1 repairs AppHost updates and Functions debugging",
+      "url": "https://github.com/microsoft/aspire/releases/tag/v17.0.1",
+      "source": "Microsoft Aspire GitHub releases",
+      "published": "2026-12-04",
+      "summary": "The patch makes aspire update honor configured channels for C# AppHosts and restores Azure Functions breakpoints in Visual Studio. It also fixes AppHost tests using Microsoft.Testing.Platform and improves dashboard behavior; review the release notes before updating existing 17.0 projects."
     },
     {
       "category": "dotnet",
-      "title": "NuGet.org adds private staging with explicit release approval",
-      "url": "https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/",
-      "source": ".NET Blog",
-      "published": "2026-11-17",
-      "summary": "Publishers can upload packages for validation and organize release groups before an authorized maintainer promotes them through NuGet.org. Staged packages cannot be restored even by their owner, so test artifacts on a local or private feed before staging them."
+      "title": "xUnit.net 4.0.4 fixes report escaping and JSON test-list output",
+      "url": "https://xunit.net/releases/v3/4.0.4",
+      "source": "xUnit.net release notes",
+      "published": "2026-12-04",
+      "summary": "The v3 framework patch removes inappropriate quote and backslash escaping from several report formats, including TRX and JUnit. It also stops console runners from inserting ANSI color codes into JSON test listings, so update runners if CI report ingestion or test discovery has been failing."
     },
     {
       "category": "angular",
-      "title": "Angular 22.3.1 fixes hydration, deferred-route errors and sanitized links",
-      "url": "https://github.com/angular/angular/releases/tag/v22.3.1",
-      "source": "Angular GitHub",
-      "published": "2026-11-25",
-      "summary": "The patch fixes hydration around ng-content and nested @defer blocks, routes deferred rendering errors through error boundaries, and prevents window.opener exposure in sanitized HTML links. Update 22.3 applications and retest hydration and navigation; FetchBackend requests are also aborted when their injector is destroyed."
+      "title": "Angular 22.3.3 fixes resource reloads, forms and server rendering",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.3",
+      "source": "Angular GitHub releases",
+      "published": "2026-12-09",
+      "summary": "The patch fixes streaming resources stuck in reloading, reactive form reset synchronization and server allowedHosts entries with ports, and updates Domino to prevent CSS property injection. Update 22.3 applications and retest resource errors, forms and SSR host configuration."
     },
     {
       "category": "angular",
-      "title": "Angular CLI 21.2.31 updates its Vite dependency to 7.3.8",
-      "url": "https://github.com/angular/angular-cli/releases/tag/v21.2.31",
-      "source": "Angular CLI GitHub",
-      "published": "2026-11-23",
-      "summary": "The maintenance release updates Vite in @angular/build. Teams staying on Angular 21 can take the CLI patch within their existing major and rerun build and development-server checks."
+      "title": "Angular CLI 22.3.1 fixes SSR cancellation and update behavior",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.1",
+      "source": "Angular CLI GitHub releases",
+      "published": "2026-12-09",
+      "summary": "The CLI patch respects pnpm minimumReleaseAgeExclude, validates host-execution paths against MCP roots and preserves request cancellation through SSR rendering. It also fixes stale development-server updates and template diagnostics on Windows; rerun build, update and aborted-request checks."
     },
     {
       "category": "angular",
-      "title": "Angular CLI 22.3 adds a library builder and an ng-packagr migration",
-      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.0",
-      "source": "Angular CLI GitHub",
-      "published": "2026-11-19",
-      "summary": "The stable CLI introduces @angular/build:library and a use-library-builder migration while deprecating the ng-packagr builder and APIs. It also adds Oxfmt formatting support and a prerender.format option for flat HTML output, so review library and prerender configuration during the upgrade."
+      "title": "Angular CLI 21.2.32 handles non-Error SSR failures",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v21.2.32",
+      "source": "Angular CLI GitHub releases",
+      "published": "2026-12-04",
+      "summary": "The maintenance patch wraps non-Error values thrown during rendering, including in CommonEngine, and updates yargs to 18.2.0. Teams remaining on Angular 21 can take the patch and exercise SSR error handling without changing framework major."
     },
     {
       "category": "azure",
-      "title": "API Management previews application registration and product-level access",
-      "url": "https://mc.merill.net/message/AZ581277",
-      "source": "Azure Updates (message archive, announcement 581277)",
-      "published": "2026-11-17",
-      "summary": "The Applications preview lets API providers register consuming applications, associate them with products and authenticate them through Microsoft Entra ID OAuth 2.0 client credentials. It is open to all customers without registration; evaluate the application-level access model before changing existing onboarding."
-    },
-    {
-      "category": "azure",
-      "title": "Azure Functions previews Node.js 26 on selected Linux hosting plans",
-      "url": "https://mc.merill.net/message/AZ578807",
-      "source": "Azure Updates (message archive, announcement 578807)",
-      "published": "2026-11-17",
-      "summary": "The preview supports Linux Flex Consumption, Elastic Premium and Dedicated plans. Linux Consumption is excluded and Windows support is planned for later, so check the app’s hosting plan before evaluating the new runtime."
+      "title": "Azure Functions rolls out hybrid post-quantum TLS key exchange",
+      "url": "https://mc.merill.net/message/AZ582748",
+      "source": "Azure Updates (message archive, announcement 582748)",
+      "published": "2026-12-07",
+      "summary": "Compatible TLS 1.3 clients automatically negotiate X25519MLKEM768 on App Service infrastructure, while other clients retain classical key exchange without configuration or certificate changes. The regional rollout includes Azure Functions hosted there, but excludes Functions on Azure Container Apps."
     },
     {
       "category": "azure",
@@ -139,51 +116,43 @@
     },
     {
       "category": "ai",
-      "title": "Copilot code review billing defaults change on 30 December",
-      "url": "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
+      "title": "Copilot code review adds repository-level severity filters",
+      "url": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
       "source": "GitHub Changelog",
-      "published": "2026-11-25",
-      "summary": "Eligible Copilot Business and Enterprise accounts with AI Credits paid usage and no saved billing choice will charge licensed members’ reviews to the repository’s organization from 30 December. Select Member explicitly to retain member billing; existing choices and accounts without billable paid usage keep their current treatment."
+      "published": "2026-12-09",
+      "summary": "Repository administrators can choose all comments, medium and high, or high only in Copilot code review settings. All comments remains the default; filtering changes which feedback is posted, so choose the setting deliberately before hiding lower-severity suggestions."
     },
     {
       "category": "ai",
-      "title": ".NET walkthrough connects local applications to Llama on Windows",
-      "url": "https://devblogs.microsoft.com/dotnet/local-models-dotnet-llama-windows/",
+      "title": "New Aspire vLLM integrations connect .NET apps to self-hosted models",
+      "url": "https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/",
       "source": ".NET Blog",
-      "published": "2026-11-23",
-      "summary": "Microsoft’s example calls a locally managed llama.cpp server from a .NET 11 C# file-based app using OpenAI-compatible endpoints. It gives developers a route to offline inference after downloading a suitable model, with hardware and context-window sizing left to the local machine."
+      "published": "2026-12-09",
+      "summary": "Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing."
     },
     {
       "category": "ai",
-      "title": "Foundry explains private-network agent timeouts and Entra TLS inspection failures",
-      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/",
+      "title": "Foundry demonstrates isolated hosted sessions for OpenCode and Pi",
+      "url": "https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/",
       "source": "Microsoft Foundry Blog",
-      "published": "2026-11-21",
-      "summary": "Microsoft’s troubleshooting guide traces hosted-agent listing failures to private-endpoint DNS and blocked platform sign-in traffic. Link private DNS zones to the agent VNet and check the documented Entra firewall exclusions: registering a private CA does not make platform identity traffic compatible with TLS inspection."
+      "published": "2026-12-08",
+      "summary": "Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides."
     },
     {
       "category": "ai",
-      "title": "Foundry Toolboxes share versioned tools and authentication across agents",
-      "url": "https://devblogs.microsoft.com/foundry/build-once-reuse-across-your-agent-fleet-tools-and-toolboxes-in-foundry/",
+      "title": "Foundry hosted agents on customer-managed AKS enter public preview",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
       "source": "Microsoft Foundry Blog",
-      "published": "2026-11-18",
-      "summary": "Toolboxes expose curated tools, skills and agents through an MCP endpoint with central downstream authentication and on-demand tool discovery. Ignite additions include Copilot setup and monitoring, while tool policy is in preview and some skills and hosted-agent endpoint capabilities are still forthcoming."
+      "published": "2026-12-07",
+      "summary": "Foundry keeps the agent APIs, deployment flow and authenticated routing while sessions run on an AKS cluster your team operates. The preview requires container images and does not support memory snapshots; account for cluster operations and infrastructure charges, with Foundry service billing planned during preview."
     },
     {
       "category": "ai",
-      "title": "Foundry browser automation reaches GA with action batching and human takeover",
-      "url": "https://devblogs.microsoft.com/foundry/browser-automation-tool-ignite/",
-      "source": "Microsoft Foundry Blog",
-      "published": "2026-11-18",
-      "summary": "Isolated browser sessions, batched MCP actions, live takeover, traces and recordings are generally available through Azure Playwright Workspaces. Private-network access, browser proxies and secret management remain in preview, so check availability before designing an internal-portal workflow around them."
-    },
-    {
-      "category": "ai",
-      "title": "Copilot team maintainers can set shared plugin defaults",
-      "url": "https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/?from=bd_signal",
-      "source": "GitHub Changelog",
-      "published": "2026-11-18",
-      "summary": "Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence."
+      "title": ".NET semantic-search example preserves permissions and document provenance",
+      "url": "https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/",
+      "source": ".NET Blog",
+      "published": "2026-12-07",
+      "summary": "A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results."
     }
   ]
 }
