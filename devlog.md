@@ -9767,3 +9767,16 @@ Deployed 1e475db9, which also carries 7dcf0eb (the stack item). npm run verify r
 - npm run check passed. The first link pass found 479 of 480 URLs reachable, no wrong dates (65 matches, three within a day, 51 unstated), and one dead archived Angular 22.3.1 URL. Removed that dead entry instead of retaining it in the archive; the repeat check passed all 479 URLs with no unverified or dead links and no wrong dates across 118 stories (65 matches, three within a day, 50 unstated). The content validator and git diff --check also passed.
 - npm run deploy passed its full checks and published Cloudflare deployment 293241cf.morning-brief-25w.pages.dev. npm run verify passed against https://mb.taveslabs.com: all content files match, all six feeds, 164 page/script/style files, 64 redirects, icons, security headers and the real 404 verified.
 - Temporary headless Edge sessions at 375px and 1280px rendered all 18 stories and the new tip in both light and dark with no horizontal overflow or console/page errors. Manual theme toggles worked; the live radar showed the new .NET, Angular and Node versions. Phone screenshots were inspected visually. A single morning-run commit follows the verified deployment.
+
+
+## 2026-12-10T01:33:28Z — Release radar opens in Timeline view
+
+*claude-opus-5-5 (Claude Code)*
+
+Owner request: the release radar opens in Timeline view.
+
+`public/releases.html`: `groupMode` starts as `timeline`, and the Timeline button comes first in "Group by" and starts pressed. Technology and Deadline are one click away, as before. The README sentence now names the timeline as the default view. No shared file changed, so the token stays 20261209a.
+
+Checked in the browser: the radar opens in Timeline view with all 20 rows ("grouped by timeline"). Switching to Technology and back works. A deep link (`#item-radar-SQL_20_Server_20_2017`) lands on and focuses its timeline row. No horizontal scroll at 375px, and the console is clean. npm run check passed.
+
+Not deployed yet: committed locally; deploying waits for the owner.

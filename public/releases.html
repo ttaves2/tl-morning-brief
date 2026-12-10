@@ -111,9 +111,9 @@ h2.stack{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:2
   </div>
   <div class="bar" role="group" aria-label="Release grouping">
     <span class="sub">Group by</span>
-    <button class="pill" data-group="technology" aria-pressed="true">Technology</button>
+    <button class="pill" data-group="timeline" aria-pressed="true">Timeline</button>
+    <button class="pill" data-group="technology" aria-pressed="false">Technology</button>
     <button class="pill" data-group="deadline" aria-pressed="false">Deadline</button>
-    <button class="pill" data-group="timeline" aria-pressed="false">Timeline</button>
   </div>
   <p class="sub" id="radarstatus" role="status"></p>
   <div id="banner"></div>
@@ -194,7 +194,7 @@ function timeline(rt) {
 }
 
 let data = null;
-let mineOnly = false, dateFilter = "all", groupMode = 'technology';
+let mineOnly = false, dateFilter = "all", groupMode = 'timeline';
 const mineButton = document.getElementById("radarmine");
 const resetButton = document.getElementById("radarreset");
 const resultStatus = document.getElementById("radarstatus");

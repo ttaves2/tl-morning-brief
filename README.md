@@ -11,8 +11,8 @@ bookmarked, and Copy view turns the stories on screen into a markdown note. A st
 site's tools (a Node security release, an OpenSSH flaw, a .NET servicing update) gets a "Check yours" link to it;
 `public/story-tools.js` holds the title rules, and most stories match none.
 `public/releases.html` does the same with
-`public/releases.json` for end-of-support dates, with stack/date filters, technology or
-monthly deadline grouping, a timeline of remaining support, and an
+`public/releases.json` for end-of-support dates, with stack/date filters, a timeline of remaining
+support (the default view), technology or monthly deadline grouping, and an
 "Add to calendar" `.ics` export; versions and dates that moved since your last visit are marked.
 My stack selections can be exported as JSON and merged into another browser after an import preview.
 Rows with an official migration page link to it ("How to move off it"), as do the project
