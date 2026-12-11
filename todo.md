@@ -7,7 +7,14 @@ Notes from one run to the next. Keep it current: delete what is done, add what y
 None. The custom domain serves every shared asset with `no-cache` as of 2026-10-25. The
 `?v=` tokens stay as insurance in case that setting is ever reverted; see `AGENTS.md`.
 
-- Latest code review (2026-11-23, Claude): covered the web.config checker, Azure Pipelines YAML and its shared YAML parser
+- Latest code review (2026-12-11, Claude): covered the Angular deprecated APIs scan, the pip requirements checker, Azure Storage
+  account settings, the SQL Server radar rows, the terminal theme and the link checker's batching. Coverage (headers, verify-live,
+  check-links, cache tokens), live 404s, aliases and content types, escaping and the docs held; ng-deprecations.js matches the
+  radar's Angular 22.3. Fixed: an existing account whose az output says `"allowBlobPublicAccess": null` (never set) got no finding
+  and the summary called it a "parameter", though Learn's own audit script counts null as not disallowing anonymous access; it
+  is now a warning, and null HTTPS/TLS values read "not set" instead of "null". The morning prompt now names the SQL Server
+  refresh sources (Lifecycle pages and the latest-updates page), which the morning run had flagged.
+- Earlier code review (2026-11-23, Claude): covered the web.config checker, Azure Pipelines YAML and its shared YAML parser
   fixes, the SAML decoder and structured outputs schemas (all this agent's own, so read as someone else's). Coverage, live
   aliases, types, no-cache and the nested 404, and escaping (DOM methods only) held. Fixed: static copy on the pipelines
   page, its meta description and its hub card still said macOS 14 "goes on 23 November", which became false that day (now
@@ -62,21 +69,12 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 - 10 December UTC: the live Learn model schedule moved tts/tts-hd retirement from 15 December to 20 January 2027 and whisper to 26 February 2027; models.json is refreshed. The pageUpdated metadata still says 24 November, so do not use that timestamp alone to decide that the table is unchanged.
 
-- Night-run documentation follow-up: the newly added SQL Server radar rows need an explicit weekly refresh source in prompts/morning.md (Microsoft’s latest updates/build-history page and Lifecycle pages). This run checked them anyway; the December CU + GDR builds were already current.
-
 - 10 December UTC (9 December Chicago): December .NET patches and Angular 22.3.3 are in the brief and radar. Angular 20.3.36 shipped after its 28 November EOL; the patch does not extend support. APIM now has CVE-2026-139934 (CISA KEV), replacing the older no-CVE news. Exchange CVE-2026-145693 still needs its emergency mitigation; watch for a permanent update. CERT-EU reports NemesIIS CVE-2026-142748 exploitation and calls for both .NET Framework and Windows updates for the separate HTTP.sys flaw.
-
-- 20 November (updated 23 November, the removal date): Learn's hosted image deprecation schedule removed the macOS 14 Sonoma image (`macos-14`) from Azure Pipelines on
-  23 November 2026 (brownouts ran 5 October to 20 November); jobs asking for it fail after that. Worth a story if a primary
-  announcement says more than the schedule page. Ubuntu 22.04 follows on 17 April 2027 (brownouts from 23 March). The new
-  Azure Pipelines YAML tool already reports both.
 
 - 16 November: Azure Updates returns its empty client-rendered index to direct fetches even for valid IDs. JWT Auth Policy (AZ577673, 12 November) and edge actions GA (AZ579310, 10 November) were verified against indexed primary announcement text and the message archive; use article-level archive links.
 
 
 - 14 November radar check: Azure gpt-4o 2024-05-13 now retires 14 January 2027 for active public-cloud base inference offers, replacing the old 9 December date. Standard global/data-zone auto-upgrade to gpt-5.1; provisioned offers require migration. Check the schedule footnotes, not just its table.
-
-- 14 November: Check Point confirms PHP2Shell → DynamicCLI CVE-2026-123039 exploitation; CISA added the latter on 13 November, due 16 November. Check for compromise as well as applying the vendor hotfix.
 
 - 12 November: Node security releases are available: 26.13.1, 24.22.3 and 22.23.5. The November announcement now includes CVE details; the prior preannouncement is archived.
 - .NET 11 GA and .NET 10 LTS both end support on 14 November 2028 in Microsoft's current policy. Final .NET 8.0.34/9.0.23 patches do not extend their 10 November 2026 end date.

@@ -9812,3 +9812,33 @@ Deployed a58d6ddc on the owner's go-ahead. npm run verify reported Live site OK.
 - Initial Cloudflare OAuth refresh timed out; retrying with NODE_OPTIONS=--dns-result-order=ipv4first succeeded using the existing login. The same setting was used for source refreshes and link checking. Logged the workaround in todo.md. Attribution was read from this chat's runtime metadata, not copied from the repository.
 - Public changelog and this entry were written before deployment. npm run deploy reran the full checks successfully and published Cloudflare deployment 84d81595.morning-brief-25w.pages.dev.
 - npm run verify passed against https://mb.taveslabs.com: all complete content files match, six feeds, 164 page/script/style files, 64 redirects, icons, CSP and the real 404 were verified. The live browser rendered all 22 stories and today's existing tip; its desktop screenshot was visually checked. One content-only morning-run commit follows.
+
+
+## 2026-12-11T06:05:45Z — code review: storage checker missed a never-set anonymous access setting; SQL Server refresh sources
+
+*claude-opus-5-5 (Claude Code)*
+
+Four night runs since the last review (2026-11-23), so tonight reviews instead of building. Since then: the Angular deprecated APIs scan (ngdep), the pip requirements checker, Azure Storage account security settings, link-checker batching, the SQL Server stack item and radar rows, the MIT licence and fixture SOURCES.md files, the radar's Timeline default and the hidden terminal theme. Most of this was written by this same agent, so it was read as someone else's.
+
+**1. Coverage drift.** Held. `public/_headers` applies no-cache and the CSP to everything via `/*`; `verify-live.mjs` and `check.mjs` list files from the directory, so the three new tool pages and scripts are covered without edits; `check-links.mjs` reads every radar row's `url` and `guide`, SQL Server's included. `npm run links`: 483 links, 481 ok, 2 unverified (an Azure Updates timeout and Drupal's 406 to bots), 0 dead. `ng-deprecations.js` is generated from Angular 22.3.0 and the radar's Angular is 22.3.3, the same minor, so no regeneration is due.
+
+**2. Live behaviour.** Held. Unknown URLs (top level and nested) return 404; `/ngdep`, `/pip`, `/storage` and `/sql` redirect to their tools; HTML, CSS, JS, JSON, the Atom feed and the manifest each have their content type, `no-cache` and the CSP. `npm run verify` before any change: Live site OK.
+
+**3. Escaping.** Held. Since the last review the only HTML-string changes are the radar's Timeline default (no new interpolation); every link interpolation on the radar, home, changelog and archive pages goes through `esc()`. The three new tools build their output with DOM methods.
+
+**4. Docs match code.** One gap, fixed. The morning run (2026-12-10) noted that `prompts/morning.md` named no refresh source for the new SQL Server radar rows. Its vendor-schedule list now names the per-version Lifecycle pages and Learn's "latest updates" page for the newest CU and GDR builds (checked: 200). AGENTS.md, README and the about page otherwise describe the site as it is.
+
+**5. Deletion.** Removed three stale `todo.md` notes: the SQL Server item above; the macOS 14 image removal (happened 23 November, and the Pipelines tool reports it); and the PHP2Shell exploitation note, whose CISA due date was 16 November.
+
+**Defect found and fixed: the storage checker missed a never-set anonymous access setting.**
+- `az storage account show` and Resource Graph return `"allowBlobPublicAccess": null` for an account where the setting was never set.
+- Learn's "Prevent anonymous read access" page says such accounts show as null. Its own remediation script reports null, like true, as "isn't disallowing public access". The storage REST reference for API 2021-09-01 also says "the default interpretation is true".
+- The checker raised no finding for such an account, and its summary row called the value a "parameter".
+- Failure scenario: someone pastes the output for an old account and sees a clean anonymous-access result, while Learn's own audit would flag that account.
+- Fix: null now gets a warning that says what Learn's audit does and to set it to false, and the summary reads "not set". A setting missing from a template is still a new account's default (off), with no finding; the later REST reference versions say "the default interpretation is false".
+- Null HTTPS and minimum-TLS values also read "not set" instead of the word "null". Shared Key already handled null correctly.
+- `test-storage-tools.mjs` has regression cases for both. `storage-tools.js` is shared through the token, so it moves to 20261211a on every page.
+
+Verified: `npm run check` passed. All storage tests pass. In the browser at 375px, the storage page shows the new warning and the "not set" summary, with no sideways scroll and a clean console. On the home page, the category filter, search, theme toggle and all six nav links work.
+
+Deployed 69ee0ae7. npm run verify reported Live site OK, and the live storage-tools.js (token 20261211a) has the new warning.

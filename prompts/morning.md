@@ -308,6 +308,9 @@ When you do refresh it, check each runtime against its **vendor schedule**, not 
 - .NET Framework — https://learn.microsoft.com/en-us/lifecycle/products/microsoft-net-framework (4.6.2 ends 12 January 2027;
   later 4.x versions follow Windows, so they get no row)
 - Angular — https://angular.dev/reference/releases
+- SQL Server — support dates from each version's Lifecycle page (https://learn.microsoft.com/en-us/lifecycle/products/sql-server-2022
+  and so on); the latest CU and GDR build per version from
+  https://learn.microsoft.com/en-us/troubleshoot/sql/releases/download-and-install-latest-updates
 - Node.js — https://nodejs.org/en/about/previous-releases
 - Azure service retirements — the per-service "breaking changes" pages on Microsoft Learn
 - AI models — https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule

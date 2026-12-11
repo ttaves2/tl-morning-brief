@@ -18,6 +18,13 @@ assert.ok(has(show, "warn", /minimumTlsVersion is TLS1_0\. Learn: Azure Storage 
 assert.ok(has(show, "warn", /allowSharedKeyAccess is not set, which Azure treats as allowed/));
 assert.deepEqual(show.rows, [{ name: "ordersexports", https: "false", tls: "TLS1_0", sharedKey: "not set (allowed)", anonymous: "true", network: "any network" }]);
 
+// An older account where nothing was ever set: az shows null, which Learn's audit counts as not disallowing anonymous access.
+const unset = run({ name: "legacy", primaryEndpoints: {}, allowBlobPublicAccess: null, minimumTlsVersion: null, enableHttpsTrafficOnly: null, allowSharedKeyAccess: null });
+assert.ok(has(unset, "warn", /allowBlobPublicAccess is not set \(null\)/));
+assert.deepEqual(unset.rows, [{ name: "legacy", https: "not set", tls: "not set", sharedKey: "not set (allowed)", anonymous: "not set", network: "any network" }]);
+// Absent from a template is a new account's default, which is off: no finding.
+assert.ok(!run({ type: "Microsoft.Storage/storageAccounts", name: "n", properties: { minimumTlsVersion: "TLS1_2" } }).findings.some(f => /allowBlobPublicAccess/.test(f.where)));
+
 // Real templates: a well-configured Flex Consumption account, and Logic Apps' with a container asking for anonymous access.
 const flex = run(fixture("flex-consumption.azuredeploy.json"));
 assert.deepEqual(wheres(flex), ["info publicNetworkAccess", "info blobServices.deleteRetentionPolicy", "info blobServices.containerDeleteRetentionPolicy"]);

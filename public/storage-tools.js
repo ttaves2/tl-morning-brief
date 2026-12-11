@@ -84,6 +84,9 @@ window.StorageAccounts = (() => {
 
       // Anonymous read access: account setting first, then containers.
       const anon = bool(val("allowBlobPublicAccess"));
+      // null is what az and Resource Graph show for an account where it was never set; Learn's own audit script counts that as
+      // not disallowing anonymous access. Absent from a template is different: a new account defaults to off.
+      if (val("allowBlobPublicAccess") === null) add("warn", "allowBlobPublicAccess", `allowBlobPublicAccess is not set (null) on this account. Learn's audit script counts that as not disallowing anonymous access, so a container can still be made public; set it to false.`, SRC.anonymous);
       if (anon === true) add("high", "allowBlobPublicAccess", `Anonymous read access is allowed for the account, so any container set to Blob or Container can be read by anyone. Learn recommends disallowing it unless a scenario needs it.`, SRC.anonymous);
       for (const c of a.containers) {
         const pa = lc(get(c.props, "publicAccess"));
@@ -122,10 +125,10 @@ window.StorageAccounts = (() => {
       }
       rows.push({
         name: a.name,
-        https: https === undefined ? "default (on)" : expr(https) ? "parameter" : String(https),
-        tls: tls === undefined ? "default" : String(tls),
+        https: https === undefined ? "default (on)" : https === null ? "not set" : expr(https) ? "parameter" : String(https),
+        tls: tls === undefined ? "default" : tls === null ? "not set" : String(tls),
         sharedKey: sharedKey === undefined || sharedKey === null ? "not set (allowed)" : String(sharedKey),
-        anonymous: anon === null ? (val("allowBlobPublicAccess") === undefined ? "default (off)" : "parameter") : String(anon),
+        anonymous: anon === null ? (val("allowBlobPublicAccess") === undefined ? "default (off)" : val("allowBlobPublicAccess") === null ? "not set" : "parameter") : String(anon),
         network: open ? "any network" : expr(publicAccess) || expr(defaultAction) ? "parameter" : lc(publicAccess) === "disabled" ? "public access disabled" : "restricted"
       });
     }
