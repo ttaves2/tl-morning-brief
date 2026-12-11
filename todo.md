@@ -63,6 +63,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 11 December: Angular CLI 21.2.33 is an SSR host/proxy-header patch; the Angular 21 framework remains 21.2.27. Do not put the CLI version into the radar. CISA catalog 2026.12.10 now marks NemesIIS CVE-2026-142748 as known ransomware use. The new IIS CVE-2026-105519 requires the out-of-band update; Front Door WAF is interim protection, not a patch replacement.
+
 - 10 December scheduled run: the first Wrangler OAuth refresh timed out reaching Cloudflare. Retrying with `NODE_OPTIONS=--dns-result-order=ipv4first` succeeded with the existing login; prefer this setting if the same connection timeout recurs. No new login was needed.
 
 - 10 December UTC: GitHub now returns 404 for angular/angular/releases/tag/v22.3.1. The archived story was removed; do not restore it without a working primary release record. Current 22.3.3 and CLI releases resolve normally.

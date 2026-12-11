@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T11:07:58Z",
+  "updated": "2026-12-11T11:07:29Z",
   "stories": [
     {
       "category": "security",
@@ -41,39 +41,12 @@
       "retired": "2026-10-30"
     },
     {
-      "category": "ai",
-      "title": "Copilot Studio agents get their own accounts, memory and triggers",
-      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/delegate-shared-business-processes-to-agents-that-are-more-persistent-and-proactive-with-microsoft-copilot-studio/",
-      "source": "Microsoft Copilot Blog",
-      "published": "2026-10-15",
-      "summary": "Agents work in Microsoft 365 under their own scoped credentials, so their actions are attributed to the agent rather than a user, and can start from an email or a schedule. Rolling out through the Frontier programme; further access-policy and lifecycle controls are promised, not shipped.",
-      "retired": "2026-10-30"
-    },
-    {
-      "category": "ai",
-      "title": "Foundry: Routines and Tool Search reach GA",
-      "url": "https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-september-2026/",
-      "source": "Microsoft Foundry Blog",
-      "summary": "Agents can now run on a schedule or a GitHub or Teams event, and Tool Search lets a Toolbox expose tools on demand instead of in every request. The scheduled-reminder tool is still preview.",
-      "published": "2026-10-15",
-      "retired": "2026-10-30"
-    },
-    {
       "category": "security",
       "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
       "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
       "source": "Oracle",
       "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
       "published": "2026-10-21",
-      "retired": "2026-10-31"
-    },
-    {
-      "category": "dotnet",
-      "title": "dotnetup preview manages user-local .NET SDKs and runtimes",
-      "url": "https://devblogs.microsoft.com/dotnet/introducing-dotnetup/",
-      "source": ".NET Blog",
-      "published": "2026-10-15",
-      "summary": "The new tool tracks SDK and runtime channels, installs updates without administrator rights and respects global.json pins. Windows system-level installation management is not supported yet, and updating a developer machine still requires republishing self-contained apps.",
       "retired": "2026-10-31"
     },
     {
@@ -959,6 +932,81 @@
       "published": "2026-11-18",
       "summary": "Copilot Business and Enterprise teams can enable approved plugins by default for direct members in VS Code, the Copilot app and CLI. Child teams do not inherit them, members can disable optional defaults, and enterprise or organization policies retain precedence.",
       "retired": "2026-12-10"
+    },
+    {
+      "category": "security",
+      "title": "GitHub Actions log secret scanning reaches general availability",
+      "url": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-08",
+      "summary": "Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs.",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "security",
+      "title": "WatchGuard CVE-2026-93887 allows unauthenticated VPN code execution",
+      "url": "https://psirt.watchguard.com/CVE-2026-93887/",
+      "source": "WatchGuard PSIRT",
+      "summary": "A heap overflow affects Fireware appliances with Mobile VPN using IKEv2 EAP-MSCHAPv2 enabled; update to Fireware OS 2026.5, 12.12.5 or 12.5.23 for the applicable appliance line. WatchGuard says it is not aware of exploitation in the wild.",
+      "published": "2026-12-08",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "security",
+      "title": "Grafana CVE-2026-88965 can turn pending invitations into admin access",
+      "url": "https://grafana.com/security/security-advisories/cve-2026-88965/",
+      "source": "Grafana Labs",
+      "summary": "With user signup enabled, an attacker can register an email address they do not control and inherit its pending organization invitation, including an administrator role. Default configurations with signup disabled are unaffected; upgrade affected installations to a fixed release for their branch, including 13.3.3 or 12.4.17.",
+      "published": "2026-12-08",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "security",
+      "title": "APIM incident gains exploited CVE-2026-139934; review credential exposure",
+      "url": "https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232",
+      "source": "Canadian Centre for Cyber Security / CISA; Microsoft remediation guidance",
+      "published": "2026-12-04",
+      "summary": "CISA added the Azure API Management authorization flaw to KEV; affected Classic instances could expose administrative and secrets-management operations. Microsoft has remediated the platform issue, but affected customers still need to investigate and rotate potentially exposed credentials, revoking old secrets at their issuer.",
+      "exploited": [
+        "CVE-2026-139934"
+      ],
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 21.2.32 handles non-Error SSR failures",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v21.2.32",
+      "source": "Angular CLI GitHub releases",
+      "published": "2026-12-04",
+      "summary": "The maintenance patch wraps non-Error values thrown during rendering, including in CommonEngine, and updates yargs to 18.2.0. Teams remaining on Angular 21 can take the patch and exercise SSR error handling without changing framework major.",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot code review adds repository-level severity filters",
+      "url": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-09",
+      "summary": "Repository administrators can choose all comments, medium and high, or high only in Copilot code review settings. All comments remains the default; filtering changes which feedback is posted, so choose the setting deliberately before hiding lower-severity suggestions.",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry hosted agents on customer-managed AKS enter public preview",
+      "url": "https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-12-07",
+      "summary": "Foundry keeps the agent APIs, deployment flow and authenticated routing while sessions run on an AKS cluster your team operates. The preview requires container images and does not support memory snapshots; account for cluster operations and infrastructure charges, with Foundry service billing planned during preview.",
+      "retired": "2026-12-11"
+    },
+    {
+      "category": "ai",
+      "title": ".NET semantic-search example preserves permissions and document provenance",
+      "url": "https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/",
+      "source": ".NET Blog",
+      "published": "2026-12-07",
+      "summary": "A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results.",
+      "retired": "2026-12-11"
     }
   ]
 }

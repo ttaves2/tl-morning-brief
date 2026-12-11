@@ -5,8 +5,35 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-12-10T11:07:58Z</updated>
+  <updated>2026-12-11T11:07:29Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519</id>
+    <title>IIS CVE-2026-105519 is exploited; install the out-of-band update</title>
+    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519"/>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>Microsoft Security Response Center</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Microsoft confirms active exploitation of an IIS access-restriction bypass whose impact depends on application configuration and can include code execution. Install the applicable Windows and .NET Framework updates, complete required restarts, investigate suspected compromise and rotate exposed machine keys; Azure Front Door WAF mitigation is temporary protection, not a replacement for patching.</summary>
+  </entry>
+  <entry>
+    <id>https://www.govcert.gov.hk/en/alerts_detail.php?id=2243</id>
+    <title>FortiManager and FortiAnalyzer CVE-2026-147577 is exploited</title>
+    <link rel="alternate" type="text/html" href="https://www.govcert.gov.hk/en/alerts_detail.php?id=2243"/>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>GovCERT.HK / CISA KEV</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.</summary>
+  </entry>
+  <entry>
+    <id>https://digital.nhs.uk/cyber-alerts/2026/cc-4914</id>
+    <title>F5 BIG-IP APM CVE-2026-145717 is exploited on VDI-enabled systems</title>
+    <link rel="alternate" type="text/html" href="https://digital.nhs.uk/cyber-alerts/2026/cc-4914"/>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>NHS England / F5; CISA KEV confirmed</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">An unauthenticated attacker can execute code where BIG-IP APM is provisioned with a Virtual Desktop Infrastructure profile; F5 reports exploitation and CISA lists the CVE in KEV. Apply the relevant F5 security update promptly and inspect affected appliances for indicators of compromise.</summary>
+  </entry>
   <entry>
     <id>https://www.cert.europa.eu/publications/security-advisories/2026-024/</id>
     <title>IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure</title>
@@ -15,6 +42,15 @@
     <author><name>CERT-EU</name></author>
     <category term="security" label="Security"/>
     <summary type="text">CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.</summary>
+  </entry>
+  <entry>
+    <id>https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html</id>
+    <title>Cisco Secure Email Gateway CVE-2026-131530 is exploited through email headers</title>
+    <link rel="alternate" type="text/html" href="https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>Cisco PSIRT</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Crafted SMTP headers can lead to root command execution through the Anti-Spam engine, and Cisco confirms active exploitation. Verify engine version 3.13.3-118 or later, apply the engine update if automatic updates are off, and preserve evidence and follow Cisco recovery guidance if compromise is suspected.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/</id>
@@ -26,33 +62,6 @@
     <summary type="text">Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications.</summary>
   </entry>
   <entry>
-    <id>https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/</id>
-    <title>GitHub Actions log secret scanning reaches general availability</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Secret scanning can now alert on supported provider secrets in workflow runs completed after the feature is enabled; it does not scan earlier logs or custom and generic patterns. Enable it where available, filter alerts with location:actions-logs, and rotate exposed credentials because an alert does not remove them from logs.</summary>
-  </entry>
-  <entry>
-    <id>https://psirt.watchguard.com/CVE-2026-93887/</id>
-    <title>WatchGuard CVE-2026-93887 allows unauthenticated VPN code execution</title>
-    <link rel="alternate" type="text/html" href="https://psirt.watchguard.com/CVE-2026-93887/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>WatchGuard PSIRT</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">A heap overflow affects Fireware appliances with Mobile VPN using IKEv2 EAP-MSCHAPv2 enabled; update to Fireware OS 2026.5, 12.12.5 or 12.5.23 for the applicable appliance line. WatchGuard says it is not aware of exploitation in the wild.</summary>
-  </entry>
-  <entry>
-    <id>https://grafana.com/security/security-advisories/cve-2026-88965/</id>
-    <title>Grafana CVE-2026-88965 can turn pending invitations into admin access</title>
-    <link rel="alternate" type="text/html" href="https://grafana.com/security/security-advisories/cve-2026-88965/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>Grafana Labs</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">With user signup enabled, an attacker can register an email address they do not control and inherit its pending organization invitation, including an administrator role. Default configurations with signup disabled are unaffected; upgrade affected installations to a fixed release for their branch, including 13.3.3 or 12.4.17.</summary>
-  </entry>
-  <entry>
     <id>https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693</id>
     <title>Exchange CVE-2026-145693 is exploited; verify the emergency mitigation</title>
     <link rel="alternate" type="text/html" href="https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693"/>
@@ -60,15 +69,6 @@
     <author><name>Microsoft Security Response Center</name></author>
     <category term="security" label="Security"/>
     <summary type="text">A crafted email can run script when viewed in Outlook on the web, letting an attacker read or send mail as the user. Verify the Exchange Emergency Mitigation Service protection or apply Microsoft’s manual mitigation; this is temporary and does not protect Internet Explorer or Edge IE-mode sessions.</summary>
-  </entry>
-  <entry>
-    <id>https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232</id>
-    <title>APIM incident gains exploited CVE-2026-139934; review credential exposure</title>
-    <link rel="alternate" type="text/html" href="https://www.cyber.gc.ca/en/alerts-advisories/microsoft-security-advisory-av26-1232"/>
-    <updated>2026-12-04T00:00:00Z</updated>
-    <author><name>Canadian Centre for Cyber Security / CISA; Microsoft remediation guidance</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CISA added the Azure API Management authorization flaw to KEV; affected Classic instances could expose administrative and secrets-management operations. Microsoft has remediated the platform issue, but affected customers still need to investigate and rotate potentially exposed credentials, revoking old secrets at their issuer.</summary>
   </entry>
   <entry>
     <id>https://github.com/dotnet/efcore/releases/tag/v10.0.16</id>
@@ -98,6 +98,15 @@
     <summary type="text">The v3 framework patch fixes report escaping and ANSI codes in JSON test listings. Its release notes warn that Core Framework 4.0.3+ needs console/MSBuild runners 4.0.3+ or the Visual Studio adapter 4.0.2+ to avoid silently unreported results; Microsoft Testing Platform runners are unaffected.</summary>
   </entry>
   <entry>
+    <id>https://github.com/angular/angular-cli/releases/tag/v21.2.33</id>
+    <title>Angular CLI 21.2.33 hardens SSR proxy and host-header handling</title>
+    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v21.2.33"/>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>Angular CLI GitHub releases</name></author>
+    <category term="angular" label="Angular"/>
+    <summary type="text">The Angular 21 maintenance release hardens proxy and host-header parsing and validation in @angular/ssr. Update the CLI/SSR packages together and retest reverse-proxy and host-validation behavior; this is a CLI patch, not a new Angular framework version.</summary>
+  </entry>
+  <entry>
     <id>https://github.com/angular/angular/releases/tag/v22.3.3</id>
     <title>Angular 22.3.3 fixes resource reloads, forms and server rendering</title>
     <link rel="alternate" type="text/html" href="https://github.com/angular/angular/releases/tag/v22.3.3"/>
@@ -114,15 +123,6 @@
     <author><name>Angular CLI GitHub releases</name></author>
     <category term="angular" label="Angular"/>
     <summary type="text">The CLI patch respects pnpm minimumReleaseAgeExclude, validates host-execution paths against MCP roots and preserves request cancellation through SSR rendering. It also fixes stale development-server updates and template diagnostics on Windows; rerun build, update and aborted-request checks.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/angular/angular-cli/releases/tag/v21.2.32</id>
-    <title>Angular CLI 21.2.32 handles non-Error SSR failures</title>
-    <link rel="alternate" type="text/html" href="https://github.com/angular/angular-cli/releases/tag/v21.2.32"/>
-    <updated>2026-12-04T00:00:00Z</updated>
-    <author><name>Angular CLI GitHub releases</name></author>
-    <category term="angular" label="Angular"/>
-    <summary type="text">The maintenance patch wraps non-Error values thrown during rendering, including in CommonEngine, and updates yargs to 18.2.0. Teams remaining on Angular 21 can take the patch and exercise SSR error handling without changing framework major.</summary>
   </entry>
   <entry>
     <id>https://mc.merill.net/message/AZ582748</id>
@@ -143,13 +143,13 @@
     <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
   </entry>
   <entry>
-    <id>https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/</id>
-    <title>Copilot code review adds repository-level severity filters</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
+    <id>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</id>
+    <title>GitHub Copilot previews programmatic tool calling with existing permission checks</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/"/>
+    <updated>2026-12-10T00:00:00Z</updated>
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Repository administrators can choose all comments, medium and high, or high only in Copilot code review settings. All comments remains the default; filtering changes which feedback is posted, so choose the setting deliberately before hiding lower-severity suggestions.</summary>
+    <summary type="text">Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/</id>
@@ -159,6 +159,15 @@
     <author><name>.NET Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing.</summary>
+  </entry>
+  <entry>
+    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/</id>
+    <title>Copilot Studio memory reaches GA rollout; MCP apps remain in preview</title>
+    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>Microsoft Copilot Blog / Microsoft Learn</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/</id>
@@ -188,21 +197,12 @@
     <summary type="text">The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/</id>
-    <title>Foundry hosted agents on customer-managed AKS enter public preview</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/"/>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
+    <id>https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0</id>
+    <title>MCP TypeScript 2.5.0 adds opt-in tracing; review baggage before enabling it</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>Model Context Protocol TypeScript SDK releases</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Foundry keeps the agent APIs, deployment flow and authenticated routing while sessions run on an AKS cluster your team operates. The preview requires container images and does not support memory snapshots; account for cluster operations and infrastructure charges, with Foundry service billing planned during preview.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/</id>
-    <title>.NET semantic-search example preserves permissions and document provenance</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/"/>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results.</summary>
+    <summary type="text">The SDK adds custom logging and opt-in OpenTelemetry request spans and metrics; upgrading alone does not enable tracing. Check your propagator before opting in because its baggage can reach third-party MCP peers, and avoid enabling duplicate instrumentation if you already trace MCP.</summary>
   </entry>
 </feed>

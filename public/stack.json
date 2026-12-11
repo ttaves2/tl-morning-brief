@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T11:07:58Z",
+  "updated": "2026-12-11T11:07:29Z",
   "items": [
     {
       "id": "net11",
@@ -331,6 +331,52 @@
       "group": "Infra",
       "match": [
         "grafana"
+      ]
+    },
+    {
+      "id": "iis",
+      "label": "Microsoft IIS",
+      "group": "Infra",
+      "match": [
+        "iis",
+        "http.sys"
+      ]
+    },
+    {
+      "id": "bigip",
+      "label": "F5 BIG-IP",
+      "group": "Infra",
+      "match": [
+        "big-ip",
+        "bigip"
+      ]
+    },
+    {
+      "id": "ciscoemail",
+      "label": "Cisco Secure Email Gateway",
+      "group": "Infra",
+      "match": [
+        "secure email gateway",
+        "cisco asyncos"
+      ]
+    },
+    {
+      "id": "fortimgmt",
+      "label": "FortiManager / FortiAnalyzer",
+      "group": "Infra",
+      "match": [
+        "fortimanager",
+        "fortianalyzer"
+      ]
+    },
+    {
+      "id": "githubcopilot",
+      "label": "GitHub Copilot",
+      "group": "AI",
+      "match": [
+        "github copilot",
+        "copilot cli",
+        "copilot sdk"
       ]
     }
   ]

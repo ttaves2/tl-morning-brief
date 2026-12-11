@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T01:28:29Z",
+  "updated": "2026-12-11T11:07:29Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -152,6 +152,14 @@
       "body": "An effect tracks every signal it reads synchronously, including reads inside a logging helper. Wrap incidental reads in untracked so logging a counter does not make counter changes rerun an effect that should react only to the current user. Keep the signal that should trigger the effect outside untracked.",
       "url": "https://angular.dev/guide/signals#reading-without-tracking-dependencies",
       "source": "Angular documentation"
+    },
+    {
+      "date": "2026-12-11",
+      "category": "azure",
+      "title": "Disable Functions sampling locally without changing production",
+      "body": "Add AzureFunctionsJobHost__logging__applicationInsights__samplingSettings__isEnabled with the string value \"false\" under Values in local.settings.json to disable Application Insights sampling locally. This overrides the equivalent host.json setting without editing the file you publish to production; local.settings.json is not published.",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-host-json",
+      "source": "Microsoft Learn"
     }
   ]
 }

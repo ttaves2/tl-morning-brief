@@ -5,16 +5,16 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-10T11:07:58Z</updated>
+  <updated>2026-12-11T11:07:29Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
-    <id>https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/</id>
-    <title>Copilot code review adds repository-level severity filters</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
+    <id>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</id>
+    <title>GitHub Copilot previews programmatic tool calling with existing permission checks</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/"/>
+    <updated>2026-12-10T00:00:00Z</updated>
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Repository administrators can choose all comments, medium and high, or high only in Copilot code review settings. All comments remains the default; filtering changes which feedback is posted, so choose the setting deliberately before hiding lower-severity suggestions.</summary>
+    <summary type="text">Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/</id>
@@ -24,6 +24,15 @@
     <author><name>.NET Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing.</summary>
+  </entry>
+  <entry>
+    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/</id>
+    <title>Copilot Studio memory reaches GA rollout; MCP apps remain in preview</title>
+    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/"/>
+    <updated>2026-12-09T00:00:00Z</updated>
+    <author><name>Microsoft Copilot Blog / Microsoft Learn</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
   </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/</id>
@@ -53,21 +62,12 @@
     <summary type="text">The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/</id>
-    <title>Foundry hosted agents on customer-managed AKS enter public preview</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/"/>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
+    <id>https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0</id>
+    <title>MCP TypeScript 2.5.0 adds opt-in tracing; review baggage before enabling it</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0"/>
+    <updated>2026-12-08T00:00:00Z</updated>
+    <author><name>Model Context Protocol TypeScript SDK releases</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Foundry keeps the agent APIs, deployment flow and authenticated routing while sessions run on an AKS cluster your team operates. The preview requires container images and does not support memory snapshots; account for cluster operations and infrastructure charges, with Foundry service billing planned during preview.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/</id>
-    <title>.NET semantic-search example preserves permissions and document provenance</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/jellyfin-semantic-search-dotnet-ai-stack/"/>
-    <updated>2026-12-07T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results.</summary>
+    <summary type="text">The SDK adds custom logging and opt-in OpenTelemetry request spans and metrics; upgrading alone does not enable tracing. Check your propagator before opting in because its baggage can reach third-party MCP peers, and avoid enabling duplicate instrumentation if you already trace MCP.</summary>
   </entry>
 </feed>

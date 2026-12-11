@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-10T11:08:23Z",
-  "catalogVersion": "2026.12.09",
-  "catalogReleased": "2026-12-09T20:16:27.4496Z",
+  "updated": "2026-12-11T11:07:30Z",
+  "catalogVersion": "2026.12.10",
+  "catalogReleased": "2026-12-10T20:48:33.5411Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -52,6 +52,13 @@
       "due": "2026-10-16",
       "ransomware": false,
       "product": "Ivanti Connect Secure"
+    },
+    {
+      "cve": "CVE-2026-105519",
+      "added": "2026-12-10",
+      "due": "2026-12-13",
+      "ransomware": false,
+      "product": "Microsoft Windows"
     },
     {
       "cve": "CVE-2026-109618",
@@ -159,6 +166,13 @@
       "product": "Apache Roller"
     },
     {
+      "cve": "CVE-2026-131530",
+      "added": "2026-12-09",
+      "due": "2026-12-12",
+      "ransomware": false,
+      "product": "Cisco Secure Email Gateway"
+    },
+    {
       "cve": "CVE-2026-131914",
       "added": "2026-11-24",
       "due": "2026-11-27",
@@ -183,7 +197,7 @@
       "cve": "CVE-2026-142748",
       "added": "2026-12-09",
       "due": "2026-12-12",
-      "ransomware": false,
+      "ransomware": true,
       "product": "Microsoft .NET Framework"
     },
     {
@@ -192,6 +206,20 @@
       "due": "2026-12-10",
       "ransomware": false,
       "product": "Microsoft Exchange Server"
+    },
+    {
+      "cve": "CVE-2026-145717",
+      "added": "2026-12-09",
+      "due": "2026-12-12",
+      "ransomware": false,
+      "product": "F5 BIG-IP APM"
+    },
+    {
+      "cve": "CVE-2026-147577",
+      "added": "2026-12-10",
+      "due": "2026-12-13",
+      "ransomware": false,
+      "product": "Fortinet FortiAnalyzer and FortiManager"
     }
   ]
 }
