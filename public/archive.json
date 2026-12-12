@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:07:29Z",
+  "updated": "2026-12-12T11:07:42Z",
   "stories": [
     {
       "category": "security",
@@ -1007,6 +1007,33 @@
       "published": "2026-12-07",
       "summary": "A Jellyfin sample separates a thin plugin from a .NET service that extracts PDF content, retains page references, generates embeddings and searches a vector store. It shows a reusable retrieval pattern while keeping model dependencies outside the host process and enforcing the host’s visibility rules on results.",
       "retired": "2026-12-11"
+    },
+    {
+      "category": "ai",
+      "title": "New Aspire vLLM integrations connect .NET apps to self-hosted models",
+      "url": "https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/",
+      "source": ".NET Blog",
+      "published": "2026-12-09",
+      "summary": "Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing.",
+      "retired": "2026-12-12"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry demonstrates isolated hosted sessions for OpenCode and Pi",
+      "url": "https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-12-08",
+      "summary": "Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides.",
+      "retired": "2026-12-12"
+    },
+    {
+      "category": "ai",
+      "title": "A2A Agent for .NET reaches RC with required destination allowlists",
+      "url": "https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/",
+      "source": "Microsoft Agent Framework Blog",
+      "summary": "The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.",
+      "published": "2026-12-08",
+      "retired": "2026-12-12"
     }
   ]
 }

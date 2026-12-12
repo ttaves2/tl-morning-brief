@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:07:29Z",
+  "updated": "2026-12-12T11:07:42Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -159,6 +159,14 @@
       "title": "Disable Functions sampling locally without changing production",
       "body": "Add AzureFunctionsJobHost__logging__applicationInsights__samplingSettings__isEnabled with the string value \"false\" under Values in local.settings.json to disable Application Insights sampling locally. This overrides the equivalent host.json setting without editing the file you publish to production; local.settings.json is not published.",
       "url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-host-json",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-12-12",
+      "category": "dotnet",
+      "title": "Stop undefined enums becoming JSON numbers",
+      "body": "JsonStringEnumConverter<TEnum> allows integer values by default, so an undefined enum value can be written as a number instead of a string. When your JSON contract requires declared enum names, construct it with allowIntegerValues: false and check existing values before enabling the stricter behavior.",
+      "url": "https://learn.microsoft.com/en-us/DOTNET/api/system.text.json.serialization.jsonstringenumconverter-1.-ctor?view=net-11.0",
       "source": "Microsoft Learn"
     }
   ]

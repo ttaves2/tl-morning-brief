@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:07:29Z",
+  "updated": "2026-12-12T11:07:42Z",
   "items": [
     {
       "id": "net11",
@@ -377,6 +377,31 @@
         "github copilot",
         "copilot cli",
         "copilot sdk"
+      ]
+    },
+    {
+      "id": "dify",
+      "label": "Dify",
+      "group": "AI",
+      "match": [
+        "dify"
+      ]
+    },
+    {
+      "id": "langchain",
+      "label": "LangChain",
+      "group": "AI",
+      "match": [
+        "langchain"
+      ]
+    },
+    {
+      "id": "azdocument",
+      "label": "Azure Document Intelligence / Content Understanding",
+      "group": "AI",
+      "match": [
+        "azure document intelligence",
+        "azure content understanding"
       ]
     }
   ]

@@ -5,8 +5,26 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-11T11:07:29Z</updated>
+  <updated>2026-12-12T11:07:42Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://github.com/langgenius/dify/releases/tag/1.21.0</id>
+    <title>Dify 1.21 adds workspace MCP; configure agent tokens before upgrading</title>
+    <link rel="alternate" type="text/html" href="https://github.com/langgenius/dify/releases/tag/1.21.0"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <author><name>Dify GitHub release notes</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Dify now exposes workflows, chatflows and agents through MCP, including polling and cancellation for long-running work. Before upgrading, set matching nonempty DIFY_AGENT_API_TOKEN and AGENT_BACKEND_API_TOKEN secrets and replace the Compose development fallback: protected agent routes now return HTTP 503 if the token is missing.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/</id>
+    <title>Foundry unifies document processing; its new CLI remains in preview</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Azure Document Intelligence and Azure Content Understanding now share a Foundry experience, with GA data-zone/global processing and existing APIs, SDKs and billing retained. The azd CLI and unified prebuilt experience remain in preview; compare extracted fields, confidence and page references on your own documents before choosing an analyzer.</summary>
+  </entry>
   <entry>
     <id>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</id>
     <title>GitHub Copilot previews programmatic tool calling with existing permission checks</title>
@@ -17,13 +35,13 @@
     <summary type="text">Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/</id>
-    <title>New Aspire vLLM integrations connect .NET apps to self-hosted models</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/vllm-dotnet-aspire/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
+    <id>https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0</id>
+    <title>LangChain 1.6 adds tool search for large catalogs</title>
+    <link rel="alternate" type="text/html" href="https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0"/>
+    <updated>2026-12-10T00:00:00Z</updated>
+    <author><name>LangChain GitHub release notes / API reference</name></author>
     <category term="ai" label="AI"/>
-    <summary type="text">Microsoft’s walkthrough uses Aspire Community Toolkit integrations to host vLLM for chat, embeddings and scanned-document retrieval, then deploys to Azure Container Apps GPUs. It demonstrates provider swapping through .NET AI interfaces, with separate servers per model and explicit GPU quota and memory sizing.</summary>
+    <summary type="text">ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.</summary>
   </entry>
   <entry>
     <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/</id>
@@ -35,15 +53,6 @@
     <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/</id>
-    <title>Foundry demonstrates isolated hosted sessions for OpenCode and Pi</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/coding-harnesses-hosted-agents/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Microsoft’s example runs coding tools in per-session environments and calls Foundry models using the agent’s Entra identity, with a fresh token for each turn. Keep identity permissions narrow and keep executable configuration outside the upload directory when accepting untrusted files; session isolation alone does not prevent configuration overrides.</summary>
-  </entry>
-  <entry>
     <id>https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/</id>
     <title>Agent Framework changes outbound HTTP and MCP handler setup</title>
     <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"/>
@@ -51,15 +60,6 @@
     <author><name>Microsoft Agent Framework Blog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/</id>
-    <title>A2A Agent for .NET reaches RC with required destination allowlists</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/agent-framework/a2a-agent-for-net-reaches-release-candidate/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>Microsoft Agent Framework Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.</summary>
   </entry>
   <entry>
     <id>https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0</id>

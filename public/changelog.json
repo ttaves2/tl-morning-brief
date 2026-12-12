@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T11:09:19Z",
+  "updated": "2026-12-12T11:09:31Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1660,6 +1660,14 @@
       "at": "2026-12-11T11:09:19Z",
       "title": "Refreshed the news",
       "summary": "Prioritized exploited IIS and gateway flaws, updated Angular SSR guidance, and added Copilot/MCP changes plus a local Functions tip.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
+    },
+    {
+      "at": "2026-12-12T11:09:31Z",
+      "title": "Refreshed the news",
+      "summary": "Added Dify upgrade requirements, LangChain tool search and Foundry document-processing updates, plus a .NET tip on stricter enum serialization.",
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"
