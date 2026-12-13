@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T11:07:42Z",
+  "updated": "2026-12-13T11:03:32Z",
   "items": [
     {
       "id": "net11",
@@ -402,6 +402,15 @@
       "match": [
         "azure document intelligence",
         "azure content understanding"
+      ]
+    },
+    {
+      "id": "vite",
+      "label": "Vite / vite-plus",
+      "group": "Infra",
+      "match": [
+        "vite",
+        "vite-plus"
       ]
     }
   ]

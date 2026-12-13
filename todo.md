@@ -63,6 +63,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 13 December: GitHub's live API for GHSA-pwmf-wpm2-3jgm now includes malicious @zebbern/hacktricks-mcp 0.3.8 as well as 0.3.2 and 0.3.6; cached HTML still showed only two versions. Use the current primary record. Vite CVE-2026-140097 entered KEV on 11 December (federal due date 14 December); network-exposed development servers are the affected configuration. CISA's catalog contains no Angular entry: a search result's KEV-check timestamp is not evidence of exploitation.
+
 - 12 December: Dify 1.21.0 requires matching nonempty DIFY_AGENT_API_TOKEN (agent_backend) and AGENT_BACKEND_API_TOKEN (api/worker); missing tokens now fail closed with HTTP 503, and production must replace the Compose development fallback. LangChain tool search remains experimental and is not an authorization boundary.
 
 - 11 December: Angular CLI 21.2.33 is an SSR host/proxy-header patch; the Angular 21 framework remains 21.2.27. Do not put the CLI version into the radar. CISA catalog 2026.12.10 now marks NemesIIS CVE-2026-142748 as known ransomware use. The new IIS CVE-2026-105519 requires the out-of-band update; Front Door WAF is interim protection, not a patch replacement.

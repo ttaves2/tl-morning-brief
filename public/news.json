@@ -1,6 +1,25 @@
 {
-  "updated": "2026-12-12T11:07:42Z",
+  "updated": "2026-12-13T11:03:32Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "Vite CVE-2026-140097 is exploited; patch network-exposed development servers",
+      "url": "https://csirt.garnet.edu.gh/advisories/2026-017-vite-dev-server-remote-code-execution/",
+      "source": "GARNET CSIRT / CISA / Vite",
+      "published": "2026-12-12",
+      "summary": "CISA added this Vite file-read and code-execution flaw to KEV on 11 December; exposure requires a development server explicitly made reachable from the network. Remove that exposure until patched, update to the fixed release for your branch (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7; vite-plus 1.5.1), and investigate exposed hosts.",
+      "exploited": [
+        "CVE-2026-140097"
+      ]
+    },
+    {
+      "category": "security",
+      "title": "Malicious @zebbern/hacktricks-mcp releases require incident response",
+      "url": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
+      "source": "GitHub Advisory Database",
+      "published": "2026-12-12",
+      "summary": "GitHub flags @zebbern/hacktricks-mcp versions 0.3.2, 0.3.6 and 0.3.8 as malware under GHSA-pwmf-wpm2-3jgm, with no patched release. Treat affected machines as compromised, rotate secrets from a different computer and investigate the host; uninstalling the package alone does not guarantee removal of all malicious software."
+    },
     {
       "category": "security",
       "title": "IIS CVE-2026-105519 is exploited; install the out-of-band update",
@@ -21,28 +40,6 @@
       "summary": "The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.",
       "exploited": [
         "CVE-2026-147577"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "F5 BIG-IP APM CVE-2026-145717 is exploited on VDI-enabled systems",
-      "url": "https://digital.nhs.uk/cyber-alerts/2026/cc-4914",
-      "source": "NHS England / F5; CISA KEV confirmed",
-      "published": "2026-12-10",
-      "summary": "An unauthenticated attacker can execute code where BIG-IP APM is provisioned with a Virtual Desktop Infrastructure profile; F5 reports exploitation and CISA lists the CVE in KEV. Apply the relevant F5 security update promptly and inspect affected appliances for indicators of compromise.",
-      "exploited": [
-        "CVE-2026-145717"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure",
-      "url": "https://www.cert.europa.eu/publications/security-advisories/2026-024/",
-      "source": "CERT-EU",
-      "published": "2026-12-09",
-      "summary": "CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.",
-      "exploited": [
-        "CVE-2026-142748"
       ]
     },
     {
@@ -141,6 +138,14 @@
     },
     {
       "category": "ai",
+      "title": "GitHub Copilot previews structured decision calls for routing and checks",
+      "url": "https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-12",
+      "summary": "Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers."
+    },
+    {
+      "category": "ai",
       "title": "Dify 1.21 adds workspace MCP; configure agent tokens before upgrading",
       "url": "https://github.com/langgenius/dify/releases/tag/1.21.0",
       "source": "Dify GitHub release notes",
@@ -186,14 +191,6 @@
       "source": "Microsoft Agent Framework Blog",
       "summary": "The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.",
       "published": "2026-12-08"
-    },
-    {
-      "category": "ai",
-      "title": "MCP TypeScript 2.5.0 adds opt-in tracing; review baggage before enabling it",
-      "url": "https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0",
-      "source": "Model Context Protocol TypeScript SDK releases",
-      "published": "2026-12-08",
-      "summary": "The SDK adds custom logging and opt-in OpenTelemetry request spans and metrics; upgrading alone does not enable tracing. Check your propagator before opting in because its baggage can reach third-party MCP peers, and avoid enabling duplicate instrumentation if you already trace MCP."
     }
   ]
 }

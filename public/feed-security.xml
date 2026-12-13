@@ -5,8 +5,26 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-12-12T11:07:42Z</updated>
+  <updated>2026-12-13T11:03:32Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://csirt.garnet.edu.gh/advisories/2026-017-vite-dev-server-remote-code-execution/</id>
+    <title>Vite CVE-2026-140097 is exploited; patch network-exposed development servers</title>
+    <link rel="alternate" type="text/html" href="https://csirt.garnet.edu.gh/advisories/2026-017-vite-dev-server-remote-code-execution/"/>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <author><name>GARNET CSIRT / CISA / Vite</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CISA added this Vite file-read and code-execution flaw to KEV on 11 December; exposure requires a development server explicitly made reachable from the network. Remove that exposure until patched, update to the fixed release for your branch (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7; vite-plus 1.5.1), and investigate exposed hosts.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/advisories/GHSA-pwmf-wpm2-3jgm</id>
+    <title>Malicious @zebbern/hacktricks-mcp releases require incident response</title>
+    <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-pwmf-wpm2-3jgm"/>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <author><name>GitHub Advisory Database</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">GitHub flags @zebbern/hacktricks-mcp versions 0.3.2, 0.3.6 and 0.3.8 as malware under GHSA-pwmf-wpm2-3jgm, with no patched release. Treat affected machines as compromised, rotate secrets from a different computer and investigate the host; uninstalling the package alone does not guarantee removal of all malicious software.</summary>
+  </entry>
   <entry>
     <id>https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519</id>
     <title>IIS CVE-2026-105519 is exploited; install the out-of-band update</title>
@@ -24,24 +42,6 @@
     <author><name>GovCERT.HK / CISA KEV</name></author>
     <category term="security" label="Security"/>
     <summary type="text">The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.</summary>
-  </entry>
-  <entry>
-    <id>https://digital.nhs.uk/cyber-alerts/2026/cc-4914</id>
-    <title>F5 BIG-IP APM CVE-2026-145717 is exploited on VDI-enabled systems</title>
-    <link rel="alternate" type="text/html" href="https://digital.nhs.uk/cyber-alerts/2026/cc-4914"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>NHS England / F5; CISA KEV confirmed</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">An unauthenticated attacker can execute code where BIG-IP APM is provisioned with a Virtual Desktop Infrastructure profile; F5 reports exploitation and CISA lists the CVE in KEV. Apply the relevant F5 security update promptly and inspect affected appliances for indicators of compromise.</summary>
-  </entry>
-  <entry>
-    <id>https://www.cert.europa.eu/publications/security-advisories/2026-024/</id>
-    <title>IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure</title>
-    <link rel="alternate" type="text/html" href="https://www.cert.europa.eu/publications/security-advisories/2026-024/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <author><name>CERT-EU</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.</summary>
   </entry>
   <entry>
     <id>https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html</id>

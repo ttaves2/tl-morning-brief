@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T11:07:42Z",
+  "updated": "2026-12-13T11:03:33Z",
   "catalogVersion": "2026.12.11",
   "catalogReleased": "2026-12-11T20:18:40.5654Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
@@ -192,6 +192,13 @@
       "due": "2026-12-07",
       "ransomware": false,
       "product": "Microsoft Azure API Management (APIM)"
+    },
+    {
+      "cve": "CVE-2026-140097",
+      "added": "2026-12-11",
+      "due": "2026-12-14",
+      "ransomware": false,
+      "product": "Vite Vite"
     },
     {
       "cve": "CVE-2026-142748",

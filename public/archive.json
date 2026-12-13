@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T11:07:42Z",
+  "updated": "2026-12-13T11:03:32Z",
   "stories": [
     {
       "category": "security",
@@ -1034,6 +1034,39 @@
       "summary": "The client-side Microsoft.Agents.AI.A2A package reaches release candidate with optional gRPC support and breaking agent-card validation changes requiring allowedHosts. Review destination lists when upgrading; the A2A hosting packages remain in preview, so the client milestone does not make the server packages generally available.",
       "published": "2026-12-08",
       "retired": "2026-12-12"
+    },
+    {
+      "category": "security",
+      "title": "F5 BIG-IP APM CVE-2026-145717 is exploited on VDI-enabled systems",
+      "url": "https://digital.nhs.uk/cyber-alerts/2026/cc-4914",
+      "source": "NHS England / F5; CISA KEV confirmed",
+      "published": "2026-12-10",
+      "summary": "An unauthenticated attacker can execute code where BIG-IP APM is provisioned with a Virtual Desktop Infrastructure profile; F5 reports exploitation and CISA lists the CVE in KEV. Apply the relevant F5 security update promptly and inspect affected appliances for indicators of compromise.",
+      "exploited": [
+        "CVE-2026-145717"
+      ],
+      "retired": "2026-12-13"
+    },
+    {
+      "category": "security",
+      "title": "IIS needs both updates: exploited NemesIIS and HTTP.sys memory disclosure",
+      "url": "https://www.cert.europa.eu/publications/security-advisories/2026-024/",
+      "source": "CERT-EU",
+      "published": "2026-12-09",
+      "summary": "CERT-EU reports exploitation of ASP.NET Framework code-execution flaw CVE-2026-142748 and warns that HTTP.sys flaw CVE-2026-145705 can expose web.config secrets under specific conditions. Install both the .NET Framework and Windows updates, investigate exposed servers and rotate potentially leaked secrets; the ASP.NET flaw does not affect ASP.NET Core.",
+      "exploited": [
+        "CVE-2026-142748"
+      ],
+      "retired": "2026-12-13"
+    },
+    {
+      "category": "ai",
+      "title": "MCP TypeScript 2.5.0 adds opt-in tracing; review baggage before enabling it",
+      "url": "https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/%40modelcontextprotocol/client%402.5.0",
+      "source": "Model Context Protocol TypeScript SDK releases",
+      "published": "2026-12-08",
+      "summary": "The SDK adds custom logging and opt-in OpenTelemetry request spans and metrics; upgrading alone does not enable tracing. Check your propagator before opting in because its baggage can reach third-party MCP peers, and avoid enabling duplicate instrumentation if you already trace MCP.",
+      "retired": "2026-12-13"
     }
   ]
 }
