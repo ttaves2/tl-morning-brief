@@ -5,7 +5,7 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-13T11:03:32Z</updated>
+  <updated>2026-12-14T11:04:32Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/</id>
@@ -15,6 +15,15 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/</id>
+    <title>GitHub Copilot reporting fixes can lower adoption counts without lower use</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction.</summary>
   </entry>
   <entry>
     <id>https://github.com/langgenius/dify/releases/tag/1.21.0</id>
@@ -60,14 +69,5 @@
     <author><name>Microsoft Copilot Blog / Microsoft Learn</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/</id>
-    <title>Agent Framework changes outbound HTTP and MCP handler setup</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>Microsoft Agent Framework Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.</summary>
   </entry>
 </feed>

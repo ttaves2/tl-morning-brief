@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T11:03:32Z",
+  "updated": "2026-12-14T11:04:32Z",
   "stories": [
     {
       "category": "security",
@@ -1067,6 +1067,39 @@
       "published": "2026-12-08",
       "summary": "The SDK adds custom logging and opt-in OpenTelemetry request spans and metrics; upgrading alone does not enable tracing. Check your propagator before opting in because its baggage can reach third-party MCP peers, and avoid enabling duplicate instrumentation if you already trace MCP.",
       "retired": "2026-12-13"
+    },
+    {
+      "category": "security",
+      "title": "Vite CVE-2026-140097 is exploited; patch network-exposed development servers",
+      "url": "https://csirt.garnet.edu.gh/advisories/2026-017-vite-dev-server-remote-code-execution/",
+      "source": "GARNET CSIRT / CISA / Vite",
+      "published": "2026-12-12",
+      "summary": "CISA added this Vite file-read and code-execution flaw to KEV on 11 December; exposure requires a development server explicitly made reachable from the network. Remove that exposure until patched, update to the fixed release for your branch (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7; vite-plus 1.5.1), and investigate exposed hosts.",
+      "exploited": [
+        "CVE-2026-140097"
+      ],
+      "retired": "2026-12-14"
+    },
+    {
+      "category": "security",
+      "title": "Exchange CVE-2026-145693 is exploited; verify the emergency mitigation",
+      "url": "https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693",
+      "source": "Microsoft Security Response Center",
+      "published": "2026-12-06",
+      "summary": "A crafted email can run script when viewed in Outlook on the web, letting an attacker read or send mail as the user. Verify the Exchange Emergency Mitigation Service protection or apply Microsoft’s manual mitigation; this is temporary and does not protect Internet Explorer or Edge IE-mode sessions.",
+      "exploited": [
+        "CVE-2026-145693"
+      ],
+      "retired": "2026-12-14"
+    },
+    {
+      "category": "ai",
+      "title": "Agent Framework changes outbound HTTP and MCP handler setup",
+      "url": "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
+      "source": "Microsoft Agent Framework Blog",
+      "summary": "The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.",
+      "published": "2026-12-08",
+      "retired": "2026-12-14"
     }
   ]
 }

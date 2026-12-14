@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T11:03:32Z",
+  "updated": "2026-12-14T11:04:32Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -176,6 +176,14 @@
       "body": "For a cookie that does not need to be shared with subdomains, use the __Host- prefix, set Secure and Path=/, and omit Domain. Supporting browsers reject cookies that break these rules. Keep the full prefixed name in server code: the browser does not strip it.",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies",
       "source": "MDN Web Docs"
+    },
+    {
+      "date": "2026-12-14",
+      "category": "angular",
+      "title": "Use toSignal equality to avoid redundant object updates",
+      "body": "When an Observable emits new objects whose relevant values have not changed, pass an equal comparison to toSignal. If equal considers consecutive values the same, the signal does not update, avoiding redundant computations, DOM updates and effects. Compare every value consumers depend on so meaningful changes still propagate.",
+      "url": "https://angular.dev/ecosystem/rxjs-interop",
+      "source": "Angular documentation"
     }
   ]
 }

@@ -1,16 +1,24 @@
 {
-  "updated": "2026-12-13T11:03:32Z",
+  "updated": "2026-12-14T11:04:32Z",
   "stories": [
     {
       "category": "security",
-      "title": "Vite CVE-2026-140097 is exploited; patch network-exposed development servers",
-      "url": "https://csirt.garnet.edu.gh/advisories/2026-017-vite-dev-server-remote-code-execution/",
-      "source": "GARNET CSIRT / CISA / Vite",
-      "published": "2026-12-12",
-      "summary": "CISA added this Vite file-read and code-execution flaw to KEV on 11 December; exposure requires a development server explicitly made reachable from the network. Remove that exposure until patched, update to the fixed release for your branch (6.4.6, 7.3.8, 8.1.7, 8.2.5 or 8.3.7; vite-plus 1.5.1), and investigate exposed hosts.",
+      "title": "Vite CVE-2026-140097 attacks target AI coding credentials",
+      "url": "https://www.lupovis.io/blog/vite-sw-rpc-backdoor-claude-codex-antigravity",
+      "source": "Lupovis research / CISA KEV",
+      "published": "2026-12-13",
+      "summary": "Lupovis reports a new implant on network-exposed Vite development servers that steals AI coding logins and SSH keys and attempts persistent access through SSH and Docker-assisted privilege escalation. Patch CVE-2026-140097 and remove public exposure; investigate affected hosts and, if compromised, revoke AI sessions, replace SSH keys and rotate accessible secrets rather than relying on an upgrade alone.",
       "exploited": [
         "CVE-2026-140097"
       ]
+    },
+    {
+      "category": "security",
+      "title": "Malicious zotero-mcp-server 0.18.1 executes payloads when started",
+      "url": "https://github.com/advisories/GHSA-997x-r2vh-w8r5",
+      "source": "GitHub Advisory Database / project maintainer",
+      "published": "2026-12-11",
+      "summary": "GitHub flags zotero-mcp-server 0.18.1 as malware under GHSA-997x-r2vh-w8r5; the maintainer confirms an account compromise and also warns against affected 0.18.1, 0.18.2 and 0.18 container tags. Stop affected installations, investigate the host, rotate credentials from a clean device if compromise is found, and pin the last legitimate package release, 0.18.0; uninstalling alone does not remove the downloaded malware."
     },
     {
       "category": "security",
@@ -60,17 +68,6 @@
       "source": ".NET Blog",
       "published": "2026-12-08",
       "summary": "Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications."
-    },
-    {
-      "category": "security",
-      "title": "Exchange CVE-2026-145693 is exploited; verify the emergency mitigation",
-      "url": "https://msrc.microsoft.com/update-guide/en-US/advisory/CVE-2026-145693",
-      "source": "Microsoft Security Response Center",
-      "published": "2026-12-06",
-      "summary": "A crafted email can run script when viewed in Outlook on the web, letting an attacker read or send mail as the user. Verify the Exchange Emergency Mitigation Service protection or apply Microsoft’s manual mitigation; this is temporary and does not protect Internet Explorer or Edge IE-mode sessions.",
-      "exploited": [
-        "CVE-2026-145693"
-      ]
     },
     {
       "category": "dotnet",
@@ -146,6 +143,14 @@
     },
     {
       "category": "ai",
+      "title": "GitHub Copilot reporting fixes can lower adoption counts without lower use",
+      "url": "https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-11",
+      "summary": "From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction."
+    },
+    {
+      "category": "ai",
       "title": "Dify 1.21 adds workspace MCP; configure agent tokens before upgrading",
       "url": "https://github.com/langgenius/dify/releases/tag/1.21.0",
       "source": "Dify GitHub release notes",
@@ -183,14 +188,6 @@
       "source": "Microsoft Copilot Blog / Microsoft Learn",
       "published": "2026-12-09",
       "summary": "Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead."
-    },
-    {
-      "category": "ai",
-      "title": "Agent Framework changes outbound HTTP and MCP handler setup",
-      "url": "https://devblogs.microsoft.com/agent-framework/upgrade-your-declarative-workflows-for-safer-more-reliable-outbound-requests/",
-      "source": "Microsoft Agent Framework Blog",
-      "summary": "The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.",
-      "published": "2026-12-08"
     }
   ]
 }

@@ -63,6 +63,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 14 December: zotero-mcp-server 0.18.1 is the malicious PyPI release; 0.18.2 was never published there, but affected GHCR tags include 0.18.1, 0.18.2 and 0.18 (maintainer issue 955). 0.18.0 is the last legitimate package. Lupovis's new Vite campaign report is published 13 December; secondary coverage is 14 December. Copilot usage reporting corrections apply from reports for 10 December, leave historical days intact and need a full 28-day window for comparable trends.
+
 - 13 December: GitHub's live API for GHSA-pwmf-wpm2-3jgm now includes malicious @zebbern/hacktricks-mcp 0.3.8 as well as 0.3.2 and 0.3.6; cached HTML still showed only two versions. Use the current primary record. Vite CVE-2026-140097 entered KEV on 11 December (federal due date 14 December); network-exposed development servers are the affected configuration. CISA's catalog contains no Angular entry: a search result's KEV-check timestamp is not evidence of exploitation.
 
 - 12 December: Dify 1.21.0 requires matching nonempty DIFY_AGENT_API_TOKEN (agent_backend) and AGENT_BACKEND_API_TOKEN (api/worker); missing tokens now fail closed with HTTP 503, and production must replace the Compose development fallback. LangChain tool search remains experimental and is not an authorization boundary.

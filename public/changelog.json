@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T11:05:25Z",
+  "updated": "2026-12-14T11:06:04Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1676,6 +1676,14 @@
       "at": "2026-12-13T11:05:25Z",
       "title": "Refreshed the news",
       "summary": "Added Vite exploitation and malicious MCP package warnings, Copilot decision APIs, and a practical tip for host-bound cookies.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
+    },
+    {
+      "at": "2026-12-14T11:06:04Z",
+      "title": "Refreshed the news",
+      "summary": "Added Vite credential-theft research, a malicious Zotero MCP warning, corrected Copilot reporting guidance, and an Angular signal equality tip.",
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"

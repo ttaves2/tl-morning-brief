@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T11:03:32Z",
+  "updated": "2026-12-14T11:04:32Z",
   "items": [
     {
       "id": "net11",
@@ -411,6 +411,15 @@
       "match": [
         "vite",
         "vite-plus"
+      ]
+    },
+    {
+      "id": "zoteromcp",
+      "label": "Zotero MCP server",
+      "group": "AI",
+      "match": [
+        "zotero-mcp-server",
+        "zotero-mcp"
       ]
     }
   ]
