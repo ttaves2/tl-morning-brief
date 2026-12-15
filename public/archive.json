@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T11:04:32Z",
+  "updated": "2026-12-15T11:02:24Z",
   "stories": [
     {
       "category": "security",
@@ -56,15 +56,6 @@
       "source": "GitLab",
       "summary": "CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.",
       "published": "2026-10-21",
-      "retired": "2026-11-03"
-    },
-    {
-      "category": "dotnet",
-      "title": ".NET MAUI iOS apps built with Xcode 27 must adopt the UIScene lifecycle",
-      "url": "https://devblogs.microsoft.com/dotnet/migrate-dotnet-maui-apps-uikit-scene-lifecycle/",
-      "source": ".NET Blog",
-      "summary": "An app built with Xcode 27 that only uses the old application lifecycle shows its splash screen and disappears. Add a SceneDelegate deriving from MauiUISceneDelegate and a scene manifest in Info.plist, move to .NET MAUI 10.0.110 or later, and retest deep links and notification taps.",
-      "published": "2026-10-19",
       "retired": "2026-11-03"
     },
     {
@@ -1100,6 +1091,42 @@
       "summary": "The .NET 1.28/1.29 and Python 1.25 changes require handler migrations, including .NET destination allowlists and a fresh MCP session for every call. Pass resource IDs explicitly between calls, move authentication into the HTTP pipeline, and enforce HTTPS separately where needed: allowing port 443 alone does not require it.",
       "published": "2026-12-08",
       "retired": "2026-12-14"
+    },
+    {
+      "category": "security",
+      "title": "Malicious zotero-mcp-server 0.18.1 executes payloads when started",
+      "url": "https://github.com/advisories/GHSA-997x-r2vh-w8r5",
+      "source": "GitHub Advisory Database / project maintainer",
+      "published": "2026-12-11",
+      "summary": "GitHub flags zotero-mcp-server 0.18.1 as malware under GHSA-997x-r2vh-w8r5; the maintainer confirms an account compromise and also warns against affected 0.18.1, 0.18.2 and 0.18 container tags. Stop affected installations, investigate the host, rotate credentials from a clean device if compromise is found, and pin the last legitimate package release, 0.18.0; uninstalling alone does not remove the downloaded malware.",
+      "retired": "2026-12-15"
+    },
+    {
+      "category": "security",
+      "title": "Malicious @zebbern/hacktricks-mcp releases require incident response",
+      "url": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
+      "source": "GitHub Advisory Database",
+      "published": "2026-12-12",
+      "summary": "GitHub flags @zebbern/hacktricks-mcp versions 0.3.2, 0.3.6 and 0.3.8 as malware under GHSA-pwmf-wpm2-3jgm, with no patched release. Treat affected machines as compromised, rotate secrets from a different computer and investigate the host; uninstalling the package alone does not guarantee removal of all malicious software.",
+      "retired": "2026-12-15"
+    },
+    {
+      "category": "security",
+      "title": ".NET December fixes require updating standalone NuGet packages too",
+      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/",
+      "source": ".NET Blog",
+      "published": "2026-12-08",
+      "summary": "Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications.",
+      "retired": "2026-12-15"
+    },
+    {
+      "category": "ai",
+      "title": "Copilot Studio memory reaches GA rollout; MCP apps remain in preview",
+      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/",
+      "source": "Microsoft Copilot Blog / Microsoft Learn",
+      "published": "2026-12-09",
+      "summary": "Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.",
+      "retired": "2026-12-15"
     }
   ]
 }

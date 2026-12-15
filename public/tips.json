@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T11:04:32Z",
+  "updated": "2026-12-15T11:02:24Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -184,6 +184,14 @@
       "body": "When an Observable emits new objects whose relevant values have not changed, pass an equal comparison to toSignal. If equal considers consecutive values the same, the signal does not update, avoiding redundant computations, DOM updates and effects. Compare every value consumers depend on so meaningful changes still propagate.",
       "url": "https://angular.dev/ecosystem/rxjs-interop",
       "source": "Angular documentation"
+    },
+    {
+      "date": "2026-12-15",
+      "category": "azure",
+      "title": "Reuse .NET Service Bus clients instead of recreating them per message",
+      "body": "Share ServiceBusClient, ServiceBusSender, ServiceBusReceiver and ServiceBusProcessor as singletons or long-lived instances. Disposing a sender or receiver tears down its link; disposing ServiceBusClient tears down the connection. ServiceBusSessionReceiver is the exception: keep it for its session, then dispose it while reusing the parent client.",
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements",
+      "source": "Microsoft Learn"
     }
   ]
 }

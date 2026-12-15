@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T11:04:32Z",
+  "updated": "2026-12-15T11:02:24Z",
   "items": [
     {
       "id": "net11",
@@ -420,6 +420,31 @@
       "match": [
         "zotero-mcp-server",
         "zotero-mcp"
+      ]
+    },
+    {
+      "id": "fastmcp",
+      "label": "FastMCP",
+      "group": "AI",
+      "match": [
+        "fastmcp",
+        "fastmcp-slim"
+      ]
+    },
+    {
+      "id": "githubfirewall",
+      "label": "GitHub package firewall",
+      "group": "Infra",
+      "match": [
+        "github package firewall"
+      ]
+    },
+    {
+      "id": "npm",
+      "label": "npm",
+      "group": "Infra",
+      "match": [
+        "npm"
       ]
     }
   ]

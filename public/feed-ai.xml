@@ -5,7 +5,7 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-14T11:04:32Z</updated>
+  <updated>2026-12-15T11:02:24Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/</id>
@@ -15,6 +15,15 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0</id>
+    <title>MCP Git server 2026.12.11 now requires trusted repositories</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <author><name>MCP reference servers release notes</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The reference mcp-server-git removes hardening against hostile repository contents: repository-configured hooks, filters and drivers can run as they do under Git, with safe.directory as the ownership boundary. Review the security model before upgrading and use only trusted repositories; model-supplied tool arguments remain constrained by --repository, but repository contents are no longer confined in the same way.</summary>
   </entry>
   <entry>
     <id>https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/</id>
@@ -60,14 +69,5 @@
     <author><name>LangChain GitHub release notes / API reference</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.</summary>
-  </entry>
-  <entry>
-    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/</id>
-    <title>Copilot Studio memory reaches GA rollout; MCP apps remain in preview</title>
-    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <author><name>Microsoft Copilot Blog / Microsoft Learn</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
   </entry>
 </feed>

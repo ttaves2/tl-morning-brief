@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T11:04:32Z",
+  "updated": "2026-12-15T11:02:24Z",
   "stories": [
     {
       "category": "security",
@@ -11,22 +11,6 @@
       "exploited": [
         "CVE-2026-140097"
       ]
-    },
-    {
-      "category": "security",
-      "title": "Malicious zotero-mcp-server 0.18.1 executes payloads when started",
-      "url": "https://github.com/advisories/GHSA-997x-r2vh-w8r5",
-      "source": "GitHub Advisory Database / project maintainer",
-      "published": "2026-12-11",
-      "summary": "GitHub flags zotero-mcp-server 0.18.1 as malware under GHSA-997x-r2vh-w8r5; the maintainer confirms an account compromise and also warns against affected 0.18.1, 0.18.2 and 0.18 container tags. Stop affected installations, investigate the host, rotate credentials from a clean device if compromise is found, and pin the last legitimate package release, 0.18.0; uninstalling alone does not remove the downloaded malware."
-    },
-    {
-      "category": "security",
-      "title": "Malicious @zebbern/hacktricks-mcp releases require incident response",
-      "url": "https://github.com/advisories/GHSA-pwmf-wpm2-3jgm",
-      "source": "GitHub Advisory Database",
-      "published": "2026-12-12",
-      "summary": "GitHub flags @zebbern/hacktricks-mcp versions 0.3.2, 0.3.6 and 0.3.8 as malware under GHSA-pwmf-wpm2-3jgm, with no patched release. Treat affected machines as compromised, rotate secrets from a different computer and investigate the host; uninstalling the package alone does not guarantee removal of all malicious software."
     },
     {
       "category": "security",
@@ -63,11 +47,27 @@
     },
     {
       "category": "security",
-      "title": ".NET December fixes require updating standalone NuGet packages too",
-      "url": "https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/",
-      "source": ".NET Blog",
-      "published": "2026-12-08",
-      "summary": "Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications."
+      "title": "npm targets 28 February for ending direct publishes with bypass-2FA tokens",
+      "url": "https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/",
+      "source": "GitHub Changelog / npm",
+      "published": "2026-12-14",
+      "summary": "npm plans to expire granular tokens with bypass-2FA direct-publishing access when the change takes effect, targeting 28 February 2027. Move CI releases to trusted publishing, or use staged publishing with a new token and a maintainer approving each release with 2FA; direct publishing with 2FA remains available."
+    },
+    {
+      "category": "security",
+      "title": "GitHub package firewall previews Python dependency policies",
+      "url": "https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-14",
+      "summary": "GitHub Enterprise Cloud can now apply package firewall policies to PyPI dependencies, including known malware, vulnerability severity, minimum package age and attestation downgrades. The public preview is free while in preview, including data-residency enterprises; configure Python package managers to use the enterprise firewall endpoint because only installs routed through it are checked."
+    },
+    {
+      "category": "security",
+      "title": "FastMCP fixes DNS rebinding exposure in local HTTP servers",
+      "url": "https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-8wrm-97hg-3347",
+      "source": "PrefectHQ FastMCP security advisory",
+      "published": "2026-12-12",
+      "summary": "GHSA-8wrm-97hg-3347 affects unauthenticated HTTP/SSE servers started with run() on loopback, allowing a malicious website to reach local tools through DNS rebinding. Update fastmcp and fastmcp-slim to 4.2.9 or 3.4.14 or later on the respective branch; the new check rejects foreign Host or Origin values, so explicitly allow required tunnel/proxy hostnames, and protect http_app() deployments separately because their behavior is unchanged."
     },
     {
       "category": "dotnet",
@@ -143,6 +143,14 @@
     },
     {
       "category": "ai",
+      "title": "MCP Git server 2026.12.11 now requires trusted repositories",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0",
+      "source": "MCP reference servers release notes",
+      "published": "2026-12-11",
+      "summary": "The reference mcp-server-git removes hardening against hostile repository contents: repository-configured hooks, filters and drivers can run as they do under Git, with safe.directory as the ownership boundary. Review the security model before upgrading and use only trusted repositories; model-supplied tool arguments remain constrained by --repository, but repository contents are no longer confined in the same way."
+    },
+    {
+      "category": "ai",
       "title": "GitHub Copilot reporting fixes can lower adoption counts without lower use",
       "url": "https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/",
       "source": "GitHub Changelog",
@@ -180,14 +188,6 @@
       "source": "LangChain GitHub release notes / API reference",
       "published": "2026-12-10",
       "summary": "ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it."
-    },
-    {
-      "category": "ai",
-      "title": "Copilot Studio memory reaches GA rollout; MCP apps remain in preview",
-      "url": "https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/",
-      "source": "Microsoft Copilot Blog / Microsoft Learn",
-      "published": "2026-12-09",
-      "summary": "Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead."
     }
   ]
 }

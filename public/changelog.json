@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T11:06:04Z",
+  "updated": "2026-12-15T11:03:54Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1684,6 +1684,14 @@
       "at": "2026-12-14T11:06:04Z",
       "title": "Refreshed the news",
       "summary": "Added Vite credential-theft research, a malicious Zotero MCP warning, corrected Copilot reporting guidance, and an Angular signal equality tip.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
+    },
+    {
+      "at": "2026-12-15T11:03:54Z",
+      "title": "Refreshed the news",
+      "summary": "Added npm publishing migration guidance, Python package policies, FastMCP’s localhost fix, the MCP Git trust change, and a Service Bus client-reuse tip.",
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"

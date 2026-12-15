@@ -5,7 +5,7 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-12-14T11:04:32Z</updated>
+  <updated>2026-12-15T11:02:24Z</updated>
   <author><name>Morning Brief</name></author>
   <entry>
     <id>https://www.lupovis.io/blog/vite-sw-rpc-backdoor-claude-codex-antigravity</id>
@@ -15,24 +15,6 @@
     <author><name>Lupovis research / CISA KEV</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Lupovis reports a new implant on network-exposed Vite development servers that steals AI coding logins and SSH keys and attempts persistent access through SSH and Docker-assisted privilege escalation. Patch CVE-2026-140097 and remove public exposure; investigate affected hosts and, if compromised, revoke AI sessions, replace SSH keys and rotate accessible secrets rather than relying on an upgrade alone.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/advisories/GHSA-997x-r2vh-w8r5</id>
-    <title>Malicious zotero-mcp-server 0.18.1 executes payloads when started</title>
-    <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-997x-r2vh-w8r5"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>GitHub Advisory Database / project maintainer</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">GitHub flags zotero-mcp-server 0.18.1 as malware under GHSA-997x-r2vh-w8r5; the maintainer confirms an account compromise and also warns against affected 0.18.1, 0.18.2 and 0.18 container tags. Stop affected installations, investigate the host, rotate credentials from a clean device if compromise is found, and pin the last legitimate package release, 0.18.0; uninstalling alone does not remove the downloaded malware.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/advisories/GHSA-pwmf-wpm2-3jgm</id>
-    <title>Malicious @zebbern/hacktricks-mcp releases require incident response</title>
-    <link rel="alternate" type="text/html" href="https://github.com/advisories/GHSA-pwmf-wpm2-3jgm"/>
-    <updated>2026-12-12T00:00:00Z</updated>
-    <author><name>GitHub Advisory Database</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">GitHub flags @zebbern/hacktricks-mcp versions 0.3.2, 0.3.6 and 0.3.8 as malware under GHSA-pwmf-wpm2-3jgm, with no patched release. Treat affected machines as compromised, rotate secrets from a different computer and investigate the host; uninstalling the package alone does not guarantee removal of all malicious software.</summary>
   </entry>
   <entry>
     <id>https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519</id>
@@ -62,13 +44,31 @@
     <summary type="text">Crafted SMTP headers can lead to root command execution through the Anti-Spam engine, and Cisco confirms active exploitation. Verify engine version 3.13.3-118 or later, apply the engine update if automatic updates are off, and preserve evidence and follow Cisco recovery guidance if compromise is suspected.</summary>
   </entry>
   <entry>
-    <id>https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/</id>
-    <title>.NET December fixes require updating standalone NuGet packages too</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/"/>
-    <updated>2026-12-08T00:00:00Z</updated>
-    <author><name>.NET Blog</name></author>
+    <id>https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/</id>
+    <title>npm targets 28 February for ending direct publishes with bypass-2FA tokens</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>GitHub Changelog / npm</name></author>
     <category term="security" label="Security"/>
-    <summary type="text">Install .NET 10.0.16 or 11.0.1 and update Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose and System.Net.Http.WinHttpHandler for CVE-2026-133295, CVE-2026-133286 and CVE-2026-133287 respectively. Those packages are outside the shared framework, so a runtime update alone is insufficient; rebuild and redeploy affected applications.</summary>
+    <summary type="text">npm plans to expire granular tokens with bypass-2FA direct-publishing access when the change takes effect, targeting 28 February 2027. Move CI releases to trusted publishing, or use staged publishing with a new token and a maintainer approving each release with 2FA; direct publishing with 2FA remains available.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/</id>
+    <title>GitHub package firewall previews Python dependency policies</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">GitHub Enterprise Cloud can now apply package firewall policies to PyPI dependencies, including known malware, vulnerability severity, minimum package age and attestation downgrades. The public preview is free while in preview, including data-residency enterprises; configure Python package managers to use the enterprise firewall endpoint because only installs routed through it are checked.</summary>
+  </entry>
+  <entry>
+    <id>https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-8wrm-97hg-3347</id>
+    <title>FastMCP fixes DNS rebinding exposure in local HTTP servers</title>
+    <link rel="alternate" type="text/html" href="https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-8wrm-97hg-3347"/>
+    <updated>2026-12-12T00:00:00Z</updated>
+    <author><name>PrefectHQ FastMCP security advisory</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">GHSA-8wrm-97hg-3347 affects unauthenticated HTTP/SSE servers started with run() on loopback, allowing a malicious website to reach local tools through DNS rebinding. Update fastmcp and fastmcp-slim to 4.2.9 or 3.4.14 or later on the respective branch; the new check rejects foreign Host or Origin values, so explicitly allow required tunnel/proxy hostnames, and protect http_app() deployments separately because their behavior is unchanged.</summary>
   </entry>
   <entry>
     <id>https://github.com/dotnet/efcore/releases/tag/v10.0.16</id>
@@ -152,6 +152,15 @@
     <summary type="text">Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers.</summary>
   </entry>
   <entry>
+    <id>https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0</id>
+    <title>MCP Git server 2026.12.11 now requires trusted repositories</title>
+    <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"/>
+    <updated>2026-12-11T00:00:00Z</updated>
+    <author><name>MCP reference servers release notes</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The reference mcp-server-git removes hardening against hostile repository contents: repository-configured hooks, filters and drivers can run as they do under Git, with safe.directory as the ownership boundary. Review the security model before upgrading and use only trusted repositories; model-supplied tool arguments remain constrained by --repository, but repository contents are no longer confined in the same way.</summary>
+  </entry>
+  <entry>
     <id>https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/</id>
     <title>GitHub Copilot reporting fixes can lower adoption counts without lower use</title>
     <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/"/>
@@ -195,14 +204,5 @@
     <author><name>LangChain GitHub release notes / API reference</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.</summary>
-  </entry>
-  <entry>
-    <id>https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/</id>
-    <title>Copilot Studio memory reaches GA rollout; MCP apps remain in preview</title>
-    <link rel="alternate" type="text/html" href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/new-and-improved-mcp-apps-msagent-cli-and-other-powerful-agent-capabilities-in-microsoft-copilot-studio/"/>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <author><name>Microsoft Copilot Blog / Microsoft Learn</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.</summary>
   </entry>
 </feed>
