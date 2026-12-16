@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-15T11:02:24Z",
-  "catalogVersion": "2026.12.11",
-  "catalogReleased": "2026-12-11T20:18:40.5654Z",
+  "updated": "2026-12-16T11:06:52Z",
+  "catalogVersion": "2026.12.15",
+  "catalogReleased": "2026-12-15T17:48:53.3599Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -145,6 +145,13 @@
       "product": "Broadcom VMware vCenter"
     },
     {
+      "cve": "CVE-2026-123903",
+      "added": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false,
+      "product": "Broadcom VMware vCenter Server"
+    },
+    {
       "cve": "CVE-2026-124194",
       "added": "2026-11-10",
       "due": "2026-11-24",
@@ -199,6 +206,13 @@
       "due": "2026-12-14",
       "ransomware": false,
       "product": "Vite Vite"
+    },
+    {
+      "cve": "CVE-2026-142119",
+      "added": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false,
+      "product": "ONLYOFFICE Workspace"
     },
     {
       "cve": "CVE-2026-142748",

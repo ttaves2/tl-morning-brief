@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T11:02:24Z",
+  "updated": "2026-12-16T11:06:51Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -191,6 +191,14 @@
       "title": "Reuse .NET Service Bus clients instead of recreating them per message",
       "body": "Share ServiceBusClient, ServiceBusSender, ServiceBusReceiver and ServiceBusProcessor as singletons or long-lived instances. Disposing a sender or receiver tears down its link; disposing ServiceBusClient tears down the connection. ServiceBusSessionReceiver is the exception: keep it for its session, then dispose it while reusing the parent client.",
       "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements",
+      "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-12-16",
+      "category": "dotnet",
+      "title": "Validate JSON property presence separately from nullability",
+      "body": "JsonSerializerOptions.RespectNullableAnnotations rejects explicit null for supported non-nullable members, but a missing JSON property can still leave its default value. Use required or JsonRequiredAttribute when the property must be present. The nullable-annotation check does not cover top-level types, collection elements or generic members, so validate those separately.",
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/nullable-annotations",
       "source": "Microsoft Learn"
     }
   ]

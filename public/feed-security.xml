@@ -5,8 +5,17 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-12-15T11:02:24Z</updated>
+  <updated>2026-12-16T11:06:51Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html?hl=en_US</id>
+    <title>VMware vCenter and ONLYOFFICE flaws enter CISA’s exploited catalog</title>
+    <link rel="alternate" type="text/html" href="https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html?hl=en_US"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>The Hacker News / CISA KEV</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CISA added vCenter CVE-2026-123903 and ONLYOFFICE Workspace CVE-2026-142119 on 15 December, with a federal remediation deadline of 18 December. Apply the vendor fixes and investigate exposed hosts: the vmdir authentication bypass permits privileged directory operations, while the ONLYOFFICE flaw allows command execution on Linux deployments running Mono.</summary>
+  </entry>
   <entry>
     <id>https://www.lupovis.io/blog/vite-sw-rpc-backdoor-claude-codex-antigravity</id>
     <title>Vite CVE-2026-140097 attacks target AI coding credentials</title>
@@ -24,15 +33,6 @@
     <author><name>Microsoft Security Response Center</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Microsoft confirms active exploitation of an IIS access-restriction bypass whose impact depends on application configuration and can include code execution. Install the applicable Windows and .NET Framework updates, complete required restarts, investigate suspected compromise and rotate exposed machine keys; Azure Front Door WAF mitigation is temporary protection, not a replacement for patching.</summary>
-  </entry>
-  <entry>
-    <id>https://www.govcert.gov.hk/en/alerts_detail.php?id=2243</id>
-    <title>FortiManager and FortiAnalyzer CVE-2026-147577 is exploited</title>
-    <link rel="alternate" type="text/html" href="https://www.govcert.gov.hk/en/alerts_detail.php?id=2243"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>GovCERT.HK / CISA KEV</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.</summary>
   </entry>
   <entry>
     <id>https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html</id>

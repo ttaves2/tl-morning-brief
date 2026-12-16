@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T11:02:24Z",
+  "updated": "2026-12-16T11:06:51Z",
   "stories": [
     {
       "category": "security",
@@ -9,15 +9,6 @@
       "summary": "A malicious PyPI package shipped from a hijacked LiteLLM pipeline; artifacts pulled after ~2 hours. Roundup of the month's cloud and CA incidents.",
       "published": "2026-10-22",
       "retired": "2026-10-25"
-    },
-    {
-      "category": "security",
-      "title": "PHP2Shell: public exploits are out for two critical PHP RCEs, and PHP 8.1 gets no fix",
-      "url": "https://blog.qualys.com/vulnerabilities-threat-research/2026/10/20/php-announces-critical-security-release-for-two-vulnerabilities",
-      "source": "Qualys",
-      "published": "2026-10-20",
-      "summary": "CVE-2026-109618 and CVE-2026-109619 are unauthenticated RCEs fixed in 8.5.12, 8.4.27, 8.3.36 and 8.2.35. Exploitation attempts predate disclosure; anything on 8.1 or older has no patch.",
-      "retired": "2026-10-27"
     },
     {
       "category": "security",
@@ -129,15 +120,6 @@
       "retired": "2026-11-05"
     },
     {
-      "category": "azure",
-      "title": "Front Door Premium WAF can match custom rules on Azure service tags (GA)",
-      "url": "https://mc.merill.net/message/AZ577156",
-      "source": "Azure Updates (message archive)",
-      "summary": "Custom rules can allow, block or rate-limit by service tag instead of hand-kept IP lists. A tag covers every customer of that service, so treat it as a coarse filter, and prefer SocketAddr: RemoteAddr trusts X-Forwarded-For.",
-      "published": "2026-10-20",
-      "retired": "2026-11-05"
-    },
-    {
       "category": "ai",
       "title": "GitHub Copilot in VS Code: sessions outlive the window, and admins get plugin and computer-use policies",
       "url": "https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases/",
@@ -162,15 +144,6 @@
       "source": "GitHub Security Advisories (modelcontextprotocol/servers)",
       "summary": "Over HTTP, server-everything let any web page read process.env through its get-env tool (fixed in 2.0.1; stdio is unaffected). Filesystem, fetch and git servers had path, symlink and private-address bypasses, with git fixed in 2026.10.28. These are reference servers: update them, or keep them on stdio.",
       "published": "2026-10-25",
-      "retired": "2026-11-05"
-    },
-    {
-      "category": "ai",
-      "title": "MCP TypeScript SDK 2.3.0 fixes cross-client response leaks",
-      "url": "https://osv.dev/vulnerability/GHSA-jm63-cq47-j5jp",
-      "source": "OSV (GitHub Advisory Database)",
-      "published": "2026-10-20",
-      "summary": "CVE-2026-111770 can send replies to the wrong HTTP client when a transport or server instance is shared. Upgrade @modelcontextprotocol/server to 2.3.0 and create a server and transport per request or session: the patched SDK rejects unsafe reuse, so upgrading alone can break affected apps.",
       "retired": "2026-11-05"
     },
     {
@@ -1127,6 +1100,63 @@
       "published": "2026-12-09",
       "summary": "Microsoft announces agent memory general availability and interactive MCP apps in preview; Learn notes memory may still be in preview in some regions. Review what agents retain before rollout: makers guide remembered context, users control personal memories, and agents with their own accounts use shared memory instead.",
       "retired": "2026-12-15"
+    },
+    {
+      "category": "security",
+      "title": "FortiManager and FortiAnalyzer CVE-2026-147577 is exploited",
+      "url": "https://www.govcert.gov.hk/en/alerts_detail.php?id=2243",
+      "source": "GovCERT.HK / CISA KEV",
+      "published": "2026-12-10",
+      "summary": "The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.",
+      "exploited": [
+        "CVE-2026-147577"
+      ],
+      "retired": "2026-12-16"
+    },
+    {
+      "category": "dotnet",
+      "title": "Aspire 17.0.1 repairs AppHost updates and Functions debugging",
+      "url": "https://github.com/microsoft/aspire/releases/tag/v17.0.1",
+      "source": "Microsoft Aspire GitHub releases",
+      "published": "2026-12-04",
+      "summary": "The patch makes aspire update honor configured channels for C# AppHosts and restores Azure Functions breakpoints in Visual Studio. It also fixes AppHost tests using Microsoft.Testing.Platform and improves dashboard behavior; review the release notes before updating existing 17.0 projects.",
+      "retired": "2026-12-16"
+    },
+    {
+      "category": "ai",
+      "title": "Dify 1.21 adds workspace MCP; configure agent tokens before upgrading",
+      "url": "https://github.com/langgenius/dify/releases/tag/1.21.0",
+      "source": "Dify GitHub release notes",
+      "published": "2026-12-11",
+      "summary": "Dify now exposes workflows, chatflows and agents through MCP, including polling and cancellation for long-running work. Before upgrading, set matching nonempty DIFY_AGENT_API_TOKEN and AGENT_BACKEND_API_TOKEN secrets and replace the Compose development fallback: protected agent routes now return HTTP 503 if the token is missing.",
+      "retired": "2026-12-16"
+    },
+    {
+      "category": "ai",
+      "title": "Foundry unifies document processing; its new CLI remains in preview",
+      "url": "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/",
+      "source": "Microsoft Foundry Blog",
+      "published": "2026-12-11",
+      "summary": "Azure Document Intelligence and Azure Content Understanding now share a Foundry experience, with GA data-zone/global processing and existing APIs, SDKs and billing retained. The azd CLI and unified prebuilt experience remain in preview; compare extracted fields, confidence and page references on your own documents before choosing an analyzer.",
+      "retired": "2026-12-16"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Copilot previews programmatic tool calling with existing permission checks",
+      "url": "https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-10",
+      "summary": "Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.",
+      "retired": "2026-12-16"
+    },
+    {
+      "category": "ai",
+      "title": "LangChain 1.6 adds tool search for large catalogs",
+      "url": "https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0",
+      "source": "LangChain GitHub release notes / API reference",
+      "published": "2026-12-10",
+      "summary": "ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.",
+      "retired": "2026-12-16"
     }
   ]
 }

@@ -5,8 +5,44 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-15T11:02:24Z</updated>
+  <updated>2026-12-16T11:06:51Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/</id>
+    <title>Foundry prompt-agent CI/CD needs explicit version and quality gates</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft documents GitHub Actions and OIDC deployment of prompt-agent definitions through azd, whose prompt-agent support remains in preview. Pin production to a trusted version, record and evaluate the candidate explicitly before promotion: the example’s green run only proves deployment and a CLI invocation succeeded, not response quality or which version was called.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/foundry-local-repository-update/</id>
+    <title>Replace four unauthorized ONNX Runtime nightlies; official releases are unaffected</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/foundry-local-repository-update/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Replace ONNX Runtime builds 1.33.0.dev20261116009, 1.33.0.dev20261116010, 1.33.0.dev20261117018 and 1.33.0.dev20261117024 with an official release, including copies in caches, images and mirrors. Microsoft found no malicious content in those unauthorized nightlies and no unauthorized main/release-branch or official-release changes; official-release and main-branch users need no action, and the repositories are public again.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/plugin-for-microsoft-foundry-is-now-generally-available-in-the-github-copilot-app/</id>
+    <title>Foundry’s Copilot app plugin is GA; prompt-agent harness support stays preview</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/plugin-for-microsoft-foundry-is-now-generally-available-in-the-github-copilot-app/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The Foundry plugin adds scenario templates and supports both hosted agents and prompt agents using the still-preview Microsoft Copilot harness. Hosted agents can be inspected locally, while prompt agents are tested after deployment in the Foundry portal; azd-managed tool attachments remain read-only in the canvas and must be changed through chat and redeployed.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-15-on-demand-secret-scanning-expands-to-vs-code-chat/</id>
+    <title>Copilot’s on-demand secret scanning reaches VS Code Chat as opt-in preview</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-15-on-demand-secret-scanning-expands-to-vs-code-chat/"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Enable chat.copilot.securityReview.secretDetection.enabled for /security-review in VS Code Chat’s Copilot harness sessions, with organizational preview features allowed. It scans the changes under review rather than repository history, consumes Secret Protection AI Credits and remains opt-in until 29 January 2027, when it becomes the default for requested security reviews across supported Copilot surfaces.</summary>
+  </entry>
   <entry>
     <id>https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/</id>
     <title>GitHub Copilot previews structured decision calls for routing and checks</title>
@@ -33,41 +69,5 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/langgenius/dify/releases/tag/1.21.0</id>
-    <title>Dify 1.21 adds workspace MCP; configure agent tokens before upgrading</title>
-    <link rel="alternate" type="text/html" href="https://github.com/langgenius/dify/releases/tag/1.21.0"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>Dify GitHub release notes</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Dify now exposes workflows, chatflows and agents through MCP, including polling and cancellation for long-running work. Before upgrading, set matching nonempty DIFY_AGENT_API_TOKEN and AGENT_BACKEND_API_TOKEN secrets and replace the Compose development fallback: protected agent routes now return HTTP 503 if the token is missing.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/</id>
-    <title>Foundry unifies document processing; its new CLI remains in preview</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Azure Document Intelligence and Azure Content Understanding now share a Foundry experience, with GA data-zone/global processing and existing APIs, SDKs and billing retained. The azd CLI and unified prebuilt experience remain in preview; compare extracted fields, confidence and page references on your own documents before choosing an analyzer.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</id>
-    <title>GitHub Copilot previews programmatic tool calling with existing permission checks</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0</id>
-    <title>LangChain 1.6 adds tool search for large catalogs</title>
-    <link rel="alternate" type="text/html" href="https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>LangChain GitHub release notes / API reference</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.</summary>
   </entry>
 </feed>

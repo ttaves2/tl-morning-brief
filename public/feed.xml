@@ -5,8 +5,17 @@
   <subtitle>IT security, .NET, Angular, Azure and AI news, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed.xml"/>
-  <updated>2026-12-15T11:02:24Z</updated>
+  <updated>2026-12-16T11:06:51Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html?hl=en_US</id>
+    <title>VMware vCenter and ONLYOFFICE flaws enter CISA’s exploited catalog</title>
+    <link rel="alternate" type="text/html" href="https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html?hl=en_US"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>The Hacker News / CISA KEV</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CISA added vCenter CVE-2026-123903 and ONLYOFFICE Workspace CVE-2026-142119 on 15 December, with a federal remediation deadline of 18 December. Apply the vendor fixes and investigate exposed hosts: the vmdir authentication bypass permits privileged directory operations, while the ONLYOFFICE flaw allows command execution on Linux deployments running Mono.</summary>
+  </entry>
   <entry>
     <id>https://www.lupovis.io/blog/vite-sw-rpc-backdoor-claude-codex-antigravity</id>
     <title>Vite CVE-2026-140097 attacks target AI coding credentials</title>
@@ -24,15 +33,6 @@
     <author><name>Microsoft Security Response Center</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Microsoft confirms active exploitation of an IIS access-restriction bypass whose impact depends on application configuration and can include code execution. Install the applicable Windows and .NET Framework updates, complete required restarts, investigate suspected compromise and rotate exposed machine keys; Azure Front Door WAF mitigation is temporary protection, not a replacement for patching.</summary>
-  </entry>
-  <entry>
-    <id>https://www.govcert.gov.hk/en/alerts_detail.php?id=2243</id>
-    <title>FortiManager and FortiAnalyzer CVE-2026-147577 is exploited</title>
-    <link rel="alternate" type="text/html" href="https://www.govcert.gov.hk/en/alerts_detail.php?id=2243"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>GovCERT.HK / CISA KEV</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">The authentication bypass permits unauthenticated administrative commands on affected 7.6.8 and 8.0.1–8.0.2 deployments, including the Cloud variants. Apply the vendor fixes promptly and investigate for compromise; CISA added the flaw to KEV on 10 December and requires forensic triage under its guidance.</summary>
   </entry>
   <entry>
     <id>https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html</id>
@@ -71,6 +71,24 @@
     <summary type="text">GHSA-8wrm-97hg-3347 affects unauthenticated HTTP/SSE servers started with run() on loopback, allowing a malicious website to reach local tools through DNS rebinding. Update fastmcp and fastmcp-slim to 4.2.9 or 3.4.14 or later on the respective branch; the new check rejects foreign Host or Origin values, so explicitly allow required tunnel/proxy hostnames, and protect http_app() deployments separately because their behavior is unchanged.</summary>
   </entry>
   <entry>
+    <id>https://github.com/microsoft/aspire/releases/tag/v17.0.2</id>
+    <title>Aspire 17.0.2 fixes generated dashboard images and Windows builds</title>
+    <link rel="alternate" type="text/html" href="https://github.com/microsoft/aspire/releases/tag/v17.0.2"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>Microsoft Aspire GitHub releases</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">Generated Compose and Kubernetes deployments now use the stable Aspire Dashboard image instead of the nightly repository; regenerate artifacts from 17.0.0/17.0.1 or update their image reference explicitly. The patch also isolates Windows MSBuild workers between AppHost runs to reduce MSB4166 restart failures, with potentially slower warm starts.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/</id>
+    <title>Experimental IDecisionClient brings typed decision APIs to .NET</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>.NET Blog</name></author>
+    <category term="dotnet" label=".NET"/>
+    <summary type="text">Microsoft.Extensions.AI 11.1.0 adds experimental IDecisionClient and typed question definitions for binary, choice and scoring responses from hosted or local providers. Prototype against the model you will deploy, handle refusals and validate its decisions; the API shape may change and provider input capabilities differ.</summary>
+  </entry>
+  <entry>
     <id>https://github.com/dotnet/efcore/releases/tag/v10.0.16</id>
     <title>EF Core 10.0.16 fixes model races and JSON projections</title>
     <link rel="alternate" type="text/html" href="https://github.com/dotnet/efcore/releases/tag/v10.0.16"/>
@@ -78,15 +96,6 @@
     <author><name>dotnet/efcore GitHub releases</name></author>
     <category term="dotnet" label=".NET"/>
     <summary type="text">The servicing release fixes a GetRelationalModel race, Azure SQL JSON_VALUE RETURNING over nested OPENJSON projections, and JSON complex-property projections with identity resolution. Update EF Core packages together and rerun the affected query and concurrency tests.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/microsoft/aspire/releases/tag/v17.0.1</id>
-    <title>Aspire 17.0.1 repairs AppHost updates and Functions debugging</title>
-    <link rel="alternate" type="text/html" href="https://github.com/microsoft/aspire/releases/tag/v17.0.1"/>
-    <updated>2026-12-04T00:00:00Z</updated>
-    <author><name>Microsoft Aspire GitHub releases</name></author>
-    <category term="dotnet" label=".NET"/>
-    <summary type="text">The patch makes aspire update honor configured channels for C# AppHosts and restores Azure Functions breakpoints in Visual Studio. It also fixes AppHost tests using Microsoft.Testing.Platform and improves dashboard behavior; review the release notes before updating existing 17.0 projects.</summary>
   </entry>
   <entry>
     <id>https://xunit.net/releases/v3/4.0.4</id>
@@ -143,6 +152,42 @@
     <summary type="text">The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.</summary>
   </entry>
   <entry>
+    <id>https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/</id>
+    <title>Foundry prompt-agent CI/CD needs explicit version and quality gates</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Microsoft documents GitHub Actions and OIDC deployment of prompt-agent definitions through azd, whose prompt-agent support remains in preview. Pin production to a trusted version, record and evaluate the candidate explicitly before promotion: the example’s green run only proves deployment and a CLI invocation succeeded, not response quality or which version was called.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/foundry-local-repository-update/</id>
+    <title>Replace four unauthorized ONNX Runtime nightlies; official releases are unaffected</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/foundry-local-repository-update/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Replace ONNX Runtime builds 1.33.0.dev20261116009, 1.33.0.dev20261116010, 1.33.0.dev20261117018 and 1.33.0.dev20261117024 with an official release, including copies in caches, images and mirrors. Microsoft found no malicious content in those unauthorized nightlies and no unauthorized main/release-branch or official-release changes; official-release and main-branch users need no action, and the repositories are public again.</summary>
+  </entry>
+  <entry>
+    <id>https://devblogs.microsoft.com/foundry/plugin-for-microsoft-foundry-is-now-generally-available-in-the-github-copilot-app/</id>
+    <title>Foundry’s Copilot app plugin is GA; prompt-agent harness support stays preview</title>
+    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/plugin-for-microsoft-foundry-is-now-generally-available-in-the-github-copilot-app/"/>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <author><name>Microsoft Foundry Blog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">The Foundry plugin adds scenario templates and supports both hosted agents and prompt agents using the still-preview Microsoft Copilot harness. Hosted agents can be inspected locally, while prompt agents are tested after deployment in the Foundry portal; azd-managed tool attachments remain read-only in the canvas and must be changed through chat and redeployed.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-15-on-demand-secret-scanning-expands-to-vs-code-chat/</id>
+    <title>Copilot’s on-demand secret scanning reaches VS Code Chat as opt-in preview</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-15-on-demand-secret-scanning-expands-to-vs-code-chat/"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Enable chat.copilot.securityReview.secretDetection.enabled for /security-review in VS Code Chat’s Copilot harness sessions, with organizational preview features allowed. It scans the changes under review rather than repository history, consumes Secret Protection AI Credits and remains opt-in until 29 January 2027, when it becomes the default for requested security reviews across supported Copilot surfaces.</summary>
+  </entry>
+  <entry>
     <id>https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/</id>
     <title>GitHub Copilot previews structured decision calls for routing and checks</title>
     <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/"/>
@@ -168,41 +213,5 @@
     <author><name>GitHub Changelog</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/langgenius/dify/releases/tag/1.21.0</id>
-    <title>Dify 1.21 adds workspace MCP; configure agent tokens before upgrading</title>
-    <link rel="alternate" type="text/html" href="https://github.com/langgenius/dify/releases/tag/1.21.0"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>Dify GitHub release notes</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Dify now exposes workflows, chatflows and agents through MCP, including polling and cancellation for long-running work. Before upgrading, set matching nonempty DIFY_AGENT_API_TOKEN and AGENT_BACKEND_API_TOKEN secrets and replace the Compose development fallback: protected agent routes now return HTTP 503 if the token is missing.</summary>
-  </entry>
-  <entry>
-    <id>https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/</id>
-    <title>Foundry unifies document processing; its new CLI remains in preview</title>
-    <link rel="alternate" type="text/html" href="https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>Microsoft Foundry Blog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Azure Document Intelligence and Azure Content Understanding now share a Foundry experience, with GA data-zone/global processing and existing APIs, SDKs and billing retained. The azd CLI and unified prebuilt experience remain in preview; compare extracted fields, confidence and page references on your own documents before choosing an analyzer.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/</id>
-    <title>GitHub Copilot previews programmatic tool calling with existing permission checks</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Copilot CLI, app and SDK users can opt into JavaScript programs that chain tool calls and filter their outputs in a restricted local runtime. The preview is off by default, and each program and invoked tool still follows existing permission prompts, hooks and sandbox settings.</summary>
-  </entry>
-  <entry>
-    <id>https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0</id>
-    <title>LangChain 1.6 adds tool search for large catalogs</title>
-    <link rel="alternate" type="text/html" href="https://github.com/langchain-ai/langchain/releases/tag/langchain%3D%3D1.6.0"/>
-    <updated>2026-12-10T00:00:00Z</updated>
-    <author><name>LangChain GitHub release notes / API reference</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.</summary>
   </entry>
 </feed>

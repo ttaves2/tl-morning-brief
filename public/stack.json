@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T11:02:24Z",
+  "updated": "2026-12-16T11:06:51Z",
   "items": [
     {
       "id": "net11",
@@ -445,6 +445,39 @@
       "group": "Infra",
       "match": [
         "npm"
+      ]
+    },
+    {
+      "id": "vcenter",
+      "label": "VMware vCenter Server",
+      "group": "Infra",
+      "match": [
+        "vcenter"
+      ]
+    },
+    {
+      "id": "onlyoffice",
+      "label": "ONLYOFFICE Workspace",
+      "group": "Infra",
+      "match": [
+        "onlyoffice"
+      ]
+    },
+    {
+      "id": "aspire",
+      "label": "Aspire",
+      "group": ".NET",
+      "match": [
+        "aspire"
+      ]
+    },
+    {
+      "id": "onnxruntime",
+      "label": "ONNX Runtime",
+      "group": "AI",
+      "match": [
+        "onnx runtime",
+        "onnxruntime"
       ]
     }
   ]

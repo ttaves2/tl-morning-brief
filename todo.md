@@ -63,6 +63,8 @@ None. The custom domain serves every shared asset with `no-cache` as of 2026-10-
 
 ## Notes for the morning run
 
+- 16 December: CISA catalog 2026.12.15 adds vCenter CVE-2026-123903 and ONLYOFFICE CVE-2026-142119, federal due 18 December. Aspire 17.0.2 fixes generated stable dashboard references only after artifacts are regenerated or changed manually. Foundry prompt-agent CI/CD must pin production and evaluate the recorded candidate; a green CLI call is not a quality/version gate. ONNX Runtime review found no malicious content in the four unauthorized nightlies, but those versions must be replaced; official/main users need no action. Learn model-schedule pageUpdated is now 16 December with the table unchanged.
+
 - 15 December: npm targets 28 February 2027 for ending direct publishes with bypass-2FA GATs; retain the target wording. FastMCP GHSA-8wrm-97hg-3347 has no CVE; run() loopback checks are fixed in 4.2.9/3.4.14, while http_app() is unchanged. MCP Git 2026.12.11 deliberately trusts repository contents and removes hostile-repository hardening; model argument constraints remain. CISA live catalog still 2026.12.11 despite newer aggregator check dates.
 
 - 14 December: zotero-mcp-server 0.18.1 is the malicious PyPI release; 0.18.2 was never published there, but affected GHCR tags include 0.18.1, 0.18.2 and 0.18 (maintainer issue 955). 0.18.0 is the last legitimate package. Lupovis's new Vite campaign report is published 13 December; secondary coverage is 14 December. Copilot usage reporting corrections apply from reports for 10 December, leave historical days intact and need a full 28-day window for comparable trends.
@@ -1253,6 +1255,8 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   server-side search, anything with a login or an API key.
 
 ## Known issues
+
+- 16 December browser verification: fix the news page ago() relative-date calculation (public/index.html near line 190). It anchors publication days at T12:00:00Z and floors elapsed days, so at 11:10 UTC a verified article published today says "soon" and yesterday says "today". Compare calendar dates consistently and verify before/after noon plus timezone boundaries. Publication dates are correct; morning run left code unchanged.
 
 - The patch-copy equality flake was reproduced in the latest review: separate copy clicks produced timestamps 1 ms apart.
   The fallback assertion now compares with the text from the rejecting call, with a separate timestamp-independent content
