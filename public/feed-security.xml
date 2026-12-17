@@ -5,8 +5,35 @@
   <subtitle>Security news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=security"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-security.xml"/>
-  <updated>2026-12-16T11:06:51Z</updated>
+  <updated>2026-12-17T11:01:30Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html</id>
+    <title>FortiWeb CVE-2026-142383 attacks leave admin accounts behind after patching</title>
+    <link rel="alternate" type="text/html" href="https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html"/>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <author><name>The Hacker News / Fortinet / CISA</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">CISA confirms exploitation of this unauthenticated GUI authentication bypass; update affected FortiWeb branches to 8.0.6, 7.6.10, 7.4.14 or 7.2.13 or later. Patching leaves attacker-created administrator accounts in place: inspect accounts and configuration, restrict management access, and rotate exposed secrets if compromise is found.</summary>
+  </entry>
+  <entry>
+    <id>https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV</id>
+    <title>Cisco ASA/FTD CVE-2026-131524 is exploited; patch VPN servers</title>
+    <link rel="alternate" type="text/html" href="https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>Cisco PSIRT</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">Cisco confirms exploitation since November of an unauthenticated VPN web-server heap overflow affecting SSL VPN or IKEv2 remote access with client services enabled. Upgrade using Cisco’s combined fixed-release guidance: September hardening releases fix this CVE but do not cover four separate SSL VPN flaws disclosed alongside it, and there is no workaround for this flaw.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/</id>
+    <title>GitHub CLI 2.108 makes expiring OAuth tokens the sign-in default</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="security" label="Security"/>
+    <summary type="text">New browser OAuth sign-ins now request automatically refreshed, short-lived access tokens; existing credentials and tokens you supply yourself are unchanged. Sign out and back in to switch, configure gh auth setup-git for Git over HTTPS, and have scripts call gh auth token when needed rather than cache a token that can expire.</summary>
+  </entry>
   <entry>
     <id>https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html?hl=en_US</id>
     <title>VMware vCenter and ONLYOFFICE flaws enter CISA’s exploited catalog</title>
@@ -33,33 +60,6 @@
     <author><name>Microsoft Security Response Center</name></author>
     <category term="security" label="Security"/>
     <summary type="text">Microsoft confirms active exploitation of an IIS access-restriction bypass whose impact depends on application configuration and can include code execution. Install the applicable Windows and .NET Framework updates, complete required restarts, investigate suspected compromise and rotate exposed machine keys; Azure Front Door WAF mitigation is temporary protection, not a replacement for patching.</summary>
-  </entry>
-  <entry>
-    <id>https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html</id>
-    <title>Cisco Secure Email Gateway CVE-2026-131530 is exploited through email headers</title>
-    <link rel="alternate" type="text/html" href="https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html"/>
-    <updated>2026-12-09T00:00:00Z</updated>
-    <author><name>Cisco PSIRT</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">Crafted SMTP headers can lead to root command execution through the Anti-Spam engine, and Cisco confirms active exploitation. Verify engine version 3.13.3-118 or later, apply the engine update if automatic updates are off, and preserve evidence and follow Cisco recovery guidance if compromise is suspected.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/</id>
-    <title>npm targets 28 February for ending direct publishes with bypass-2FA tokens</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/"/>
-    <updated>2026-12-14T00:00:00Z</updated>
-    <author><name>GitHub Changelog / npm</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">npm plans to expire granular tokens with bypass-2FA direct-publishing access when the change takes effect, targeting 28 February 2027. Move CI releases to trusted publishing, or use staged publishing with a new token and a maintainer approving each release with 2FA; direct publishing with 2FA remains available.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/</id>
-    <title>GitHub package firewall previews Python dependency policies</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/"/>
-    <updated>2026-12-14T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="security" label="Security"/>
-    <summary type="text">GitHub Enterprise Cloud can now apply package firewall policies to PyPI dependencies, including known malware, vulnerability severity, minimum package age and attestation downgrades. The public preview is free while in preview, including data-residency enterprises; configure Python package managers to use the enterprise firewall endpoint because only installs routed through it are checked.</summary>
   </entry>
   <entry>
     <id>https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-8wrm-97hg-3347</id>

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T11:06:51Z",
+  "updated": "2026-12-17T11:01:30Z",
   "stories": [
     {
       "category": "security",
@@ -30,24 +30,6 @@
         "CVE-2026-114625"
       ],
       "retired": "2026-10-30"
-    },
-    {
-      "category": "security",
-      "title": "Oracle ships emergency Java update for 9.1 HTTPS certificate-trust flaw",
-      "url": "https://www.oracle.com/security-alerts/alert-cve-2026-91403.html",
-      "source": "Oracle",
-      "summary": "CVE-2026-91403 affects certificate trust in Java SE and GraalVM, with a CVSS score of 9.1. Apply Oracle's security update or its linked eMudhra certificate mitigation; earlier routine updates do not cover this alert.",
-      "published": "2026-10-21",
-      "retired": "2026-10-31"
-    },
-    {
-      "category": "security",
-      "title": "Critical GitLab flaw (CVSS 10.0) allows unauthenticated RCE across 12 years of releases",
-      "url": "https://docs.gitlab.com/releases/patches/patch-release-gitlab-19-5-1-released/",
-      "source": "GitLab",
-      "summary": "CVE-2026-110264 affects self-managed GitLab servers dating back to 7.0. Upgrade to 19.5.1, 19.4.3 or 19.3.6 on current branches; the advisory also lists emergency backports for older branches.",
-      "published": "2026-10-21",
-      "retired": "2026-11-03"
     },
     {
       "category": "angular",
@@ -1157,6 +1139,72 @@
       "published": "2026-12-10",
       "summary": "ToolSearchMiddleware supports client-side retrieval, per-user catalogs and provider-native search so agents can discover tools instead of loading every definition up front. The retriever API is experimental; enforce authorization when executing tools because hiding a tool from search does not prevent calls to it.",
       "retired": "2026-12-16"
+    },
+    {
+      "category": "security",
+      "title": "Cisco Secure Email Gateway CVE-2026-131530 is exploited through email headers",
+      "url": "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html",
+      "source": "Cisco PSIRT",
+      "published": "2026-12-09",
+      "summary": "Crafted SMTP headers can lead to root command execution through the Anti-Spam engine, and Cisco confirms active exploitation. Verify engine version 3.13.3-118 or later, apply the engine update if automatic updates are off, and preserve evidence and follow Cisco recovery guidance if compromise is suspected.",
+      "exploited": [
+        "CVE-2026-131530"
+      ],
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "security",
+      "title": "npm targets 28 February for ending direct publishes with bypass-2FA tokens",
+      "url": "https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/",
+      "source": "GitHub Changelog / npm",
+      "published": "2026-12-14",
+      "summary": "npm plans to expire granular tokens with bypass-2FA direct-publishing access when the change takes effect, targeting 28 February 2027. Move CI releases to trusted publishing, or use staged publishing with a new token and a maintainer approving each release with 2FA; direct publishing with 2FA remains available.",
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "security",
+      "title": "GitHub package firewall previews Python dependency policies",
+      "url": "https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-14",
+      "summary": "GitHub Enterprise Cloud can now apply package firewall policies to PyPI dependencies, including known malware, vulnerability severity, minimum package age and attestation downgrades. The public preview is free while in preview, including data-residency enterprises; configure Python package managers to use the enterprise firewall endpoint because only installs routed through it are checked.",
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "angular",
+      "title": "Angular 22.3.3 fixes resource reloads, forms and server rendering",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.3",
+      "source": "Angular GitHub releases",
+      "published": "2026-12-09",
+      "summary": "The patch fixes streaming resources stuck in reloading, reactive form reset synchronization and server allowedHosts entries with ports, and updates Domino to prevent CSS property injection. Update 22.3 applications and retest resource errors, forms and SSR host configuration.",
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 22.3.1 fixes SSR cancellation and update behavior",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.1",
+      "source": "Angular CLI GitHub releases",
+      "published": "2026-12-09",
+      "summary": "The CLI patch respects pnpm minimumReleaseAgeExclude, validates host-execution paths against MCP roots and preserves request cancellation through SSR rendering. It also fixes stale development-server updates and template diagnostics on Windows; rerun build, update and aborted-request checks.",
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Copilot previews structured decision calls for routing and checks",
+      "url": "https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-12",
+      "summary": "Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers.",
+      "retired": "2026-12-17"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub Copilot reporting fixes can lower adoption counts without lower use",
+      "url": "https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-11",
+      "summary": "From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction.",
+      "retired": "2026-12-17"
     }
   ]
 }

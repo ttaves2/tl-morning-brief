@@ -5,8 +5,26 @@
   <subtitle>AI news from the Morning Brief, refreshed each morning.</subtitle>
   <link rel="alternate" type="text/html" href="https://mb.taveslabs.com/?cat=ai"/>
   <link rel="self" type="application/atom+xml" href="https://mb.taveslabs.com/feed-ai.xml"/>
-  <updated>2026-12-16T11:06:51Z</updated>
+  <updated>2026-12-17T11:01:30Z</updated>
   <author><name>Morning Brief</name></author>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-16-code-scanning-automatic-triggers-for-full-repo-ai-scans-public-preview/</id>
+    <title>GitHub previews weekly AI repository scans with credit and runner charges</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-16-code-scanning-automatic-triggers-for-full-repo-ai-scans-public-preview/"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">GitHub Team and Enterprise Cloud can enable weekly default-branch AI scans in public preview; each scan consumes Code Security AI credits and GitHub-hosted Actions minutes. The first scan is spread across the week rather than starting immediately, and a running on-demand scan causes that week’s scheduled scan to be skipped.</summary>
+  </entry>
+  <entry>
+    <id>https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api/</id>
+    <title>GitHub REST API can queue up to 25 alerts for one agentic autofix session</title>
+    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api/"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <author><name>GitHub Changelog</name></author>
+    <category term="ai" label="AI"/>
+    <summary type="text">Automation can submit up to 25 code-scanning alerts from one repository to a single agentic autofix session; HTTP 202 means queued, so review the resulting changes before merging. It requires repository write access, permission to manage alerts and autofix enabled, and is available to Code Security or Advanced Security customers on Enterprise Cloud, including data residency, rather than Enterprise Server.</summary>
+  </entry>
   <entry>
     <id>https://devblogs.microsoft.com/foundry/cicd-for-microsoft-foundry-prompt-agents/</id>
     <title>Foundry prompt-agent CI/CD needs explicit version and quality gates</title>
@@ -44,15 +62,6 @@
     <summary type="text">Enable chat.copilot.securityReview.secretDetection.enabled for /security-review in VS Code Chat’s Copilot harness sessions, with organizational preview features allowed. It scans the changes under review rather than repository history, consumes Secret Protection AI Credits and remains opt-in until 29 January 2027, when it becomes the default for requested security reviews across supported Copilot surfaces.</summary>
   </entry>
   <entry>
-    <id>https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/</id>
-    <title>GitHub Copilot previews structured decision calls for routing and checks</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/"/>
-    <updated>2026-12-12T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers.</summary>
-  </entry>
-  <entry>
     <id>https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0</id>
     <title>MCP Git server 2026.12.11 now requires trusted repositories</title>
     <link rel="alternate" type="text/html" href="https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0"/>
@@ -60,14 +69,5 @@
     <author><name>MCP reference servers release notes</name></author>
     <category term="ai" label="AI"/>
     <summary type="text">The reference mcp-server-git removes hardening against hostile repository contents: repository-configured hooks, filters and drivers can run as they do under Git, with safe.directory as the ownership boundary. Review the security model before upgrading and use only trusted repositories; model-supplied tool arguments remain constrained by --repository, but repository contents are no longer confined in the same way.</summary>
-  </entry>
-  <entry>
-    <id>https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/</id>
-    <title>GitHub Copilot reporting fixes can lower adoption counts without lower use</title>
-    <link rel="alternate" type="text/html" href="https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/"/>
-    <updated>2026-12-11T00:00:00Z</updated>
-    <author><name>GitHub Changelog</name></author>
-    <category term="ai" label="AI"/>
-    <summary type="text">From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction.</summary>
   </entry>
 </feed>

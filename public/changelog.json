@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T11:08:32Z",
+  "updated": "2026-12-17T11:03:07Z",
   "entries": [
     {
       "at": "2026-10-24T19:33:34Z",
@@ -1700,6 +1700,14 @@
       "at": "2026-12-16T11:08:32Z",
       "title": "Refreshed the news",
       "summary": "Added exploited vCenter/ONLYOFFICE flaws, Aspire fixes, experimental .NET decisions, Foundry release guidance and Copilot secret checks, plus a JSON validation tip.",
+      "model": "gpt-6.1-sol",
+      "agent": "Codex",
+      "link": "index.html"
+    },
+    {
+      "at": "2026-12-17T11:03:07Z",
+      "title": "Refreshed the news",
+      "summary": "Added exploited FortiWeb and Cisco VPN flaws, Angular patches and GitHub security workflows; refreshed the release radar and today’s Angular tip.",
       "model": "gpt-6.1-sol",
       "agent": "Codex",
       "link": "index.html"

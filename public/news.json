@@ -1,6 +1,36 @@
 {
-  "updated": "2026-12-16T11:06:51Z",
+  "updated": "2026-12-17T11:01:30Z",
   "stories": [
+    {
+      "category": "security",
+      "title": "FortiWeb CVE-2026-142383 attacks leave admin accounts behind after patching",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html",
+      "source": "The Hacker News / Fortinet / CISA",
+      "published": "2026-12-17",
+      "exploited": [
+        "CVE-2026-142383"
+      ],
+      "summary": "CISA confirms exploitation of this unauthenticated GUI authentication bypass; update affected FortiWeb branches to 8.0.6, 7.6.10, 7.4.14 or 7.2.13 or later. Patching leaves attacker-created administrator accounts in place: inspect accounts and configuration, restrict management access, and rotate exposed secrets if compromise is found."
+    },
+    {
+      "category": "security",
+      "title": "Cisco ASA/FTD CVE-2026-131524 is exploited; patch VPN servers",
+      "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
+      "source": "Cisco PSIRT",
+      "published": "2026-12-16",
+      "exploited": [
+        "CVE-2026-131524"
+      ],
+      "summary": "Cisco confirms exploitation since November of an unauthenticated VPN web-server heap overflow affecting SSL VPN or IKEv2 remote access with client services enabled. Upgrade using Cisco’s combined fixed-release guidance: September hardening releases fix this CVE but do not cover four separate SSL VPN flaws disclosed alongside it, and there is no workaround for this flaw."
+    },
+    {
+      "category": "security",
+      "title": "GitHub CLI 2.108 makes expiring OAuth tokens the sign-in default",
+      "url": "https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-16",
+      "summary": "New browser OAuth sign-ins now request automatically refreshed, short-lived access tokens; existing credentials and tokens you supply yourself are unchanged. Sign out and back in to switch, configure gh auth setup-git for Git over HTTPS, and have scripts call gh auth token when needed rather than cache a token that can expire."
+    },
     {
       "category": "security",
       "title": "VMware vCenter and ONLYOFFICE flaws enter CISA’s exploited catalog",
@@ -34,33 +64,6 @@
       "exploited": [
         "CVE-2026-105519"
       ]
-    },
-    {
-      "category": "security",
-      "title": "Cisco Secure Email Gateway CVE-2026-131530 is exploited through email headers",
-      "url": "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html",
-      "source": "Cisco PSIRT",
-      "published": "2026-12-09",
-      "summary": "Crafted SMTP headers can lead to root command execution through the Anti-Spam engine, and Cisco confirms active exploitation. Verify engine version 3.13.3-118 or later, apply the engine update if automatic updates are off, and preserve evidence and follow Cisco recovery guidance if compromise is suspected.",
-      "exploited": [
-        "CVE-2026-131530"
-      ]
-    },
-    {
-      "category": "security",
-      "title": "npm targets 28 February for ending direct publishes with bypass-2FA tokens",
-      "url": "https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/",
-      "source": "GitHub Changelog / npm",
-      "published": "2026-12-14",
-      "summary": "npm plans to expire granular tokens with bypass-2FA direct-publishing access when the change takes effect, targeting 28 February 2027. Move CI releases to trusted publishing, or use staged publishing with a new token and a maintainer approving each release with 2FA; direct publishing with 2FA remains available."
-    },
-    {
-      "category": "security",
-      "title": "GitHub package firewall previews Python dependency policies",
-      "url": "https://blog.github.com/changelog/2026-12-14-package-firewall-now-supports-pypi-packages/",
-      "source": "GitHub Changelog",
-      "published": "2026-12-14",
-      "summary": "GitHub Enterprise Cloud can now apply package firewall policies to PyPI dependencies, including known malware, vulnerability severity, minimum package age and attestation downgrades. The public preview is free while in preview, including data-residency enterprises; configure Python package managers to use the enterprise firewall endpoint because only installs routed through it are checked."
     },
     {
       "category": "security",
@@ -104,27 +107,35 @@
     },
     {
       "category": "angular",
+      "title": "Angular 22.3.4 fixes Signal Forms state and reused-route error boundaries",
+      "url": "https://github.com/angular/angular/releases/tag/v22.3.4",
+      "source": "Angular / GitHub",
+      "published": "2026-12-16",
+      "summary": "The stable patch preserves sibling touched/dirty state in SignalFormControl, unsubscribes when toSignal fails its requireSync check, and lets error boundaries catch child failures when a parent route is reused. Update affected applications and rerun form-state and routed-error tests; the release also fixes repeated signal-query migration and lazy-image cleanup."
+    },
+    {
+      "category": "angular",
+      "title": "Angular CLI 22.3.2 tightens SSR request paths and fixes allowedHosts ports",
+      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.2",
+      "source": "Angular CLI / GitHub",
+      "published": "2026-12-16",
+      "summary": "The stable CLI patch rejects backslashes and dot segments in SSR request paths, supports ports in allowedHosts, and matches complete language subtags for locale selection. It also applies build conditions consistently to dev-server prebundling and Karma/Vitest runners; check SSR routes and test-runner behavior after updating."
+    },
+    {
+      "category": "angular",
+      "title": "Angular Material 22.3.4 fixes expansion panels and steppers in Safari 27.3",
+      "url": "https://github.com/angular/components/releases/tag/v22.3.4",
+      "source": "Angular Components / GitHub",
+      "published": "2026-12-16",
+      "summary": "The stable components patch fixes Safari 27.3 issues in Material expansion panels and steppers, plus Aria grid selection when a click lands on child content. Update applications using those components and rerun the affected Safari and grid-selection interactions."
+    },
+    {
+      "category": "angular",
       "title": "Angular CLI 21.2.33 hardens SSR proxy and host-header handling",
       "url": "https://github.com/angular/angular-cli/releases/tag/v21.2.33",
       "source": "Angular CLI GitHub releases",
       "published": "2026-12-10",
       "summary": "The Angular 21 maintenance release hardens proxy and host-header parsing and validation in @angular/ssr. Update the CLI/SSR packages together and retest reverse-proxy and host-validation behavior; this is a CLI patch, not a new Angular framework version."
-    },
-    {
-      "category": "angular",
-      "title": "Angular 22.3.3 fixes resource reloads, forms and server rendering",
-      "url": "https://github.com/angular/angular/releases/tag/v22.3.3",
-      "source": "Angular GitHub releases",
-      "published": "2026-12-09",
-      "summary": "The patch fixes streaming resources stuck in reloading, reactive form reset synchronization and server allowedHosts entries with ports, and updates Domino to prevent CSS property injection. Update 22.3 applications and retest resource errors, forms and SSR host configuration."
-    },
-    {
-      "category": "angular",
-      "title": "Angular CLI 22.3.1 fixes SSR cancellation and update behavior",
-      "url": "https://github.com/angular/angular-cli/releases/tag/v22.3.1",
-      "source": "Angular CLI GitHub releases",
-      "published": "2026-12-09",
-      "summary": "The CLI patch respects pnpm minimumReleaseAgeExclude, validates host-execution paths against MCP roots and preserves request cancellation through SSR rendering. It also fixes stale development-server updates and template diagnostics on Windows; rerun build, update and aborted-request checks."
     },
     {
       "category": "azure",
@@ -141,6 +152,22 @@
       "source": "Microsoft Tech Community",
       "summary": "The legacy WindowsAzure.ServiceBus, Microsoft.Azure.ServiceBus and Java SDKs are unsupported, and SBMP has retired. Old AMQP apps can continue unsupported, but SBMP apps must migrate; use Azure.Messaging.ServiceBus for .NET, with WCF Relay exempt from this retirement.",
       "published": "2023-10-11"
+    },
+    {
+      "category": "ai",
+      "title": "GitHub previews weekly AI repository scans with credit and runner charges",
+      "url": "https://blog.github.com/changelog/2026-12-16-code-scanning-automatic-triggers-for-full-repo-ai-scans-public-preview/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-16",
+      "summary": "GitHub Team and Enterprise Cloud can enable weekly default-branch AI scans in public preview; each scan consumes Code Security AI credits and GitHub-hosted Actions minutes. The first scan is spread across the week rather than starting immediately, and a running on-demand scan causes that week’s scheduled scan to be skipped."
+    },
+    {
+      "category": "ai",
+      "title": "GitHub REST API can queue up to 25 alerts for one agentic autofix session",
+      "url": "https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api/",
+      "source": "GitHub Changelog",
+      "published": "2026-12-16",
+      "summary": "Automation can submit up to 25 code-scanning alerts from one repository to a single agentic autofix session; HTTP 202 means queued, so review the resulting changes before merging. It requires repository write access, permission to manage alerts and autofix enabled, and is available to Code Security or Advanced Security customers on Enterprise Cloud, including data residency, rather than Enterprise Server."
     },
     {
       "category": "ai",
@@ -176,27 +203,11 @@
     },
     {
       "category": "ai",
-      "title": "GitHub Copilot previews structured decision calls for routing and checks",
-      "url": "https://blog.github.com/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/",
-      "source": "GitHub Changelog",
-      "published": "2026-12-12",
-      "summary": "Copilot CLI and SDK workflows can ask yes/no, multiple-choice and scoring questions with probabilities, with the SDK batching up to 32 questions over shared context. This public preview supports programmatic and headless classification or routing across all plans; the decision models do not appear in interactive model pickers."
-    },
-    {
-      "category": "ai",
       "title": "MCP Git server 2026.12.11 now requires trusted repositories",
       "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.8.0",
       "source": "MCP reference servers release notes",
       "published": "2026-12-11",
       "summary": "The reference mcp-server-git removes hardening against hostile repository contents: repository-configured hooks, filters and drivers can run as they do under Git, with safe.directory as the ownership boundary. Review the security model before upgrading and use only trusted repositories; model-supplied tool arguments remain constrained by --repository, but repository contents are no longer confined in the same way."
-    },
-    {
-      "category": "ai",
-      "title": "GitHub Copilot reporting fixes can lower adoption counts without lower use",
-      "url": "https://blog.github.com/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/",
-      "source": "GitHub Changelog",
-      "published": "2026-12-11",
-      "summary": "From reports for 10 December, code review no longer inflates cloud-agent activity and each review counts once; requests without a usable session ID also stop counting toward session totals. Historical days are unchanged and billing, request and token totals are unaffected, so allow a full 28-day window before comparing adoption trends across the correction."
     }
   ]
 }

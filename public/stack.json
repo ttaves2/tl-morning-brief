@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T11:06:51Z",
+  "updated": "2026-12-17T11:01:30Z",
   "items": [
     {
       "id": "net11",
@@ -478,6 +478,22 @@
       "match": [
         "onnx runtime",
         "onnxruntime"
+      ]
+    },
+    {
+      "id": "fortiweb",
+      "label": "Fortinet FortiWeb",
+      "group": "Infra",
+      "match": [
+        "fortiweb"
+      ]
+    },
+    {
+      "id": "githubcli",
+      "label": "GitHub CLI",
+      "group": "Infra",
+      "match": [
+        "github cli"
       ]
     }
   ]

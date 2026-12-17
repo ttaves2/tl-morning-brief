@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-16T11:06:52Z",
-  "catalogVersion": "2026.12.15",
-  "catalogReleased": "2026-12-15T17:48:53.3599Z",
+  "updated": "2026-12-17T11:01:30Z",
+  "catalogVersion": "2026.12.16",
+  "catalogReleased": "2026-12-16T20:17:57.528Z",
   "source": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
   "entries": [
     {
@@ -173,6 +173,13 @@
       "product": "Apache Roller"
     },
     {
+      "cve": "CVE-2026-131524",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "product": "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software"
+    },
+    {
       "cve": "CVE-2026-131530",
       "added": "2026-12-09",
       "due": "2026-12-12",
@@ -215,6 +222,13 @@
       "product": "ONLYOFFICE Workspace"
     },
     {
+      "cve": "CVE-2026-142383",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "product": "Fortinet FortiWeb"
+    },
+    {
       "cve": "CVE-2026-142748",
       "added": "2026-12-09",
       "due": "2026-12-12",
@@ -227,6 +241,13 @@
       "due": "2026-12-10",
       "ransomware": false,
       "product": "Microsoft Exchange Server"
+    },
+    {
+      "cve": "CVE-2026-145705",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "product": "Microsoft Windows"
     },
     {
       "cve": "CVE-2026-145717",

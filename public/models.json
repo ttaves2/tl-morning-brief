@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T11:06:52Z",
+  "updated": "2026-12-17T11:01:30Z",
   "source": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule",
   "pageUpdated": "2026-12-16T01:08:00Z",
   "models": [
@@ -433,14 +433,6 @@
       "lifecycle": "GA",
       "retires": "2027-09-09",
       "replacement": "",
-      "note": ""
-    },
-    {
-      "model": "gpt-live-1",
-      "version": "2026-09-10",
-      "lifecycle": "GA",
-      "retires": "2027-09-10",
-      "replacement": "gpt-live-1.1",
       "note": ""
     },
     {

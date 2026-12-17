@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T11:06:51Z",
+  "updated": "2026-12-17T11:01:30Z",
   "tips": [
     {
       "date": "2026-10-26",
@@ -200,6 +200,15 @@
       "body": "JsonSerializerOptions.RespectNullableAnnotations rejects explicit null for supported non-nullable members, but a missing JSON property can still leave its default value. Use required or JsonRequiredAttribute when the property must be present. The nullable-annotation check does not cover top-level types, collection elements or generic members, so validate those separately.",
       "url": "https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/nullable-annotations",
       "source": "Microsoft Learn"
+    },
+    {
+      "date": "2026-12-17",
+      "category": "angular",
+      "title": "Keep the HttpParams instance returned by set and append",
+      "body": "HttpParams is immutable: set(), append() and delete() return a new instance. Calling params.set(...) without keeping the result silently leaves your request parameters unchanged. Chain calls or assign the returned instance, and use append() only when another value for the same parameter is intended; set() replaces that parameter’s value.",
+      "code": "let params = new HttpParams().set('filter', 'all');\nparams = params.set('details', 'enabled');",
+      "url": "https://angular.dev/guide/http/making-requests",
+      "source": "Angular documentation"
     }
   ]
 }
