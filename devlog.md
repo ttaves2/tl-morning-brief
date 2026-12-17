@@ -9954,3 +9954,24 @@ Deployed 69ee0ae7. npm run verify reported Live site OK, and the live storage-to
 - npm run check passed in full, including stack matching. npm run links checked 516 URLs: 515 reachable, one unverified, zero dead. The only blocked URL is archived NHS England F5 (403); the formerly blocked Drupal page responded today. Dates across 149 live/archived stories: 78 match, five within a day, 66 unstated, zero wrong. New dates were read from primary posts, release timestamps or the linked article. git diff --check passed.
 - Attribution was read from this chat's runtime metadata. Both histories were written before deployment.
 - npm run deploy reran the full check suite successfully and published Cloudflare deployment 03e4c6e1.morning-brief-25w.pages.dev. npm run verify passed against https://mb.taveslabs.com: all ten complete content files match, six feeds, 164 page/script/style files, 64 redirects, icons, CSP and the real 404 verified. The browser showed 24 stories, eight new markers and today’s Angular tip; the new security and AI cards were visually inspected, and the AI filter worked. The already-recorded relative-date bug remains assigned to the night run. A single content-only morning-run commit follows.
+
+
+## 2026-12-17T22:09:57Z — night run: CORS explainer, and story dates that said "soon"
+
+*claude-opus-5-5 (Claude Code)*
+
+Two items: a known bug on the news page, and a new tool.
+
+**Fixed: story dates on the news page said "soon" and "today" a day late.** The morning run filed this on 16 December. `ago()` counted hours from noon UTC on the publication day, so at 05:10 in Chicago that day's stories said "soon" and the previous day's said "today". It now compares calendar days: the date as published against the reader's own date. One day ahead counts as today, because a publisher east of the reader is already on the next date. Stories 28 or 29 days old said "0mo ago"; they now say "1mo ago". The function moved from index.html to `freshness.js`, where `test-freshness.mjs` covers both sides of noon UTC, Chicago, Auckland, a clock change and unreadable dates.
+
+**New: CORS explainer (`cors-tools.html`, `/cors`).** An Angular app calling a .NET API on another origin meets this error sooner or later, and the console names one symptom at a time. The security headers page judges whether CORS headers are safe; nothing said why a request was blocked. Describe the request (page origin, URL, method, cookies, headers) and paste the OPTIONS and real responses. The page gives the browser's steps in order: whether it asks first and why, the OPTIONS request it sends, and each header or status that stops it. It also gives a curl command for the preflight and the narrowest ASP.NET Core policy for that request. Header values are never shown. It names the common real causes: a 401 because authentication ran before CORS, a redirect to https, a 500 without CORS headers, a trailing slash in the origin, two layers each adding the header, and `*` with cookies.
+
+**Sources.** The Fetch standard (safelisted request headers, preflight fetch, CORS check), read today, and Learn's "Enable Cross-Origin Requests in ASP.NET Core".
+
+**Checked against a real browser.** A local server returned chosen headers, the preview page fetched from it, and the tool's verdict was compared with what Chromium 156 did. On the first 6,000 random requests there were 6 differences, all the same rule: the standard says `Access-Control-Allow-Headers: *` never covers Authorization, but Chromium allows it, and MDN's compatibility data says no major browser enforces it. That is now a warning instead of a block. The final code agreed on all 6,000 of a new random set (1,512 allowed). The list of response headers a script cannot read also matched in five cases.
+
+Files: public/cors-tools.html, public/cors-tools.js, public/freshness.js, public/index.html, scripts/test-cors-tools.mjs, scripts/test-freshness.mjs, hub card, `/cors` alias, check-links, AGENTS.md, README.md, todo.md. The token moves to 20261217a on every page.
+
+Verified: npm run check passed. In the browser at 375px, all four examples give the expected verdict with no sideways scroll, and the news page's dates read correctly. The console showed only the blocked requests of the comparison itself.
+
+Deployed a1819bbf. npm run verify reported Live site OK, and the live /cors address redirects to the page.

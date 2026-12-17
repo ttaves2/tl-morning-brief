@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CORS explainer — Morning Brief</title>
+<meta name="description" content="Work out why a browser blocked a cross-origin request: whether it needs a preflight and why, the OPTIONS request it sends, which response header fails, and an ASP.NET Core policy that fits. Follows the Fetch standard, locally in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261217a">
+<script src="theme.js?v=20261217a"></script>
+<script src="header-tools.js?v=20261217a"></script>
+<script src="cors-tools.js?v=20261217a"></script>
+<style>
+.request{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.request label{display:block;font-weight:600;margin-bottom:6px}
+.request input[type=text],.request select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.request .check{display:flex;gap:8px;align-items:center;font-weight:400;margin:0;padding-top:30px}
+.request .check input{accent-color:var(--accent)}
+@media(max-width:520px){.request .check{padding-top:0}}
+.editor textarea{min-height:170px}
+#coheaders{min-height:90px}
+.findings a,.tool-note a{color:var(--accent)}
+.out{margin:18px 0} .out h2{font-size:1rem;margin:0 0 8px}
+.out pre{margin:0 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font:.82rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>CORS explainer</h1><div class="sub">Why the browser blocked that request, and which header would let it through.</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Describe the request your page makes, then paste the response headers from the network tab or <code>curl -i</code>.
+    You get the browser's own steps in order: does it ask first, what does it ask, and which header stops it. With no
+    responses pasted you still get the <code>OPTIONS</code> request to try and what the server has to answer. Nothing is fetched or saved.</p>
+    <div class="bar">
+      <button class="pill" type="button" data-example="auth">Preflight gets a 401</button>
+      <button class="pill" type="button" data-example="star">Cookies and *</button>
+      <button class="pill" type="button" data-example="error">A 500 that looks like CORS</button>
+      <button class="pill" type="button" data-example="works">One that works</button>
+      <button class="pill" type="button" id="coclear">Clear</button>
+    </div>
+    <div class="request">
+      <div><label for="coorigin">Page origin</label><input type="text" id="coorigin" placeholder="https://app.contoso.com" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+      <div><label for="courl">Request URL</label><input type="text" id="courl" placeholder="https://api.contoso.com/orders" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></div>
+      <div><label for="comethod">Method</label><select id="comethod"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option></select></div>
+      <div><label class="check"><input type="checkbox" id="cocreds"> Sends cookies (<code>withCredentials</code>, <code>credentials: "include"</code>)</label></div>
+    </div>
+    <div class="editor"><label for="coheaders">Headers your code sets</label><textarea id="coheaders" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Content-Type: application/json"></textarea></div>
+    <div class="editors" style="margin-top:16px">
+      <div class="editor"><label for="copre">Response to the OPTIONS request</label><textarea id="copre" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="HTTP/1.1 204 No Content"></textarea></div>
+      <div class="editor"><label for="cores">Response to the real request</label><textarea id="cores" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="HTTP/1.1 200 OK"></textarea></div>
+    </div>
+    <p class="tool-status" id="coresult" role="status"></p>
+    <ul class="findings" id="costeps"></ul>
+    <section class="out" id="cooptions" hidden><h2>The preflight the browser sends</h2><pre tabindex="0"></pre></section>
+    <section class="out" id="cocurl" hidden><h2>Try it from a shell</h2><pre tabindex="0"></pre></section>
+    <section class="out" id="copolicy" hidden><h2>The narrowest ASP.NET Core policy for this request</h2><pre tabindex="0"></pre></section>
+    <p class="tool-status" id="cocopied" role="status"></p>
+    <p class="tool-note">Angular's <code>HttpClient</code> sets <code>Content-Type: application/json</code> for you when the body is an object, and an
+    interceptor usually adds <code>Authorization</code>; list both. The steps follow the
+    <a href="https://fetch.spec.whatwg.org/#http-cors-protocol" target="_blank" rel="noopener noreferrer">Fetch standard</a> (read on
+    17 December 2026), and 6,000 random requests gave the same verdict in Chromium 156. Server advice is from Learn's
+    <a href="https://learn.microsoft.com/en-us/aspnet/core/security/cors" target="_blank" rel="noopener noreferrer">CORS in ASP.NET Core</a>.
+    CORS decides what a page may read; it does not protect the API itself, because anything that is not a browser ignores it.
+    Not covered: whether cookies are sent at all (<code>SameSite</code>), <code>no-cors</code> mode, and browsers' local-network
+    prompts. Also: <a href="header-tools.html">Security headers</a>, <a href="aspnet-tools.html">ASP.NET Core Program.cs</a>,
+    <a href="apim-tools.html">API Management policies</a>.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fields = { origin: $("coorigin"), url: $("courl"), method: $("comethod"), headers: $("coheaders"), preflight: $("copre"), response: $("cores") };
+const creds = $("cocreds"), result = $("coresult"), steps = $("costeps"), copied = $("cocopied");
+const LEVEL = { high: "Blocked", warn: "Check", info: "Note", ok: "OK" };
+const PAGE = "https://app.contoso.com", API = "https://api.contoso.com/orders/42";
+const EXAMPLES = {
+  auth: { origin: PAGE, url: API, method: "PUT", headers: "Content-Type: application/json\nAuthorization: Bearer …",
+    preflight: "HTTP/1.1 401 Unauthorized\nWWW-Authenticate: Bearer\nContent-Length: 0", response: "" },
+  star: { origin: PAGE, url: API, method: "GET", credentials: true, headers: "", preflight: "",
+    response: "HTTP/1.1 200 OK\nContent-Type: application/json\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true" },
+  error: { origin: PAGE, url: "https://api.contoso.com/orders", method: "POST", headers: "Content-Type: application/json",
+    preflight: "HTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.contoso.com\nAccess-Control-Allow-Headers: content-type",
+    response: "HTTP/1.1 500 Internal Server Error\nContent-Type: application/problem+json" },
+  works: { origin: "http://localhost:4200", url: API, method: "DELETE", credentials: true, headers: "X-Request-Id: 7c1e",
+    preflight: "HTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: http://localhost:4200\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: GET, PUT, DELETE\nAccess-Control-Allow-Headers: content-type, x-request-id\nAccess-Control-Max-Age: 600",
+    response: "HTTP/1.1 200 OK\nContent-Type: application/json\nAccess-Control-Allow-Origin: http://localhost:4200\nAccess-Control-Allow-Credentials: true\nVary: Origin\nX-Total-Count: 41" }
+};
+
+// DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(text, error = false) { result.textContent = text; result.dataset.error = String(error); }
+function show(id, text) { $(id).hidden = !text; $(id).querySelector("pre").textContent = text || ""; }
+function run() {
+  steps.replaceChildren(); copied.textContent = "";
+  for (const id of ["cooptions", "cocurl", "copolicy"]) show(id, null);
+  if (!fields.origin.value.trim() || !fields.url.value.trim()) { report("Enter the page origin and the request URL, or try an example."); return; }
+  let out;
+  try { out = CorsTools.analyze({ ...Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, f.value])), credentials: creds.checked }); }
+  catch (error) { report(error.message, true); return; }
+  for (const s of out.steps) {
+    const li = el("li"), a = el("a", "Source"); li.dataset.level = s.level;
+    a.href = s.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    li.append(el("b", LEVEL[s.level]), el("code", s.where), ` ${s.text} `, a); steps.append(li);
+  }
+  show("cooptions", out.options); show("cocurl", out.curl); show("copolicy", out.policy);
+  report(out.summary, out.verdict === "blocked");
+}
+for (const f of [...Object.values(fields), creds]) f.addEventListener("input", run);
+function load(e) { for (const [k, f] of Object.entries(fields)) f.value = e[k] ?? ""; fields.method.value = e.method || "GET"; creds.checked = !!e.credentials; run(); }
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => load(EXAMPLES[b.dataset.example]));
+$("coclear").onclick = () => { load({}); fields.origin.focus(); };
+for (const id of ["cooptions", "cocurl", "copolicy"]) {
+  const b = el("button", "Copy"); b.type = "button"; b.className = "pill"; b.setAttribute("aria-label", `Copy: ${$(id).querySelector("h2").textContent}`);
+  b.onclick = async () => { try { await navigator.clipboard.writeText($(id).querySelector("pre").textContent); copied.textContent = "Copied."; } catch { copied.textContent = "Could not copy. Select the text instead."; } };
+  $(id).append(b);
+}
+run();
+</script>
+</body>
+</html>

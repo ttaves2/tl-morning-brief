@@ -261,6 +261,16 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the CORS explainer
+
+- Shipped 2026-12-17: `cors-tools.html` (`/cors`), the Fetch standard's steps. To recheck a change, compare with a real browser: serve
+  chosen headers from a small local Node server on another port and fetch random requests from the preview page (devlog has the
+  details). Node's HTTP parser answers 400 to a lower-case `patch`, which is the server's refusal and not CORS.
+- `Access-Control-Allow-Headers: *` with Authorization is a warning, not a block: the standard refuses it, no major browser does yet
+  (MDN compatibility data). If one starts enforcing it, make it a block.
+- Not done: `no-cors` mode, SameSite (whether the cookie goes at all), local-network access prompts, reading a HAR file or
+  DevTools' "Copy as fetch". The last would save the most typing if people use the page.
+
 ### Follow-ups to the storage account checker
 
 - Shipped 2026-11-27: `storage-tools.html` (`/storage`). Rules from Learn (read 27 November 2026): Blob security
@@ -1257,8 +1267,6 @@ morning refresh instructions + nav link) is the one to copy for the rest.
   server-side search, anything with a login or an API key.
 
 ## Known issues
-
-- 16 December browser verification: fix the news page ago() relative-date calculation (public/index.html near line 190). It anchors publication days at T12:00:00Z and floors elapsed days, so at 11:10 UTC a verified article published today says "soon" and yesterday says "today". Compare calendar dates consistently and verify before/after noon plus timezone boundaries. Publication dates are correct; morning run left code unchanged.
 
 - The patch-copy equality flake was reproduced in the latest review: separate copy clicks produced timestamps 1 ms apart.
   The fallback assertion now compares with the text from the rejecting call, with a separate timestamp-independent content

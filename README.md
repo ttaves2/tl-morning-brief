@@ -178,6 +178,10 @@ metadata found through `resource_metadata`), `authorization_servers`, HTTPS, `be
 pre-registration only) and the RFC 9207 `iss` parameter. Nothing is fetched. Tested with Linear's, Asana's and GitHub's public
 documents (`scripts/fixtures/mcpauth/`).
 
+`public/cors-tools.html` (`/cors`) explains why a browser allowed or blocked a cross-origin request. Describe the request (page origin,
+URL, method, cookies, headers) and paste the responses: it follows the Fetch standard's steps, names the header that fails, and shows
+the `OPTIONS` request the browser sends, a `curl` command for it and the narrowest ASP.NET Core policy that fits.
+
 `public/storage-tools.html` (`/storage`) reads Azure Storage account settings from an ARM template (Bicep after `az bicep build`),
 a storage account resource, or `az storage account show` / `list` output, and checks them against Microsoft Learn: anonymous
 read access on the account and on each container (a container asking for it while the account forbids it is a note, not a risk),
