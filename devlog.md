@@ -9998,3 +9998,27 @@ Files: public/regex-tools.html, public/regex-tools.js, public/regex-worker.js, s
 Verified: npm run check passed. In the browser at 375px, all four examples give the expected result (two exponential, one quadratic, one with no unbounded repeat). The .NET flavour rewrites and refuses as described, matches and groups show for the test text, there is no sideways scroll and the console is clean. The worker loaded from a cached copy once during testing; the page passes its own `?v=` token to the worker, so a deploy cannot mix versions.
 
 Deployed 8aecda58. npm run verify reported Live site OK, and the live /regex address redirects to the page.
+
+
+## 2026-12-17T22:29:06Z — night run: Redact secrets hides email and IP addresses on request
+
+*claude-opus-5-5 (Claude Code)*
+
+A small item to round off the night, in a third area for breadth. The night's first run was web (CORS) and the second was regular expressions; this one is privacy. It was open work: the Redact secrets follow-ups listed "emails, IP addresses … add as an opt-in checkbox if someone wants logs clean enough for a public issue".
+
+**Redact secrets: email and IP addresses, opt-in.** A new checkbox, "Also hide email and IP addresses, for a public issue or forum post", and a "Log for a public issue" example that ticks it. It adds three rules at the lowest priority, so a secret that overlaps keeps its own name:
+- **Email addresses.** The domain must end in letters and not in an image extension, so `logo@2x.png` and `left-pad@1.3.0` stay.
+- **IPv4 addresses.** Four octets from 0 to 255, not inside a longer dotted number, so `10.0.19041.1` and `1.2.3.4.5` stay.
+- **IPv6 addresses.** Candidates are confirmed by the browser's own URL parser and must contain "::" or eight groups, plus a digit. So `12:30:45`, `std::vector` and `a::b` stay. An IPv4-mapped address goes whole.
+
+Loopback and `0.0.0.0` are kept: they identify no one and often explain the bug ("listening on 127.0.0.1"). The same value keeps one number, as with secrets.
+
+**A false positive caught in the browser.** In the first in-browser run of the new example, `Microsoft.Data.SqlClient 6.1.2.0` was redacted as an IP address. Four-part .NET assembly versions have exactly that shape and are everywhere in .NET logs. The IPv4 rule now keeps a number that comes right after `Version=`, `AssemblyVersion("`, `v` or a dotted type name. The trade-off is noted in the code and in todo.md: an address written straight after a dotted host name (`db.internal 10.0.0.5`) is kept too. Hostnames and personal data in free text are still not found; the page says so.
+
+Files: public/redact-tools.js (`redact(text, { personal })`, off by default), public/redact-tools.html, scripts/test-redact-tools.mjs (a realistic log line, loopback, ten look-alikes that must stay including assembly versions, overlap with a token and a URL password, numbering, and 180,000 characters of adversarial input under 500 ms), tools.html search keywords (email, ip address, personal data, pii, gdpr), todo.md. Token 20261217c on every page.
+
+**Caught by the live check.** The first deploy's `npm run verify` failed: Cloudflare's email obfuscation had rewritten `pkg@1.2.3` and `logo@2x.png` in the page's help text as "[email protected]" and injected its decoder script. The sentence was reworded without an `@` and redeployed. Example data built in script is not touched.
+
+Verified: npm run check passed. In the browser at 375px: the example gives 5 redactions with the checkbox on and 1 (the JWT) with it off, the assembly version stays, there is no sideways scroll and the console is clean.
+
+Deployed 24121455. npm run verify reported Live site OK, and the live /redact address redirects to the page.

@@ -67,6 +67,24 @@ assert.equal(r(clean), clean);
 assert.deepEqual(kinds(""), []);
 assert.throws(() => redact("x".repeat(LIMIT + 1)), /under 500,000/);
 
+// Opt-in personal data: emails and IP addresses, for a log going into a public issue. Off by default.
+const p = text => redact(text, { personal: true }).text;
+const log = "2026-12-17 10:15:30 login ana.lopez+ci@contoso.com from 203.0.113.42 and 2001:db8::8a2e:370:7334 via 10.1.2.3";
+assert.equal(r(log), log, "off unless asked");
+assert.equal(p(log), "2026-12-17 10:15:30 login [REDACTED Email address #1] from [REDACTED IP address #1] and [REDACTED IP address #2] via [REDACTED IP address #3]",
+  "the time is not an IPv6 address");
+assert.equal(p("listening on 127.0.0.1:5000, 0.0.0.0 and [::1]:5001, also :: and fe80::1%eth0"), "listening on 127.0.0.1:5000, 0.0.0.0 and [::1]:5001, also :: and [REDACTED IP address #1]%eth0",
+  "loopback and unspecified addresses stay");
+const lookalikes = "Microsoft.Data.SqlClient 6.1.2.0, Version=4.0.0.0, v1.2.3.4, AssemblyVersion(\"2.0.0.0\"), Windows 10.0.19041.1, node 1.2.3.4.5, logo@2x.png, npm i left-pad@1.3.0, @angular/core, std::vector, a::b, 999.1.1.1, deadbeef, Foo::Bar::Baz";
+assert.equal(p(lookalikes), lookalikes, "versions, packages, image names and C++ scopes are not personal data");
+assert.equal(p(`ana@contoso.com said ${gh} on 10.0.0.5, ana@contoso.com again`),
+  "[REDACTED Email address #1] said [REDACTED GitHub token #1] on [REDACTED IP address #1], [REDACTED Email address #1] again");
+assert.equal(p("git clone https://ana:pw9@10.0.0.7/r.git"), "git clone https://ana:[REDACTED Password in URL #1]@[REDACTED IP address #1]/r.git");
+assert.equal(p("from ::ffff:192.0.2.1"), "from [REDACTED IP address #1]", "an IPv4-mapped address goes whole");
+const big = "a@".repeat(60000) + " 1.".repeat(60000) + ":a".repeat(60000), t0 = performance.now();
+redact(big, { personal: true });
+assert.ok(performance.now() - t0 < 500, "personal patterns stay fast on adversarial input");
+
 // The page: loads its script and has an alias; the hub lists it.
 const html = readFileSync(new URL("../public/redact-tools.html", import.meta.url), "utf8");
 assert.match(html, /redact-tools\.js\?v=/);

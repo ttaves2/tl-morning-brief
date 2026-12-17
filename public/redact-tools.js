@@ -44,6 +44,23 @@ window.Redact = (() => {
     ["Secret value", 1, new RegExp(String.raw`<(${NAME})>([^<\r\n]+)</\1>`, "gimd"), notSecret]
   ];
 
+  // Opt-in, for logs going somewhere public: personal or internal data rather than secrets. Lowest priority, so
+  // a secret rule names any overlap. Hostnames are left alone: file and type names (app.js, System.Net) look the same.
+  // Loopback and unspecified addresses say nothing about anyone and often explain the bug, so they stay.
+  const KEEP_IP = /^(?:127\.|0\.0\.0\.0$)|^::1?$/;
+  const v6 = c => /\d/.test(c) && (c.includes("::") || c.split(":").length === 8) && !KEEP_IP.test(c) && (() => { try { new URL(`http://[${c}]/`); return true; } catch { return false; } })();
+  const PERSONAL = [
+    // The domain must end in letters, and not in an image extension: icon@2x.png and pkg@1.2.3 are not addresses.
+    ["Email address", 2, /(?<![\w.+-])[\w.+-]{1,64}@(?:[a-z0-9-]{1,63}\.){1,8}(?!(?:png|jpe?g|gif|svg|webp)\b)[a-z]{2,24}\b/gi],
+    // Four octets of 0-255 not inside a longer dotted number, so version 10.0.19041.1 and 1.2.3.4.5 stay.
+    // A .NET assembly version has the same shape: Version=4.0.0.0, or a dotted type name then 6.1.2.0. ponytail: two
+    // heuristics on the text just before; a log that writes "on Contoso.Db 10.1.2.3" keeps that address.
+    ["IP address", 2, /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w]|\.\d)/g,
+      (v, _, m) => KEEP_IP.test(v) || /(?:\bv|version\s*[=:(]?\s*["']?|[A-Za-z]\w*(?:\.[A-Za-z]\w*)+,?\s+)$/i.test(m.input.slice(Math.max(0, m.index - 80), m.index))],
+    // Candidates are checked by the URL parser; "::" or eight groups and a digit are required, so 12:30:45 and a::b are not.
+    ["IP address", 2, /(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:])/gi, v => !v6(v)]
+  ];
+
   // → [{ kind, priority, start, end }] for one rule. Context rules redact their last matched group
   // (the value; the Secret value rule's first group is the name).
   function hits(text, [kind, priority, re, skip]) {
@@ -53,7 +70,7 @@ window.Redact = (() => {
       while (g > 0 && !m.indices[g]) g--;
       const [start, end] = g ? m.indices[g] : [m.index, m.index + m[0].length];
       const value = text.slice(start, end);
-      if (!value.trim() || (skip && skip(value.trim(), m[1]))) continue;
+      if (!value.trim() || (skip && skip(value.trim(), m[1], m))) continue;
       out.push({ kind, priority, start, end });
     }
     return out;
@@ -61,10 +78,10 @@ window.Redact = (() => {
 
   // → { text, found: [{ kind, n, line, length }], distinct }. Overlapping hits are merged
   // into one range, named after the most specific rule, so no part of a secret is left behind.
-  function redact(input) {
+  function redact(input, { personal = false } = {}) {
     const text = String(input);
     if (text.length > LIMIT) throw new Error(`Keep the text under ${LIMIT.toLocaleString("en")} characters.`);
-    const all = RULES.flatMap(rule => hits(text, rule)).sort((a, b) => a.start - b.start || a.priority - b.priority || b.end - a.end);
+    const all = (personal ? RULES.concat(PERSONAL) : RULES).flatMap(rule => hits(text, rule)).sort((a, b) => a.start - b.start || a.priority - b.priority || b.end - a.end);
     const merged = [];
     for (const h of all) {
       const last = merged[merged.length - 1];

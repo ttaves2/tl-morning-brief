@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="style.css?v=20261217b">
-<script src="theme.js?v=20261217b"></script>
-<script src="redact-tools.js?v=20261217b"></script>
+<link rel="stylesheet" href="style.css?v=20261217c">
+<script src="theme.js?v=20261217c"></script>
+<script src="redact-tools.js?v=20261217c"></script>
 <style>
 .editor textarea{min-height:140px}
 #redactoutput{min-height:140px}
@@ -35,8 +35,10 @@
       <button class="pill" type="button" data-example="azure">Connection strings</button>
       <button class="pill" type="button" data-example="http">HTTP trace</button>
       <button class="pill" type="button" data-example="config">Config and .env</button>
+      <button class="pill" type="button" data-example="public">Log for a public issue</button>
       <button class="pill" type="button" id="redactclear">Clear</button>
     </div>
+    <label class="check"><input type="checkbox" id="redactpersonal"> Also hide email and IP addresses, for a public issue or forum post</label>
     <p class="tool-status" id="redactresult" role="status">Paste text, or try an example.</p>
     <ul class="findings" id="redactfindings"></ul>
     <div class="editor" id="outputbox" hidden><label for="redactoutput">Redacted copy</label>
@@ -49,6 +51,11 @@
     <code>Password=</code>, <code>AccountKey=</code>, <code>"client_secret":</code>, <code>Authorization:</code>, cookies, a SAS
     <code>sig=</code>, a Functions <code>code=</code> and a password inside a URL. <strong>It cannot find a secret nobody labelled</strong>,
     such as a password in a sentence or a key in an unnamed field: read the result before you paste it.</p>
+    <p class="tool-note">The checkbox also replaces email addresses and IPv4 and IPv6 addresses, keeping loopback
+    (<code>127.0.0.1</code>, <code>::1</code>) and <code>0.0.0.0</code>, which say nothing about anyone. Version numbers such as
+    <code>10.0.19041.1</code>, a package pinned to a version and a high-resolution image name are not mistaken for
+    addresses (the test file lists them; written here, Cloudflare's email obfuscation would rewrite them). Host names, user
+    names and customer data in messages are not found: they look like any other word.</p>
     <p class="tool-note">If the secret has already been pasted somewhere, redacting a copy does not take it back. Rotate it: see the
     <a href="https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection" target="_blank" rel="noopener noreferrer">GitHub secret scanning</a> guidance, or regenerate the
     <a href="https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage" target="_blank" rel="noopener noreferrer">storage account key</a>
@@ -76,8 +83,13 @@ const EXAMPLES = {
   config: [`{`, `  "AzureAd": { "TenantId": "contoso.onmicrosoft.com", "ClientId": "app-orders", "ClientSecret": "${j("Ab1", "8Q", "~", "k".repeat(34))}" },`,
     `  "OpenAI": { "Endpoint": "https://contoso.openai.azure.com/", "ApiKey": "@Microsoft.KeyVault(SecretUri=https://kv.vault.azure.net/secrets/openai)", "MaxTokens": 800 }`, `}`,
     `GITHUB_TOKEN=${j("gh", "p_", "R4nd0m".repeat(6))}`, `NPM_TOKEN=${j("np", "m_", "T0k3n".repeat(7), "x")}`,
-    `DATABASE_URL=postgres://orders:${j("pa", "ss", "word1")}@db.internal:5432/orders`].join("\n")
+    `DATABASE_URL=postgres://orders:${j("pa", "ss", "word1")}@db.internal:5432/orders`].join("\n"),
+  public: ["info: Orders.Api[0] Now listening on: http://127.0.0.1:5000",
+    "warn: Orders.Api.Auth[7] Sign-in failed for ana.lopez@contoso.com from 203.0.113.42 (forwarded for 2001:db8:85a3::8a2e:370:7334)",
+    `      Request headers: Authorization: Bearer ${JWT}`,
+    "fail: Orders.Api[1] SqlException: login failed for user 'app' on 10.20.4.17,1433 (Microsoft.Data.SqlClient 6.1.2.0)"].join("\n")
 };
+const personal = document.getElementById("redactpersonal");
 
 // DOM methods and textContent only, like the other tools: nothing pasted here becomes markup.
 function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
@@ -87,9 +99,10 @@ function run() {
   findings.replaceChildren(); fields.replaceChildren(); outputbox.hidden = true; copybar.hidden = true; output.value = ""; copystatus.textContent = "";
   if (!input.value) { report("Paste text, or try an example."); return; }
   let out;
-  try { out = Redact.redact(input.value); }
+  try { out = Redact.redact(input.value, { personal: personal.checked }); }
   catch (error) { report(error.message, true); return; }
   output.value = out.text; outputbox.hidden = false; copybar.hidden = false;
+  const what = personal.checked ? "secret or personal detail" : "secret";
   if (!out.found.length) { report("Nothing recognised as a secret. Read it before you paste it: unlabelled secrets are not found."); return; }
   const counts = new Map();
   for (const f of out.found) counts.set(f.kind, (counts.get(f.kind) || new Set()).add(f.n));
@@ -100,11 +113,14 @@ function run() {
     findings.append(li);
   }
   for (const f of out.found) fields.append(el("dt", `Line ${f.line}`), el("dd", `${f.kind} #${f.n} · ${f.length} characters`));
-  report(`${out.distinct} secret${out.distinct === 1 ? "" : "s"} redacted in ${out.found.length} place${out.found.length === 1 ? "" : "s"}.`);
+  report(`${out.distinct} ${what}${out.distinct === 1 ? "" : "s"} redacted in ${out.found.length} place${out.found.length === 1 ? "" : "s"}.`);
 }
 
 input.addEventListener("input", run);
-document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { input.value = EXAMPLES[b.dataset.example]; run(); });
+personal.addEventListener("change", run);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => {
+  input.value = EXAMPLES[b.dataset.example]; if (b.dataset.example === "public") personal.checked = true; run();
+});
 document.getElementById("redactclear").onclick = () => { input.value = ""; run(); input.focus(); };
 document.getElementById("redactcopy").onclick = async () => {
   try { await navigator.clipboard.writeText(output.value); copystatus.textContent = "Copied."; }

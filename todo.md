@@ -255,8 +255,10 @@ thought of itself. This list is a floor, not a ceiling.
   query parameters, URL and curl passwords). Only the value is replaced; the same secret keeps one number. Every
   fake secret in the page and test is assembled from pieces, so the repository holds nothing push protection stops.
   Patterns are bounded: 500,000 characters of adversarial input run in under 30 ms per case.
-- Not done: emails, IP addresses and hostnames (personal or internal data rather than secrets). Add as an opt-in
-  checkbox if someone wants logs clean enough for a public issue.
+- Shipped 2026-12-17: opt-in checkbox for email and IP addresses (IPv4, IPv6 checked by the URL parser), with a "Log for a
+  public issue" example. Loopback and 0.0.0.0 stay. Four-part .NET versions look like IPv4: text just before the number
+  (`Version=`, `v`, a dotted type name) keeps them, so an address right after a dotted host name is also kept. Hostnames,
+  user names and personal data in free text are still not found.
 - Not done: Azure DevOps PATs and Azure's newer identifiable keys by shape alone. Their formats are not documented
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
