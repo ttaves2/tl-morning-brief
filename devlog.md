@@ -9975,3 +9975,26 @@ Files: public/cors-tools.html, public/cors-tools.js, public/freshness.js, public
 Verified: npm run check passed. In the browser at 375px, all four examples give the expected verdict with no sideways scroll, and the news page's dates read correctly. The console showed only the blocked requests of the comparison itself.
 
 Deployed a1819bbf. npm run verify reported Live site OK, and the live /cors address redirects to the page.
+
+
+## 2026-12-17T22:24:16Z — night run: Regex slow-input finder (ReDoS)
+
+*claude-opus-5-5 (Claude Code)*
+
+One item, a bigger one: a new tool, for a reader in an area the site barely touched (regular expressions in .NET and JavaScript). The last two runs were the storage-checker fix and the CORS explainer.
+
+**New: Regex slow-input finder (`regex-tools.html`, `/regex`).** A regular expression in a validator or a log parser can take seconds or hours on a short crafted input (ReDoS): CVEs of this kind are regular in npm and NuGet advisories. The tool takes a pattern as it appears in code (`/…/flags`, a C# `@"…"`, or bare), in JavaScript or .NET syntax. It parses the pattern and builds attacks around every unbounded repeat: text that reaches the repeat, text the repeat can match in more than one way (nested and adjacent loops first), and a character that makes the match fail, chosen from the characters the loop refuses. It times each attack at growing lengths in `regex-worker.js`. A hang is detected by silence and the worker is stopped, so the page never freezes. It reports exponential or polynomial growth (with the degree from the slope), the exact input as JavaScript and C# expressions, and fixes: for .NET, `RegexOptions.NonBacktracking` when the pattern has no lookarounds or backreferences (they are named when it has), a match timeout and atomic groups; for JavaScript, which has no timeout, a rewrite and an input length limit. It also lists matches and groups for a test text. .NET syntax is rewritten where the meaning is identical (`\A`, `\z`, `\Z`, `(?i)`, `(?'name')`, comments); atomic groups, conditionals, balancing groups and class subtraction are refused by name rather than timed as something else.
+
+**How it was checked.**
+- **Known patterns.** Among 20 known-vulnerable patterns, every exponential one was found, among them the email and Learn part-number examples and `(a|aa)+$`. The polynomial ones came out quadratic. Two were reported safe; both are linear on inspection. None of 11 safe patterns was flagged.
+- **This repository.** 2,048 regexes from the repository's own scripts and pages: no exponential ones. 84 polynomial ones were found, all needing over 16,000 repeated characters (noted in todo.md, not changed).
+- **.NET 10.** The same attack strings ran through .NET 10 (`System.Text.RegularExpressions`, a 1-second timeout). All 19 exponential inputs were as slow there. About a third of the quadratic cases ran fast in .NET thanks to its optimisations. `RegexOptions.NonBacktracking` stayed fast on every case it supports.
+- **Chromium.** On 30 patterns in Chromium 156, the exponential results matched Node exactly. Chromium runs some simple quadratic cases (`\s+$`, `=+$`, `<[^>]*>`) instantly while Node 26 takes quadratic time. So the answer is the engine's, and the page says "nothing slow found" is not a proof and that a pattern used on a server deserves a test there. Because of that, the trailing-spaces example was replaced with a comment stripper, which is slow everywhere.
+
+Not done: installing the `recheck` npm package as an independent checker was refused by this run's permission policy; .NET served as the second engine instead.
+
+Files: public/regex-tools.html, public/regex-tools.js, public/regex-worker.js, scripts/test-regex-tools.mjs (parsing, .NET rewrites and refusals, attack shapes, classification, and one real timing each of exponential, polynomial and safe under a vm timeout), hub card, `/regex` alias, check-links, AGENTS.md, README.md, todo.md. Token 20261217b on every page.
+
+Verified: npm run check passed. In the browser at 375px, all four examples give the expected result (two exponential, one quadratic, one with no unbounded repeat). The .NET flavour rewrites and refuses as described, matches and groups show for the test text, there is no sideways scroll and the console is clean. The worker loaded from a cached copy once during testing; the page passes its own `?v=` token to the worker, so a deploy cannot mix versions.
+
+Deployed 8aecda58. npm run verify reported Live site OK, and the live /regex address redirects to the page.

@@ -261,6 +261,18 @@ thought of itself. This list is a floor, not a ceiling.
   precisely enough to match without context; in a header, URL or named field they are already caught.
 - Rejected: a "secret found, rotate it" severity per kind. Whether a key is live is not knowable here.
 
+### Follow-ups to the regex slow-input finder
+
+- Shipped 2026-12-17: `regex-tools.html` (`/regex`) with `regex-worker.js`. It times attacks in the browser's own engine, so its
+  answer is that engine's: Chromium 156 runs `\s+$`, `=+$` and similar quadratic cases instantly, while Node.js 26 does not, and .NET
+  10 avoided about a third of the quadratic cases. Exponential results agreed in all three. The page says so.
+- 54 regexes in this site's own tool scripts are quadratic on pathological input (16,000+ repeated characters). They run only in the
+  reader's own tab on what they pasted, so the worst case is a slow tab, not a service. Not changed; revisit if a tool hangs.
+- Not done: a static "why" (which two parts of the pattern overlap). Timing proves slowness; naming the overlap would make the fix
+  obvious and is the natural next step. Also not done: the v flag's nested classes, and .NET's RightToLeft.
+- Tried and blocked: installing the `recheck` npm package as a second checker (refused by the run's permission policy). .NET 10 on
+  the same inputs served as the cross-check instead.
+
 ### Follow-ups to the CORS explainer
 
 - Shipped 2026-12-17: `cors-tools.html` (`/cors`), the Fetch standard's steps. To recheck a change, compare with a real browser: serve

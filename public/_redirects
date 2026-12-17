@@ -71,3 +71,4 @@
 /pip /pip-tools 302
 /storage /storage-tools 302
 /cors /cors-tools 302
+/regex /regex-tools 302

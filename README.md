@@ -182,6 +182,12 @@ documents (`scripts/fixtures/mcpauth/`).
 URL, method, cookies, headers) and paste the responses: it follows the Fetch standard's steps, names the header that fails, and shows
 the `OPTIONS` request the browser sends, a `curl` command for it and the narrowest ASP.NET Core policy that fits.
 
+`public/regex-tools.html` (`/regex`) looks for input that makes a regular expression slow (ReDoS). It builds an attack around
+every unbounded repeat (text that reaches it, text it can match more than one way, then a character that fails), times each in a
+worker at growing lengths and stops one that hangs. It reports exponential or polynomial growth, the input to reproduce it in
+JavaScript and C#, and .NET's fixes (NonBacktracking, a match timeout, atomic groups). .NET syntax is rewritten where the meaning is
+identical. Checked on known-vulnerable patterns, 2,048 regexes from this repository and .NET 10.
+
 `public/storage-tools.html` (`/storage`) reads Azure Storage account settings from an ARM template (Bicep after `az bicep build`),
 a storage account resource, or `az storage account show` / `list` output, and checks them against Microsoft Learn: anonymous
 read access on the account and on each container (a container asking for it while the account forbids it is a note, not a risk),

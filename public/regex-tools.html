@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regex slow-input finder — Morning Brief</title>
+<meta name="description" content="Find the input that makes a regular expression slow (ReDoS): attacks built from the pattern, timed in the browser's engine and stopped when they hang, with .NET advice (NonBacktracking, timeouts, atomic groups). JavaScript or .NET syntax, locally.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#9749;</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css?v=20261217b">
+<script src="theme.js?v=20261217b"></script>
+<script src="regex-tools.js?v=20261217b"></script>
+<style>
+.request{display:grid;grid-template-columns:minmax(0,1fr) 7rem 9rem;gap:14px;margin:18px 0 8px;align-items:end}
+.request label{display:block;font-weight:600;margin-bottom:6px}
+.request input,.request select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+#rxpattern,#rxflags{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(max-width:620px){.request{grid-template-columns:1fr 1fr}.request>div:first-child{grid-column:1/-1}}
+.editor textarea{min-height:110px}
+.findings a,.tool-note a{color:var(--accent)}
+.out{margin:14px 0} .out h2{font-size:1rem;margin:0 0 8px}
+.out pre{margin:0 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font:.82rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+table.matches{border-collapse:collapse;font-size:.84rem;width:100%;min-width:24rem}
+table.matches th,table.matches td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header><div><h1>Regex slow-input finder</h1><div class="sub">Is there an input that makes this regular expression take seconds?</div></div><button class="pill" id="theme" title="Toggle theme">&#9680;</button></header>
+  <nav aria-label="Main"><a href="index.html">News</a><a href="releases.html">Release radar</a><a href="patches.html">Patch list</a><a href="tools.html" aria-current="location">Tools</a><a href="changelog.html">Changelog</a><a href="archive.html">Archive</a></nav>
+  <main id="main" tabindex="-1">
+    <nav class="tool-nav" aria-label="Developer tools"><a href="tools.html">← All tools</a></nav>
+    <p class="tool-note">Paste a pattern as it appears in code: <code>/^(\w+\s?)*$/</code>, a C# <code>@"…"</code> string, or the bare pattern.
+    The page builds inputs aimed at every repeat in it (text that reaches the repeat, text it can match in more than one way,
+    then a character that makes the match fail) and times them at growing lengths in this browser's engine. A run that hangs
+    is stopped. Nothing is sent or saved.</p>
+    <div class="request">
+      <div><label for="rxpattern">Pattern</label><input type="text" id="rxpattern" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="^(\w+\s?)*$"></div>
+      <div><label for="rxflags">Flags</label><input type="text" id="rxflags" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="i" maxlength="8"></div>
+      <div><label for="rxflavor">Written for</label><select id="rxflavor"><option value="js">JavaScript</option><option value="net">.NET</option></select></div>
+    </div>
+    <div class="bar">
+      <button class="pill" type="button" id="rxrun">Find a slow input</button>
+      <button class="pill" type="button" data-example="email">Email check (exponential)</button>
+      <button class="pill" type="button" data-example="part">Learn's part number</button>
+      <button class="pill" type="button" data-example="comment">Comment stripper</button>
+      <button class="pill" type="button" data-example="safe">A safe one</button>
+    </div>
+    <p class="tool-status" id="rxstatus" role="status">Paste a pattern, or try an example.</p>
+    <ul class="findings" id="rxfindings"></ul>
+    <section class="out" id="rxattack" hidden><h2>Reproduce it</h2><pre tabindex="0"></pre></section>
+    <div class="editor"><label for="rxsample">Test text (optional): matches and groups</label><textarea id="rxsample" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+    <p class="tool-status" id="rxmatchstatus" role="status"></p>
+    <div class="scroll" id="rxmatches"></div>
+    <p class="tool-note">How sure is it? On 20 well-known vulnerable patterns it found every exponential one and gave the polynomial ones
+    their degree, and it found nothing on safe ones. The 19 exponential inputs hung .NET 10 too. .NET's own optimisations
+    avoided about a third of the quadratic cases, so for .NET a quadratic result means "worth a timeout", not "certainly slow". Nothing slow found
+    is not a proof, and engines differ: Chromium 156 runs some simple cases instantly (<code>\s+$</code>, <code>=+$</code>) that take quadratic
+    time in Node.js 26, so a pattern used on a server deserves a test there too. Advice from Learn's <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/best-practices-regex" target="_blank" rel="noopener noreferrer">best practices for regular expressions</a>
+    and <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/backtracking-in-regular-expressions" target="_blank" rel="noopener noreferrer">backtracking</a> pages and
+    <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">OWASP's ReDoS page</a>.
+    .NET patterns are rewritten to JavaScript where the meaning is identical (<code>\A</code>, <code>\z</code>, <code>(?i)</code>, <code>(?'name')</code>);
+    atomic groups, conditionals and balancing groups are refused by name.</p>
+  </main>
+  <footer>Morning Brief · small tools for the working day</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const pattern = $("rxpattern"), flags = $("rxflags"), flavor = $("rxflavor"), sample = $("rxsample");
+const status = $("rxstatus"), findings = $("rxfindings"), attackOut = $("rxattack");
+const EXAMPLES = {
+  email: ["/^([a-zA-Z0-9])(([\\-.]|[_]+)?([a-zA-Z0-9]+))*(@){1}[a-z0-9]+[.]{1}(([a-z]{2,3})|([a-z]{2,3}[.]{1}[a-z]{2,3}))$/", "js", "jane.doe@contoso.com"],
+  part: ['@"^[0-9A-Z]([-.\\w]*[0-9A-Z])*\\$$"', "net", "1298-673-4192-A$"],
+  comment: ["/<!--(.*?)--\\s*>/g", "js", "<p>kept</p><!-- removed --><p>kept</p>"],
+  safe: ["/^\\d{4}-\\d{2}-\\d{2}$/", "js", "2026-12-17"]
+};
+// The worker loads the same version of regex-tools.js as this page.
+const WORKER = `regex-worker.js${new URL(document.querySelector('script[src^="regex-tools.js"]').src).search}`;
+let worker = null, timer = null, runId = 0;
+
+function el(tag, text) { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+function report(node, text, error = false) { node.textContent = text; node.dataset.error = String(error); }
+function finding(level, label, text, url) {
+  const li = el("li"); li.dataset.level = level; li.append(el("b", label), ` ${text} `);
+  if (url) { const a = el("a", "Source"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.append(a); }
+  findings.append(li);
+}
+function stop() { clearTimeout(timer); worker?.terminate(); worker = null; attackOut.querySelector("pre").textContent = ""; }
+// A JS and a C# expression that build the input, readable whatever characters it has.
+const js = s => JSON.stringify(s).replace(/[\u007f-￿]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+const cs = s => js(s);
+function reproduce(p, a, n) {
+  const rep = `${js(a.pump)}.repeat(${n})`, csRep = a.pump.length === 1 ? `new string('${a.pump === "'" ? "\\'" : js(a.pump).slice(1, -1)}', ${n})` : `string.Concat(Enumerable.Repeat(${cs(a.pump)}, ${n}))`;
+  const parts = (x, r) => [a.prefix && x(a.prefix), r, a.suffix && x(a.suffix)].filter(Boolean).join(" + ");
+  attackOut.querySelector("pre").textContent = `// ${(a.prefix + a.pump.repeat(n) + a.suffix).length.toLocaleString("en-US")} characters\n` +
+    `// JavaScript\nnew RegExp(${js(p.pattern)}, ${js(p.flags)}).test(${parts(js, rep)});\n` +
+    `// C#\nRegex.IsMatch(${parts(cs, csRep)}, ${cs(p.pattern)});`;
+  attackOut.hidden = false;
+}
+function advice(p, kind) {
+  const net = flavor.value === "net";
+  if (net && !p.blockers.length) finding("info", "Fix", "RegexOptions.NonBacktracking (.NET 7 and later) runs this pattern in time proportional to the input, whatever it is. It finds the same matches; check the captures you rely on.", RegexTools.SRC.options);
+  else if (net) finding("info", "Fix", `RegexOptions.NonBacktracking would guarantee linear time, but it does not support ${p.blockers.join(" or ")}. Pass a match timeout (a Regex constructor argument) and catch RegexMatchTimeoutException.`, RegexTools.SRC.backtracking);
+  if (net && p.blockers.length === 0) finding("info", "Also", "Or pass a match timeout, which Learn recommends for any pattern that backtracks or reads untrusted input. An atomic group (?>…) around the repeated part stops the engine retrying it.", RegexTools.SRC.backtracking);
+  if (!net) finding("info", "Fix", kind === "exponential" ? "JavaScript has no regex timeout. Rewrite the repeat so each character can be matched only one way (no repeat inside a repeat over the same characters), and cap the input length before matching."
+    : "Cap the input length before matching, or anchor and simplify the repeat. On a server, run untrusted matching where it can be stopped.", RegexTools.SRC.owasp);
+}
+
+function check() {
+  stop(); findings.replaceChildren(); attackOut.hidden = true;
+  if (!pattern.value.trim()) { report(status, "Paste a pattern, or try an example."); return; }
+  let p;
+  try { p = RegexTools.prepare(pattern.value, flags.value.trim(), flavor.value); }
+  catch (e) { report(status, e.message, true); return; }
+  if (!p.attacks.length) { report(status, "No repeat in this pattern can grow without limit, so no input makes it slow."); runSample(); return; }
+  const id = ++runId, last = { k: 0, n: 0 };
+  const done = (text, error) => { stop(); if (id === runId) { report(status, text, error); runSample(); } };
+  const conclude = (k, points, hung) => {
+    const c = RegexTools.classify(points, hung), a = p.attacks[k], n = hung ?? points.at(-1)[0];
+    const chars = (a.prefix + a.pump.repeat(n) + a.suffix).length.toLocaleString("en-US");
+    const time = hung ? `did not finish in ${RegexTools.HANG / 1000} second` : `took ${Math.round(points.at(-1)[1])} ms`;
+    if (c.kind === "exponential") finding("high", "Exponential", `${chars} characters ${time}, and each extra repeat roughly doubles it: a short request can tie up a thread for hours.`);
+    else finding("warn", c.degree ? `Polynomial (n^${c.degree})` : "Polynomial", `${chars} characters ${time}${c.degree ? `; doubling the input multiplies it by about ${2 ** c.degree}` : ""}. Slow only for long input, so a length limit is a real fix.`);
+    reproduce(p, a, n); advice(p, c.kind);
+    done(c.kind === "exponential" ? "Exponential: found an input that hangs it." : "Polynomial: long input makes it slow.", c.kind === "exponential");
+  };
+  const watch = () => { clearTimeout(timer); timer = setTimeout(() => { if (id === runId) conclude(last.k, last.points, last.n); }, RegexTools.HANG); };
+  try { worker = new Worker(WORKER); } catch { done("This browser would not start the worker the timing needs.", true); return; }
+  worker.onerror = () => done("The timing worker failed to start.", true);
+  worker.onmessage = ({ data }) => {
+    if (id !== runId) return;
+    if (data.finished) { done(`Nothing slow found in ${p.attacks.length} attacks, the longest ${Math.max(...p.attacks.map(a => RegexTools.sizes(a).at(-1) * a.pump.length)).toLocaleString("en-US")} characters. Not a proof: this browser's engine optimises some patterns that Node.js or .NET does not.`); return; }
+    if (data.done) { const c = RegexTools.classify(data.points, null); if (c) { conclude(data.k, data.points, null); return; } }
+    else { Object.assign(last, data); report(status, `Timing attack ${data.k + 1} of ${p.attacks.length}…`); }
+    watch();
+  };
+  worker.postMessage({ pattern: p.pattern, flags: p.flags, attacks: p.attacks, from: 0 }); watch();
+}
+
+let sampleWorker = null;
+function runSample() {
+  sampleWorker?.terminate(); sampleWorker = null; $("rxmatches").replaceChildren(); report($("rxmatchstatus"), "");
+  if (!sample.value || !pattern.value.trim()) return;
+  let p; try { p = RegexTools.prepare(pattern.value, flags.value.trim(), flavor.value); } catch { return; }
+  const w = sampleWorker = new Worker(WORKER), t = setTimeout(() => { w.terminate(); report($("rxmatchstatus"), "Matching the test text did not finish in a second.", true); }, RegexTools.HANG);
+  w.onmessage = ({ data }) => {
+    clearTimeout(t); w.terminate();
+    if (!data.total) { report($("rxmatchstatus"), "No match in the test text."); return; }
+    report($("rxmatchstatus"), `${data.total > 200 ? "Over 200" : data.total} match${data.total === 1 ? "" : "es"}.`);
+    const table = el("table"), head = el("tr"); table.className = "matches";
+    for (const h of ["At", "Match", "Groups"]) head.append(el("th", h));
+    table.append(head);
+    for (const m of data.matches) { const tr = el("tr"), text = el("td"); text.append(el("code", m.text)); tr.append(el("td", String(m.at)), text, el("td", m.groups.map((g, i) => `${i + 1}: ${g === null ? "(none)" : g}`).join("  ·  "))); table.append(tr); }
+    $("rxmatches").append(table);
+  };
+  w.postMessage({ pattern: p.pattern, flags: p.flags, sample: sample.value });
+}
+
+$("rxrun").onclick = check;
+pattern.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+for (const f of [pattern, flags, flavor]) f.addEventListener("input", () => { stop(); runId++; findings.replaceChildren(); attackOut.hidden = true; report(status, "Changed. Find a slow input to check it again."); runSample(); });
+sample.addEventListener("input", runSample);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { const [p, f, s] = EXAMPLES[b.dataset.example]; pattern.value = p; flags.value = ""; flavor.value = f; sample.value = s; check(); });
+const copy = el("button", "Copy"); copy.type = "button"; copy.className = "pill";
+copy.onclick = async () => { try { await navigator.clipboard.writeText(attackOut.querySelector("pre").textContent); copy.textContent = "Copied"; } catch { copy.textContent = "Select the text instead"; } setTimeout(() => copy.textContent = "Copy", 2000); };
+attackOut.append(copy);
+</script>
+</body>
+</html>
